@@ -29,3 +29,14 @@
 | I2-P03 · 권리 BLOCKED 유지 | 회사 코드 공개·라이선스 권한, GPL 결합·제공 조건 확인 | CKEditor 그룹 62개 GPL 2 이상/상용 dual 원문과 self-host GPL key 브랜딩 관찰. 권리 확인 및 법적 경계 증거 미제공 | Owner/회사 권리자와 필요 법무 확인 전 root LICENSE 및 해당 제공·결합·배포 보류 |
 | I2-P04 · NOT TESTED 유지 | 실제 Excel 양방향/성능 및 Windows build/bitness/locale | 해당 PC/Excel 없음. Linux 합성 probe에서 Excel을 실행하지 않음 | D6·CRITERIA 절차로 후속 실측. 평가 값 미부여 |
 | I2-P05 · probe PASS / 제품 NOT TESTED | 폐쇄망 및 제품 runtime/clipboard/IME/복원 | Linux 캐시 및 네트워크 없는 clean ci·빌드 PASS, 최소 runtime 요청 13건 모두 loopback | Windows 반입/실제품 clipboard/IME/복원과 runtime egress는 후속 검사. #3/#4 착수 gate 유지 |
+
+## 2026-12-01 KST 차단 해소 재검증 이벤트
+
+기준 main `9d1ed130b6f1a57f6cd5dc9210f8ce223b2243cc`, 같은 WSL2/Node 24.22.3/npm 11.19.1, LOCAL_ONLY/SINGLE. lock 및 명령은 [후속 검증 결과](architecture/ISSUE_2_DEPENDENCY_VALIDATION.md#2026-12-01-kst-차단-해소-재검증)에 연결한다. 비공개 근거 `I2-20261201-UNBLOCK`.
+
+| ID / 이벤트 | 실제 확인 | 다음 처리 |
+| --- | --- | --- |
+| I2-P02 · FortuneSheet 보안 FAIL 유지 | Registry 및 upstream manifest 재조회 성공. `^8.3.2` 내 공개 버전 1개가 기존 취약 버전. 동일 lock 전체/production audit exit 1, moderate 3개(직접 권고 1건) | 수정된 지원 릴리스의 실제 새 lock을 검사할 때까지 보안 FAIL 유지 |
+| I2-P02 · `ot-text-unicode` provenance 정정 | 올바른 upstream v4.0.0 태그와 npm gitHead 일치, tarball manifest/README 비교 exit 0. 동일 릴리스 ISC/MIT 불일치 확정. [기존 질의](https://github.com/ottypes/text-unicode/issues/11) 답변 미확보 | 원문 적용 조건 확인 전 BLOCKED |
+| I2-P02 · `react-remove-scroll-bar` 근거 보강 | 2.3.7/2.3.8 SRI 비교 및 코드/README 동일 확인. MIT 원문 추가 PR 병합 확인, 2.3.8 exact gitHead HTTP 422 및 [exact 질의](https://github.com/theKashey/react-remove-scroll-bar/issues/96) 답변 미확보 | exact 배포본 고지 확인 전 BLOCKED |
+| I2-P03 · Owner 승인 기록 | 저장소 자체 코드 공개·MIT 및 CKEditor 독립 GPL 비교 방향에 대한 Owner 승인 수신. 직접 권리 보유/회사 위임 여부와 CKEditor 제공 대상은 추가 확인 요청 | 권리 범위 및 제공 대상, 해당 GPL 대응 소스·고지 조건 확인까지 BLOCKED |

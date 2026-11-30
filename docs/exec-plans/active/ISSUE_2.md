@@ -57,3 +57,10 @@ D2/D3는 권리자/법무 승인이나 LICENSE 발급이 아니다. D6은 장비
 | 3 결정 및 권리/공개 | D1~D6 승인 유지. 회사 및 실제 CKEditor GPL 결합·제공 권한 BLOCKED |
 | 4 lifecycle | 기술 검증 문서 범위 기록. 전체 LOCAL_VERIFIED/Owner FINAL 미충족, OPEN, #3/#4 착수 보류 |
 | 5 증거·비용 | 결과·원장·인덱스·명령·source/fixture/lock 지문·측정 범위 연결 |
+
+## 7. 차단 해소 재검증
+
+- 기준 main `9d1ed130b6f1a57f6cd5dc9210f8ce223b2243cc`, LOCAL_ONLY/SINGLE, 단일 writer 및 위임 0. 같은 exact tarball·SHEET-B lock을 재사용하고 변동 가능한 npm Registry 및 upstream 상태를 새로 검증했다. Registry 대상 6개, SHEET-B audit 전체/production 각 1회, 두 라이선스 대상의 원문/배포본 교차검사 각 1건. 전체 elapsed/Agent 토큰·effort 실측 UNKNOWN. 공개 근거는 [후속 검증 결과](../../architecture/ISSUE_2_DEPENDENCY_VALIDATION.md#2026-12-01-kst-차단-해소-재검증)와 [원장](../../ISSUE_2_FAILURE_ANALYSIS.md)에 연결한다.
+- 기술 해소 조건은 FortuneSheet의 지원 범위에 보안 수정이 포함된 새 그래프와 재검증이다. D1 버전 검증 기준과 D4~D6 평가 계약은 유지한다. Univer 둘의 exact 라이선스·고지 출처는 기존 upstream 질의에 대한 권한 있는 답변이 남았다.
+- 권한 확인: Owner는 이번 요청에서 저장소 자체 코드 공개·MIT 및 CKEditor 독립 GPL 비교 앱 제공에 대해 승인했다. 해당 코드의 직접 권리 보유 또는 회사 위임 여부와 CKEditor의 제공 대상은 구체화 요청 상태다. 적용 범위 확정 시 자체 코드와 제3자 코드 경계를 기록하고, CKEditor 실제 제공 산출물의 GPL 적용 범위·대응 소스·빌드 자료·고지 제공 절차를 확인한다. Owner 승인 기록과 실제 제공 검증은 별도 증거로 관리한다.
+- #2 근거와 상태를 동기화했다. 현재 보안 FAIL/라이선스 BLOCKED 및 Owner FINAL 미충족으로 OPEN이며 #3/#4는 선행 gate를 유지한다.
