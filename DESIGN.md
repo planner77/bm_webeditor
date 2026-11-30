@@ -401,20 +401,22 @@ NATIVE/EXTENDED 결과 각각에 대해 세부 rubrics를 P1에서 고정한다.
 - Work Packet에는 위험/영향과 모드, 수행 횟수, cache hit/재사용 근거, 실행/경과시간, 로그 원문/요약량, 실제 Agent 호출 수와 모델/effort, 토큰 수(클라이언트가 제공하는 실제 사용량과 측정 범위), 미수집 사유를 남긴다. 토큰 추정과 실제 사용량을 구분하고 알 수 없으면 UNKNOWN. 동일 범위의 검증 coverage와 품질을 먼저 비교한 뒤 토큰/시간 개선을 판단한다. 고정 절감률을 보장하지 않는다.
 - AC: deterministic runner의 양성/음성(실패·취소·누락·drift·잘못된 cache·UNKNOWN 영향·로그 잘림) 검사, raw 로그 보존 및 요약 일치, 네 후보 간 영향 확장 확인, 필수 테스트 누락 차단, 동일 source 재사용/변경 후 무효화, 토큰/시간/실행 횟수 기록 및 범위 명시. 초기 결과는 계획이며 실제 도구가 마련되기 전 PASS 아님.
 
-## 8. 실행 단계 및 후속 Issue 계획
+## 8. 실행 단계 및 등록된 Issue 계획
 
-| 단계 | 후속 Issue 후보 | 산출물 / 완료 조건 |
+총괄 [#1](https://github.com/planner77/bm_webeditor/issues/1) 및 개발 Issue #2~#25 등록 완료. 직접 선행 관계, 병행 그룹, R01~R17 추적은 [전체 실행 계획](docs/exec-plans/active/PLAN.md)을 참조한다. 실제 상태/AC/Owner 결정의 원본은 각 Issue이며 아직 제품 구현·검증은 시작하지 않았다.
+
+| 단계 | 등록된 Issue | 산출물 / 완료 조건 |
 | --- | --- | --- |
-| P1 | Foundation 및 OSS audit | 네 독립 앱 최소 실행, exact version/lockfile/라이선스, 공통 schema·fixture·테스트/평가 기준 합의; R17 저토큰 runner/요약/영향 매핑 |
-| P1-F | 평가 피드백 및 Codex Issue 연계 | R16 공통 메뉴, page/component 식별, 공개 미리보기/동의, 로컬 Queue 및 Codex batch 등록, 중복/오프라인/오류/receipt/보안 검증 |
-| P2-A/B | Tiptap / CKEditor 5 native | 동일 F01~F06, 기능 capability·실제 표/개요·native 결과 |
-| P2-C | 문서 표 extended | 공통 목표의 양방향 Clipboard/서식 확장, 동일 fixture 및 비용 비교 |
-| P3-A/B | Univer / FortuneSheet native | 실제 Sheet/Formula, 동일 F01~F05/F07~F10, native 결과 |
-| P3-C | 시트 extended | 미충족 핵심 기능의 확장/대안, 노력과 결과 비교 |
-| P4 | 통합/변환/저장 | 두 문서 × 두 시트 조합을 독립 검증; 가능한 조합/차단 원인, 손실 보고, 복원 |
-| P5 | 실환경 Benchmark 및 선정 | 동일 Windows Excel 테스트, 비교 점수/커버리지, 성숙도/라이선스, Owner 결정·SDK 전환 계획 |
+| P1 | [#2](https://github.com/planner77/bm_webeditor/issues/2), [#3](https://github.com/planner77/bm_webeditor/issues/3), [#4](https://github.com/planner77/bm_webeditor/issues/4), [#5](https://github.com/planner77/bm_webeditor/issues/5) | 네 독립 앱 최소 실행, exact version/lockfile/라이선스, 공통 schema·fixture·테스트/평가 기준 합의; R17 저토큰 runner/요약/영향 매핑 |
+| P1-F | [#6](https://github.com/planner77/bm_webeditor/issues/6), [#7](https://github.com/planner77/bm_webeditor/issues/7) | R16 공통 메뉴, page/component 식별, 공개 미리보기/동의, 로컬 Queue 및 Codex batch 등록, 중복/오프라인/오류/receipt/보안 검증 |
+| P2-A/B | [#8](https://github.com/planner77/bm_webeditor/issues/8), [#9](https://github.com/planner77/bm_webeditor/issues/9) | 동일 F01~F06, 기능 capability·실제 표/개요·native 결과 |
+| P2-C | [#12](https://github.com/planner77/bm_webeditor/issues/12), [#13](https://github.com/planner77/bm_webeditor/issues/13), [#14](https://github.com/planner77/bm_webeditor/issues/14) | 공통 목표의 양방향 Clipboard/서식 확장, 동일 fixture 및 비용 비교 |
+| P3-A/B | [#10](https://github.com/planner77/bm_webeditor/issues/10), [#11](https://github.com/planner77/bm_webeditor/issues/11) | 실제 Sheet/Formula, 동일 F01~F05/F07~F10, native 결과 |
+| P3-C | [#12](https://github.com/planner77/bm_webeditor/issues/12), [#15](https://github.com/planner77/bm_webeditor/issues/15), [#16](https://github.com/planner77/bm_webeditor/issues/16) | 미충족 핵심 기능의 확장/대안, 노력과 결과 비교 |
+| P4 | [#17](https://github.com/planner77/bm_webeditor/issues/17), [#18](https://github.com/planner77/bm_webeditor/issues/18), [#19](https://github.com/planner77/bm_webeditor/issues/19), [#20](https://github.com/planner77/bm_webeditor/issues/20), [#21](https://github.com/planner77/bm_webeditor/issues/21), [#22](https://github.com/planner77/bm_webeditor/issues/22) | 두 문서 × 두 시트 조합을 독립 검증; 가능한 조합/차단 원인, 손실 보고, 복원 |
+| P5 | [#23](https://github.com/planner77/bm_webeditor/issues/23), [#24](https://github.com/planner77/bm_webeditor/issues/24), [#25](https://github.com/planner77/bm_webeditor/issues/25) | 동일 Windows Excel 테스트, 비교 점수/커버리지, 성숙도/라이선스, Owner 결정·SDK 전환 계획 |
 
-P1-F는 P1 공통 화면/계약 이후 우선 진행하여 후보별 평가 시작 전에 공통 접수 기능을 제공한다. P2와 P3은 P1 계약 이후 필요 시 병행한다. 비교 대상의 구현이 완료될 때까지 선정 결론을 확정하지 않는다. 세부 Issue 번호는 실제 등록 후만 문서에 연결한다. 단계별 완료는 실제 검사 및 수용 근거를 필요로 한다.
+P1-F는 P1 공통 화면/계약 이후 우선 진행하여 후보별 평가 시작 전에 공통 접수 기능을 제공한다. P2와 P3은 P1 계약 이후 필요 시 병행한다. 비교 대상의 구현이 완료될 때까지 선정 결론을 확정하지 않는다. 세부 Issue 번호는 위 표와 전체 실행 계획에 실제 등록 번호로 연결했다. 병행 가능한 Issue라도 SINGLE 기본 및 공통 단일 writer 규칙을 유지한다. 단계별 완료는 실제 검사 및 수용 근거를 필요로 한다.
 
 ## 9. 초기 미확정 결정
 

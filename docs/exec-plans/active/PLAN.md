@@ -1,0 +1,131 @@
+# BM Web Editor — 전체 개발 실행 계획
+
+상태: 2026-11-30 초기 backlog 등록. **구현/제품 검증/게시/최종 선정 전**이다.
+관리 원본: [#1](https://github.com/planner77/bm_webeditor/issues/1) (Epic) 및 각 Issue의 최신 본문/댓글/Owner 결정.
+설계 기준: [DESIGN](../../../DESIGN.md), 실행 규칙: [AGENTS](../../../AGENTS.md), 프로젝트 진입: [README](../../../README.md).
+기준 main: `87fc774c06c44859fc451327a77e31d72d70f2e9`. 이 문서는 등록 시점의 버전 관리된 의존성/범위 지도이며 실시간 상태 원본이 아니다. 실제 착수 전에 GitHub의 최신 상태·AC·의존성·실패 원장과 대조한다.
+
+## 1. 개발 Issue 및 직접 선행 관계
+
+| Issue | 범위 | 직접 선행 | 요구사항/Fixture 참조 |
+| --- | --- | --- | --- |
+| [#2](https://github.com/planner77/bm_webeditor/issues/2) | [P1-01] 기술·라이선스·벤치마크 판정 계약 확정 | 없음 | R01~R17, 특히 R07/R15 |
+| [#3](https://github.com/planner77/bm_webeditor/issues/3) | [P1-02] Benchmark Hub와 네 후보 독립 실행·빌드 기반 구축 | [#2](https://github.com/planner77/bm_webeditor/issues/2) | R07/R16/R17, DESIGN §3/5 |
+| [#4](https://github.com/planner77/bm_webeditor/issues/4) | [P1-03] 중립 데이터 계약·합성 Fixture·독립 Oracle 및 결과 Schema | [#2](https://github.com/planner77/bm_webeditor/issues/2) | R01~R12/R15/R17, F01~F12 |
+| [#5](https://github.com/planner77/bm_webeditor/issues/5) | [P1-04] 저토큰 로컬 검증 Runner·실패 원장·회귀 인덱스 구축 | [#3](https://github.com/planner77/bm_webeditor/issues/3), [#4](https://github.com/planner77/bm_webeditor/issues/4) | R17, AGENTS §2~5 / DESIGN §7.1 |
+| [#6](https://github.com/planner77/bm_webeditor/issues/6) | [P1-F01] 공통 화면 피드백 UX·로컬 영속 Queue 구현 | [#3](https://github.com/planner77/bm_webeditor/issues/3), [#4](https://github.com/planner77/bm_webeditor/issues/4), [#5](https://github.com/planner77/bm_webeditor/issues/5) | R16, UX-09, DESIGN §5.3 |
+| [#7](https://github.com/planner77/bm_webeditor/issues/7) | [P1-F02] Codex 피드백 일괄 처리·GitHub Issue 등록·Receipt | [#6](https://github.com/planner77/bm_webeditor/issues/6) | R16, AGENTS §5.1/6 |
+| [#8](https://github.com/planner77/bm_webeditor/issues/8) | [P2-A] Tiptap OSS 문서 편집 NATIVE 구현 및 기준선 | [#3](https://github.com/planner77/bm_webeditor/issues/3), [#4](https://github.com/planner77/bm_webeditor/issues/4), [#5](https://github.com/planner77/bm_webeditor/issues/5), [#7](https://github.com/planner77/bm_webeditor/issues/7) | R01~R04/R07~R09/R12/R16, F01~F06/F10/F11 |
+| [#9](https://github.com/planner77/bm_webeditor/issues/9) | [P2-B] CKEditor 5 OSS 문서 편집 NATIVE 구현 및 기준선 | [#3](https://github.com/planner77/bm_webeditor/issues/3), [#4](https://github.com/planner77/bm_webeditor/issues/4), [#5](https://github.com/planner77/bm_webeditor/issues/5), [#7](https://github.com/planner77/bm_webeditor/issues/7) | R01~R04/R07~R09/R12/R16, F01~F06/F10/F11 |
+| [#10](https://github.com/planner77/bm_webeditor/issues/10) | [P3-A] Univer Sheets OSS 스프레드시트 NATIVE 구현 및 기준선 | [#3](https://github.com/planner77/bm_webeditor/issues/3), [#4](https://github.com/planner77/bm_webeditor/issues/4), [#5](https://github.com/planner77/bm_webeditor/issues/5), [#7](https://github.com/planner77/bm_webeditor/issues/7) | R05~R08/R11/R16, F01~F05/F07~F11 |
+| [#11](https://github.com/planner77/bm_webeditor/issues/11) | [P3-B] FortuneSheet OSS 스프레드시트 NATIVE 구현 및 기준선 | [#3](https://github.com/planner77/bm_webeditor/issues/3), [#4](https://github.com/planner77/bm_webeditor/issues/4), [#5](https://github.com/planner77/bm_webeditor/issues/5), [#7](https://github.com/planner77/bm_webeditor/issues/7) | R05~R08/R11/R16, F01~F05/F07~F11 |
+| [#12](https://github.com/planner77/bm_webeditor/issues/12) | [P2/P3-C01] 공통 Excel Clipboard·중립 표 정규화/직렬화 Adapter | [#4](https://github.com/planner77/bm_webeditor/issues/4), [#5](https://github.com/planner77/bm_webeditor/issues/5) | R01/R02/R05/R08/R10, F01~F05/F11 |
+| [#13](https://github.com/planner77/bm_webeditor/issues/13) | [P2-C02] Tiptap EXTENDED Excel 양방향 및 표/문서 구조 확장 | [#8](https://github.com/planner77/bm_webeditor/issues/8), [#12](https://github.com/planner77/bm_webeditor/issues/12) | R01~R04/R07~R09/R12/R16 |
+| [#14](https://github.com/planner77/bm_webeditor/issues/14) | [P2-C03] CKEditor 5 EXTENDED Excel 양방향 및 표/문서 구조 확장 | [#9](https://github.com/planner77/bm_webeditor/issues/9), [#12](https://github.com/planner77/bm_webeditor/issues/12) | R01~R04/R07~R09/R12/R16 |
+| [#15](https://github.com/planner77/bm_webeditor/issues/15) | [P3-C02] Univer Sheets EXTENDED Excel 호환·수식/시트 기능 보완 | [#10](https://github.com/planner77/bm_webeditor/issues/10), [#12](https://github.com/planner77/bm_webeditor/issues/12) | R05~R08/R11/R16 |
+| [#16](https://github.com/planner77/bm_webeditor/issues/16) | [P3-C03] FortuneSheet EXTENDED Excel 호환·수식/시트 기능 보완 | [#11](https://github.com/planner77/bm_webeditor/issues/11), [#12](https://github.com/planner77/bm_webeditor/issues/12) | R05~R08/R11/R16 |
+| [#17](https://github.com/planner77/bm_webeditor/issues/17) | [P4-01] 중립 Table Exchange·원본 Snapshot·참조 Revision 계약 구현 | [#4](https://github.com/planner77/bm_webeditor/issues/4), [#5](https://github.com/planner77/bm_webeditor/issues/5), [#12](https://github.com/planner77/bm_webeditor/issues/12) | R07/R10, F11/F12, DESIGN §4 |
+| [#18](https://github.com/planner77/bm_webeditor/issues/18) | [P4-02] Tiptap × Univer/FortuneSheet 두 조합 통합 검증 | [#17](https://github.com/planner77/bm_webeditor/issues/17), [#13](https://github.com/planner77/bm_webeditor/issues/13), [#15](https://github.com/planner77/bm_webeditor/issues/15), [#16](https://github.com/planner77/bm_webeditor/issues/16) | R07/R10/R16, F12 및 영향 F01~F11 |
+| [#19](https://github.com/planner77/bm_webeditor/issues/19) | [P4-03] CKEditor 5 × Univer/FortuneSheet 두 조합 통합 검증 | [#17](https://github.com/planner77/bm_webeditor/issues/17), [#14](https://github.com/planner77/bm_webeditor/issues/14), [#15](https://github.com/planner77/bm_webeditor/issues/15), [#16](https://github.com/planner77/bm_webeditor/issues/16) | R07/R10/R16, F12 및 영향 F01~F11 |
+| [#20](https://github.com/planner77/bm_webeditor/issues/20) | [P4-04] 문서 HTML·Markdown·JSON 및 이미지/첨부 연계 비교 | [#13](https://github.com/planner77/bm_webeditor/issues/13), [#14](https://github.com/planner77/bm_webeditor/issues/14), [#17](https://github.com/planner77/bm_webeditor/issues/17) | R12, R07, F06/F12 |
+| [#21](https://github.com/planner77/bm_webeditor/issues/21) | [P4-05] XLSX 가져오기·내보내기 OSS feasibility 비교 | [#15](https://github.com/planner77/bm_webeditor/issues/15), [#16](https://github.com/planner77/bm_webeditor/issues/16), [#17](https://github.com/planner77/bm_webeditor/issues/17) | R13(후순위), F01~F05/F07~F09/F11 |
+| [#22](https://github.com/planner77/bm_webeditor/issues/22) | [P4-06] PDF·SVG·수동 페이지 구분 및 발표 View feasibility 비교 | [#13](https://github.com/planner77/bm_webeditor/issues/13), [#14](https://github.com/planner77/bm_webeditor/issues/14) | R14(후순위), F06/F12 |
+| [#23](https://github.com/planner77/bm_webeditor/issues/23) | [P5-01] 전체 비교 앱 공통 UX·보안·오프라인 및 로컬 배포 검증 | [#18](https://github.com/planner77/bm_webeditor/issues/18), [#19](https://github.com/planner77/bm_webeditor/issues/19), [#20](https://github.com/planner77/bm_webeditor/issues/20) | R07/R16/R17, UX-01~09, F11/F12 |
+| [#24](https://github.com/planner77/bm_webeditor/issues/24) | [P5-02] Windows Excel 실환경 왕복·성능·성숙도·비용 비교 및 결과 보고 | [#23](https://github.com/planner77/bm_webeditor/issues/23), [#21](https://github.com/planner77/bm_webeditor/issues/21), [#22](https://github.com/planner77/bm_webeditor/issues/22) | R01~R17, F01~F12, DESIGN §6 |
+| [#25](https://github.com/planner77/bm_webeditor/issues/25) | [P5-03] 최종 후보 선정 ADR 및 사내 공통 SDK 전환 계획 | [#24](https://github.com/planner77/bm_webeditor/issues/24) | R01~R17, DESIGN §6.4/9 |
+
+선행 Issue는 단순 코드 작성 완료가 아닌 해당 계약·필수 gate·수용 근거의 충족을 의미한다. 후보 미지원/실패 측정과 평가 기능 검증 성공은 구별한다. 실제 환경 차단이나 라이선스 불확실성으로 선행 gate를 충족하지 못하면 무단 우회하지 않는다. Owner가 범위를 조정한 경우에만 미실행/차단·후속 의존성을 명확히 기록해 재계획한다.
+
+## 2. 병행 실행 지도
+
+```mermaid
+flowchart TD
+  I2["#2 기술/OSS/평가 계약"] --> I3["#3 Hub/독립 앱"]
+  I2 --> I4["#4 공통 계약/fixture"]
+  I3 --> I5["#5 저토큰 runner"]
+  I4 --> I5
+  I5 --> I6["#6 피드백 UI/Queue"]
+  I6 --> I7["#7 Codex Issue 등록"]
+  I5 --> I12["#12 공통 Clipboard"]
+  I7 --> I8["#8 Tiptap NATIVE"]
+  I7 --> I9["#9 CKEditor NATIVE"]
+  I7 --> I10["#10 Univer NATIVE"]
+  I7 --> I11["#11 FortuneSheet NATIVE"]
+  I8 --> I13["#13 Tiptap EXTENDED"]
+  I9 --> I14["#14 CKEditor EXTENDED"]
+  I10 --> I15["#15 Univer EXTENDED"]
+  I11 --> I16["#16 FortuneSheet EXTENDED"]
+  I12 --> I13
+  I12 --> I14
+  I12 --> I15
+  I12 --> I16
+  I12 --> I17["#17 Table Exchange/Revision"]
+  I13 --> I18["#18 Tiptap × 2 Sheets"]
+  I14 --> I19["#19 CKEditor × 2 Sheets"]
+  I15 --> I18
+  I16 --> I18
+  I15 --> I19
+  I16 --> I19
+  I17 --> I18
+  I17 --> I19
+  I13 --> I20["#20 문서 Export/첨부"]
+  I14 --> I20
+  I17 --> I20
+  I15 --> I21["#21 XLSX feasibility"]
+  I16 --> I21
+  I17 --> I21
+  I13 --> I22["#22 PDF/SVG/발표 feasibility"]
+  I14 --> I22
+  I18 --> I23["#23 UX/보안/오프라인"]
+  I19 --> I23
+  I20 --> I23
+  I23 --> I24["#24 실환경 비교"]
+  I21 --> I24
+  I22 --> I24
+  I24 --> I25["#25 Owner 선정/ADR"]
+```
+
+위 그림은 가독성을 위해 이미 포함되는 선행 링크를 축약했다. 정확한 직접 의존성은 §1과 실제 Issue 본문을 따른다.
+
+| 그룹 | 병행 가능 작업 | 제한 |
+| --- | --- | --- |
+| W0 | #2 | 기술/라이선스/rubric/확장 한도 Owner 확정 |
+| W1 | #3 ∥ #4, 이후 #5 | root config/lockfile과 contracts/fixtures 소유권 분리 |
+| W2 | #6 → #7; #12는 #4/#5 뒤 가능 | 피드백 경계·Clipboard 경계 분리, 공통 변경 단일 writer |
+| W3 | #8 ∥ #9 ∥ #10 ∥ #11 | 네 후보의 NATIVE 독립 기준선, #7 완료 후 평가 |
+| W4 | #13 ∥ #14 ∥ #15 ∥ #16; #17 별도 | 해당 NATIVE 보존 후 #12 연결; #17은 통합 공통 계약 |
+| W5 | #18 ∥ #19; #20, #21, #22 | 파일/계약 충돌 방지; #21/#22 후순위 feasibility |
+| W6 | #23 | #21/#22와 병행 가능; 합류한 영향 코드 재검증 |
+| W7 | #24 → #25 | 동일 실제 Windows Excel 및 최종 exact source, Owner 결정 |
+
+## 3. 구현 운영 및 검증
+
+- **SINGLE 기본.** 병행 가능한 Issue 수는 Agent 수가 아니다. MULTI는 업무 분리/전문성/독립 QA의 실익이 명확할 때만 Manager+Worker 1~2 권장, 더 필요하면 Work Packet에 근거. 순차 처리 또는 2개씩 분리 wave 허용.
+- 공통 lockfile/contracts/fixture/Clipboard/Exchange/Hub/feedback 변경은 단일 writer, 후보별 파일 소유권·포트·browser profile·fixture·clipboard/Excel 인스턴스 격리. main 반영은 한 번에 하나, exact-source 및 fast-forward gate 확인. PR/CI/자동 종료 금지.
+- #5 결정적 runner를 사용하여 QUICK 개발 검사, VERIFY 최종, 공통/보안/UNKNOWN FULL. 성공 로그 반복 주입 금지, 실패 발췌 및 raw artifact 보존. 같은 exact source/fixture/env에서만 실제 검증 증거 재사용.
+- NATIVE/EXTENDED는 독립 실행·결과/비용 보존. 공통 평가 환경 결함과 제품 미지원 분리, 임의 점수/실측/미검증 PASS 금지.
+- 실제 Windows Excel 양방향·병합·제목/TOC·필수 수식·저장/복원·한국어 IME·OSS/폐쇄망 필수 gate를 검증. #24는 실제 비교 결과/coverage/미측정 가중치/제약과 정제한 증거만 공개, #25는 Owner가 선정/보류 결정.
+- 각 Issue 착수 시 `docs/exec-plans/active/ISSUE_<N>.md` Work Packet 생성, 기존 재사용/실패 원장/회귀 검색, 영향 검사·실제 evidence 및 실패·차단 누적. 해당 파일은 실제 작업 시 생성하며 계획 등록만으로 테스트를 실행했다고 주장하지 않는다.
+- 공개 보안 및 라이선스 확인: 실제 사내 문서/clipboard/log/secret 금지, CKEditor GPL 결합·제공 조건 미확정 시 관련 경로 BLOCKED. 로컬 설치/Docker 실증과 GHCR/운영 배포는 구분하고 게시/배포는 별도 명시 승인.
+
+## 4. 요구사항 추적
+
+| 요구 | 주요 책임 Issue |
+| --- | --- |
+| R01/R02 Excel ↔ 문서 표 | #8, #9, #12~#14, #24 |
+| R03/R04 셀 병합·분할/제목·TOC | #8, #9, #13, #14, #24 |
+| R05/R06 Excel ↔ 시트/수식/재계산 | #10~#12, #15, #16, #24 |
+| R07 저장·IME·OSS·폐쇄망 | #2~#4, #8~#11, #13~#19, #23, #24 |
+| R08/R09 셀/문서 서식 | #8~#16, #24 |
+| R10 통합/변환 | #17~#19, #24 |
+| R11 정렬·필터 등 시트 기능 | #10, #11, #15, #16, #24 |
+| R12 문서 출력/첨부 | #20, #24 |
+| R13 XLSX 후순위 | #21, #24 |
+| R14 PDF/SVG/페이지 후순위 | #22, #24 |
+| R15 성숙도/확장 비용 | #2, #8~#22, #24, #25 |
+| R16 화면 feedback→Codex Issue | #6, #7, #8~#11, #13~#19, #23, #24 |
+| R17 저토큰 검증 | #5 및 모든 구현 Issue, #24 |
+
+## 5. 최초 착수
+
+현재 최초 착수 가능 Issue는 [#2](https://github.com/planner77/bm_webeditor/issues/2)이다. Owner가 직접 확정하지 않은 정확 버전/repo 라이선스/GPL 결합 조건, rubric 및 성능·확장 노력 한도, 실제 Excel 환경 등의 결정을 해당 Issue에서 구체화한다. #25 이후 생산 SDK/운영 DB/Object Storage/인증/협업/정식 배포는 별도 승인·후속 Issue 범위이며 이번 초기 비교 검증 backlog에 구현 완료로 포함하지 않는다.

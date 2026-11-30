@@ -31,12 +31,13 @@
 | [DESIGN.md](DESIGN.md) | 요구사항, 비교 설계, UX, 데이터 계약, 평가 기준, 단계별 계획 |
 | [AGENTS.md](AGENTS.md) | 필수 작업 규칙, Issue lifecycle, Git/GHCR, Agent 운영 |
 | [GitHub Issues](https://github.com/planner77/bm_webeditor/issues) | 요구·결정·구현·검증·진척·수용 관리 |
+| [Epic #1](https://github.com/planner77/bm_webeditor/issues/1) / [전체 실행 계획](docs/exec-plans/active/PLAN.md) | 개발 Issue #2~#25, 의존성·병행 그룹·요구사항 추적 |
 | `docs/exec-plans/active/ISSUE_<N>.md` (예정) | Issue별 Work Packet / AC / 실행 기록 |
 | `docs/ISSUE_<N>_FAILURE_ANALYSIS.md` (예정) | 실패·차단·미실행·회귀 누적 원장 |
 | `docs/REGRESSION_INDEX.md` (예정) | 교차 회귀 인덱스 |
 | `docs/benchmark/` (예정) | 비교 방법, 공개 가능 결과, 최종 선정 근거 |
 
-예정 경로는 아직 존재하지 않는다. 첫 구현 Issue에서 필요한 경로를 생성하고 문서와 링크를 동기화한다. 결정 및 변경은 GitHub Issue와 Git commit으로 추적한다.
+예정 경로는 실제 작업 시 생성한다. 전체 실행 계획은 등록되었으며, 첫 구현 Issue에서 필요한 Work Packet/검증·원장 경로를 생성하고 문서와 링크를 동기화한다. 결정 및 변경은 GitHub Issue와 Git commit으로 추적한다.
 
 ## 4. 초기 기술 구성 제안
 
@@ -66,15 +67,14 @@ Foundation 구현 후 실제 확인한 Node/npm 버전, 설치, 실행, 재설�
 
 | 단계 | 결과물 | 상태 |
 | --- | --- | --- |
-| P0 | README / DESIGN / AGENTS 초기 기준 | 초안 작성 |
-| P1 | 공통 harness, fixture, license inventory, 네 후보 독립 실행, 저토큰 검증 runner/영향 매핑 | 계획 |
-| P1-F | 공통 화면 피드백 메뉴, 영속 Queue, Codex→GitHub Issue 등록 및 중복 방지 | 계획 |
-| P2 | Tiptap·CKEditor 5 문서 편집 NATIVE/EXTENDED | 계획 |
-| P3 | Univer Sheets·FortuneSheet 스프레드시트 NATIVE/EXTENDED | 계획 |
-| P4 | 문서/시트 연결, 표 변환, 왕복 호환·저장 복원 | 계획 |
-| P5 | 동일 환경 실측, 사용자 평가, 개발비용·OSS 평가, Owner 선정 | 계획 |
+| P0 | README / DESIGN / AGENTS 초기 기준 및 전체 backlog | 문서/Issue 등록 완료 |
+| P1 | 공통 harness, fixture, license inventory, 네 후보 독립 실행, 저토큰 runner | [#2](https://github.com/planner77/bm_webeditor/issues/2), [#3](https://github.com/planner77/bm_webeditor/issues/3), [#4](https://github.com/planner77/bm_webeditor/issues/4), [#5](https://github.com/planner77/bm_webeditor/issues/5) 등록 |
+| P1-F | 공통 화면 피드백·Queue·Codex Issue 등록 | [#6](https://github.com/planner77/bm_webeditor/issues/6), [#7](https://github.com/planner77/bm_webeditor/issues/7) 등록 |
+| P2/P3 | 네 후보 NATIVE 및 EXTENDED, 공통 Clipboard | [#8](https://github.com/planner77/bm_webeditor/issues/8), [#9](https://github.com/planner77/bm_webeditor/issues/9), [#10](https://github.com/planner77/bm_webeditor/issues/10), [#11](https://github.com/planner77/bm_webeditor/issues/11), [#12](https://github.com/planner77/bm_webeditor/issues/12), [#13](https://github.com/planner77/bm_webeditor/issues/13), [#14](https://github.com/planner77/bm_webeditor/issues/14), [#15](https://github.com/planner77/bm_webeditor/issues/15), [#16](https://github.com/planner77/bm_webeditor/issues/16) 등록 |
+| P4 | 문서/시트 교환·2×2 통합·출력/첨부·후순위 실증 | [#17](https://github.com/planner77/bm_webeditor/issues/17), [#18](https://github.com/planner77/bm_webeditor/issues/18), [#19](https://github.com/planner77/bm_webeditor/issues/19), [#20](https://github.com/planner77/bm_webeditor/issues/20), [#21](https://github.com/planner77/bm_webeditor/issues/21), [#22](https://github.com/planner77/bm_webeditor/issues/22) 등록 |
+| P5 | 공통 검증·동일 환경 실측·평가·Owner 선정 | [#23](https://github.com/planner77/bm_webeditor/issues/23), [#24](https://github.com/planner77/bm_webeditor/issues/24), [#25](https://github.com/planner77/bm_webeditor/issues/25) 등록 |
 
-P1-F는 P1의 공통 화면/계약 확정 직후 진행하며, P2/P3 평가 화면에서 공통 피드백을 사용할 수 있게 한다. P2/P3은 공통 계약 확정 후 병행할 수 있다. 개별 후보의 적합성이 통합 조합의 적합성을 보장하지 않으므로 P4에서 교차 연계를 별도 검증한다. 기능 구현 완료, 검증 PASS, 공개 산출물, 선정 결정을 구분한다.
+전체 개발 Issue 24개와 총괄 Epic을 등록했으며 실제 진행 상태는 GitHub Issue에서 확인한다. 최초 착수는 [#2](https://github.com/planner77/bm_webeditor/issues/2)이며 세부 선행 관계/병행 그룹은 [전체 실행 계획](docs/exec-plans/active/PLAN.md)을 따른다. P1-F는 P1의 공통 화면/계약 확정 직후 진행하며, P2/P3 평가 화면에서 공통 피드백을 사용할 수 있게 한다. P2/P3은 공통 계약 확정 후 병행할 수 있다. 개별 후보의 적합성이 통합 조합의 적합성을 보장하지 않으므로 P4에서 교차 연계를 별도 검증한다. 기능 구현 완료, 검증 PASS, 공개 산출물, 선정 결정을 구분한다.
 
 ## 6. 개발 운영 및 공개 보안
 
