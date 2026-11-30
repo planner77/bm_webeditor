@@ -140,3 +140,7 @@ flowchart TD
 ## 6. D10 부분 착수/완료 분리
 
 #18은 #17/#13과 해당 시트 #15 또는 #16, #19는 #17/#14와 해당 시트 #15 또는 #16(및 GPL 실제 경계) 충족된 조합부터 수행 가능. #20은 #17과 해당 문서 #13 또는 #14, #21은 #17과 해당 시트 #15 또는 #16, #22는 해당 문서 #13 또는 #14부터 부분 착수 가능. 표와 그래프의 기존 전체 완료 선행 집합은 유지하며 미편입 조합/후보의 AC는 미충족으로 남긴다. #23/#24는 허용된 부분 검증/측정은 가능하나 기존 전체 AC 및 최종 #25 gate는 변경하지 않는다. D10만으로 후보 제외/대체/선정/배포를 승인하지 않는다.
+
+## 7. #3/#4 Codex 상세 설계 및 검증 계획 (2026-12-01)
+
+#2 CLOSED 확인 및 D1~D10/후보별 편입 gate 유지. [#3 상세 이슈](https://github.com/planner77/bm_webeditor/issues/3)와 [#4 상세 이슈](https://github.com/planner77/bm_webeditor/issues/4) 본문을 구현/검증 계획 원본으로 하고 [#3 Work Packet](ISSUE_3.md), [#4 Work Packet](ISSUE_4.md)을 참조한다. #4의 최소 wire/공통 데이터 계약 합의와 #3 toolchain bootstrap을 먼저 진행한다. #3 root config/lock 단일 writer, #4 contracts/fixtures writer; #3/#4 종료 순서에 추가 선행 강제 없음. 교차 의존 시 합쳐진 검증 source에서 개별 AC를 검증한 후 일반 fast-forward. #26/#27/#28 OPEN 및 차단 엔진 미포함, 실제 제품 평가/선정 gate 유지. #3 I3-V01~09, #4 I4-V01~08은 예정 검사이며 미실행/미구현 상태. 다음 작업은 로컬 Codex, #5는 #3/#4 모두 완료 후 착수.

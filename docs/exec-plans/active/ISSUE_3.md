@@ -1,0 +1,29 @@
+# Issue #3 Work Packet — Benchmark Hub / 허용 후보 실행 기반
+
+- 계획 기준 main: `86b3bd85706e1b6ad151602c0a819380fc2978d2` (#2 CLOSED/completed 및 [Owner FINAL](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7293952152), [종료 receipt](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7293999421)). 실제 Codex 착수 시 최신 main/Issue/설계/원장과 source fingerprint 재확인.
+- 상태: PLAN / REUSE_REVIEW 초안 반영, 실제 구현·실행 검사 미수행. 아래는 계획이며 PASS/제품 선정/배포/종료 승인이 아니다.
+- 기준: [AGENTS](../../../AGENTS.md), [DESIGN](../../../DESIGN.md), [ADR-0001](../../architecture/ADR-0001-technology-and-oss.md), [CRITERIA v1/rev1](../../benchmark/CRITERIA.md), [#2 기술 검증](../../architecture/ISSUE_2_DEPENDENCY_VALIDATION.md), [#2 실패 원장](../../ISSUE_2_FAILURE_ANALYSIS.md), [Regression Index](../../REGRESSION_INDEX.md), [전체 실행 계획](PLAN.md).
+- workflow_mode: LOCAL_ONLY; execution_mode: SINGLE 기본, 하위 agent 0(이번 설계). HIGH 위험; 독립 검토 필요 시 read-only reviewer를 최소 추가. 구현/검증/공통 경계 단일 writer, PR/CI/자동 종료 금지. 실제 token/elapsed/effort UNKNOWN(계측원 미노출).
+- REUSE_DECISION/TEST_LIFECYCLE_REVIEW: 기준 tree에는 문서 및 LICENSE만 있고 제품 source/lockfile/runner/fixture/test 없음. D1~D10, 기존 UX/R/F/W 계약, #2 I2-P01~P05와 exact probe 근거 활용; 제품 lock/검사 PASS로 승계 금지. 실제 기존 코드/테스트/회귀가 추가됐는지 착수 시 재조회.
+- #26 FortuneSheet FAIL, #27 Univer BLOCKED, #28 CKEditor GPL BLOCKED 및 OPEN 유지. 기본 설치/lock/import/bundle/실제 mount/평가/제공 금지. 후보별 편입/선정/배점/필수 gate 변경 없음.
+- #3/#4 병행 가능. #4 wire/type/fixture/result 계약 먼저 합의, #3 root toolchain bootstrap. #3 root package/lock/config 단일 writer; #4 자신의 package manifest/contract/fixture만 writer, root workspace 등록/lock 재생성 요청은 #3에. 교차 의존 시 통합 exact source에서 양쪽 AC별 검증 후 정상 fast-forward; 미검증 source main 금지. #5 정식 runner, #6/#7 피드백, #8~#16 기능, #12 clipboard, #17 exchange, #21 XLSX 제품 기능 선점 금지.
+- Issue 및 상세 설계/목업/검증 원본: [#3 본문](https://github.com/planner77/bm_webeditor/issues/3)의 Codex 구현 상세 설계 및 검증 계획 v1(3-P1~P6). 별도 설계 원본을 복제하지 않는다.
+- 요구/AC: R07/R16/R17, DESIGN §3/5, 기존 AC 5개 유지. UI_POLICY_RESULT=적용(신규 Hub/DOC-A); 이전 UI 없음, Issue 논리 목업과 구현 후 실제 browser evidence 필요.
+
+## 1. 범위와 파일 소유
+
+- root toolchain/exact lock/config/scripts, apps/benchmark, apps/doc-tiptap, packages/ui, 해당 unit/e2e, README 실제 명령/로컬 경계/third-party notice·SBOM. #4 소유 packages/contracts·fixtures 변경 금지(협의).
+- Hub 문서/시트/통합/결과 탐색, 4개 후보 registry·gate 사유/링크 및 접근 거부; DOC-A 실제 OSS 최소 mount/edit/dispose, 후보/모드/fixture별 초안, reset/restore/오류. 나머지 3후보는 엔진 없는 안내 shell, 모든 시트 통합 실행 금지. full editing/TOC/Excel/EXTENDED/실평가/Queue/DB/운영 배포는 후속 범위.
+- 제안 포트·sessionStorage/동일 탭 로컬 이동·scope 제한 및 예정 스크립트는 Issue 본문 3-P2~P4. 실제 구현 시 검증/확정(기존 Owner 결정 범위 내), 바뀌면 근거와 영향 기록.
+
+## 2. 검증 매핑 / 현재 미실행
+
+| AC | 예정 증거 | 상태 |
+| --- | --- | --- |
+| 1 허용 lock/독립 실행/차단 후보 | I3-V01~V06, V08 | NOT TESTED |
+| 2 Hub UI/keyboard/viewport·초안 분리 | I3-V05~V07 | NOT TESTED |
+| 3 설치/실행/오프라인/보안 문서 | I3-V03/V04/V08/V09 | NOT TESTED |
+| 4 lifecycle | I3-V09, actual main/Owner FINAL | PLAN |
+| 5 Work Packet/원장/회귀/근거/비용 | I3-V09 및 각 실제 결과 | PLAN |
+
+QUICK 변경 영향 / VERIFY·FULL I3-V01~09 및 관련 #4 영향. exact source/lock/fixture/env, 명령/exit/count/elapsed, PASS/FAIL/BLOCKED/NOT TESTED, UI 5 viewport 증거, raw logs ignored/private, 정제 artifact/hash 연결. 최초 실패/미실행을 실제 Codex 수행 시 docs/ISSUE_3_FAILURE_ANALYSIS.md에 append하고 Regression Index 연결. 기존 I2-P01/P02/P05를 재확인한다. 신규 제품 lock·npm/browser·실제 Excel 검사 없음; 실환경 제품 평가는 후속. GHCR/운영 배포 N/A(미승인). 현재 목표는 구현·로컬 검증 및 승인된 일반 main 반영 준비이며 Owner FINAL 별도. 계획 단계는 이슈를 닫지 않는다.
