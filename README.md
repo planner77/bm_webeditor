@@ -10,6 +10,7 @@
 - 문서 표의 셀 병합/분할, 제목 H1~H6 기반 계층 구조 및 편집기 옆 문서 개요(TOC), 일반 글 서식.
 - 문서 표와 구별되는 실제 스프레드시트: 수식, 셀 참조/재계산, 셀 서식, 다중 시트, 정렬/필터 등.
 - 문서 내 스프레드시트 삽입/참조, 일반 표 ↔ 시트 범위 변환, 재사용 가능한 공통 Adapter.
+- 평가 중 페이지 또는 구성 요소를 우클릭하여 개선점·문의점·오류를 기록하고, 로컬 Feedback Queue를 Codex가 처리하여 공개 안전 검토 후 GitHub Issue로 등록한다. 접수와 실제 Issue 생성은 구분하며 폐쇄망에서도 접수할 수 있다.
 - 기능 미제공 시 오픈소스 확장 API를 이용한 개발 가능성 및 비용까지 비교. 유료 기능, 상용 SaaS, 무료 체험판은 평가·구현에서 제외한다.
 - PDF/SVG, 페이지 구분·발표 기능은 후순위다. 완전한 Office 파일 호환, 매크로, 실시간 협업, 운영 업무 시스템 구축은 초기 검증 범위가 아니다.
 
@@ -46,6 +47,8 @@
 | 테스트 | Vitest, Playwright Chromium, 실제 Windows Excel + Edge/Chrome |
 | 데이터 | 문서/워크북 고유 JSON snapshot, 합성 fixture, 중립 표 교환 모델 |
 | 초기 저장 | 로컬 실험용 snapshot 저장/복원, JSON export; 운영 DB 미도입 |
+| 평가 피드백 | 공통 context menu, 로컬 영속 Feedback Queue, Codex 등록 명령/스킬, 인증된 GitHub CLI 또는 API; 브라우저 토큰 금지 |
+| 토큰 절감 검증 | 결정적 로컬 runner, 변경 영향 매핑, 구조화된 요약/실패 발췌, exact-source 결과 재사용 |
 | 배포 | 실행 산출물 완성 후 Docker 및 승인된 수동 GHCR, 런타임 외부 접속 금지 |
 
 정확한 Node/npm/엔진 버전은 Foundation Issue에서 공식 문서, 호환성, 실제 패키지 라이선스를 검토하고 lockfile로 고정한다. 운영 DB, Object Storage, 인증/협업 및 서비스 배포 방식은 선정 이후 필요한 범위에서 결정한다.
@@ -64,18 +67,21 @@ Foundation 구현 후 실제 확인한 Node/npm 버전, 설치, 실행, 재설�
 | 단계 | 결과물 | 상태 |
 | --- | --- | --- |
 | P0 | README / DESIGN / AGENTS 초기 기준 | 초안 작성 |
-| P1 | 공통 harness, fixture, license inventory, 네 후보 독립 실행 | 계획 |
+| P1 | 공통 harness, fixture, license inventory, 네 후보 독립 실행, 저토큰 검증 runner/영향 매핑 | 계획 |
+| P1-F | 공통 화면 피드백 메뉴, 영속 Queue, Codex→GitHub Issue 등록 및 중복 방지 | 계획 |
 | P2 | Tiptap·CKEditor 5 문서 편집 NATIVE/EXTENDED | 계획 |
 | P3 | Univer Sheets·FortuneSheet 스프레드시트 NATIVE/EXTENDED | 계획 |
 | P4 | 문서/시트 연결, 표 변환, 왕복 호환·저장 복원 | 계획 |
 | P5 | 동일 환경 실측, 사용자 평가, 개발비용·OSS 평가, Owner 선정 | 계획 |
 
-P2/P3은 공통 계약 확정 후 병행한다. 개별 후보의 적합성이 통합 조합의 적합성을 보장하지 않으므로 P4에서 교차 연계를 별도 검증한다. 기능 구현 완료, 검증 PASS, 공개 산출물, 선정 결정을 구분한다.
+P1-F는 P1의 공통 화면/계약 확정 직후 진행하며, P2/P3 평가 화면에서 공통 피드백을 사용할 수 있게 한다. P2/P3은 공통 계약 확정 후 병행할 수 있다. 개별 후보의 적합성이 통합 조합의 적합성을 보장하지 않으므로 P4에서 교차 연계를 별도 검증한다. 기능 구현 완료, 검증 PASS, 공개 산출물, 선정 결정을 구분한다.
 
 ## 6. 개발 운영 및 공개 보안
 
 [masterGantt](https://github.com/planner77/masterGantt)의 2026-11-10 이후 Issue 중심 로컬 검증 정책과 선택적 ChatGPT→로컬 Codex 인계 방식을 참조한다. 이 프로젝트의 적용 기준은 [AGENTS.md](AGENTS.md)이며, 기존 프로젝트의 Gantt/DB/릴리스 종속 규칙과 대규모 검증 도구를 그대로 이식하지 않는다.
 
-기본 경로는 로컬 Codex 단독, 필요한 경우 승인된 handoff. 신규 PR, GitHub Actions/원격 CI, 자동 게시/종료를 사용하지 않는다. 실제 로컬 검증 후 일반 fast-forward main 반영, 승인된 수동 GHCR 게시 및 수동 Issue 종료를 적용한다. 초기 문서 bootstrap은 Owner의 직접 문서 작성 요청 범위로 한정한다.
+기본 경로는 로컬 Codex 단독, 필요한 경우 승인된 handoff. 기본 실행 모드는 SINGLE이며 분리 가능한 작업·독립 검토의 실익이 있을 때만 MULTI로 전환한다. 모델/effort는 실제 가용 목록과 난이도로 선택한다. 로컬 테스트는 LLM이 아닌 결정적 runner가 실행하고 Agent에는 요약·실패 발췌만 기본 제공한다. 필수 검증 축소 없이 작업 중 영향 기반 검사와 최종 gate를 구분하며 동일한 정확 source/fixture/env의 증거만 재사용한다. 상세 강제 규칙은 [AGENTS.md](AGENTS.md), 기능 및 runner 계약은 [DESIGN.md](DESIGN.md)를 따른다. 신규 PR, GitHub Actions/원격 CI, 자동 게시/종료를 사용하지 않는다. 실제 로컬 검증 후 일반 fast-forward main 반영, 승인된 수동 GHCR 게시 및 수동 Issue 종료를 적용한다. 초기 문서 bootstrap은 Owner의 직접 문서 작성 요청 범위로 한정한다.
+
+피드백은 기본적으로 로컬 접수 → 사용자 공개용 내용 확인 → Codex 단일 등록 작업 → 실제 Issue 번호/URL 확인 순서다. 앱에 GitHub 자격 증명을 넣거나 브라우저에서 직접 Issue를 생성하지 않는다. 네트워크/권한 오류 시 대기·차단 상태를 표시하고 재등록 전 기존 Issue를 확인한다. 초기에는 Codex의 명시적 큐 처리 명령으로 동작하며 상주 자동 처리기는 별도 승인·구현·검증이 필요한 선택 기능이다. 피드백 등록만으로 구현/배포/종료를 자동 시작하지 않는다.
 
 **이 저장소는 PUBLIC이다.** 실제 사내 문서, 고객/생산 정보, 내부 주소/접속 정보, 운영 DB, 토큰, 원시 로그·스크린샷·클립보드는 업로드하지 않는다. 합성 자료와 공개 가능한 정제 결과만 Git/Issue/이미지에 남긴다. 회사의 보안 및 DRM 정책을 준수하며 우회 기능을 개발하지 않는다.

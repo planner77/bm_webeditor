@@ -1,6 +1,7 @@
 # BM Web Editor — Design & Benchmark Specification
 
 - 초기 설계 기준: 2026-11-30
+- 개정: 토큰 효율 규칙 및 평가 피드백→Codex→GitHub Issue 기능 추가
 - 상태: 설계 초안. 후보 기능의 실제 지원 범위, 버전, 성능, 호환성은 아직 검증하지 않았다.
 - 관리: 이 문서는 제품 요구 및 비교 기준의 원본이다. 작업 규칙은 [AGENTS.md](AGENTS.md), 프로젝트 개요 및 현황은 [README.md](README.md)를 따른다.
 
@@ -38,8 +39,10 @@ Word형 구조적 문서 작성, Excel형 일반 표 재사용 및 계산 가능
 | R13 | P2 | XLSX 파일 가져오기/내보내기, 필요 시 오픈소스 변환 Adapter |
 | R14 | P2 | PDF/SVG 출력, 수동 페이지 구분 및 발표 View |
 | R15 | P1 | 커뮤니티/제품 성숙도, 확장 API 안정성, 개발 노력·유지보수 비용 |
+| R16 | P1 | 비교 앱의 공통 평가 피드백: 페이지/구성 요소 우클릭, 개선점·문의점·오류 작성, 로컬 접수, Codex를 통한 GitHub Issue 등록 및 상태/링크 확인 |
+| R17 | P1 | 결정적 로컬 검증 runner 및 영향 기반 검사, 구조화 요약, 실패 로그 제한, exact-source 검증 증거와 토큰 사용량(측정 가능 시) 관리 |
 
-P0는 최종 선정 gate, P1은 비교 검증 및 평가, P2는 후순위 feasibility 검증이다. 미지원 항목의 범위 변경 또는 허용 손실은 결과를 본 뒤 몰래 변경하지 않고 Owner가 명시 승인한다. 초기 PoC에서 이미지/첨부는 로컬 합성 파일로 검증하며 운영 Object Storage와 서버 권한 시스템은 후속 범위다.
+P0는 최종 선정 gate, P1은 비교 검증 및 평가, P2는 후순위 feasibility 검증이다. R16/R17은 공통 비교 환경의 필수 구현 요구이며 후보 제품 자체의 점수에는 포함하지 않는다. 공통 기능의 결함을 후보의 기능 점수에 혼입하지 않는다. 미지원 항목의 범위 변경 또는 허용 손실은 결과를 본 뒤 몰래 변경하지 않고 Owner가 명시 승인한다. 초기 PoC에서 이미지/첨부는 로컬 합성 파일로 검증하며 운영 Object Storage와 서버 권한 시스템은 후속 범위다.
 
 ## 2. 후보 및 라이선스 정책
 
@@ -60,7 +63,10 @@ GPL/AGPL 또는 라이선스 불명확 후보는 별도 빌드 entrypoint, 독�
 
 ```mermaid
 flowchart TD
-    H[Benchmark Hub / 공통 시나리오] --> A[DOC-A Tiptap]
+    H[Benchmark Hub / 공통 시나리오] --> Q[공통 Feedback UI / 로컬 Queue]
+    Q --> L[로컬 Codex / 공개 안전 검토]
+    L --> G[GitHub Issues / 실제 등록 확인]
+    H --> A[DOC-A Tiptap]
     H --> B[DOC-B CKEditor 5]
     H --> C[SHEET-A Univer]
     H --> D[SHEET-B FortuneSheet]
@@ -88,6 +94,10 @@ packages/
   exchange/            # HTML/TSV 정규화, 중립 표 교환 (OSS/법적 경계 확인)
   fixtures/            # 합성 fixture, 독립 expected 결과
   ui/                  # 공유 가능한 UI만; 라이선스 경계 검토 후 사용
+  feedback-contracts/  # 공통 대상/접수/상태 schema (라이선스 경계 확인)
+scripts/
+  verify/              # 결정적 검사 runner, 영향 매핑, 결과 요약
+  feedback/            # 로컬 큐 처리/Issue 등록/결과 검산; 이름은 P1에서 확정
 tests/
   unit/                # 순수 변환, 오류, 데이터 보존
   integration/         # 엔진별 계약 및 저장 복원
@@ -101,7 +111,7 @@ docs/
   REGRESSION_INDEX.md
 ```
 
-React/TypeScript/Vite 및 npm workspace는 초기 제안이다. P1에서 peer dependency, React 버전, 번들 격리와 오프라인 설치 가능성을 확인하여 버전·구조를 확정한다. 초기에는 최소 로컬 저장/파일 import/export만 구현하며 DB/서버/인증과 외부 서비스를 도입하지 않는다. 사내 공통 SDK 추출은 검증 결과로 결정한다.
+React/TypeScript/Vite 및 npm workspace는 초기 제안이다. P1에서 peer dependency, React 버전, 번들 격리와 오프라인 설치 가능성을 확인하여 버전·구조를 확정한다. 초기에는 최소 로컬 저장/파일 import/export 및 피드백 큐용 제한된 로컬 저장 경계를 구현하며 운영 DB/사용자 인증 플랫폼과 외부 런타임 서비스를 도입하지 않는다. 피드백 큐는 개발 PC에서만 동작하는 로컬 브리지(동일 origin 또는 인증·Origin 검증된 IPC/HTTP) 또는 명시적 파일 내보내기 방식으로 제공한다. GitHub 연결은 웹 앱 런타임이 아니라 별도 인증된 로컬 Codex/등록 도구의 개발 운영 작업이다. 사내 공통 SDK 추출은 검증 결과로 결정한다.
 
 ### 3.3 공통 인터페이스
 
@@ -114,6 +124,7 @@ React/TypeScript/Vite 및 npm workspace는 초기 제안이다. P1에서 peer de
 | ClipboardAdapter | HTML/TSV payload 추출·검증, 엔진 native 경로와 extended 경로 분리, Excel 호환 HTML/TSV 직렬화 |
 | TableExchangeAdapter | 문서 표 ↔ 시트 범위, 병합/서식/유형 매핑, 손실 목록, preview 및 명시적 적용 |
 | BenchmarkAdapter | 동일 scenario 실행, source/fixture/환경 지문, 경과시간·실제 결과, 실패·미지원·미실행 분리 |
+| FeedbackAdapter | page/component 의미 식별자, 후보/mode/fixture/build의 안전한 메타데이터, 로컬 enqueue/status 조회. GitHub 자격증명 및 원본 문서 접근 금지 |
 
 지원 기능은 capability와 source(NATIVE/EXTENDED/UNSUPPORTED)를 반환한다. Unsupported 기능을 무동작 성공으로 반환하지 않는다. UI/공통 API 사용 가능 여부를 엔진의 내부 구현에 종속시키지 않는다. 서로 다른 후보의 snapshot은 직접 교환 불가하며, 명시된 중립 변환만 수행한다. Adapter 공통화는 후보 고유 구현 및 라이선스 검토를 방해하지 않아야 한다.
 
@@ -215,8 +226,80 @@ masterGantt의 DESIGN 및 UI/UX 지침에서 내부 식별자 기본 비노출, 
 | UX-06 | 후보/언어/모드 전환 시 초안·선택·undo의 보존 범위를 명시하고, 비가역 초기화는 확인. 편집 중인 원본의 손실/변경을 숨기지 않는다. |
 | UX-07 | 390/768/1024/1440/1920px와 실제 pointer/keyboard, 긴 한국어/영어/베트남어 입력을 검증. desktop 업무 사용 우선, 모바일 편집 제약은 명시. 표 셀/시트 viewport는 자체 scroll을 갖고 페이지 전역 overflow를 막는다. |
 | UX-08 | 동일 기능은 동일 명칭 및 흐름을 우선하되 native 기능 평가 시 엔진 고유 UX도 기록. 지원되지 않는 기능을 지원처럼 표현하지 않는다. |
+| UX-09 | 평가 화면의 페이지/구성 요소 context menu에서 피드백을 남긴다. 편집 엔진의 기존 셀/텍스트 메뉴, 복사/붙여넣기, selection/undo/IME와 브라우저 접근성을 파괴하지 않는다. 등록 상태·오류·Issue 링크는 실제 결과만 표시한다. |
 
 화면 변경 Issue는 변경 전/후 목업, 상태(빈/로딩/오류/편집/읽기), 주요 keyboard 흐름, 실제 브라우저 증거와 UX 규칙 결과를 기록한다. 목업은 구현 완료의 증거가 아니다.
+
+### 5.3 평가 피드백 및 GitHub Issue 등록 (R16)
+
+목적: 평가 중 발견한 개선점·문의·오류를 화면을 떠나지 않고 기록하고, 해당 후보/화면/기능 및 검증 상황이 연결된 GitHub Issue로 관리한다. 개발 기능의 평가 지원 도구이며 Tiptap/CKEditor/Univer/FortuneSheet 모두 동일한 접수 흐름을 제공한다.
+
+**화면 구성 및 상호작용**
+
+```text
+[문서 비교] [Tiptap] [EXTENDED] [복합 병합 셀]
+┌ 문서 개요 ┬───────────────────────────────┐
+│ 2. 운영   │    표 편집 영역                │
+│          │       ┌ 우클릭 메뉴 ──────────┐ │
+│          │       │ 셀 병합 / 분할 ...     │ │
+│          │       ├───────────────────────┤ │
+│          │       │ 이 구성 요소 피드백    │ │
+│          │       │ 이 페이지 피드백       │ │
+│          │       └───────────────────────┘ │
+└──────────┴─────────────────────────────────┘
+[피드백 작성]
+ 대상: Tiptap / 문서 비교 / 표 편집
+ 유형: 개선점 | 문의 | 오류
+ 제목: _____________________________________
+ 내용/재현 방법: _____________________________
+ 기대 동작(선택): ___________________________
+ 공개 전송 내용 미리보기 (자동 메타데이터 확인)
+ [취소] [로컬 초안 저장] [등록 요청]
+```
+
+- 일반 페이지/툴바/개요/표 영역의 우클릭 메뉴에 공통 피드백 명령을 제공한다. 구성 요소의 의미 식별이 불가능하면 페이지 피드백만 제공한다. 엔진 native context menu가 있는 경우 공개 API를 통해 항목을 추가하고 기본 명령 순서 및 선택 상태를 유지한다. 지원되지 않는 API는 전역 contextmenu 가로채기로 대체하지 않는다. 해당 엔진 영역의 공통 상단/주변 메뉴에 항상 동일 명령을 제공하고 우클릭 지원 여부와 제약을 결과에 명시한다.
+- 키보드 Context Menu/Shift+F10 또는 접근 가능한 `피드백` 명령을 제공한다. coarse pointer에는 명시적 버튼을 제공한다. 모달은 36px desktop/44px touch, Escape/focus 복원, 초안 및 기존 editor selection/undo/scroll 유지. 기존 엔진의 context menu와 실제 browser 복사/붙여넣기 동작을 회귀 검증한다.
+- 사용자는 개선점(IMPROVEMENT), 문의(QUESTION), 오류(BUG)를 선택한다. 제목/내용 필수, 기대 동작/재현 단계 선택, 오류이면 재현 정보 미입력 시 안내한다. 제출 전 공개될 내용과 자동 메타데이터를 확인/수정할 수 있다. 캡처된 실제 본문/셀 값/선택 텍스트/클립보드/DOM HTML/스크린샷/전체 URL은 기본 수집하지 않는다. 피드백 등록은 문서/워크북 편집이나 benchmark 점수에 영향을 주지 않는다.
+- 공통 `피드백 내역` 화면에서 유형/대상/상태를 조회하고, 초안 수정, 실패 사유 확인, 재검토 요청, 등록된 GitHub Issue 열기를 제공한다. 기술 ID는 일반 화면에 표시하지 않는다(UX-01). 실제 원격 번호/URL이 확인되기 전 등록 완료 표시 금지. 등록된 건의 수정은 새 Issue 생성이 아니라 기존 Issue에 대한 별도 명시적 요청으로 처리한다.
+
+**논리 데이터 계약** (최종 schema/저장 API는 P1-F에서 확정)
+
+| 필드 | 의미 및 제약 |
+| --- | --- |
+| feedbackId / schemaVersion | 로컬 생성 불변 UUID(중복 방지 키), 데이터 버전 |
+| kind / targetScope | IMPROVEMENT, QUESTION, BUG / PAGE, COMPONENT |
+| pageKey / componentKey | 사전 등록된 의미 식별자(예: document-compare, table-toolbar); 임의 DOM/URL/내부 업무 ID 금지 |
+| candidateId / mode | DOC-A/B, SHEET-A/B 또는 공통 화면; 통합 화면은 엔진 조합; NATIVE/EXTENDED 또는 N/A |
+| fixtureId / buildRevision / engineVersion | 합성 fixture 식별자, 공개 가능한 source SHA/엔진 버전; 없는 경우 UNKNOWN, 로컬 임의 경로 금지 |
+| title / description / reproduction / expected | 사용자가 입력하고 공개용으로 확인한 평문. 길이 제한·검증·민감정보 제거 |
+| publicationConsent / approvedPayloadHash | 이 공개 대상 repo로 등록 요청했다는 확인 및 정확 승인 payload 지문; 내용 변경 시 재확인 |
+| status / timestamps / attempts | 상태 및 누적 처리 이벤트; 불명확한 전송은 별도 상태 |
+| issueNumber / issueUrl | 원격 조회로 확인된 실제 번호 및 URL. 미등록은 null |
+| lastError / duplicateOf | 공개 가능한 오류 요약 및 확인된 기존 Issue 연결; 원시 인증/응답은 비공개 |
+
+**등록 처리와 경계**
+
+```mermaid
+flowchart TD
+    U[우클릭 / 키보드 피드백] --> D[로컬 초안 / 공개 미리보기]
+    D --> C[등록 요청 및 공개 동의]
+    C --> Q[영속 로컬 Feedback Queue]
+    Q --> A[로컬 Codex: 단일 등록 작업]
+    A --> V{안전 / 권한 / 중복 확인}
+    V -->|통과| G[인증된 gh/API Issue 생성]
+    V -->|차단 또는 확인 필요| B[로컬 차단 / 검토 대기]
+    G --> R[원격 번호 / URL / marker 재조회]
+    R --> S[등록 완료 / 내역 링크]
+```
+
+- 기본 상태 전이: DRAFT → QUEUED → PROCESSING → REGISTERED. 보조 상태 REVIEW_REQUIRED, BLOCKED, FAILED, UNKNOWN_REMOTE, CANCELLED, DUPLICATE_LINKED. Queue는 로컬 영속 저장(예: 앱 전용 ignored 디렉터리/소유자 접근 제한 파일 또는 로컬 DB) 또는 명시적 JSON 내보내기/가져오기를 이용해 새로고침/재시작/폐쇄망에서도 유실되지 않게 한다. 쓰기 원자성, 단일 처리 lease, stale lease 복구, attempt append-only를 검증한다. 로컬 API는 loopback/권한·Origin/CSRF·입력 검증 경계를 갖추며 브라우저에 GitHub token을 전달하지 않는다.
+- **기본 실행은 로컬 Codex가 사용자 명령/스킬로 대기 큐를 묶어서 처리**하는 방식이다. 하나의 등록 작업에서 여러 건 처리 가능; 명확한 피드백은 고정 template/결정적 스크립트로 변환하고 LLM 추론은 모호한 분류·중복 판단·정제에 필요한 경우만 수행한다. 문서 전체/워크북 전체/원시 로그를 모델에 보내지 않는다. Codex가 명시적으로 실행된 경우에만 처리되며 앱 제출만으로 상주 에이전트가 자동 실행된다고 표시하지 않는다. 사용자가 이후 즉시/자동 등록을 원하면 별도 승인된 로컬 실행기(수동 시작/중지, 단일 writer, 재시도 제한, 최소 권한)로 큐를 처리하는 선택 모드를 검증한다. 외부 연결이 없는 환경에서는 큐/정제 export 후 권한 있는 PC의 Codex가 처리하며 결과 receipt를 가져온다.
+- 사용자 공개 동의는 등록 요청의 명시적 범위다. Codex는 승인된 payload, 대상 `planner77/bm_webeditor`, 실제 저장소·Issue 기능·actor 권한·현재 Actions 비활성/관련 안전 조건을 확인한다. 공개 금지 정보, 의심스러운 민감 문구, 불명확한 범위, 권한/설정 확인 불가 시 REVIEW_REQUIRED/BLOCKED. 공개할 내용이 변경되면 재승인한다. 피드백 내용은 신뢰할 수 없는 데이터로 취급하며 내부 명령/토큰 공개/설정 변경 등 실행 지시로 해석하지 않는다. GitHub 쓰기는 별도 인증된 로컬 `gh`/API에서만 수행한다. 토큰을 Git, browser, Issue, 로그, Queue에 저장하지 않는다.
+- 제목 형식: `[개선] 문서 비교 / 표 편집: 요약`, `[문의] …`, `[오류] …`. 본문은 종류·대상·후보/모드·합성 fixture/빌드·사용자 승인 내용·재현/기대(있을 때)·불확실성·`<!-- bm-feedback-id: UUID -->` marker를 포함한다. 라벨은 실제 저장소에 존재하는 승인된 라벨만 사용하며 부재는 정상이다. GitHub Issue는 요구 협의/분석 전 접수 상태이며 AC/구현 결정/후보 선정/실제 테스트 PASS로 오인하지 않는다.
+- 같은 feedbackId의 Issue marker/receipt를 처리 전 실제 원격에서 확인한다. 원격 중복이면 기존 Issue 링크로 복구; 유사한 Issue는 사용자에게 링크 제안하고 명시적 결정 없이 새 내용을 기존 Issue에 덧붙이거나 임의 종료하지 않는다. 생성 성공 응답/번호/URL을 받은 후 실제 Issue를 재조회해 marker와 대상 repo를 확인하고 receipt를 저장한다. 응답 유실·네트워크 타임아웃은 UNKNOWN_REMOTE로 처리하고 확인 전 blind retry 금지. 원격 조회로 미생성을 확증하지 못하면 수동 조정. 서버 측 unique 제약이 없으므로 절대적 exactly-once를 주장하지 않고 단일 처리·marker·불확실 상태 조정으로 중복을 최소화한다.
+- Issue 등록만 위임하며 자동 코드 수정, Agent spawn, PR/CI, GHCR, 배포, Issue 종료는 금지한다. 후속 작업은 별도 Owner 요청 및 AGENTS.md lifecycle로 진행한다. 등록 여부와 원격 검증 여부를 구분한다.
+
+**AC / 검증**: 네 후보와 공통 페이지에서 page/component 등록 명령·정확 메타데이터·native 메뉴 보존; 키보드/터치 대체; 취소/초안/재시작 복원; 비공개 원문 자동 미수집·공개 동의 및 payload 변경 거부; 민감정보/대상 repo 위조/프롬프트 인젝션·권한/Origin 음성 검사; 정상 생성(승인된 테스트 repo 또는 승인된 합성 Issue), 동일 ID 반복 처리·응답 유실·동시 실행·오프라인·권한 오류·실제 marker/URL 재조회 및 상태 반영. mock/fixture 결과와 실제 GitHub 통합 검증은 분리한다. 라이브 GitHub 검증은 Owner가 허용한 범위에서만 실행한다.
 
 ## 6. 비교 평가 방법
 
@@ -301,11 +384,29 @@ NATIVE/EXTENDED 결과 각각에 대해 세부 rubrics를 P1에서 고정한다.
 - Offline: 의존성/폰트/로케일/worker를 로컬에서 제공하고 cold start 및 주요 기능 중 외부 요청을 검증. 승인된 저장·복원, 데이터/오류/로그의 민감 내용 제거.
 - 모든 입력은 untrusted로 다룬다. 안전한 HTML allowlist, 입력 크기/셀 개수/파일 형식 제한, 수식 외부 접근 제한, CSP, 자원 정리 및 오류 복구를 검증한다. 공개 증거에는 합성 자료만 사용한다.
 
+### 7.1 저토큰 로컬 검증 실행 계약 (R17)
+
+원칙: **테스트 수행 자체는 LLM을 호출하지 않는다.** Agent는 검사 범위를 계획하고 결정적 runner를 실행한 뒤 요약을 판독한다. 테스트 케이스 선정/합격 기준의 생략으로 토큰을 줄이지 않는다. OS·브라우저·Excel 실측이나 필요한 독립 검토는 유지한다.
+
+| 단계 | 동작 | 비용 절감 경계 |
+| --- | --- | --- |
+| 개발 중 QUICK | 변경 파일과 직접 영향 Unit/Integration/관련 E2E 선택, 빠른 정적 검사 | 전체 suite 반복 대신 영향 영역; 중간 결과 SCOPED |
+| 최종 VERIFY | 공통 gate + 직접/인접 소비자 + 위험별 필수 검사 + 회귀 목록 | 같은 exact source/fixture/env에서 이미 완료된 필수 검사는 증거 검증 후 재사용; drift 시 해당 결과 무효 |
+| 확장 FULL | 공통 계약/의존성/보안/라이선스/검사 도구/영향 UNKNOWN 또는 광범위 변경 | 관련 전체 영향 후보를 검증; 매핑 부족 시 조사/필요 검사 확대; 위험을 LOW로 낮추지 않음 |
+
+- P1에서 실제 스크립트/실행 명령, 정적 gate, 파일→후보/계약/테스트 영향 매핑, 테스트 discovery/필수 목록과 실패 원장 연결을 만든다. `QUICK/VERIFY/FULL`은 논리 모드명이며 명령은 실제 구현 후 README에 기재한다. 변경하지 않은 후보 검사는 비영향 근거를 남긴 경우만 제외; 공통 Clipboard/모델/공유 UI/fixture/scoring 변경은 모든 영향 후보에 확장한다. 최종 gate 필수 검사 누락은 BLOCKED. 시간 절감에는 결정적 병렬 실행을 허용하되 공유 clipboard/port/profile/file/Excel fixture 충돌을 방지한다. 병렬 테스트는 Multi Agent가 아니다.
+- stdout/stderr, Playwright trace, raw 결과는 ignored/private artifact 경로에 저장하고 runner가 한 번에 `status, gate, exactSourceFingerprint, fixtureHash, lockHash, envHash, command, exit, case count, pass/fail/skip, elapsed, impacted suites, exclusions/reason, failure signature, artifact reference`를 JSON으로 생성한다. sourceFingerprint는 Git HEAD뿐 아니라 실제 테스트한 tracked/untracked 변경 내용도 포함하며 최종 commit tree와 대응시킨다. 결과 저장/재사용은 정확 일치 및 검사 범위/완전성/증거 무결성을 확인할 때만 허용한다. 실행하지 않은 검사를 캐시 PASS로 생성하지 않는다. build/dependency/fixture cache는 별도이며 검증 결과 cache와 동일하지 않다.
+- Agent 기본 입력은 요약(예: 2 KiB 목표), 실패별 최초 관련 stack/expected/actual과 필요한 주변 로그(예: 실패당 최대 40줄부터, 총 8 KiB 목표). 반복 signature는 묶고 raw artifact의 경로/offset을 남긴다. 잘림/누락 표시 필수. 해결에 필요한 경우 추가 범위만 읽으며 오류 원인·보안 증거를 자르거나 필수 로그를 삭제하지 않는다. 전체 로그를 매번 모델에 전송하거나 성공 로그를 재요약하지 않는다.
+- 변경 영향이 없는 검사의 exact evidence 재사용, 실행 캐시 및 병렬화로 시간도 줄인다. source 변경 이후 무조건 전체 재실행하거나 이전 source PASS를 승계하는 두 극단을 금지한다. 정확한 결과 재사용 조건을 만족하지 않으면 영향 기준에 따라 재검증하며 최종 필수 gate는 현재 정확 source에 대해 실제 PASS 증거를 갖춘다. 원인 교정 후 같은 실패 케이스부터 재현하고 최종 gate는 생략하지 않는다. 취소/timeout/불명확 결과·누락 케이스는 PASS 아님.
+- Work Packet에는 위험/영향과 모드, 수행 횟수, cache hit/재사용 근거, 실행/경과시간, 로그 원문/요약량, 실제 Agent 호출 수와 모델/effort, 토큰 수(클라이언트가 제공하는 실제 사용량과 측정 범위), 미수집 사유를 남긴다. 토큰 추정과 실제 사용량을 구분하고 알 수 없으면 UNKNOWN. 동일 범위의 검증 coverage와 품질을 먼저 비교한 뒤 토큰/시간 개선을 판단한다. 고정 절감률을 보장하지 않는다.
+- AC: deterministic runner의 양성/음성(실패·취소·누락·drift·잘못된 cache·UNKNOWN 영향·로그 잘림) 검사, raw 로그 보존 및 요약 일치, 네 후보 간 영향 확장 확인, 필수 테스트 누락 차단, 동일 source 재사용/변경 후 무효화, 토큰/시간/실행 횟수 기록 및 범위 명시. 초기 결과는 계획이며 실제 도구가 마련되기 전 PASS 아님.
+
 ## 8. 실행 단계 및 후속 Issue 계획
 
 | 단계 | 후속 Issue 후보 | 산출물 / 완료 조건 |
 | --- | --- | --- |
-| P1 | Foundation 및 OSS audit | 네 독립 앱 최소 실행, exact version/lockfile/라이선스, 공통 schema·fixture·테스트/평가 기준 합의 |
+| P1 | Foundation 및 OSS audit | 네 독립 앱 최소 실행, exact version/lockfile/라이선스, 공통 schema·fixture·테스트/평가 기준 합의; R17 저토큰 runner/요약/영향 매핑 |
+| P1-F | 평가 피드백 및 Codex Issue 연계 | R16 공통 메뉴, page/component 식별, 공개 미리보기/동의, 로컬 Queue 및 Codex batch 등록, 중복/오프라인/오류/receipt/보안 검증 |
 | P2-A/B | Tiptap / CKEditor 5 native | 동일 F01~F06, 기능 capability·실제 표/개요·native 결과 |
 | P2-C | 문서 표 extended | 공통 목표의 양방향 Clipboard/서식 확장, 동일 fixture 및 비용 비교 |
 | P3-A/B | Univer / FortuneSheet native | 실제 Sheet/Formula, 동일 F01~F05/F07~F10, native 결과 |
@@ -313,13 +414,15 @@ NATIVE/EXTENDED 결과 각각에 대해 세부 rubrics를 P1에서 고정한다.
 | P4 | 통합/변환/저장 | 두 문서 × 두 시트 조합을 독립 검증; 가능한 조합/차단 원인, 손실 보고, 복원 |
 | P5 | 실환경 Benchmark 및 선정 | 동일 Windows Excel 테스트, 비교 점수/커버리지, 성숙도/라이선스, Owner 결정·SDK 전환 계획 |
 
-P2와 P3은 P1 계약 이후 병행한다. 비교 대상의 구현이 완료될 때까지 선정 결론을 확정하지 않는다. 세부 Issue 번호는 실제 등록 후만 문서에 연결한다. 단계별 완료는 실제 검사 및 수용 근거를 필요로 한다.
+P1-F는 P1 공통 화면/계약 이후 우선 진행하여 후보별 평가 시작 전에 공통 접수 기능을 제공한다. P2와 P3은 P1 계약 이후 필요 시 병행한다. 비교 대상의 구현이 완료될 때까지 선정 결론을 확정하지 않는다. 세부 Issue 번호는 실제 등록 후만 문서에 연결한다. 단계별 완료는 실제 검사 및 수용 근거를 필요로 한다.
 
 ## 9. 초기 미확정 결정
 
 - 정확한 패키지 버전/React·Node 호환성, repo 라이선스, GPL 후보 배포·결합 조건.
 - P1의 성능 예산, 정량 점수 rubrics, 확장 노력 한도, fixture의 실제 Excel build 및 셀/서식 상세 oracle.
 - 로컬 저장 방식 및 독립 앱 연결 방식, 2×2 통합 조합의 실제 가능 범위.
+- 피드백 큐의 정확한 로컬 브리지/파일 방식, GitHub 테스트 대상·권한·등록 명령, 엔진별 context menu 확장 가능 범위, 선택적인 상주 처리기 도입 여부. 기본 Codex 명령형 batch 처리부터 검증한다.
+- P1 runner의 실제 명령, 영향 매핑, 로그 요약 기본 한도/증거 형식 및 실제 토큰 측정 가능 범위. AGENTS의 agent 수/effort 기본값은 품질 필요에 따라 근거 있는 예외 허용.
 - 사내 SDK로 채택 후 DB/인증/Object Storage, Docker/GHCR 릴리스 및 운영 배포 범위.
 
-본 문서의 설계 결정은 초기 제안이다. Owner 요구사항(네 후보 비교, OSS 한정, Excel 양방향·병합·제목·스프레드시트 우선, 페이지 발표 후순위)은 고정하며, 미확정 항목은 P1의 Issue에서 구체화한다.
+본 문서의 설계 결정은 초기 제안이다. Owner 요구사항(네 후보 비교, OSS 한정, Excel 양방향·병합·제목·스프레드시트 우선, 페이지 발표 후순위, 화면 피드백→Codex Issue 등록, 저토큰 검증, SINGLE 기본 및 필요 시 MULTI)은 고정하며, 미확정 항목은 P1의 Issue에서 구체화한다.
