@@ -1,6 +1,6 @@
 # BM Web Editor
 
-> 상태: Issue #2 D1~D10 Owner 결정 기록. Linux exact 설치·빌드·최소 실행 검증 이력은 [검증 결과](docs/architecture/ISSUE_2_DEPENDENCY_VALIDATION.md). D10으로 후보별 차단 gate를 분리했으며 #2 개정 범위의 최종 Owner 수용 전 #3/#4 착수 보류.
+> 상태: Issue #2 D1~D10 Owner 결정 기록. Linux exact 설치·빌드·최소 실행 검증 이력은 [검증 결과](docs/architecture/ISSUE_2_DEPENDENCY_VALIDATION.md). D10으로 후보별 차단 gate를 분리했으며 [Owner FINAL](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7293952152) 수용 완료. [#2](https://github.com/planner77/bm_webeditor/issues/2)의 CLOSED 확인 후 #3/#4 착수 가능; #26~#28 편입 gate 유지.
 
 사내 업무 시스템에서 재사용할 오픈소스 웹 문서 편집기와 스프레드시트 엔진을 **동일한 조건으로 실제 구현하여 비교 평가**하는 프로젝트다. 기본 제공 기능, 추가 개발 용이성, Office 호환성, 품질, 유지보수 및 폐쇄망 운영성을 검증한 후 사내 공통 SDK로 발전시킬 후보를 선정한다.
 
@@ -77,7 +77,7 @@ Foundation 구현 후 실제 확인한 Node/npm 버전, 설치, 실행, 재설�
 | P4 | 문서/시트 교환·2×2 통합·출력/첨부·후순위 실증 | [#17](https://github.com/planner77/bm_webeditor/issues/17), [#18](https://github.com/planner77/bm_webeditor/issues/18), [#19](https://github.com/planner77/bm_webeditor/issues/19), [#20](https://github.com/planner77/bm_webeditor/issues/20), [#21](https://github.com/planner77/bm_webeditor/issues/21), [#22](https://github.com/planner77/bm_webeditor/issues/22) 등록 |
 | P5 | 공통 검증·동일 환경 실측·평가·Owner 선정 | [#23](https://github.com/planner77/bm_webeditor/issues/23), [#24](https://github.com/planner77/bm_webeditor/issues/24), [#25](https://github.com/planner77/bm_webeditor/issues/25) 등록 |
 
-기존 개발 Issue 24개와 후보별 편입 Issue 3개, 총괄 Epic을 등록했다. #2 D1~D10 기록 및 범위 개정; Owner FINAL 전 #2 OPEN, #3/#4 착수 gate 유지. 이후 승인된 Foundation 및 후보부터 진행하며 각 차단 후보의 실제 편입은 독립 gate 및 Owner 수용 이후만 가능하다. [전체 실행 계획](docs/exec-plans/active/PLAN.md). 기능 구현 완료, 검증 PASS, 공개 산출물, 선정 결정을 구분한다.
+기존 개발 Issue 24개와 후보별 편입 Issue 3개, 총괄 Epic을 등록했다. #2 D1~D10 기록 및 범위 개정; [Owner FINAL](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7293952152) 수용 완료. [#2](https://github.com/planner77/bm_webeditor/issues/2)의 CLOSED 확인 후 #3/#4 착수 가능; #26~#28 편입 gate 유지. 이후 승인된 Foundation 및 후보부터 진행하며 각 차단 후보의 실제 편입은 독립 gate 및 Owner 수용 이후만 가능하다. [전체 실행 계획](docs/exec-plans/active/PLAN.md). 기능 구현 완료, 검증 PASS, 공개 산출물, 선정 결정을 구분한다.
 
 ## 6. 개발 운영 및 공개 보안
 

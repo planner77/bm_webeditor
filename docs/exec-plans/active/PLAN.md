@@ -1,6 +1,6 @@
 # BM Web Editor — 전체 개발 실행 계획
 
-상태: #2 D1~D10 Owner 결정 기록 및 편입 gate #26~#28 분리. 제품 구현/실측/최종 선정 전; #2 개정 계약의 Owner FINAL 전 #3/#4 착수 보류.
+상태: #2 D1~D10 Owner 결정 기록 및 편입 gate #26~#28 분리. 제품 구현/실측/최종 선정 전; [Owner FINAL](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7293952152) 수용 완료. [#2](https://github.com/planner77/bm_webeditor/issues/2)의 CLOSED 확인 후 #3/#4 착수 가능; #26~#28 편입 gate 유지.
 관리 원본: [#1](https://github.com/planner77/bm_webeditor/issues/1) (Epic) 및 각 Issue의 최신 본문/댓글/Owner 결정.
 설계 기준: [DESIGN](../../../DESIGN.md), 실행 규칙: [AGENTS](../../../AGENTS.md), 프로젝트 진입: [README](../../../README.md).
 기준 main: `87fc774c06c44859fc451327a77e31d72d70f2e9`. 이 문서는 등록 시점의 버전 관리된 의존성/범위 지도이며 실시간 상태 원본이 아니다. 실제 착수 전에 GitHub의 최신 상태·AC·의존성·실패 원장과 대조한다.
@@ -135,7 +135,7 @@ flowchart TD
 
 ## 5. 최초 착수 및 #2 승인 상태
 
-[#2](https://github.com/planner77/bm_webeditor/issues/2) D1~D10 승인(최초 [D1~D6](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7282401533), [D8~D10 Owner 결정](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7293538266)). [ADR-0001](../../architecture/ADR-0001-technology-and-oss.md), [CRITERIA v1](../../benchmark/CRITERIA.md), [Work Packet](ISSUE_2.md). D10 후보별 편입: 4개 후보·2×2 평가 목표는 유지하되, Foundation의 기본 설치·공유 lock·import·번들·정상 실행/평가에는 적합성이 확인된 scope만 포함한다. 최초 scope는 공통 도구와 DOC-A(Tiptap); #3에서 실제 exact lock과 전체 보안/라이선스/NOTICE·오프라인·build/runtime gate를 다시 검증한다. DOC-B(#28), SHEET-A(#27), SHEET-B(#26)는 엔진 없는 상태 안내 shell/중립 계약만 허용한다. 해당 gate 해소·Owner 수용 전에는 기본 lock, 정상 설치/import/mount/번들/실평가/공개 제공 금지; 승인된 비공개 격리 진단만 허용한다. 차단 후보의 실검사를 PASS/N/A/0점으로 바꾸지 않으며, 보안 FAIL은 그대로 유지한다. [#26](https://github.com/planner77/bm_webeditor/issues/26) FortuneSheet 보안, [#27](https://github.com/planner77/bm_webeditor/issues/27) Univer 라이선스, [#28](https://github.com/planner77/bm_webeditor/issues/28) CKEditor GPL 실제 제공 경계. #2 개정 계약·Owner FINAL 전 #3/#4 착수 보류. #4 oracle/anchor와 #24 실제 환경/성능은 후속 범위. 최종 운영 SDK/DB/Object Storage/배포는 별도 승인.
+[#2](https://github.com/planner77/bm_webeditor/issues/2) D1~D10 승인(최초 [D1~D6](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7282401533), [D8~D10 Owner 결정](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7293538266)). [ADR-0001](../../architecture/ADR-0001-technology-and-oss.md), [CRITERIA v1](../../benchmark/CRITERIA.md), [Work Packet](ISSUE_2.md). D10 후보별 편입: 4개 후보·2×2 평가 목표는 유지하되, Foundation의 기본 설치·공유 lock·import·번들·정상 실행/평가에는 적합성이 확인된 scope만 포함한다. 최초 scope는 공통 도구와 DOC-A(Tiptap); #3에서 실제 exact lock과 전체 보안/라이선스/NOTICE·오프라인·build/runtime gate를 다시 검증한다. DOC-B(#28), SHEET-A(#27), SHEET-B(#26)는 엔진 없는 상태 안내 shell/중립 계약만 허용한다. 해당 gate 해소·Owner 수용 전에는 기본 lock, 정상 설치/import/mount/번들/실평가/공개 제공 금지; 승인된 비공개 격리 진단만 허용한다. 차단 후보의 실검사를 PASS/N/A/0점으로 바꾸지 않으며, 보안 FAIL은 그대로 유지한다. [#26](https://github.com/planner77/bm_webeditor/issues/26) FortuneSheet 보안, [#27](https://github.com/planner77/bm_webeditor/issues/27) Univer 라이선스, [#28](https://github.com/planner77/bm_webeditor/issues/28) CKEditor GPL 실제 제공 경계. [Owner FINAL](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7293952152) 수용 완료. [#2](https://github.com/planner77/bm_webeditor/issues/2)의 CLOSED 확인 후 #3/#4 착수 가능; #26~#28 편입 gate 유지. #4 oracle/anchor와 #24 실제 환경/성능은 후속 범위. 최종 운영 SDK/DB/Object Storage/배포는 별도 승인.
 
 ## 6. D10 부분 착수/완료 분리
 

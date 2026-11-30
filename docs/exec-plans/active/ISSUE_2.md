@@ -1,7 +1,7 @@
 # Issue #2 Work Packet — 기술·라이선스·평가 계약
 
 - Issue: [#2](https://github.com/planner77/bm_webeditor/issues/2), Epic #1; base SHA `54820e1b8aea7933de5cd2217155d830cb73997e`.
-- 상태: **D1~D10 OWNER_DECISION_RECORDED / 공통 Foundation 계약 개정 및 후보별 차단 분리**, #2 OWNER_FINAL 대기, OPEN. 최신 상태 §8.
+- 상태: **D1~D10 OWNER_FINAL 수용 완료 / 수동 종료 승인**. 실제 종료 상태는 [Issue #2](https://github.com/planner77/bm_webeditor/issues/2) 원본. 최신 상태 §9; 이전 섹션은 이력.
 - 근거: [조사](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7282212407), [Owner 승인](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7282401533).
 - 원본: [ADR-0001](../../architecture/ADR-0001-technology-and-oss.md), [CRITERIA v1](../../benchmark/CRITERIA.md), [DESIGN](../../../DESIGN.md), [AGENTS](../../../AGENTS.md), [README](../../../README.md), [PLAN](PLAN.md).
 - workflow_mode: 기본 LOCAL_ONLY 후속 실행; 이번에는 Owner 요청에 따른 ChatGPT의 GitHub 문서 갱신. handoff branch 없음. execution_mode=SINGLE(계약/문서 단일 writer, 하위 agent 0). 실제 모델/effort/토큰/elapsed/요약량 계측 UNKNOWN(런타임 계측 수단 없음). 별도 Agent 호출 없음.
@@ -85,3 +85,10 @@ D2/D3는 권리자/법무 승인이나 LICENSE 발급이 아니다. D6은 장비
 ### 문서 검산 (SCOPED)
 
 실제 후보 문서 11개, 상대 링크 87개 검사(누락 0), W01~W10 10개 합계 100점·기존 값 동일, AGENTS 24390 bytes(32 KiB 이내), 원장 기존 본문 유지, #26~#28 참조와 MIT LICENSE 확인. 제품 빌드/테스트·GHCR/운영 배포 N/A(이번 변경은 문서/라이선스/범위 계약). 원격 관리자 Actions permission API 직접 조회 제한; 앞서 Owner가 확인한 설정과 현재 main protected=false, rulesets=[], Actions run 0, repo push 권한의 관측을 근거로 일반 fast-forward만 허용. 원격 SHA·Issue 정합성 확인 receipt는 #2 댓글에 기록한다.
+
+## 9. OWNER_FINAL (2026-12-01 KST)
+
+- [Owner FINAL](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7293952152): Owner가 D8~D10 및 개정 범위 검증을 최종 수용하고 #2 수동 종료를 명시 승인했다. [검증 receipt](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7293671332), exact source `98488bbec0e0f0d0cb478fb4e96c47b52487ed73`의 근거를 유지한다.
+- 원격 재조회: 기존 main 일치, 보호 false, rulesets=[], Actions Run 0, push 권한 true. #2 개정 AC 1/2/3/5 완료, AC 4 FINAL 수용. #3/#4 및 #26/#27/#28 OPEN 확인. 문서 상태 동기화 및 수동 종료만 수행; SINGLE/위임 0, 제품 코드/lock/fixture 변경 없음, 신규 npm/Windows Excel/성능 검사 미실행(후속 scope), 비용 실측 UNKNOWN. 관리자 Actions 설정 직접 조회 제한은 기존 Owner 확인과 현재 관측에 근거.
+- #26 보안 FAIL, #27/#28 라이선스/실제 GPL 제공 경계 BLOCKED 및 후보별 편입 gate 유지. 실제 후보 설치/import/mount/번들/평가/제공 금지 범위, 4후보/2×2/100점 및 제품 선정 gate 유지. GHCR/운영 배포/최종 선정 승인 아님. #3의 실제 공통/DOC-A exact lock 및 #4의 후보 독립 fixture/oracle 검증은 후속 필수 범위.
+- #2 종료 및 최종 원격 상태 receipt는 Issue 원본에 기록한다. CLOSED 확인 후 #3/#4 착수 가능.

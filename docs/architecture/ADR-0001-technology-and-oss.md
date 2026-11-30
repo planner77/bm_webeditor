@@ -85,7 +85,7 @@ flowchart TD
 승인된 연결 환경에서 npm tarball/integrity, target OS/arch optional/native 바이너리, Playwright 브라우저, 폰트/locale/worker 및 NOTICE/SBOM 확보 후 승인된 registry 또는 오프라인 cache로 반입. 깨끗한 오프라인 설치/빌드/실행과 runtime 외부 egress 0 검증. 취약점/라이선스 scan은 승인 환경 또는 최신 offline DB로 수행. localhost/HTTPS Clipboard API 및 사내 HTTP 제약 확인, DRM/보안 우회 금지. PUBLIC GitHub에는 합성 fixture 및 허용된 정제 결과만 보존.
 
 ## 5. 검증 및 후속
-#2: 최초 검증 기준과 Owner 결정/출처 기록, 공통/DOC-A 격리 기술·OSS 검증 근거 및 분리된 후보 gate 확정. #26/#27/#28의 실제 편입 AC는 면제하지 않는다. #3에서 실제 허용 root lock과 공급/고지 및 폐쇄망 검증; #2의 계약/문서 검증과 Owner FINAL 전 #3/#4 착수 금지.
+#2: 최초 검증 기준과 Owner 결정/출처 기록, 공통/DOC-A 격리 기술·OSS 검증 근거 및 분리된 후보 gate 확정. #26/#27/#28의 실제 편입 AC는 면제하지 않는다. #3에서 실제 허용 root lock과 공급/고지 및 폐쇄망 검증; [Owner FINAL](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7293952152) 수용 완료. [#2](https://github.com/planner77/bm_webeditor/issues/2)의 CLOSED 확인 후 #3/#4 착수 가능; #26~#28 편입 gate 유지.
 ### 5.1 최초 검증 결과
 
 - 승인된 exact 버전으로 Linux/WSL2 strict peer·engines 설치, lock 무결성 및 4후보 최소 Vite/Chrome 실행을 확인했다. 공통·DOC-B·SHEET-B의 격리 타입 검사에는 exact React 타입 devDependency 보완이 필요하다. 별도 진단에서 `@types/react@19.3.3`와 `@types/react-dom@19.3.0`를 명시해 통과했다. D1 최초 기준은 유지한다.
