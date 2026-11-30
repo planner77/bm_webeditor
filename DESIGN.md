@@ -1,0 +1,325 @@
+# BM Web Editor — Design & Benchmark Specification
+
+- 초기 설계 기준: 2026-11-30
+- 상태: 설계 초안. 후보 기능의 실제 지원 범위, 버전, 성능, 호환성은 아직 검증하지 않았다.
+- 관리: 이 문서는 제품 요구 및 비교 기준의 원본이다. 작업 규칙은 [AGENTS.md](AGENTS.md), 프로젝트 개요 및 현황은 [README.md](README.md)를 따른다.
+
+## 1. 목표와 설계 원칙
+
+### 1.1 목표
+
+Word형 구조적 문서 작성, Excel형 일반 표 재사용 및 계산 가능한 스프레드시트 기능을 사내 웹 시스템에서 제공할 기반 엔진을 선정한다. 페이지 기반 발표 기능은 핵심 선정 기준이 아니다. 최종 목표는 Office 전체 복제가 아니라 업무 문서 작성과 표 재사용/분석의 비용을 낮추는 것이다.
+
+### 1.2 필수 원칙
+
+- Tiptap과 CKEditor 5, Univer Sheets와 FortuneSheet를 같은 비교 프로젝트에서 구현한다. 먼저 선정 후보를 구현하고 비교 후보를 나중에 축소 구현하는 방식은 금지한다.
+- 후보별 기본 지원 범위와 오픈소스 API를 이용한 개발 확장을 구분한다. 기능이 없다는 사실만으로 탈락시키지 않되, 확장 비용과 안정성을 별도 기록한다.
+- 유료 라이브러리/플러그인, 상용 API, SaaS, 평가판 기능을 사용하지 않는다. 라이선스·네트워크 접근 확인을 하지 않은 패키지는 OSS 적합 판정을 보류한다.
+- 같은 업무 요구, fixture, 사용자 흐름, 장비/브라우저/Excel 환경 및 결과 기준을 적용한다. 후보의 고유 장점을 없애거나 특정 후보에 맞추어 공통 기준을 바꾸지 않는다.
+- 일반 문서 표와 스프레드시트는 독립 모델로 다룬다. 수식 엔진이나 편집 코어를 자체 구현하지 않는다.
+- 제품 선정은 실측 및 Owner 수용 뒤 확정한다. 사전 조사상 우선 검증 대상은 결론이 아니다.
+
+### 1.3 범위와 우선순위
+
+| ID | 우선순위 | 요구사항 |
+| --- | --- | --- |
+| R01 | P0 | Excel → 문서 표: 셀 값, 행/열, 복합 병합, 줄바꿈 및 주요 서식 |
+| R02 | P0 | 문서 표 → Excel: 동일 항목의 복사·붙여넣기, 왕복 손실 검출 |
+| R03 | P0 | 일반 표 생성, 셀 병합/분할, 행·열 삽입/삭제, 열 너비, 실행 취소/재실행 |
+| R04 | P0 | 의미론적 H1~H6, 문서 개요(TOC) 계층, 실시간 갱신, 개요 클릭 이동 |
+| R05 | P0 | Excel ↔ 실제 스프레드시트: 값, 유형, 병합, 주요 서식 및 지원 범위의 수식 |
+| R06 | P0 | 스프레드시트 수식·상대/절대 참조·재계산, 셀 병합/해제, 다중 시트 |
+| R07 | P0 | 문서/시트 원본 저장·복원, 한국어 IME, 폐쇄망 및 OSS 적합성 |
+| R08 | P1 | 셀 배경/글꼴/색상/테두리/정렬, 행 높이, 열 너비, 고정 헤더(가점) |
+| R09 | P1 | 일반 글 서식: 볼드/이태릭/밑줄/취소선, 글꼴/크기/색, 문단·목록·인용·링크 |
+| R10 | P1 | 문서 안의 시트 삽입/참조, 일반 표 ↔ 시트 변환, 선택 범위 복사 |
+| R11 | P1 | 정렬/필터, 행열 고정, 자동 채우기, 데이터 검증, 조건부 서식 |
+| R12 | P1 | HTML/Markdown/JSON 내보내기 및 이미지·첨부 연계 가능성 |
+| R13 | P2 | XLSX 파일 가져오기/내보내기, 필요 시 오픈소스 변환 Adapter |
+| R14 | P2 | PDF/SVG 출력, 수동 페이지 구분 및 발표 View |
+| R15 | P1 | 커뮤니티/제품 성숙도, 확장 API 안정성, 개발 노력·유지보수 비용 |
+
+P0는 최종 선정 gate, P1은 비교 검증 및 평가, P2는 후순위 feasibility 검증이다. 미지원 항목의 범위 변경 또는 허용 손실은 결과를 본 뒤 몰래 변경하지 않고 Owner가 명시 승인한다. 초기 PoC에서 이미지/첨부는 로컬 합성 파일로 검증하며 운영 Object Storage와 서버 권한 시스템은 후속 범위다.
+
+## 2. 후보 및 라이선스 정책
+
+| ID | 엔진 | 초기 조사 기준 | 공식 원본 |
+| --- | --- | --- | --- |
+| DOC-A | Tiptap | ProseMirror / TypeScript, MIT core | [Docs](https://tiptap.dev/docs) · [Repo](https://github.com/ueberdosis/tiptap) |
+| DOC-B | CKEditor 5 | 자체 Model / View / Conversion, GPL-2.0-or-later OSS 조건 | [Docs](https://ckeditor.com/docs/ckeditor5/latest/) · [Repo](https://github.com/ckeditor/ckeditor5) |
+| SHEET-A | Univer Sheets | TypeScript 모듈형 Sheet/Formula Engine, Apache-2.0 OSS | [Docs](https://docs.univer.ai/) · [Repo](https://github.com/dream-num/univer) |
+| SHEET-B | FortuneSheet | React / TypeScript, MIT | [Docs](https://ruilisi.github.io/fortune-sheet-docs/) · [Repo](https://github.com/ruilisi/fortune-sheet) |
+
+위 내용은 제품군 수준의 잠정 정보다. 다음을 Foundation에서 실제 설치 버전 기준으로 기록한다: 패키지명, exact version, lockfile, upstream URL/tag/commit, 직접·전이 라이선스와 NOTICE, 배포/수정/네트워크 제공 조건, 사용 플러그인, 제외한 유료 패키지, 외부 서비스 호출, 확인일 및 검토자. 예: Tiptap의 유료 Pages/Office 기능, CKEditor의 프리미엄 기능, Univer Pro XLSX 변환/차트 등은 도입하지 않는다. 실제 OSS 기능 변화는 공식 자료와 설치본을 재확인한다.
+
+GPL/AGPL 또는 라이선스 불명확 후보는 별도 빌드 entrypoint, 독립 앱 및 의존성 경계로 평가한다. 공통 쉘과 연결 시에는 중립 데이터/메시지 계약을 우선하며, 기술적 격리만으로 법적 의무를 해결했다고 주장하지 않는다. 사내 제공·브라우저 코드 배포·재배포 조건을 Owner 및 필요한 법무 검토 후 승인한다. 소스 공개 라이선스를 임의 결정하지 않고 공개 repo에 사내 proprietary 자료를 포함하지 않는다. 라이선스 불충족은 대체 경로 마련 전 배포/선정 차단 사유다.
+
+## 3. 아키텍처 및 저장소 구조
+
+### 3.1 비교 구조
+
+```mermaid
+flowchart TD
+    H[Benchmark Hub / 공통 시나리오] --> A[DOC-A Tiptap]
+    H --> B[DOC-B CKEditor 5]
+    H --> C[SHEET-A Univer]
+    H --> D[SHEET-B FortuneSheet]
+    A --> X[중립 Table Exchange / Clipboard 계약]
+    B --> X
+    C --> X
+    D --> X
+    X --> F[합성 fixture / 독립 oracle]
+    X --> R[측정 결과 및 비교 보고서]
+```
+
+Hub는 후보 선택, 같은 fixture 열기, 초기화, 평가 및 결과 조회를 제공한다. 각 엔진은 독립 실행/빌드 가능해야 하며, 별도 앱 또는 origin이 필요한 경우 같은 실행 조건에서 전환할 수 있게 한다. 문서 후보 두 개와 시트 후보 두 개를 각각 먼저 비교하고, 이후 중립 Adapter로 가능한 2×2 조합을 검증한다. 네 엔진을 하나의 번들에 무조건 포함하지 않는다.
+
+### 3.2 제안 경로 (아직 미생성)
+
+```text
+apps/
+  benchmark/           # 후보 선택, 시나리오, 결과 조회
+  doc-tiptap/          # DOC-A 독립 앱
+  doc-ckeditor/        # DOC-B 독립 앱
+  sheet-univer/        # SHEET-A 독립 앱
+  sheet-fortune/       # SHEET-B 독립 앱
+packages/
+  contracts/           # 중립 타입, 버전, capability 및 결과 schema
+  exchange/            # HTML/TSV 정규화, 중립 표 교환 (OSS/법적 경계 확인)
+  fixtures/            # 합성 fixture, 독립 expected 결과
+  ui/                  # 공유 가능한 UI만; 라이선스 경계 검토 후 사용
+tests/
+  unit/                # 순수 변환, 오류, 데이터 보존
+  integration/         # 엔진별 계약 및 저장 복원
+  e2e/                 # Chromium 실제 사용자 흐름
+  manual/              # Windows Excel 재현 절차 및 관측 템플릿
+benchmarks/            # 실행 스크립트·결과 schema (정제된 결과만 commit)
+docs/
+  exec-plans/active/   # Issue Work Packet
+  benchmark/           # 평가 방법/결과/최종 선정
+  ISSUE_<N>_FAILURE_ANALYSIS.md
+  REGRESSION_INDEX.md
+```
+
+React/TypeScript/Vite 및 npm workspace는 초기 제안이다. P1에서 peer dependency, React 버전, 번들 격리와 오프라인 설치 가능성을 확인하여 버전·구조를 확정한다. 초기에는 최소 로컬 저장/파일 import/export만 구현하며 DB/서버/인증과 외부 서비스를 도입하지 않는다. 사내 공통 SDK 추출은 검증 결과로 결정한다.
+
+### 3.3 공통 인터페이스
+
+후보 고유 모델을 범용 모델로 강제 치환하지 않는다. 각 엔진이 제공하는 native snapshot을 원본으로 보존하며, 교환 가능한 범위만 중립 계약으로 변환한다. 다음은 초기 논리 계약이며 실제 함수명은 P1에서 확정한다.
+
+| 경계 | 책임 |
+| --- | --- |
+| DocumentAdapter | mount/dispose, set/get native snapshot, command/capability, heading outline, table selection/import/export, read-only, undo/redo |
+| SpreadsheetAdapter | mount/dispose, workbook snapshot, active sheet/range, value/formula read/write, merge/unmerge, range import/export, recalculation/capability |
+| ClipboardAdapter | HTML/TSV payload 추출·검증, 엔진 native 경로와 extended 경로 분리, Excel 호환 HTML/TSV 직렬화 |
+| TableExchangeAdapter | 문서 표 ↔ 시트 범위, 병합/서식/유형 매핑, 손실 목록, preview 및 명시적 적용 |
+| BenchmarkAdapter | 동일 scenario 실행, source/fixture/환경 지문, 경과시간·실제 결과, 실패·미지원·미실행 분리 |
+
+지원 기능은 capability와 source(NATIVE/EXTENDED/UNSUPPORTED)를 반환한다. Unsupported 기능을 무동작 성공으로 반환하지 않는다. UI/공통 API 사용 가능 여부를 엔진의 내부 구현에 종속시키지 않는다. 서로 다른 후보의 snapshot은 직접 교환 불가하며, 명시된 중립 변환만 수행한다. Adapter 공통화는 후보 고유 구현 및 라이선스 검토를 방해하지 않아야 한다.
+
+### 3.4 NATIVE와 EXTENDED 구분
+
+- NATIVE: 해당 버전의 공개 OSS 공식 패키지와 문서화된 설정만 사용. 공식 기능의 활성화와 공통 버튼 연결은 허용하며 알고리즘 수정은 하지 않는다.
+- EXTENDED: 공개 API/Extension/Plugin/Adapter로 추가 구현. 추가 코드/패키지/개발 시간, 테스트, 손실 및 유지보수 위험을 명시한다.
+- 실험 단계에서 두 경로를 독립 선택 가능하게 유지한다. NATIVE 결과를 EXTENDED 구현으로 덮어쓰지 않는다. native baseline을 먼저 측정/보존한 뒤 공통 목표 및 동일 노력 한도로 확장한다. 확장 한도(시간/기능 범위)는 P1에서 Owner와 확정한다. 후보마다 별도 예외를 주는 경우 이유를 남긴다.
+- 기존 OSS API로 해결 가능하면 upstream fork나 private API를 우선 사용하지 않는다. 불가피하면 별도 Issue와 비용/유지 위험 평가가 필요하다.
+
+## 4. 데이터 및 변환 계약
+
+### 4.1 문서/워크북 원본
+
+문서 native snapshot은 engineId, engineVersion, schemaVersion, revision, content, fixture provenance를 담는다. Workbook은 동일 메타데이터와 엔진 native workbook data를 갖는다. 저장 시 값을 검증하며 알 수 없는 버전은 명시적 migration/거부를 수행한다. 불명확한 필드를 조용히 버리지 않는다.
+
+문서 내 시트는 workbookId, sheetId, range, revision 및 표시 방식의 참조를 원칙으로 한다. 원본 워크북의 수식과 유형은 독립 저장한다. 문서 revision 복원 시 참조 revision을 복원하거나 누락을 표시한다. P1 로컬 snapshot에서도 원본·참조·복사본을 구별한다. 나중에 DB/Object Storage를 연결할 때 계약을 유지한다.
+
+### 4.2 중립 표 교환 모델
+
+```ts
+// 논리 계약 초안. 런타임 schema 및 구체 스타일은 P1에서 확정.
+type CellValue =
+  | { kind: 'blank' }
+  | { kind: 'text'; value: string }
+  | { kind: 'number'; value: number }
+  | { kind: 'boolean'; value: boolean }
+  | { kind: 'date'; iso: string; serial?: number }
+  | { kind: 'error'; code: string }
+  | { kind: 'formula'; expression: string; cached?: string | number | boolean | null };
+
+type ExchangeCell = {
+  row: number; col: number; // zero-based
+  value: CellValue;
+  displayText: string;
+  rowSpan: number; colSpan: number;
+  style?: CellStyle; // allowlist: font, fill, border, alignment, wrap, number format
+};
+
+type TableExchange = {
+  schemaVersion: 1;
+  rows: number; cols: number;
+  cells: ExchangeCell[]; // anchor cells only; covered cells may not overlap
+  rowHeights?: number[]; colWidths?: number[]; // CSS px; conversion rule recorded
+  source: { engine: string; mode: 'NATIVE' | 'EXTENDED' | 'EXCEL'; range?: string };
+};
+```
+
+`CellStyle`는 색상·테두리 각 변·font family/size/weight·정렬·wrap·숫자 형식의 명시 schema를 갖도록 구현한다. 빈 셀과 빈 문자열, 선행 0의 텍스트와 숫자, 날짜 serial/표시값을 구별한다. clipboard에서 원시 타입을 알 수 없는 값은 원문을 보존하고 UNKNOWN/type inference 기록을 남긴다. Excel 날짜 1900/1904 시스템 등은 정보가 없으면 임의 추정하지 않는다. 병합 anchor 좌표와 span은 유효 범위 안이어야 하고 중첩은 거부한다. 잘못된 구조는 원본을 수정하지 않고 오류/손실 정보를 반환한다.
+
+### 4.3 Excel Clipboard
+
+- 붙여넣기 event에서 제공되는 `text/html`, `text/plain` 등을 기록/해석한다. 일반적으로 Excel 표는 HTML table과 TSV로 제공될 수 있지만 실제 제공 MIME은 OS/Excel/브라우저/보안 설정에 따라 달라진다.
+- NATIVE는 엔진의 기본 처리 경로로 실행. EXTENDED는 allowlist 기반 정규화: rowspan/colspan, inline styles, Excel 관련 mso 속성의 필요한 의미, CRLF/tab/quoted values 등을 처리한다.
+- 복사 시 실제 사용자 동작의 clipboard event 또는 허용된 Clipboard API로 HTML 및 plain text를 제공한다. 브라우저 권한 또는 insecure origin 제약을 기록한다. clipboard 접근을 우회하지 않는다.
+- 일반 표는 수식 실행 기능을 갖지 않는다. 기본 변환은 표시값을 보존하며, 수식이 손실되는 경우 명시한다. 스프레드시트는 지원 범위 안에서 수식/참조를 보존하고 재계산 검증한다. 임의 식 추론은 금지한다.
+- formula injection, 외부 workbook link, macro, DDE, 원격 데이터 호출, `<script>`, event handler, 위험 URL, 파일/네트워크 접근을 포함하는 입력을 안전하게 처리한다. 값/수식의 안전 정책은 사용자가 예상한 텍스트와 승인된 내부 수식을 구분한다. DRM/보안 정책을 우회하지 않는다.
+- Excel의 고급 서식, 수식, 차트, 매크로, 조건부 서식 등 clipboard 미제공 정보를 복원했다고 주장하지 않는다. 원본과 변환 결과의 차이는 LossReport(code, field, range, expected, actual, severity, action)로 반환한다.
+
+### 4.4 일반 표 ↔ 스프레드시트
+
+문서 표를 시트로 변환할 때 셀 값/병합/서식을 유지한다. 시트 → 일반 표는 기본적으로 계산 결과의 스냅샷을 생성하고 수식/필터/조건부 서식/데이터 검증의 손실 범위를 알린다. 별도 참조 삽입은 원본 Workbook을 유지한다. 사용자 선택 없이 원본을 삭제하거나 자동 치환하지 않는다. 변환 미리보기, 확인, 취소, undo, 원본 열기 및 revision을 검증한다.
+
+## 5. UI/UX 설계
+
+masterGantt의 DESIGN 및 UI/UX 지침에서 내부 식별자 기본 비노출, 화면 밀도, 컨트롤 일관성, viewport/keyboard/focus 기준을 가져와 비교 앱에 적용한다.
+
+### 5.1 화면 구성
+
+```text
+┌ BM Web Editor   [문서 비교] [시트 비교] [통합 비교] [결과] ┐
+│ 시나리오: 복합 병합 셀  |  NATIVE / EXTENDED  |  초기화    │
+│ [Tiptap] [CKEditor 5]   | [나란히 비교] [fixture 열기]     │
+├────────────┬─────────────────────────────────────────────┤
+│ 문서 개요   │ 편집 도구: 제목 ▾  B I U  목록  표  삽입    │
+│ H1 보고서   │                                             │
+│  H2 현황    │ 제목 / 문단 / 일반 표 / 시트 참조            │
+│  H2 분석    │                                             │
+│             │ 실제 엔진 편집 영역                          │
+├────────────┴─────────────────────────────────────────────┤
+│ 상태: 수정됨 · 저장됨 | 실행/손실 확인 | 결과 기록          │
+└──────────────────────────────────────────────────────────┘
+```
+
+- 문서 비교: Tiptap/CKEditor 후보 전환, 개별 full-width 작업면 및 선택적 side-by-side. 문서 개요는 편집기 옆 독립 pane, 본문 자동 목차 삽입은 별도 기능이다.
+- 시트 비교: Univer/FortuneSheet 후보 전환, sheet tabs, formula bar, range selection, 실제 Excel형 작업면. 행/열 header, formula input, context menu는 엔진 고유 UI를 사용할 수 있다.
+- 통합 비교: 문서 엔진/시트 엔진을 각각 선택하고 지원되는 조합을 실행한다. 선택 범위 미리보기와 독립 시트 편집 화면을 우선한다. 문서 내 완전한 live spreadsheet embedding은 비용·성능을 검증한 뒤 결정한다.
+- 결과: scenario별 NATIVE/EXTENDED 결과, 값/병합/서식 차이, 시간 및 개발 노력, 증거 링크, 실패/미검증, 후보 버전 표시. 실제 미실행은 NOT TESTED로 표시한다.
+
+### 5.2 지속 준수 UX 규칙
+
+| ID | 규칙 |
+| --- | --- |
+| UX-01 | 사용자에게 문서명/시트명/제목/업무 정보를 우선 표시. 내부 UUID 등 기술 ID는 기본 화면에 숨기고 진단/상세/tooltip/context menu에서 필요 시 확인. 셀 주소 등 업무에 필요한 식별자는 예외. |
+| UX-02 | desktop fine pointer 기준 일반 버튼 높이 36px, icon/compact toolbar 28~32px를 초기 기준으로 하고 coarse pointer hit target 44px 이상. 글자/아이콘/패딩/line-height를 맞추며 고정 크기로 잘림을 만들지 않는다. 후보 공통 화면에는 동일 token. 엔진 고유 UI 차이는 별도 기록. |
+| UX-03 | H1~H6 의미론적 구조와 시각적 크기 구분. 초기 크기 1.50/1.35/1.25/1.15/1.075/1.00em, weight 650; 본문과 문단 간격 구분. 제목 번호나 접기/펼치기는 P1 후보 기능. 색/크기만으로 heading 의미를 대체하지 않는다. |
+| UX-04 | 주 편집 작업면에 폭/높이를 우선 배정. 개요 pane 접기/폭 조절, toolbar overflow의 명시적 메뉴, 표/시트 내부 스크롤, sticky 제어. 무조건 50:50 split 금지. 나란히 비교가 어려운 폭에서는 tab으로 전환. |
+| UX-05 | keyboard 접근, 명확한 focus, accessible name, 상태/오류 알림, 실제 단축키 tooltip. 모달/팝오버 Escape 및 focus 복원. 동일 단축키의 엔진·브라우저·시트 간 충돌을 제어하며 한글 IME composition 중 명령을 가로채지 않는다. |
+| UX-06 | 후보/언어/모드 전환 시 초안·선택·undo의 보존 범위를 명시하고, 비가역 초기화는 확인. 편집 중인 원본의 손실/변경을 숨기지 않는다. |
+| UX-07 | 390/768/1024/1440/1920px와 실제 pointer/keyboard, 긴 한국어/영어/베트남어 입력을 검증. desktop 업무 사용 우선, 모바일 편집 제약은 명시. 표 셀/시트 viewport는 자체 scroll을 갖고 페이지 전역 overflow를 막는다. |
+| UX-08 | 동일 기능은 동일 명칭 및 흐름을 우선하되 native 기능 평가 시 엔진 고유 UX도 기록. 지원되지 않는 기능을 지원처럼 표현하지 않는다. |
+
+화면 변경 Issue는 변경 전/후 목업, 상태(빈/로딩/오류/편집/읽기), 주요 keyboard 흐름, 실제 브라우저 증거와 UX 규칙 결과를 기록한다. 목업은 구현 완료의 증거가 아니다.
+
+## 6. 비교 평가 방법
+
+### 6.1 공정성 및 실환경
+
+- 공통 fixture set/version/hash, OS/CPU/RAM, Excel 제품/정확 build/bitness/locale, 브라우저 build, font/DPI/zoom, Node/npm/lockfile, 엔진 버전, git SHA, NATIVE/EXTENDED, 실행 날짜를 결과에 연결한다.
+- 실제 Windows Excel에서 복사하고 브라우저에 붙여넣은 뒤, 웹에서 복사한 결과를 실제 Excel에 붙여넣어 값/서식/병합을 확인한다. Excel → Web → Excel과 Web → Excel → Web 왕복을 따로 측정한다. Playwright의 synthetic clipboard fixture는 회귀 검사이며 Excel 실환경 통과를 대체하지 않는다.
+- 기본 비교는 동일한 기능 요구와 fixture를 사용한다. 공통 UI/Adapter 코드는 공유 구현 비용, 각 후보 특화 코드/테스트는 후보 추가 비용으로 구분한다.
+- 기능 구현 중 확장 전후 결과를 각각 보존한다. 공통 fixture와 평가 규칙은 baseline에서 고정한다. 변경 시 version을 올리고 영향 후보를 모두 재실행한다.
+- 미구현, 기능 미지원, 오류, 환경 차단, 미실행을 구분한다. 선호 후보가 아닌 제품도 같은 결과 상세도를 제공한다.
+
+### 6.2 Fixture 계획
+
+| ID | 합성 검증 케이스 | 주요 확인 |
+| --- | --- | --- |
+| F01 | 단순 5×5/빈 셀 | 셀 값·행/열·공백 |
+| F02 | 가로/세로/복합 병합, 다단 header | anchor와 span, 병합/분할/undo |
+| F03 | 글꼴·색·정렬·배경·테두리·wrap | 개별 서식 속성, 폭/높이 |
+| F04 | 선행 0·긴 숫자 텍스트·소수·퍼센트·날짜·오류 값 | 표시값과 데이터 유형, 데이터 손실 |
+| F05 | 한글·영어·베트남어·한자·줄바꿈·특수문자 | IME/Unicode, HTML/TSV escaping |
+| F06 | H1~H6/목록/인용/이미지/링크 포함 문서 | heading tree, TOC, JSON/HTML/Markdown |
+| F07 | 수식 SUM/AVERAGE/IF/ROUND, 절대·상대 참조 | 결과·재계산·자동 채우기 |
+| F08 | 다중 시트·sheet reference·순환 참조/오류 | 수식 의존성, 안전한 실패 |
+| F09 | 고정 행열·정렬/필터·데이터 검증·조건부 서식 | 기능 범위 및 저장 복원 |
+| F10 | 50×20, 500×20 문서 표; 1,000×30, 10,000×30 시트 | 로딩·복사·붙여넣기·편집·메모리 |
+| F11 | malformed HTML/overlap span/위험 URL/수식 injection | 거부·무해화, 원본 불변 |
+| F12 | 혼합 문서+시트, 참조/변환/저장·다시 열기 | 값/병합/서식·revision·손실 보고 |
+
+숫자 범위·예상 값·서식·병합의 expected oracle은 후보 엔진 출력과 독립적으로 작성한다. 실환경 Excel fixture는 합성 XLSX/문서로 준비한다. 실제 사내 문서를 내부 장비에서 평가하는 경우 명시 승인 및 사내 정책 준수가 필요하며 파일/클립보드/원시 화면·로그를 공개 repo에 올리지 않는다. 승인된 합성 fixture로 재현한다.
+
+### 6.3 측정 지표 및 초기 gate 제안
+
+| 지표 | 계산/검증 | 초기 목표 |
+| --- | --- | --- |
+| 구조 보존율 | 올바른 행·열·병합 anchor/span 및 범위 / 기대 항목 | 필수 케이스 100%, 여분·누락 0 |
+| 값 보존율 | 기대 값과 정확히 일치한 셀 / 기대 셀 (빈값 포함) | 필수 100%, 의도치 않은 변환 0 |
+| 유형 보존 | 기대 타입이 있는 셀의 실제 타입 또는 명시된 손실 | 핵심 텍스트/숫자·선행 0 변조 0; 알 수 없는 유형 명시 |
+| 서식 보존율 | 일치한 적용 대상 속성 수 / 기대 속성 수 | 주요 서식 90% 이상 제안; 속성별 점수도 보고 |
+| 편집 안정성 | 병합/분할·undo/redo·저장/복원·입력 테스트 | 필수 시나리오 100% 통과 |
+| 제목 구조 | heading level/order/text·TOC 대상 이동 | 필수 100% |
+| 수식/재계산 | 정의된 필수 수식 및 예상 결과·오류 처리 | 필수 100%, 부동소수 허용차 명시 |
+| 처리 시간 | 로드, 입력, 붙여넣기, 변환, 저장/복원, 초기 렌더링 | warm-up 후 최소 5회 및 충분한 표본의 median/p95; 예산 P1 합의 |
+| 자원 | 같은 장비에서 메모리·CPU·번들(압축/비압축)·오류 | 측정 방식/제약 명시, 후보 간 상대 비교 |
+| 개발 노력 | 실제 소요 작업시간·추가 코드/의존성·테스트·private API | native 대비 추가 비용 및 유지 위험 기록 |
+| 성숙도 | release 최근성, 활동 기여자, 이슈 대응 표본, 보안/라이선스 | 동일 조회일·기간·수집 방법, Star만으로 판정 금지 |
+| 폐쇄망/보안 | cold start/정상 흐름에 외부 런타임 네트워크 요청 없음; 위협 케이스 | 필수 통과 |
+
+시간 p95는 소표본에서 불안정하므로 n을 함께 보고하고 충분한 반복이 없으면 최대값 또는 참고값으로만 사용한다. 성능 cutoff, 지원 수식 범위, 중요 서식 tolerance, 확장 노력 한도는 P1에서 평가 실행 전에 확정한다. 위 값은 초기 제안이며 실측 결과가 아니다. Clipboard가 실제로 제공하지 않는 속성은 입력 근거와 함께 UNSUPPORTED로 명시하고, 결과를 높이기 위한 사후 분모 제외는 금지한다. 동일 fixture의 필수 구조/값 미보존은 선정 차단이다.
+
+### 6.4 가중치 및 판정
+
+이전 요구 협의에 따른 조합 평가용 초기 가중치. 평가 전 Owner 승인으로 확정한다.
+
+| 항목 | 배점 | 관측 |
+| --- | ---: | --- |
+| Excel → 에디터 표 호환성 | 15 | 문서 표·시트 실제 import 결과 |
+| 에디터 → Excel 표 호환성 | 15 | 실제 Excel paste, 왕복 손실 |
+| 표 편집/셀 병합·분할 | 15 | 문서 표 편집 기능·실제 검증 |
+| 제목 구조/개요 | 10 | 문서 heading tree·TOC·접근성 |
+| 스프레드시트 지원 및 연계 | 20 | 수식·시트·데이터 편집·통합 변환 |
+| 일반 문서 서식 | 5 | 문서 서식·목록·인용 |
+| 개발 및 UI 확장성 | 10 | API 안정성·실제 추가 노력·UX |
+| 커뮤니티 및 성숙도 | 5 | 객관적 공개 지표 및 유지보수 |
+| 라이선스/폐쇄망 | 3 | 패키지별 OSS 및 네트워크 검증 |
+| PDF/SVG/페이지 발표 | 2 | 후순위 기능 |
+| 합계 | 100 | |
+
+NATIVE/EXTENDED 결과 각각에 대해 세부 rubrics를 P1에서 고정한다. 기능 항목은 적용 테스트 통과율을 사용하고, 정성 지표는 0~5의 관측 가능한 anchor를 명시해 0~1로 정규화한다. 가중 점수는 `sum(weight × normalizedScore)`로 계산한다. Excel 양방향 각 15점의 문서/시트 내부 배분은 초기 50:50을 제안하고 평가 전에 확정한다. 독립 후보는 영역별 점수와 분모를 보고하며, 조합 점수는 통합 결과를 포함한다. 미측정은 0점 또는 PASS로 치환하지 않는다. 미측정 가중치, 평가 coverage 및 가능한 총점 범위를 별도 보고하며 완결되지 않은 평가에는 최종 순위를 부여하지 않는다.
+
+최종 선정 gate: 핵심 구조·값, 병합/분할, 제목/개요, 지원 범위의 필수 수식, 저장/복원, 실제 Windows Excel, 한국어 입력, OSS 적합성 및 폐쇄망 실행. 가중치 합계가 높더라도 필수 gate 미통과면 선정 보류다. Owner가 요구 범위를 변경할 경우 결정과 영향 후보 재평가를 기록하며 실패를 PASS로 변경하지 않는다.
+
+### 6.5 결과 및 증거 형식
+
+각 scenario는 resultId, caseId, requirementIds, candidateId, native/extended, dependency/license version, fixtureHash, git SHA/source fingerprint, environment, expected/actual, status, metrics, lossReport, command/exit 또는 manual procedure/observer, sanitized evidence, failureId, timestamp를 기록한다. 원장 및 결과의 최초 실패를 삭제하지 않고 재시도/정정을 후속 event로 추가한다. 결과는 비교 표(Markdown/JSON/CSV), 후보별 기능·추가 개발 비용, 알려진 제약, 회귀 목록, 최종 결정 문서로 정리한다.
+
+## 7. 테스트 및 보안
+
+- Unit: 중립 모델, span topology, numeric/date/text, HTML/TSV parser/serializer, 손실 보고, XSS/위험 수식, 잘못된 snapshot, 버전 변환.
+- Integration: 각 후보의 실제 Adapter와 native 모델, 명령/undo, 선택 범위, heading/TOC, 수식, 저장·복원, component disposal. 실제 엔진 테스트를 mock 성공으로 대체하지 않는다.
+- Browser E2E: 실제 Chromium, 후보 선택/전환, 붙여넣기/복사·오류, 한글 composition, keyboard/focus, viewport, native/extended, 시트 참조/변환. synthetic clipboard와 OS clipboard를 분리한다.
+- Manual/UAT: 실제 Windows Excel/Chrome 또는 Edge의 양방향 복사, Excel 셀 속성/병합/수식 비교, 한국어 IME, 사용자 동작 단계와 시간. 자동화 가능 범위와 수동 검사 범위를 명시한다.
+- Offline: 의존성/폰트/로케일/worker를 로컬에서 제공하고 cold start 및 주요 기능 중 외부 요청을 검증. 승인된 저장·복원, 데이터/오류/로그의 민감 내용 제거.
+- 모든 입력은 untrusted로 다룬다. 안전한 HTML allowlist, 입력 크기/셀 개수/파일 형식 제한, 수식 외부 접근 제한, CSP, 자원 정리 및 오류 복구를 검증한다. 공개 증거에는 합성 자료만 사용한다.
+
+## 8. 실행 단계 및 후속 Issue 계획
+
+| 단계 | 후속 Issue 후보 | 산출물 / 완료 조건 |
+| --- | --- | --- |
+| P1 | Foundation 및 OSS audit | 네 독립 앱 최소 실행, exact version/lockfile/라이선스, 공통 schema·fixture·테스트/평가 기준 합의 |
+| P2-A/B | Tiptap / CKEditor 5 native | 동일 F01~F06, 기능 capability·실제 표/개요·native 결과 |
+| P2-C | 문서 표 extended | 공통 목표의 양방향 Clipboard/서식 확장, 동일 fixture 및 비용 비교 |
+| P3-A/B | Univer / FortuneSheet native | 실제 Sheet/Formula, 동일 F01~F05/F07~F10, native 결과 |
+| P3-C | 시트 extended | 미충족 핵심 기능의 확장/대안, 노력과 결과 비교 |
+| P4 | 통합/변환/저장 | 두 문서 × 두 시트 조합을 독립 검증; 가능한 조합/차단 원인, 손실 보고, 복원 |
+| P5 | 실환경 Benchmark 및 선정 | 동일 Windows Excel 테스트, 비교 점수/커버리지, 성숙도/라이선스, Owner 결정·SDK 전환 계획 |
+
+P2와 P3은 P1 계약 이후 병행한다. 비교 대상의 구현이 완료될 때까지 선정 결론을 확정하지 않는다. 세부 Issue 번호는 실제 등록 후만 문서에 연결한다. 단계별 완료는 실제 검사 및 수용 근거를 필요로 한다.
+
+## 9. 초기 미확정 결정
+
+- 정확한 패키지 버전/React·Node 호환성, repo 라이선스, GPL 후보 배포·결합 조건.
+- P1의 성능 예산, 정량 점수 rubrics, 확장 노력 한도, fixture의 실제 Excel build 및 셀/서식 상세 oracle.
+- 로컬 저장 방식 및 독립 앱 연결 방식, 2×2 통합 조합의 실제 가능 범위.
+- 사내 SDK로 채택 후 DB/인증/Object Storage, Docker/GHCR 릴리스 및 운영 배포 범위.
+
+본 문서의 설계 결정은 초기 제안이다. Owner 요구사항(네 후보 비교, OSS 한정, Excel 양방향·병합·제목·스프레드시트 우선, 페이지 발표 후순위)은 고정하며, 미확정 항목은 P1의 Issue에서 구체화한다.
