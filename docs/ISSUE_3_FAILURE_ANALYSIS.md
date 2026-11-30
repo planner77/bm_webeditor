@@ -1,0 +1,16 @@
+# Issue #3 실패·차단·미실행 원장
+
+누적 원장. [#3 Work Packet](exec-plans/active/ISSUE_3.md) · [통합 검증](architecture/FOUNDATION_VERIFICATION.md) · [회귀 Index](REGRESSION_INDEX.md).
+
+## 2026-12-01 KST 최초 구현·검사 사건
+
+기준 main `27d566175c199b8e7eb5522d7caefee056682deb`, #3/#4 통합 작업 트리, Ubuntu 24.04/WSL2 x86_64, Node 24.22.3/npm 11.19.1. 개발 중 정확 dirty SHA는 미수집. 최종 재검사 source와 명령은 통합 검증에서 추적한다.
+
+| Failure ID / 환경 | 최초 관찰 및 영향 | 수정·재검사 |
+| --- | --- | --- |
+| I3-F01 · I3-V01 | 최초 `npm run typecheck` exit 1. Hub 경로 반환 타입 좁히기와 fixture 파일 record 추론이 실패했다. Node 도구의 외부 선언에서 선택 peer 타입이 누락됐다. | 라우트 구분 union과 실제 파일 record를 명시하고 Vite/Playwright 구성은 ESM JS로 유지했다. 자체 TS strict를 유지하며 외부 .d.ts 검사는 끈다. 신규 npm 패키지 추가 없이 typecheck 재검사 exit 0. |
+| I3-F02 · I3-V05~07 | 첫 `npm run test:e2e` exit 1, 실행 전 Node JSON import attribute 누락으로 0개 발견. | 공통 fixture의 JSON import attribute를 명시한 뒤 첫 실제 Chromium 재검사 4개 exit 0. |
+| I3-F03 · I3-V08 | 최초 NetLog 검사 exit 1. Chromium의 IPv6 reachability에서 no-route로 종료된 UDP connect를 외부 앱 요청으로 분류했다. | Chromium NetLog의 UDP client → TCP connect job → 로컬 origin 근거를 확인했다. 검사는 no-route 및 payload 0인 정확한 브라우저 probe만 따로 집계한다. URL/DNS/TCP/기타 외부 UDP는 실패 처리한다. 재검사와 외부 경계의 최종 수치는 통합 검증에 기록한다. |
+| I3-F04 · I3-V09 | `git diff --cached --check`에서 F05의 의도된 CRLF를 끝 공백으로 검출했다. | 두 파일에 Git의 CRLF 해석과 checkout byte 보존 속성을 지정했다. raw SHA와 혼합 개행 fixture를 유지한다. |
+| I3-F05 · 후보 편입 | DOC-B #28, SHEET-A #27 실제 실행 BLOCKED, SHEET-B #26 전이 보안 FAIL 및 실제 실행 BLOCKED. | 허용된 앱만 코드/설치/번들에 포함했다. 현재 scope에 대한 음성 검사를 Gate 자체의 해소로 기록하지 않는다. [#2 원장](ISSUE_2_FAILURE_ANALYSIS.md). |
+| I3-F06 · 실제 환경 | Windows 반입/실제 한글 OS IME·Excel 및 후보 제품 기능·성능 NOT TESTED. | Linux Foundation 결과 및 Chromium CDP 합성 조합과 구분한다. 실제 장비와 동일 profile 절차는 [수동 템플릿](../tests/manual/windows-excel.md), 후속 #8~#16/#23/#24. |

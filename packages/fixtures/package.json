@@ -1,0 +1,8 @@
+{
+  "name": "@bm/fixtures",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "exports": "./src/index.ts",
+  "dependencies": { "@bm/contracts": "1.0.0" }
+}

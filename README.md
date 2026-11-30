@@ -1,6 +1,6 @@
 # BM Web Editor
 
-> 상태: Issue #2 D1~D10 Owner 결정 기록. Linux exact 설치·빌드·최소 실행 검증 이력은 [검증 결과](docs/architecture/ISSUE_2_DEPENDENCY_VALIDATION.md). D10으로 후보별 차단 gate를 분리했으며 [Owner FINAL](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7293952152) 수용 완료. [#2](https://github.com/planner77/bm_webeditor/issues/2)의 CLOSED 확인 후 #3/#4 착수 가능; #26~#28 편입 gate 유지.
+> P1 Foundation에는 Benchmark Hub, Tiptap 독립 최소 편집기, F01~F12 공통 계약과 합성 fixture가 있다. 검증 범위와 Owner FINAL 상태는 [#3 Work Packet](docs/exec-plans/active/ISSUE_3.md) 및 [#4 Work Packet](docs/exec-plans/active/ISSUE_4.md)에 기록한다.
 
 사내 업무 시스템에서 재사용할 오픈소스 웹 문서 편집기와 스프레드시트 엔진을 **동일한 조건으로 실제 구현하여 비교 평가**하는 프로젝트다. 기본 제공 기능, 추가 개발 용이성, Office 호환성, 품질, 유지보수 및 폐쇄망 운영성을 검증한 후 사내 공통 SDK로 발전시킬 후보를 선정한다.
 
@@ -54,16 +54,45 @@ D8: Owner가 직접 저작권과 MIT 공개 권한을 확인했다. 자체 공�
 | 토큰 절감 검증 | 결정적 로컬 runner, 변경 영향 매핑, 구조화된 요약/실패 발췌, exact-source 결과 재사용 |
 | 배포 | 실행 산출물 완성 후 Docker 및 승인된 수동 GHCR, 런타임 외부 접속 금지 |
 
-Owner 승인 버전으로 Linux에서 격리 설치·빌드·lockfile 검증을 수행했다. npm `11.19.1`. 공통/DOC-A의 기존 기술 근거는 확보했지만 실제 Foundation lock은 #3에서 검증한다. 기존 네 후보 공유 lock은 FortuneSheet 보안 FAIL과 Univer/CKEditor 라이선스 미확정으로 채택 금지. [#26](https://github.com/planner77/bm_webeditor/issues/26) FortuneSheet 보안, [#27](https://github.com/planner77/bm_webeditor/issues/27) Univer 라이선스, [#28](https://github.com/planner77/bm_webeditor/issues/28) CKEditor GPL 실제 제공 경계. [검증 결과](docs/architecture/ISSUE_2_DEPENDENCY_VALIDATION.md), [ADR-0001](docs/architecture/ADR-0001-technology-and-oss.md), [CRITERIA v1](docs/benchmark/CRITERIA.md). 운영 DB/Object Storage/인증/협업/서비스 배포는 선정 이후 별도 결정한다.
+Owner 승인 버전으로 Linux에서 격리 설치·빌드·lockfile 검증을 수행했다. npm `11.19.1`. 실제 Foundation의 제한된 lock과 Linux 설치·실행 결과는 [Foundation 검증](docs/architecture/FOUNDATION_VERIFICATION.md)을 따른다. 기존 네 후보 공유 lock은 FortuneSheet 보안 FAIL과 Univer/CKEditor 라이선스 미확정으로 채택 금지. [#26](https://github.com/planner77/bm_webeditor/issues/26) FortuneSheet 보안, [#27](https://github.com/planner77/bm_webeditor/issues/27) Univer 라이선스, [#28](https://github.com/planner77/bm_webeditor/issues/28) CKEditor GPL 실제 제공 경계. [검증 결과](docs/architecture/ISSUE_2_DEPENDENCY_VALIDATION.md), [ADR-0001](docs/architecture/ADR-0001-technology-and-oss.md), [CRITERIA v1](docs/benchmark/CRITERIA.md). 운영 DB/Object Storage/인증/협업/서비스 배포는 선정 이후 별도 결정한다.
 
-현재는 문서만 존재한다. 아래는 원격 저장소 초기 반영 후 clone하는 명령이며, 아직 설치·실행할 애플리케이션은 없다.
+### 4.1 로컬 설치 및 실행
+
+Node **24.22.3**과 동봉 npm **11.19.1**을 사용한다. Git, Python 3.12와 Playwright Chromium이 로컬 검증에 필요하다. 연결 환경에서 다음 명령을 실행한다.
 
 ```sh
 git clone https://github.com/planner77/bm_webeditor.git
 cd bm_webeditor
+node --version
+npm --version
+npm ci --strict-peer-deps --engine-strict
+npm exec -- playwright install chromium
 ```
 
-Foundation 구현 후 실제 확인한 Node/npm 버전, 설치, 실행, 재설치, 테스트, 폐쇄망 배포 방법을 갱신한다.
+| 앱 | 개발 | 프로덕션 빌드 | 로컬 preview |
+| --- | --- | --- | --- |
+| Benchmark Hub | `npm run dev:hub` → `http://127.0.0.1:5173` | `npm run build:hub` | `npm run preview:hub` → `http://127.0.0.1:4173` |
+| Tiptap | `npm run dev:doc-a` → `http://127.0.0.1:5174` | `npm run build:doc-a` | `npm run preview:doc-a` → `http://127.0.0.1:4174` |
+
+Hub와 편집기를 각 터미널에서 실행한다. 포트가 이미 사용 중이면 명시적으로 실패한다. Hub는 문서/시트/통합/결과를 탐색하며, 합성 기본 문단의 NATIVE 실행과 편입 조건 링크를 제공한다. Tiptap 초안은 해당 탭의 세션 저장소에 저장된다. 페이지 재진입 시 문단을 복원하며 선택 영역과 취소 이력은 초기화된다. 별도 탭과 브라우저 종료 이후의 초안 보존은 보장하지 않는다.
+
+### 4.2 로컬 검증과 폐쇄망
+
+```sh
+npm run lint
+npm run typecheck
+npm run test:unit
+npm run fixtures:validate
+npm run build:hub
+npm run build:doc-a
+npm run verify:admission
+npm run test:e2e
+BM_E2E_DEV=1 npm run test:e2e
+```
+
+`test:contracts`와 `test:fixtures`로 계약 및 oracle 회귀를 각각 실행할 수 있다. npm 전체·production audit와 CycloneDX SBOM 검증, 실제 Linux 네트워크 격리 절차는 [Foundation 검증](docs/architecture/FOUNDATION_VERIFICATION.md)에 있다. Linux 반입에는 exact Node/npm, lock 기반 npm tarball cache, 해당 플랫폼의 native binary, Playwright 브라우저 및 호스트 시스템 글꼴이 필요하다. 별도 loopback 전용 네임스페이스에서 `npm ci --offline --strict-peer-deps --engine-strict --no-audit` 후 빌드와 브라우저를 재검증한다. audit는 승인된 연결 환경에서 별도로 수행한다. 실행 앱의 외부 API·토큰 설정은 없다.
+
+[공통 계약·fixture 안내](docs/benchmark/FIXTURES.md) · [Windows Excel 수동 절차](tests/manual/windows-excel.md) · [런타임 제3자 고지](THIRD_PARTY_NOTICES.txt).
 
 ## 5. 진행 단계
 

@@ -1,0 +1,19 @@
+{
+  "sheets": {
+    "Data": {
+      "A1": 6
+    },
+    "Summary": {
+      "A1": "=Data!A1*2",
+      "A2": "=1/0",
+      "A3": "=Missing!A1",
+      "A4": "=A5",
+      "A5": "=A4"
+    }
+  },
+  "change": {
+    "sheet": "Data",
+    "cell": "A1",
+    "value": 9
+  }
+}

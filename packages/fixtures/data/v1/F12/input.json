@@ -1,0 +1,58 @@
+{
+  "document": {
+    "id": "doc-1",
+    "revision": "d1",
+    "table": "F02-C01"
+  },
+  "workbook": {
+    "id": "book-1",
+    "sheets": [
+      "source",
+      "summary"
+    ],
+    "revisions": [
+      "r1",
+      "r2"
+    ]
+  },
+  "reference": {
+    "kind": "reference",
+    "workbookId": "book-1",
+    "sheetId": "source",
+    "range": {
+      "startRow": 0,
+      "startCol": 0,
+      "endRow": 1,
+      "endCol": 1
+    },
+    "revision": "r1"
+  },
+  "revisions": {
+    "r1": {
+      "A1": 2,
+      "B1": {
+        "formula": "=A1*2",
+        "cached": 4
+      }
+    },
+    "r2": {
+      "A1": 3,
+      "B1": {
+        "formula": "=A1*2",
+        "cached": 6
+      }
+    }
+  },
+  "lostFeatures": [
+    "formula",
+    "validation"
+  ],
+  "operations": [
+    "preview",
+    "confirm",
+    "cancel",
+    "undo",
+    "restore",
+    "missing"
+  ]
+}

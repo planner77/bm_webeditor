@@ -1,0 +1,9 @@
+{
+  "name": "@bm/ui",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "exports": { ".": "./src/index.tsx", "./styles.css": "./src/styles.css", "./admission": "./src/admission.ts" },
+  "dependencies": { "@bm/contracts": "1.0.0" },
+  "peerDependencies": { "react": "19.3.1" }
+}

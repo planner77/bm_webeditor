@@ -1,0 +1,2634 @@
+{
+  "schemaVersion": 1,
+  "criteriaVersion": "v1-rev1",
+  "weightScale": 1000,
+  "groups": [
+    {
+      "criterion": "W01",
+      "domain": "document",
+      "component": "values",
+      "direction": "EXCEL_TO_EDITOR",
+      "milliPoints": 2250,
+      "units": [
+        {
+          "caseId": "F01-C01",
+          "attributeId": "values",
+          "expected": "match independent values oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W01.document.EXCEL_TO_EDITOR.values.F01-C01.values",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F02-C01",
+          "attributeId": "values",
+          "expected": "match independent values oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W01.document.EXCEL_TO_EDITOR.values.F02-C01.values",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "values",
+          "expected": "match independent values oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W01.document.EXCEL_TO_EDITOR.values.F03-C01.values",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F04-C01",
+          "attributeId": "values",
+          "expected": "match independent values oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W01.document.EXCEL_TO_EDITOR.values.F04-C01.values",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F05-C01",
+          "attributeId": "values",
+          "expected": "match independent values oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W01.document.EXCEL_TO_EDITOR.values.F05-C01.values",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W01",
+      "domain": "document",
+      "component": "topology",
+      "direction": "EXCEL_TO_EDITOR",
+      "milliPoints": 2250,
+      "units": [
+        {
+          "caseId": "F01-C01",
+          "attributeId": "topology",
+          "expected": "match independent topology oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W01.document.EXCEL_TO_EDITOR.topology.F01-C01.topology",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F02-C01",
+          "attributeId": "topology",
+          "expected": "match independent topology oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W01.document.EXCEL_TO_EDITOR.topology.F02-C01.topology",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "topology",
+          "expected": "match independent topology oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W01.document.EXCEL_TO_EDITOR.topology.F03-C01.topology",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F04-C01",
+          "attributeId": "topology",
+          "expected": "match independent topology oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W01.document.EXCEL_TO_EDITOR.topology.F04-C01.topology",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F05-C01",
+          "attributeId": "topology",
+          "expected": "match independent topology oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W01.document.EXCEL_TO_EDITOR.topology.F05-C01.topology",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W01",
+      "domain": "document",
+      "component": "types",
+      "direction": "EXCEL_TO_EDITOR",
+      "milliPoints": 1125,
+      "units": [
+        {
+          "caseId": "F01-C01",
+          "attributeId": "types",
+          "expected": "preserve display text and reported provenance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.document.EXCEL_TO_EDITOR.types.F01-C01.types",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F02-C01",
+          "attributeId": "types",
+          "expected": "preserve display text and reported provenance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.document.EXCEL_TO_EDITOR.types.F02-C01.types",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "types",
+          "expected": "preserve display text and reported provenance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.document.EXCEL_TO_EDITOR.types.F03-C01.types",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F04-C01",
+          "attributeId": "types",
+          "expected": "preserve display text and reported provenance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.document.EXCEL_TO_EDITOR.types.F04-C01.types",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F05-C01",
+          "attributeId": "types",
+          "expected": "preserve display text and reported provenance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.document.EXCEL_TO_EDITOR.types.F05-C01.types",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W01",
+      "domain": "document",
+      "component": "style",
+      "direction": "EXCEL_TO_EDITOR",
+      "milliPoints": 1875,
+      "units": [
+        {
+          "caseId": "F03-C01",
+          "attributeId": "font-family",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.document.EXCEL_TO_EDITOR.style.F03-C01.font-family",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "font-size",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.document.EXCEL_TO_EDITOR.style.F03-C01.font-size",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "font-weight",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.document.EXCEL_TO_EDITOR.style.F03-C01.font-weight",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "italic",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.document.EXCEL_TO_EDITOR.style.F03-C01.italic",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "underline",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.document.EXCEL_TO_EDITOR.style.F03-C01.underline",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "strike",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.document.EXCEL_TO_EDITOR.style.F03-C01.strike",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "font-color",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.document.EXCEL_TO_EDITOR.style.F03-C01.font-color",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "fill",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.document.EXCEL_TO_EDITOR.style.F03-C01.fill",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "border-top",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.document.EXCEL_TO_EDITOR.style.F03-C01.border-top",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "border-right",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.document.EXCEL_TO_EDITOR.style.F03-C01.border-right",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "border-bottom",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.document.EXCEL_TO_EDITOR.style.F03-C01.border-bottom",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "border-left",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.document.EXCEL_TO_EDITOR.style.F03-C01.border-left",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "align",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.document.EXCEL_TO_EDITOR.style.F03-C01.align",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "vertical-align",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.document.EXCEL_TO_EDITOR.style.F03-C01.vertical-align",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "wrap",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.document.EXCEL_TO_EDITOR.style.F03-C01.wrap",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "number-format",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.document.EXCEL_TO_EDITOR.style.F03-C01.number-format",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "row-height",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.document.EXCEL_TO_EDITOR.style.F03-C01.row-height",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "col-width",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.document.EXCEL_TO_EDITOR.style.F03-C01.col-width",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W01",
+      "domain": "sheet",
+      "component": "values",
+      "direction": "EXCEL_TO_EDITOR",
+      "milliPoints": 2250,
+      "units": [
+        {
+          "caseId": "F01-C01",
+          "attributeId": "values",
+          "expected": "match independent values oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W01.sheet.EXCEL_TO_EDITOR.values.F01-C01.values",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F02-C01",
+          "attributeId": "values",
+          "expected": "match independent values oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W01.sheet.EXCEL_TO_EDITOR.values.F02-C01.values",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "values",
+          "expected": "match independent values oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W01.sheet.EXCEL_TO_EDITOR.values.F03-C01.values",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F04-C01",
+          "attributeId": "values",
+          "expected": "match independent values oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W01.sheet.EXCEL_TO_EDITOR.values.F04-C01.values",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F05-C01",
+          "attributeId": "values",
+          "expected": "match independent values oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W01.sheet.EXCEL_TO_EDITOR.values.F05-C01.values",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W01",
+      "domain": "sheet",
+      "component": "topology",
+      "direction": "EXCEL_TO_EDITOR",
+      "milliPoints": 2250,
+      "units": [
+        {
+          "caseId": "F01-C01",
+          "attributeId": "topology",
+          "expected": "match independent topology oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W01.sheet.EXCEL_TO_EDITOR.topology.F01-C01.topology",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F02-C01",
+          "attributeId": "topology",
+          "expected": "match independent topology oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W01.sheet.EXCEL_TO_EDITOR.topology.F02-C01.topology",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "topology",
+          "expected": "match independent topology oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W01.sheet.EXCEL_TO_EDITOR.topology.F03-C01.topology",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F04-C01",
+          "attributeId": "topology",
+          "expected": "match independent topology oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W01.sheet.EXCEL_TO_EDITOR.topology.F04-C01.topology",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F05-C01",
+          "attributeId": "topology",
+          "expected": "match independent topology oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W01.sheet.EXCEL_TO_EDITOR.topology.F05-C01.topology",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W01",
+      "domain": "sheet",
+      "component": "types",
+      "direction": "EXCEL_TO_EDITOR",
+      "milliPoints": 1125,
+      "units": [
+        {
+          "caseId": "F01-C01",
+          "attributeId": "types",
+          "expected": "match independent types oracle",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.sheet.EXCEL_TO_EDITOR.types.F01-C01.types",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F02-C01",
+          "attributeId": "types",
+          "expected": "match independent types oracle",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.sheet.EXCEL_TO_EDITOR.types.F02-C01.types",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "types",
+          "expected": "match independent types oracle",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.sheet.EXCEL_TO_EDITOR.types.F03-C01.types",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F04-C01",
+          "attributeId": "types",
+          "expected": "match independent types oracle",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.sheet.EXCEL_TO_EDITOR.types.F04-C01.types",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F05-C01",
+          "attributeId": "types",
+          "expected": "match independent types oracle",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.sheet.EXCEL_TO_EDITOR.types.F05-C01.types",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W01",
+      "domain": "sheet",
+      "component": "style",
+      "direction": "EXCEL_TO_EDITOR",
+      "milliPoints": 1875,
+      "units": [
+        {
+          "caseId": "F03-C01",
+          "attributeId": "font-family",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.sheet.EXCEL_TO_EDITOR.style.F03-C01.font-family",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "font-size",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.sheet.EXCEL_TO_EDITOR.style.F03-C01.font-size",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "font-weight",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.sheet.EXCEL_TO_EDITOR.style.F03-C01.font-weight",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "italic",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.sheet.EXCEL_TO_EDITOR.style.F03-C01.italic",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "underline",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.sheet.EXCEL_TO_EDITOR.style.F03-C01.underline",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "strike",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.sheet.EXCEL_TO_EDITOR.style.F03-C01.strike",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "font-color",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.sheet.EXCEL_TO_EDITOR.style.F03-C01.font-color",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "fill",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.sheet.EXCEL_TO_EDITOR.style.F03-C01.fill",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "border-top",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.sheet.EXCEL_TO_EDITOR.style.F03-C01.border-top",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "border-right",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.sheet.EXCEL_TO_EDITOR.style.F03-C01.border-right",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "border-bottom",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.sheet.EXCEL_TO_EDITOR.style.F03-C01.border-bottom",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "border-left",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.sheet.EXCEL_TO_EDITOR.style.F03-C01.border-left",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "align",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.sheet.EXCEL_TO_EDITOR.style.F03-C01.align",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "vertical-align",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.sheet.EXCEL_TO_EDITOR.style.F03-C01.vertical-align",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "wrap",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.sheet.EXCEL_TO_EDITOR.style.F03-C01.wrap",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "number-format",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.sheet.EXCEL_TO_EDITOR.style.F03-C01.number-format",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "row-height",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.sheet.EXCEL_TO_EDITOR.style.F03-C01.row-height",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "col-width",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W01.sheet.EXCEL_TO_EDITOR.style.F03-C01.col-width",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W02",
+      "domain": "document",
+      "component": "values",
+      "direction": "EDITOR_TO_EXCEL",
+      "milliPoints": 2250,
+      "units": [
+        {
+          "caseId": "F01-C01",
+          "attributeId": "values",
+          "expected": "match independent values oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W02.document.EDITOR_TO_EXCEL.values.F01-C01.values",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F02-C01",
+          "attributeId": "values",
+          "expected": "match independent values oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W02.document.EDITOR_TO_EXCEL.values.F02-C01.values",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "values",
+          "expected": "match independent values oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W02.document.EDITOR_TO_EXCEL.values.F03-C01.values",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F04-C01",
+          "attributeId": "values",
+          "expected": "match independent values oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W02.document.EDITOR_TO_EXCEL.values.F04-C01.values",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F05-C01",
+          "attributeId": "values",
+          "expected": "match independent values oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W02.document.EDITOR_TO_EXCEL.values.F05-C01.values",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W02",
+      "domain": "document",
+      "component": "topology",
+      "direction": "EDITOR_TO_EXCEL",
+      "milliPoints": 2250,
+      "units": [
+        {
+          "caseId": "F01-C01",
+          "attributeId": "topology",
+          "expected": "match independent topology oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W02.document.EDITOR_TO_EXCEL.topology.F01-C01.topology",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F02-C01",
+          "attributeId": "topology",
+          "expected": "match independent topology oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W02.document.EDITOR_TO_EXCEL.topology.F02-C01.topology",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "topology",
+          "expected": "match independent topology oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W02.document.EDITOR_TO_EXCEL.topology.F03-C01.topology",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F04-C01",
+          "attributeId": "topology",
+          "expected": "match independent topology oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W02.document.EDITOR_TO_EXCEL.topology.F04-C01.topology",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F05-C01",
+          "attributeId": "topology",
+          "expected": "match independent topology oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W02.document.EDITOR_TO_EXCEL.topology.F05-C01.topology",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W02",
+      "domain": "document",
+      "component": "types",
+      "direction": "EDITOR_TO_EXCEL",
+      "milliPoints": 1125,
+      "units": [
+        {
+          "caseId": "F01-C01",
+          "attributeId": "types",
+          "expected": "preserve display text and reported provenance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.document.EDITOR_TO_EXCEL.types.F01-C01.types",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F02-C01",
+          "attributeId": "types",
+          "expected": "preserve display text and reported provenance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.document.EDITOR_TO_EXCEL.types.F02-C01.types",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "types",
+          "expected": "preserve display text and reported provenance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.document.EDITOR_TO_EXCEL.types.F03-C01.types",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F04-C01",
+          "attributeId": "types",
+          "expected": "preserve display text and reported provenance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.document.EDITOR_TO_EXCEL.types.F04-C01.types",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F05-C01",
+          "attributeId": "types",
+          "expected": "preserve display text and reported provenance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.document.EDITOR_TO_EXCEL.types.F05-C01.types",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W02",
+      "domain": "document",
+      "component": "style",
+      "direction": "EDITOR_TO_EXCEL",
+      "milliPoints": 1875,
+      "units": [
+        {
+          "caseId": "F03-C01",
+          "attributeId": "font-family",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.document.EDITOR_TO_EXCEL.style.F03-C01.font-family",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "font-size",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.document.EDITOR_TO_EXCEL.style.F03-C01.font-size",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "font-weight",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.document.EDITOR_TO_EXCEL.style.F03-C01.font-weight",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "italic",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.document.EDITOR_TO_EXCEL.style.F03-C01.italic",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "underline",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.document.EDITOR_TO_EXCEL.style.F03-C01.underline",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "strike",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.document.EDITOR_TO_EXCEL.style.F03-C01.strike",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "font-color",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.document.EDITOR_TO_EXCEL.style.F03-C01.font-color",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "fill",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.document.EDITOR_TO_EXCEL.style.F03-C01.fill",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "border-top",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.document.EDITOR_TO_EXCEL.style.F03-C01.border-top",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "border-right",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.document.EDITOR_TO_EXCEL.style.F03-C01.border-right",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "border-bottom",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.document.EDITOR_TO_EXCEL.style.F03-C01.border-bottom",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "border-left",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.document.EDITOR_TO_EXCEL.style.F03-C01.border-left",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "align",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.document.EDITOR_TO_EXCEL.style.F03-C01.align",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "vertical-align",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.document.EDITOR_TO_EXCEL.style.F03-C01.vertical-align",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "wrap",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.document.EDITOR_TO_EXCEL.style.F03-C01.wrap",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "number-format",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.document.EDITOR_TO_EXCEL.style.F03-C01.number-format",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "row-height",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.document.EDITOR_TO_EXCEL.style.F03-C01.row-height",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "col-width",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.document.EDITOR_TO_EXCEL.style.F03-C01.col-width",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W02",
+      "domain": "sheet",
+      "component": "values",
+      "direction": "EDITOR_TO_EXCEL",
+      "milliPoints": 2250,
+      "units": [
+        {
+          "caseId": "F01-C01",
+          "attributeId": "values",
+          "expected": "match independent values oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W02.sheet.EDITOR_TO_EXCEL.values.F01-C01.values",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F02-C01",
+          "attributeId": "values",
+          "expected": "match independent values oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W02.sheet.EDITOR_TO_EXCEL.values.F02-C01.values",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "values",
+          "expected": "match independent values oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W02.sheet.EDITOR_TO_EXCEL.values.F03-C01.values",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F04-C01",
+          "attributeId": "values",
+          "expected": "match independent values oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W02.sheet.EDITOR_TO_EXCEL.values.F04-C01.values",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F05-C01",
+          "attributeId": "values",
+          "expected": "match independent values oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W02.sheet.EDITOR_TO_EXCEL.values.F05-C01.values",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W02",
+      "domain": "sheet",
+      "component": "topology",
+      "direction": "EDITOR_TO_EXCEL",
+      "milliPoints": 2250,
+      "units": [
+        {
+          "caseId": "F01-C01",
+          "attributeId": "topology",
+          "expected": "match independent topology oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W02.sheet.EDITOR_TO_EXCEL.topology.F01-C01.topology",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F02-C01",
+          "attributeId": "topology",
+          "expected": "match independent topology oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W02.sheet.EDITOR_TO_EXCEL.topology.F02-C01.topology",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "topology",
+          "expected": "match independent topology oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W02.sheet.EDITOR_TO_EXCEL.topology.F03-C01.topology",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F04-C01",
+          "attributeId": "topology",
+          "expected": "match independent topology oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W02.sheet.EDITOR_TO_EXCEL.topology.F04-C01.topology",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F05-C01",
+          "attributeId": "topology",
+          "expected": "match independent topology oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "values-topology",
+          "unitId": "W02.sheet.EDITOR_TO_EXCEL.topology.F05-C01.topology",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W02",
+      "domain": "sheet",
+      "component": "types",
+      "direction": "EDITOR_TO_EXCEL",
+      "milliPoints": 1125,
+      "units": [
+        {
+          "caseId": "F01-C01",
+          "attributeId": "types",
+          "expected": "match independent types oracle",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.sheet.EDITOR_TO_EXCEL.types.F01-C01.types",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F02-C01",
+          "attributeId": "types",
+          "expected": "match independent types oracle",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.sheet.EDITOR_TO_EXCEL.types.F02-C01.types",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "types",
+          "expected": "match independent types oracle",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.sheet.EDITOR_TO_EXCEL.types.F03-C01.types",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F04-C01",
+          "attributeId": "types",
+          "expected": "match independent types oracle",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.sheet.EDITOR_TO_EXCEL.types.F04-C01.types",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F05-C01",
+          "attributeId": "types",
+          "expected": "match independent types oracle",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.sheet.EDITOR_TO_EXCEL.types.F05-C01.types",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W02",
+      "domain": "sheet",
+      "component": "style",
+      "direction": "EDITOR_TO_EXCEL",
+      "milliPoints": 1875,
+      "units": [
+        {
+          "caseId": "F03-C01",
+          "attributeId": "font-family",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.sheet.EDITOR_TO_EXCEL.style.F03-C01.font-family",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "font-size",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.sheet.EDITOR_TO_EXCEL.style.F03-C01.font-size",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "font-weight",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.sheet.EDITOR_TO_EXCEL.style.F03-C01.font-weight",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "italic",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.sheet.EDITOR_TO_EXCEL.style.F03-C01.italic",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "underline",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.sheet.EDITOR_TO_EXCEL.style.F03-C01.underline",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "strike",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.sheet.EDITOR_TO_EXCEL.style.F03-C01.strike",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "font-color",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.sheet.EDITOR_TO_EXCEL.style.F03-C01.font-color",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "fill",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.sheet.EDITOR_TO_EXCEL.style.F03-C01.fill",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "border-top",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.sheet.EDITOR_TO_EXCEL.style.F03-C01.border-top",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "border-right",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.sheet.EDITOR_TO_EXCEL.style.F03-C01.border-right",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "border-bottom",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.sheet.EDITOR_TO_EXCEL.style.F03-C01.border-bottom",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "border-left",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.sheet.EDITOR_TO_EXCEL.style.F03-C01.border-left",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "align",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.sheet.EDITOR_TO_EXCEL.style.F03-C01.align",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "vertical-align",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.sheet.EDITOR_TO_EXCEL.style.F03-C01.vertical-align",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "wrap",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.sheet.EDITOR_TO_EXCEL.style.F03-C01.wrap",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "number-format",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.sheet.EDITOR_TO_EXCEL.style.F03-C01.number-format",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "row-height",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.sheet.EDITOR_TO_EXCEL.style.F03-C01.row-height",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F03-C01",
+          "attributeId": "col-width",
+          "expected": "match independent style oracle within CRITERIA tolerance",
+          "method": "binary",
+          "required": false,
+          "unitId": "W02.sheet.EDITOR_TO_EXCEL.style.F03-C01.col-width",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W03",
+      "domain": "document",
+      "component": "merge-split",
+      "direction": "INTERNAL",
+      "milliPoints": 7500,
+      "units": [
+        {
+          "caseId": "F02-C01",
+          "attributeId": "merge",
+          "expected": "match topology and split oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "edit-restore",
+          "unitId": "W03.document.INTERNAL.merge-split.F02-C01.merge",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F02-C01",
+          "attributeId": "split",
+          "expected": "match topology and split oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "edit-restore",
+          "unitId": "W03.document.INTERNAL.merge-split.F02-C01.split",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W03",
+      "domain": "document",
+      "component": "row-column",
+      "direction": "INTERNAL",
+      "milliPoints": 3750,
+      "units": [
+        {
+          "caseId": "F02-C01",
+          "attributeId": "insert-delete",
+          "expected": "match independent table edit oracle",
+          "method": "binary",
+          "required": false,
+          "unitId": "W03.document.INTERNAL.row-column.F02-C01.insert-delete",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F02-C01",
+          "attributeId": "width",
+          "expected": "match independent table edit oracle",
+          "method": "binary",
+          "required": false,
+          "unitId": "W03.document.INTERNAL.row-column.F02-C01.width",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F02-C01",
+          "attributeId": "header",
+          "expected": "match independent table edit oracle",
+          "method": "binary",
+          "required": false,
+          "unitId": "W03.document.INTERNAL.row-column.F02-C01.header",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W03",
+      "domain": "document",
+      "component": "undo-restore",
+      "direction": "INTERNAL",
+      "milliPoints": 3750,
+      "units": [
+        {
+          "caseId": "F02-C01",
+          "attributeId": "undo",
+          "expected": "match independent restoration oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "edit-restore",
+          "unitId": "W03.document.INTERNAL.undo-restore.F02-C01.undo",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F02-C01",
+          "attributeId": "redo",
+          "expected": "match independent restoration oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "edit-restore",
+          "unitId": "W03.document.INTERNAL.undo-restore.F02-C01.redo",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F02-C01",
+          "attributeId": "restore",
+          "expected": "match independent restoration oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "edit-restore",
+          "unitId": "W03.document.INTERNAL.undo-restore.F02-C01.restore",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W04",
+      "domain": "document",
+      "component": "heading",
+      "direction": "INTERNAL",
+      "milliPoints": 5000,
+      "units": [
+        {
+          "caseId": "F06-C01",
+          "attributeId": "heading-level",
+          "expected": "match semantic heading oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "heading-toc",
+          "unitId": "W04.document.INTERNAL.heading.F06-C01.heading-level",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F06-C01",
+          "attributeId": "heading-order",
+          "expected": "match semantic heading oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "heading-toc",
+          "unitId": "W04.document.INTERNAL.heading.F06-C01.heading-order",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F06-C01",
+          "attributeId": "heading-text",
+          "expected": "match semantic heading oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "heading-toc",
+          "unitId": "W04.document.INTERNAL.heading.F06-C01.heading-text",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W04",
+      "domain": "document",
+      "component": "toc",
+      "direction": "INTERNAL",
+      "milliPoints": 5000,
+      "units": [
+        {
+          "caseId": "F06-C01",
+          "attributeId": "hierarchy",
+          "expected": "match heading and TOC target oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "heading-toc",
+          "unitId": "W04.document.INTERNAL.toc.F06-C01.hierarchy",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F06-C01",
+          "attributeId": "toc-level",
+          "expected": "match heading and TOC target oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "heading-toc",
+          "unitId": "W04.document.INTERNAL.toc.F06-C01.toc-level",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F06-C01",
+          "attributeId": "toc-update",
+          "expected": "match heading and TOC target oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "heading-toc",
+          "unitId": "W04.document.INTERNAL.toc.F06-C01.toc-update",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F06-C01",
+          "attributeId": "toc-navigation",
+          "expected": "match heading and TOC target oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "heading-toc",
+          "unitId": "W04.document.INTERNAL.toc.F06-C01.toc-navigation",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W05",
+      "domain": "sheet",
+      "component": "formula",
+      "direction": "INTERNAL",
+      "milliPoints": 10000,
+      "units": [
+        {
+          "caseId": "F07-C01",
+          "attributeId": "sum",
+          "expected": "match independent calculation and fill oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "sheet-formula",
+          "unitId": "W05.sheet.INTERNAL.formula.F07-C01.sum",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F07-C01",
+          "attributeId": "average",
+          "expected": "match independent calculation and fill oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "sheet-formula",
+          "unitId": "W05.sheet.INTERNAL.formula.F07-C01.average",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F07-C01",
+          "attributeId": "min",
+          "expected": "match independent calculation and fill oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "sheet-formula",
+          "unitId": "W05.sheet.INTERNAL.formula.F07-C01.min",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F07-C01",
+          "attributeId": "max",
+          "expected": "match independent calculation and fill oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "sheet-formula",
+          "unitId": "W05.sheet.INTERNAL.formula.F07-C01.max",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F07-C01",
+          "attributeId": "count",
+          "expected": "match independent calculation and fill oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "sheet-formula",
+          "unitId": "W05.sheet.INTERNAL.formula.F07-C01.count",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F07-C01",
+          "attributeId": "if",
+          "expected": "match independent calculation and fill oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "sheet-formula",
+          "unitId": "W05.sheet.INTERNAL.formula.F07-C01.if",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F07-C01",
+          "attributeId": "round",
+          "expected": "match independent calculation and fill oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "sheet-formula",
+          "unitId": "W05.sheet.INTERNAL.formula.F07-C01.round",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F07-C01",
+          "attributeId": "arithmetic",
+          "expected": "match independent calculation and fill oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "sheet-formula",
+          "unitId": "W05.sheet.INTERNAL.formula.F07-C01.arithmetic",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F07-C01",
+          "attributeId": "relative",
+          "expected": "match independent calculation and fill oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "sheet-formula",
+          "unitId": "W05.sheet.INTERNAL.formula.F07-C01.relative",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F07-C01",
+          "attributeId": "absolute",
+          "expected": "match independent calculation and fill oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "sheet-formula",
+          "unitId": "W05.sheet.INTERNAL.formula.F07-C01.absolute",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F07-C01",
+          "attributeId": "mixed",
+          "expected": "match independent calculation and fill oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "sheet-formula",
+          "unitId": "W05.sheet.INTERNAL.formula.F07-C01.mixed",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F07-C01",
+          "attributeId": "recalc",
+          "expected": "match independent calculation and fill oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "sheet-formula",
+          "unitId": "W05.sheet.INTERNAL.formula.F07-C01.recalc",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F08-C01",
+          "attributeId": "cross-sheet",
+          "expected": "match independent workbook dependency and error oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "sheet-formula",
+          "unitId": "W05.sheet.INTERNAL.formula.F08-C01.cross-sheet",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F08-C01",
+          "attributeId": "dependency",
+          "expected": "match independent workbook dependency and error oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "sheet-formula",
+          "unitId": "W05.sheet.INTERNAL.formula.F08-C01.dependency",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F08-C01",
+          "attributeId": "div-zero",
+          "expected": "match independent workbook dependency and error oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "sheet-formula",
+          "unitId": "W05.sheet.INTERNAL.formula.F08-C01.div-zero",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F08-C01",
+          "attributeId": "ref-error",
+          "expected": "match independent workbook dependency and error oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "sheet-formula",
+          "unitId": "W05.sheet.INTERNAL.formula.F08-C01.ref-error",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F08-C01",
+          "attributeId": "circular",
+          "expected": "match independent workbook dependency and error oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "sheet-formula",
+          "unitId": "W05.sheet.INTERNAL.formula.F08-C01.circular",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W05",
+      "domain": "sheet",
+      "component": "sheet-tools",
+      "direction": "INTERNAL",
+      "milliPoints": 5000,
+      "units": [
+        {
+          "caseId": "F09-C01",
+          "attributeId": "sort",
+          "expected": "match independent sheet tools oracle",
+          "method": "binary",
+          "required": false,
+          "unitId": "W05.sheet.INTERNAL.sheet-tools.F09-C01.sort",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F09-C01",
+          "attributeId": "filter",
+          "expected": "match independent sheet tools oracle",
+          "method": "binary",
+          "required": false,
+          "unitId": "W05.sheet.INTERNAL.sheet-tools.F09-C01.filter",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F09-C01",
+          "attributeId": "freeze",
+          "expected": "match independent sheet tools oracle",
+          "method": "binary",
+          "required": false,
+          "unitId": "W05.sheet.INTERNAL.sheet-tools.F09-C01.freeze",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F09-C01",
+          "attributeId": "fill",
+          "expected": "match independent sheet tools oracle",
+          "method": "binary",
+          "required": false,
+          "unitId": "W05.sheet.INTERNAL.sheet-tools.F09-C01.fill",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F09-C01",
+          "attributeId": "validation",
+          "expected": "match independent sheet tools oracle",
+          "method": "binary",
+          "required": false,
+          "unitId": "W05.sheet.INTERNAL.sheet-tools.F09-C01.validation",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F09-C01",
+          "attributeId": "conditional-style",
+          "expected": "match independent sheet tools oracle",
+          "method": "binary",
+          "required": false,
+          "unitId": "W05.sheet.INTERNAL.sheet-tools.F09-C01.conditional-style",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F09-C01",
+          "attributeId": "restore",
+          "expected": "match independent sheet tools oracle",
+          "method": "binary",
+          "required": false,
+          "unitId": "W05.sheet.INTERNAL.sheet-tools.F09-C01.restore",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W05",
+      "domain": "integration",
+      "component": "table-exchange",
+      "direction": "INTERNAL",
+      "milliPoints": 5000,
+      "units": [
+        {
+          "caseId": "F12-C01",
+          "attributeId": "copy",
+          "expected": "match revision, unchanged source, loss and table oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "edit-restore",
+          "unitId": "W05.integration.INTERNAL.table-exchange.F12-C01.copy",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F12-C01",
+          "attributeId": "reference",
+          "expected": "match revision, unchanged source, loss and table oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "edit-restore",
+          "unitId": "W05.integration.INTERNAL.table-exchange.F12-C01.reference",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F12-C01",
+          "attributeId": "preview",
+          "expected": "match revision, unchanged source, loss and table oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "edit-restore",
+          "unitId": "W05.integration.INTERNAL.table-exchange.F12-C01.preview",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F12-C01",
+          "attributeId": "apply",
+          "expected": "match revision, unchanged source, loss and table oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "edit-restore",
+          "unitId": "W05.integration.INTERNAL.table-exchange.F12-C01.apply",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F12-C01",
+          "attributeId": "cancel",
+          "expected": "match revision, unchanged source, loss and table oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "edit-restore",
+          "unitId": "W05.integration.INTERNAL.table-exchange.F12-C01.cancel",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F12-C01",
+          "attributeId": "undo",
+          "expected": "match revision, unchanged source, loss and table oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "edit-restore",
+          "unitId": "W05.integration.INTERNAL.table-exchange.F12-C01.undo",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F12-C01",
+          "attributeId": "revision",
+          "expected": "match revision, unchanged source, loss and table oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "edit-restore",
+          "unitId": "W05.integration.INTERNAL.table-exchange.F12-C01.revision",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F12-C01",
+          "attributeId": "lost-formula",
+          "expected": "match revision, unchanged source, loss and table oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "edit-restore",
+          "unitId": "W05.integration.INTERNAL.table-exchange.F12-C01.lost-formula",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F12-C01",
+          "attributeId": "lost-sheet-feature",
+          "expected": "match revision, unchanged source, loss and table oracle",
+          "method": "binary",
+          "required": true,
+          "gate": "edit-restore",
+          "unitId": "W05.integration.INTERNAL.table-exchange.F12-C01.lost-sheet-feature",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W06",
+      "domain": "document",
+      "component": "formatting",
+      "direction": "INTERNAL",
+      "milliPoints": 5000,
+      "units": [
+        {
+          "caseId": "F06-C01",
+          "attributeId": "paragraph",
+          "expected": "match independent document content oracle",
+          "method": "binary",
+          "required": false,
+          "unitId": "W06.document.INTERNAL.formatting.F06-C01.paragraph",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F06-C01",
+          "attributeId": "ordered-list",
+          "expected": "match independent document content oracle",
+          "method": "binary",
+          "required": false,
+          "unitId": "W06.document.INTERNAL.formatting.F06-C01.ordered-list",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F06-C01",
+          "attributeId": "unordered-list",
+          "expected": "match independent document content oracle",
+          "method": "binary",
+          "required": false,
+          "unitId": "W06.document.INTERNAL.formatting.F06-C01.unordered-list",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F06-C01",
+          "attributeId": "quote",
+          "expected": "match independent document content oracle",
+          "method": "binary",
+          "required": false,
+          "unitId": "W06.document.INTERNAL.formatting.F06-C01.quote",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F06-C01",
+          "attributeId": "link",
+          "expected": "match independent document content oracle",
+          "method": "binary",
+          "required": false,
+          "unitId": "W06.document.INTERNAL.formatting.F06-C01.link",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F06-C01",
+          "attributeId": "bold",
+          "expected": "match independent document content oracle",
+          "method": "binary",
+          "required": false,
+          "unitId": "W06.document.INTERNAL.formatting.F06-C01.bold",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F06-C01",
+          "attributeId": "italic",
+          "expected": "match independent document content oracle",
+          "method": "binary",
+          "required": false,
+          "unitId": "W06.document.INTERNAL.formatting.F06-C01.italic",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F06-C01",
+          "attributeId": "underline",
+          "expected": "match independent document content oracle",
+          "method": "binary",
+          "required": false,
+          "unitId": "W06.document.INTERNAL.formatting.F06-C01.underline",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F06-C01",
+          "attributeId": "strike",
+          "expected": "match independent document content oracle",
+          "method": "binary",
+          "required": false,
+          "unitId": "W06.document.INTERNAL.formatting.F06-C01.strike",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F06-C01",
+          "attributeId": "font",
+          "expected": "match independent document content oracle",
+          "method": "binary",
+          "required": false,
+          "unitId": "W06.document.INTERNAL.formatting.F06-C01.font",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F06-C01",
+          "attributeId": "size",
+          "expected": "match independent document content oracle",
+          "method": "binary",
+          "required": false,
+          "unitId": "W06.document.INTERNAL.formatting.F06-C01.size",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F06-C01",
+          "attributeId": "color",
+          "expected": "match independent document content oracle",
+          "method": "binary",
+          "required": false,
+          "unitId": "W06.document.INTERNAL.formatting.F06-C01.color",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F06-C01",
+          "attributeId": "image",
+          "expected": "match independent document content oracle",
+          "method": "binary",
+          "required": false,
+          "unitId": "W06.document.INTERNAL.formatting.F06-C01.image",
+          "applicability": "ALL_IN_DOMAIN"
+        },
+        {
+          "caseId": "F06-C01",
+          "attributeId": "attachment",
+          "expected": "match independent document content oracle",
+          "method": "binary",
+          "required": false,
+          "unitId": "W06.document.INTERNAL.formatting.F06-C01.attachment",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W07",
+      "domain": "document",
+      "component": "effort",
+      "direction": "INTERNAL",
+      "milliPoints": 1600,
+      "units": [
+        {
+          "caseId": "F10-C01",
+          "attributeId": "effort",
+          "expected": "8 hours approved budget",
+          "method": "effort",
+          "required": false,
+          "unitId": "W07.document.INTERNAL.effort.F10-C01.effort",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W07",
+      "domain": "document",
+      "component": "api",
+      "direction": "INTERNAL",
+      "milliPoints": 1200,
+      "units": [
+        {
+          "caseId": "F10-C01",
+          "attributeId": "public-api",
+          "expected": "official API docs; typed contract; no private API/fork; documented migration; actual test evidence",
+          "method": "anchor",
+          "required": false,
+          "unitId": "W07.document.INTERNAL.api.F10-C01.public-api",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W07",
+      "domain": "document",
+      "component": "ux-performance",
+      "direction": "INTERNAL",
+      "milliPoints": 1200,
+      "units": [
+        {
+          "caseId": "F10-C01",
+          "attributeId": "ux-performance",
+          "expected": "viewport/keyboard; stable edit; normal load and paste; normal edit p95; large load, paste and save/restore",
+          "method": "anchor",
+          "required": false,
+          "unitId": "W07.document.INTERNAL.ux-performance.F10-C01.ux-performance",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W07",
+      "domain": "sheet",
+      "component": "effort",
+      "direction": "INTERNAL",
+      "milliPoints": 1600,
+      "units": [
+        {
+          "caseId": "F10-C01",
+          "attributeId": "effort",
+          "expected": "8 hours approved budget",
+          "method": "effort",
+          "required": false,
+          "unitId": "W07.sheet.INTERNAL.effort.F10-C01.effort",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W07",
+      "domain": "sheet",
+      "component": "api",
+      "direction": "INTERNAL",
+      "milliPoints": 1200,
+      "units": [
+        {
+          "caseId": "F10-C01",
+          "attributeId": "public-api",
+          "expected": "official API docs; typed contract; no private API/fork; documented migration; actual test evidence",
+          "method": "anchor",
+          "required": false,
+          "unitId": "W07.sheet.INTERNAL.api.F10-C01.public-api",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W07",
+      "domain": "sheet",
+      "component": "ux-performance",
+      "direction": "INTERNAL",
+      "milliPoints": 1200,
+      "units": [
+        {
+          "caseId": "F10-C01",
+          "attributeId": "ux-performance",
+          "expected": "viewport/keyboard; stable edit; normal load and paste; normal edit p95; large load, paste and save/restore",
+          "method": "anchor",
+          "required": false,
+          "unitId": "W07.sheet.INTERNAL.ux-performance.F10-C01.ux-performance",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W07",
+      "domain": "integration",
+      "component": "effort",
+      "direction": "INTERNAL",
+      "milliPoints": 800,
+      "units": [
+        {
+          "caseId": "F10-C01",
+          "attributeId": "effort",
+          "expected": "4 hours approved budget",
+          "method": "effort",
+          "required": false,
+          "unitId": "W07.integration.INTERNAL.effort.F10-C01.effort",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W07",
+      "domain": "integration",
+      "component": "api",
+      "direction": "INTERNAL",
+      "milliPoints": 600,
+      "units": [
+        {
+          "caseId": "F10-C01",
+          "attributeId": "public-api",
+          "expected": "official API docs; typed contract; no private API/fork; documented migration; actual test evidence",
+          "method": "anchor",
+          "required": false,
+          "unitId": "W07.integration.INTERNAL.api.F10-C01.public-api",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W07",
+      "domain": "integration",
+      "component": "ux-performance",
+      "direction": "INTERNAL",
+      "milliPoints": 600,
+      "units": [
+        {
+          "caseId": "F10-C01",
+          "attributeId": "ux-performance",
+          "expected": "viewport/keyboard; stable edit; normal load and paste; normal edit p95; large load, paste and save/restore",
+          "method": "anchor",
+          "required": false,
+          "unitId": "W07.integration.INTERNAL.ux-performance.F10-C01.ux-performance",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W08",
+      "domain": "document",
+      "component": "release",
+      "direction": "INTERNAL",
+      "milliPoints": 500,
+      "units": [
+        {
+          "caseId": "F11-C01",
+          "attributeId": "release",
+          "expected": "apply fixed community anchor and collection window",
+          "method": "anchor",
+          "required": false,
+          "unitId": "W08.document.INTERNAL.release.F11-C01.release",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W08",
+      "domain": "document",
+      "component": "contributors",
+      "direction": "INTERNAL",
+      "milliPoints": 500,
+      "units": [
+        {
+          "caseId": "F11-C01",
+          "attributeId": "contributors",
+          "expected": "apply fixed community anchor and collection window",
+          "method": "anchor",
+          "required": false,
+          "unitId": "W08.document.INTERNAL.contributors.F11-C01.contributors",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W08",
+      "domain": "document",
+      "component": "issue-response",
+      "direction": "INTERNAL",
+      "milliPoints": 750,
+      "units": [
+        {
+          "caseId": "F11-C01",
+          "attributeId": "issue-response",
+          "expected": "apply fixed community anchor and collection window",
+          "method": "anchor",
+          "required": false,
+          "unitId": "W08.document.INTERNAL.issue-response.F11-C01.issue-response",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W08",
+      "domain": "document",
+      "component": "security-maintenance",
+      "direction": "INTERNAL",
+      "milliPoints": 750,
+      "units": [
+        {
+          "caseId": "F11-C01",
+          "attributeId": "security-maintenance",
+          "expected": "apply fixed community anchor and collection window",
+          "method": "anchor",
+          "required": false,
+          "unitId": "W08.document.INTERNAL.security-maintenance.F11-C01.security-maintenance",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W08",
+      "domain": "sheet",
+      "component": "release",
+      "direction": "INTERNAL",
+      "milliPoints": 500,
+      "units": [
+        {
+          "caseId": "F11-C01",
+          "attributeId": "release",
+          "expected": "apply fixed community anchor and collection window",
+          "method": "anchor",
+          "required": false,
+          "unitId": "W08.sheet.INTERNAL.release.F11-C01.release",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W08",
+      "domain": "sheet",
+      "component": "contributors",
+      "direction": "INTERNAL",
+      "milliPoints": 500,
+      "units": [
+        {
+          "caseId": "F11-C01",
+          "attributeId": "contributors",
+          "expected": "apply fixed community anchor and collection window",
+          "method": "anchor",
+          "required": false,
+          "unitId": "W08.sheet.INTERNAL.contributors.F11-C01.contributors",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W08",
+      "domain": "sheet",
+      "component": "issue-response",
+      "direction": "INTERNAL",
+      "milliPoints": 750,
+      "units": [
+        {
+          "caseId": "F11-C01",
+          "attributeId": "issue-response",
+          "expected": "apply fixed community anchor and collection window",
+          "method": "anchor",
+          "required": false,
+          "unitId": "W08.sheet.INTERNAL.issue-response.F11-C01.issue-response",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W08",
+      "domain": "sheet",
+      "component": "security-maintenance",
+      "direction": "INTERNAL",
+      "milliPoints": 750,
+      "units": [
+        {
+          "caseId": "F11-C01",
+          "attributeId": "security-maintenance",
+          "expected": "apply fixed community anchor and collection window",
+          "method": "anchor",
+          "required": false,
+          "unitId": "W08.sheet.INTERNAL.security-maintenance.F11-C01.security-maintenance",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W09",
+      "domain": "document",
+      "component": "license",
+      "direction": "INTERNAL",
+      "milliPoints": 500,
+      "units": [
+        {
+          "caseId": "F11-C01",
+          "attributeId": "license",
+          "expected": "exact graph licenses and NOTICE confirmed",
+          "method": "binary",
+          "required": true,
+          "gate": "oss-safety-offline",
+          "unitId": "W09.document.INTERNAL.license.F11-C01.license",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W09",
+      "domain": "document",
+      "component": "offline",
+      "direction": "INTERNAL",
+      "milliPoints": 500,
+      "units": [
+        {
+          "caseId": "F11-C01",
+          "attributeId": "offline",
+          "expected": "clean offline install/build and no runtime egress",
+          "method": "binary",
+          "required": true,
+          "gate": "oss-safety-offline",
+          "unitId": "W09.document.INTERNAL.offline.F11-C01.offline",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W09",
+      "domain": "sheet",
+      "component": "license",
+      "direction": "INTERNAL",
+      "milliPoints": 500,
+      "units": [
+        {
+          "caseId": "F11-C01",
+          "attributeId": "license",
+          "expected": "exact graph licenses and NOTICE confirmed",
+          "method": "binary",
+          "required": true,
+          "gate": "oss-safety-offline",
+          "unitId": "W09.sheet.INTERNAL.license.F11-C01.license",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W09",
+      "domain": "sheet",
+      "component": "offline",
+      "direction": "INTERNAL",
+      "milliPoints": 500,
+      "units": [
+        {
+          "caseId": "F11-C01",
+          "attributeId": "offline",
+          "expected": "clean offline install/build and no runtime egress",
+          "method": "binary",
+          "required": true,
+          "gate": "oss-safety-offline",
+          "unitId": "W09.sheet.INTERNAL.offline.F11-C01.offline",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W09",
+      "domain": "integration",
+      "component": "license",
+      "direction": "INTERNAL",
+      "milliPoints": 500,
+      "units": [
+        {
+          "caseId": "F11-C01",
+          "attributeId": "license",
+          "expected": "exact graph licenses and NOTICE confirmed",
+          "method": "binary",
+          "required": true,
+          "gate": "oss-safety-offline",
+          "unitId": "W09.integration.INTERNAL.license.F11-C01.license",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W09",
+      "domain": "integration",
+      "component": "offline",
+      "direction": "INTERNAL",
+      "milliPoints": 500,
+      "units": [
+        {
+          "caseId": "F11-C01",
+          "attributeId": "offline",
+          "expected": "clean offline install/build and no runtime egress",
+          "method": "binary",
+          "required": true,
+          "gate": "oss-safety-offline",
+          "unitId": "W09.integration.INTERNAL.offline.F11-C01.offline",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W10",
+      "domain": "document",
+      "component": "pdf",
+      "direction": "INTERNAL",
+      "milliPoints": 750,
+      "units": [
+        {
+          "caseId": "F06-C01",
+          "attributeId": "pdf",
+          "expected": "match independent output feasibility check",
+          "method": "binary",
+          "required": false,
+          "unitId": "W10.document.INTERNAL.pdf.F06-C01.pdf",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W10",
+      "domain": "document",
+      "component": "svg",
+      "direction": "INTERNAL",
+      "milliPoints": 750,
+      "units": [
+        {
+          "caseId": "F06-C01",
+          "attributeId": "svg",
+          "expected": "match independent output feasibility check",
+          "method": "binary",
+          "required": false,
+          "unitId": "W10.document.INTERNAL.svg.F06-C01.svg",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    },
+    {
+      "criterion": "W10",
+      "domain": "document",
+      "component": "presentation",
+      "direction": "INTERNAL",
+      "milliPoints": 500,
+      "units": [
+        {
+          "caseId": "F06-C01",
+          "attributeId": "presentation",
+          "expected": "match independent output feasibility check",
+          "method": "binary",
+          "required": false,
+          "unitId": "W10.document.INTERNAL.presentation.F06-C01.presentation",
+          "applicability": "ALL_IN_DOMAIN"
+        }
+      ]
+    }
+  ],
+  "anchors": {
+    "release": {
+      "thresholdsDays": [
+        730,
+        365,
+        180,
+        90,
+        30
+      ]
+    },
+    "contributors": {
+      "minimumDistinctNonBot": [
+        1,
+        3,
+        5,
+        10,
+        20
+      ],
+      "lookbackMonths": 12
+    },
+    "issue-response": {
+      "minimumFraction": [
+        0.2,
+        0.4,
+        0.6,
+        0.8,
+        0.95
+      ],
+      "lookbackMonths": 12,
+      "sampleMax": 20,
+      "observationDays": 30,
+      "order": "newest then ascending issue numeric ID",
+      "exclude": [
+        "bot",
+        "pull-request"
+      ],
+      "response": "observable human maintainer within 30 days"
+    },
+    "security-maintenance": {
+      "checks": [
+        "policy",
+        "reporting channel",
+        "supported versions",
+        "advisory or changelog trail",
+        "actual fix or documented handling"
+      ]
+    },
+    "api": {
+      "checks": [
+        "official public API docs",
+        "typed surface",
+        "public API without fork",
+        "version and migration evidence",
+        "actual tests"
+      ]
+    },
+    "ux-performance": {
+      "checks": [
+        "viewport and keyboard",
+        "stable editing",
+        "normal load and paste",
+        "normal edit p95",
+        "large load and paste and save/restore"
+      ]
+    }
+  },
+  "mandatoryGates": [
+    "values-topology",
+    "text-values",
+    "edit-restore",
+    "heading-toc",
+    "sheet-formula",
+    "windows-ime",
+    "windows-excel-roundtrip",
+    "oss-safety-offline",
+    "stability"
+  ],
+  "performance": {
+    "warmup": 3,
+    "normal": {
+      "samples": 30,
+      "stats": [
+        "median",
+        "p95"
+      ]
+    },
+    "large": {
+      "samples": 5,
+      "stats": [
+        "median",
+        "max"
+      ]
+    },
+    "coldWarmSeparate": true,
+    "load": "input to ready",
+    "paste": "user action to rendered content",
+    "edit": "input to reflected change",
+    "saveRestore": "request to confirmed state"
+  },
+  "domainDenominators": {
+    "document": 54.5,
+    "sheet": 37.5,
+    "integration": 8.0
+  }
+}

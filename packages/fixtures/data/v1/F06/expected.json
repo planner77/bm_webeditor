@@ -1,0 +1,99 @@
+{
+  "headings": [
+    [
+      1,
+      "개요"
+    ],
+    [
+      2,
+      "범위"
+    ],
+    [
+      3,
+      "항목"
+    ],
+    [
+      4,
+      "세부"
+    ],
+    [
+      5,
+      "설명"
+    ],
+    [
+      6,
+      "기록"
+    ],
+    [
+      2,
+      "범위"
+    ]
+  ],
+  "parents": {
+    "h-1": null,
+    "h-2": "h-1",
+    "h-3": "h-2",
+    "h-4": "h-3",
+    "h-5": "h-4",
+    "h-6": "h-5",
+    "h-next": "h-1"
+  },
+  "updated": [
+    "h-1",
+    "h-next",
+    "h-2",
+    "h-3",
+    "h-4",
+    "h-5",
+    "h-6"
+  ],
+  "updatedParents": {
+    "h-1": null,
+    "h-next": "h-1",
+    "h-2": "h-next",
+    "h-3": "h-next",
+    "h-4": "h-3",
+    "h-5": "h-4",
+    "h-6": "h-5"
+  },
+  "updatedHeading": [
+    3,
+    "변경 범위"
+  ],
+  "tocTargets": [
+    "h-1",
+    "h-2",
+    "h-3",
+    "h-4",
+    "h-5",
+    "h-6",
+    "h-next"
+  ],
+  "paragraph": "합성 기본 문단입니다. 한국어, English, tiếng Việt.",
+  "formats": {
+    "ordered-list": [
+      1,
+      2
+    ],
+    "unordered-list": [
+      "A",
+      "B"
+    ],
+    "quote": "합성 인용",
+    "link": "#overview",
+    "bold": true,
+    "italic": true,
+    "underline": true,
+    "strike": true,
+    "font": "sans-serif",
+    "sizePt": 12,
+    "color": "#172938",
+    "image": "image.png",
+    "attachment": "attachment.txt"
+  },
+  "output": {
+    "pdf": "page-and-text",
+    "svg": "local-render",
+    "presentation": "page-navigation"
+  }
+}

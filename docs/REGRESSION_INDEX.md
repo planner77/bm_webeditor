@@ -13,3 +13,14 @@
 초기 원장과 후속 임시 probe를 연결한다. #5에서 runner/실제 검사 매핑 및 구조 검증을 구축한다.
 
 D10 분리(2026-12-01): I2-P02의 FortuneSheet [#26](https://github.com/planner77/bm_webeditor/issues/26), Univer [#27](https://github.com/planner77/bm_webeditor/issues/27), I2-P03의 CKEditor [#28](https://github.com/planner77/bm_webeditor/issues/28)에서 해당 후보 편입 전용 gate를 관리한다. 초기 실패 기록은 #2 원장에 보존하며 신규 사건은 관련 후속 원장에 연결한다. #3/#4/#5 공통 테스트에서 차단 후보의 미실행을 제품 PASS로 바꾸지 않는다.
+
+## #3/#4 Foundation 회귀
+
+| ID | 원본 | 계층/관련 Issue | 현재 실행 테스트/fixture |
+| --- | --- | --- | --- |
+| I3-F01 / I4-F01 | [#3](ISSUE_3_FAILURE_ANALYSIS.md) · [#4](ISSUE_4_FAILURE_ANALYSIS.md) | #3/#4 type·계약 | [TypeScript 설정](../tsconfig.json) · [fixture schema](../tests/unit/fixtures/oracles.test.ts) |
+| I3-F02 | [#3](ISSUE_3_FAILURE_ANALYSIS.md) | #3/#4 native 임포트·runtime | [Chromium 회귀](../tests/e2e/foundation.spec.ts) |
+| I3-F03 / I2-P05 | [#3](ISSUE_3_FAILURE_ANALYSIS.md) | #3/#5/#23 egress/offline | [Chrome NetLog 검사](../scripts/check-runtime-netlog.mjs) · [격리 검증](architecture/FOUNDATION_VERIFICATION.md) |
+| I3-F04 | [#3](ISSUE_3_FAILURE_ANALYSIS.md) | #3/#4 소스 개행·fixture drift | [fixture byte 검산](../scripts/fixtures.mjs) |
+| I3-F05 / I4-F03 / I2-P02/P03 | [#3](ISSUE_3_FAILURE_ANALYSIS.md) · [#4](ISSUE_4_FAILURE_ANALYSIS.md) | #26~#28 편입 | [승인 scope 그래프](../scripts/check-foundation.mjs) · [합성 contract harness](../tests/unit/contracts/adapters.test.ts) |
+| I3-F06 / I4-F02 / I2-P04 | [#3](ISSUE_3_FAILURE_ANALYSIS.md) · [#4](ISSUE_4_FAILURE_ANALYSIS.md) | #8~#16/#23/#24 실제 Excel·IME | [수동 템플릿](../tests/manual/windows-excel.md) · [합성 fixture](../packages/fixtures/data/v1/manifest.json) |

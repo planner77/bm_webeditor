@@ -1,0 +1,31 @@
+{
+  "dimensions": [
+    2,
+    4
+  ],
+  "types": [
+    "text",
+    "text",
+    "text",
+    "text",
+    "text",
+    "text",
+    "text",
+    "text"
+  ],
+  "values": [
+    [
+      "한국어",
+      "English",
+      "tiếng Việt",
+      "漢字"
+    ],
+    [
+      "a\r\nb",
+      "c\nd",
+      "tab\t\"quote\" &",
+      "가나다 · é · 𐐷 · tiếng Việt"
+    ]
+  ],
+  "ime": "WINDOWS_MANUAL"
+}

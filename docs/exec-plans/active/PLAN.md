@@ -144,3 +144,8 @@ flowchart TD
 ## 7. #3/#4 Codex 상세 설계 및 검증 계획 (2026-12-01)
 
 #2 CLOSED 확인 및 D1~D10/후보별 편입 gate 유지. [#3 상세 이슈](https://github.com/planner77/bm_webeditor/issues/3)와 [#4 상세 이슈](https://github.com/planner77/bm_webeditor/issues/4) 본문을 구현/검증 계획 원본으로 하고 [#3 Work Packet](ISSUE_3.md), [#4 Work Packet](ISSUE_4.md)을 참조한다. #4의 최소 wire/공통 데이터 계약 합의와 #3 toolchain bootstrap을 먼저 진행한다. #3 root config/lock 단일 writer, #4 contracts/fixtures writer; #3/#4 종료 순서에 추가 선행 강제 없음. 교차 의존 시 합쳐진 검증 source에서 개별 AC를 검증한 후 일반 fast-forward. #26/#27/#28 OPEN 및 차단 엔진 미포함, 실제 제품 평가/선정 gate 유지. #3 I3-V01~09, #4 I4-V01~08은 예정 검사이며 미실행/미구현 상태. 다음 작업은 로컬 Codex, #5는 #3/#4 모두 완료 후 착수.
+
+
+## 8. #3/#4 통합 실행
+
+실제 착수 기준 main은 `27d566175c199b8e7eb5522d7caefee056682deb`다. #4 neutral wire 계약을 먼저 정의하고 #3의 앱과 실행 환경에서 소비했다. root package 및 lock은 #3 소유로 관리했다. 구현·검증·Owner 수용 추적은 [#4 Primary Work Packet](ISSUE_4.md), [#3 Foundation Work Packet](ISSUE_3.md)과 [통합 검증](../../architecture/FOUNDATION_VERIFICATION.md)에 있다. #5 정식 runner, #6 피드백, #8 이후의 후보 기능과 편입 gate #26~#28은 해당 Issue에서 관리한다.

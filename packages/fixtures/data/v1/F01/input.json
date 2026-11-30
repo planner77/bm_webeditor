@@ -1,0 +1,266 @@
+{
+  "schemaVersion": 1,
+  "rows": 5,
+  "cols": 5,
+  "cells": [
+    {
+      "row": 0,
+      "col": 0,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "number",
+        "value": 1
+      }
+    },
+    {
+      "row": 0,
+      "col": 1,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "text",
+        "value": "Alpha"
+      }
+    },
+    {
+      "row": 0,
+      "col": 2,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "blank"
+      }
+    },
+    {
+      "row": 0,
+      "col": 3,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "text",
+        "value": ""
+      }
+    },
+    {
+      "row": 0,
+      "col": 4,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "boolean",
+        "value": true
+      }
+    },
+    {
+      "row": 1,
+      "col": 0,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "number",
+        "value": 2
+      }
+    },
+    {
+      "row": 1,
+      "col": 1,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "text",
+        "value": "Beta"
+      }
+    },
+    {
+      "row": 1,
+      "col": 2,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "number",
+        "value": 0
+      }
+    },
+    {
+      "row": 1,
+      "col": 3,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "text",
+        "value": " "
+      }
+    },
+    {
+      "row": 1,
+      "col": 4,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "boolean",
+        "value": false
+      }
+    },
+    {
+      "row": 2,
+      "col": 0,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "number",
+        "value": -3
+      }
+    },
+    {
+      "row": 2,
+      "col": 1,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "number",
+        "value": 4.5
+      }
+    },
+    {
+      "row": 2,
+      "col": 2,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "text",
+        "value": "한글"
+      }
+    },
+    {
+      "row": 2,
+      "col": 3,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "text",
+        "value": "0004"
+      }
+    },
+    {
+      "row": 2,
+      "col": 4,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "blank"
+      }
+    },
+    {
+      "row": 3,
+      "col": 0,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "text",
+        "value": "x"
+      }
+    },
+    {
+      "row": 3,
+      "col": 1,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "text",
+        "value": "y"
+      }
+    },
+    {
+      "row": 3,
+      "col": 2,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "text",
+        "value": "z"
+      }
+    },
+    {
+      "row": 3,
+      "col": 3,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "number",
+        "value": 7
+      }
+    },
+    {
+      "row": 3,
+      "col": 4,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "number",
+        "value": 8
+      }
+    },
+    {
+      "row": 4,
+      "col": 0,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "number",
+        "value": 9
+      }
+    },
+    {
+      "row": 4,
+      "col": 1,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "number",
+        "value": 10
+      }
+    },
+    {
+      "row": 4,
+      "col": 2,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "text",
+        "value": "end"
+      }
+    },
+    {
+      "row": 4,
+      "col": 3,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "boolean",
+        "value": false
+      }
+    },
+    {
+      "row": 4,
+      "col": 4,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "text",
+        "value": ""
+      }
+    }
+  ],
+  "source": {
+    "kind": "EXCEL",
+    "provenance": "synthetic",
+    "version": "1",
+    "range": {
+      "startRow": 0,
+      "startCol": 0,
+      "endRow": 4,
+      "endCol": 4
+    }
+  }
+}

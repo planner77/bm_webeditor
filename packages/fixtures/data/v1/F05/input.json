@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "rows": 2,
+  "cols": 4,
+  "cells": [
+    {
+      "row": 0,
+      "col": 0,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "text",
+        "value": "한국어"
+      }
+    },
+    {
+      "row": 0,
+      "col": 1,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "text",
+        "value": "English"
+      }
+    },
+    {
+      "row": 0,
+      "col": 2,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "text",
+        "value": "tiếng Việt"
+      }
+    },
+    {
+      "row": 0,
+      "col": 3,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "text",
+        "value": "漢字"
+      }
+    },
+    {
+      "row": 1,
+      "col": 0,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "text",
+        "value": "a\r\nb"
+      }
+    },
+    {
+      "row": 1,
+      "col": 1,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "text",
+        "value": "c\nd"
+      }
+    },
+    {
+      "row": 1,
+      "col": 2,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "text",
+        "value": "tab\t\"quote\" &"
+      }
+    },
+    {
+      "row": 1,
+      "col": 3,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "text",
+        "value": "가나다 · é · 𐐷 · tiếng Việt"
+      }
+    }
+  ],
+  "source": {
+    "kind": "EXCEL",
+    "provenance": "synthetic",
+    "version": "1",
+    "range": {
+      "startRow": 0,
+      "startCol": 0,
+      "endRow": 1,
+      "endCol": 3
+    }
+  }
+}

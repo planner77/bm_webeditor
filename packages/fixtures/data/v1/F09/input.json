@@ -1,0 +1,46 @@
+{
+  "rows": [
+    {
+      "id": "r1",
+      "value": 2
+    },
+    {
+      "id": "r2",
+      "value": 1
+    },
+    {
+      "id": "r3",
+      "value": 2
+    },
+    {
+      "id": "r4",
+      "value": 3
+    }
+  ],
+  "operations": {
+    "sort": "ascending-stable",
+    "filter": "at-least-2",
+    "freeze": [
+      1,
+      1
+    ],
+    "fill": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "validationRange": [
+      1,
+      4
+    ],
+    "valuesToCheck": [
+      1,
+      4,
+      0,
+      5
+    ],
+    "highlight": "at-least-3",
+    "save": true
+  }
+}

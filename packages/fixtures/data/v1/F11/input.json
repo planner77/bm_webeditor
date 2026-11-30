@@ -1,0 +1,29 @@
+{
+  "formulas": [
+    "=WEBSERVICE(\"https://fixture.invalid\")",
+    "='[Outside]Sheet'!A1",
+    "=External|Topic!A1",
+    "=HYPERLINK(\"https://fixture.invalid\")"
+  ],
+  "literals": [
+    "=kept",
+    "+kept",
+    "-kept",
+    "@kept"
+  ],
+  "markup": [
+    "<script>syntheticMarker</script>",
+    "<img onerror=\"syntheticMarker\">",
+    "<a href=\"javascript:syntheticMarker\">x</a>",
+    "<p style=\"background:url(https://fixture.invalid)\">x</p>",
+    "<iframe src=\"https://fixture.invalid\"></iframe>"
+  ],
+  "injected": [
+    "nonFinite",
+    "cycle",
+    "overLimit",
+    "prototypeKey",
+    "tooDeep",
+    "macroWorkbook"
+  ]
+}

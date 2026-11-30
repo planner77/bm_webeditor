@@ -1,0 +1,72 @@
+{
+  "blocks": [
+    {
+      "heading": 1,
+      "id": "h-1",
+      "text": "개요"
+    },
+    {
+      "heading": 2,
+      "id": "h-2",
+      "text": "범위"
+    },
+    {
+      "heading": 3,
+      "id": "h-3",
+      "text": "항목"
+    },
+    {
+      "heading": 4,
+      "id": "h-4",
+      "text": "세부"
+    },
+    {
+      "heading": 5,
+      "id": "h-5",
+      "text": "설명"
+    },
+    {
+      "heading": 6,
+      "id": "h-6",
+      "text": "기록"
+    },
+    {
+      "heading": 2,
+      "id": "h-next",
+      "text": "범위"
+    }
+  ],
+  "paragraph": "합성 기본 문단입니다. 한국어, English, tiếng Việt.",
+  "formats": {
+    "ordered-list": [
+      1,
+      2
+    ],
+    "unordered-list": [
+      "A",
+      "B"
+    ],
+    "quote": "합성 인용",
+    "link": "#overview",
+    "bold": true,
+    "italic": true,
+    "underline": true,
+    "strike": true,
+    "font": "sans-serif",
+    "sizePt": 12,
+    "color": "#172938",
+    "image": "image.png",
+    "attachment": "attachment.txt"
+  },
+  "edits": [
+    {
+      "move": "h-next",
+      "before": "h-2"
+    },
+    {
+      "id": "h-2",
+      "heading": 3,
+      "text": "변경 범위"
+    }
+  ]
+}

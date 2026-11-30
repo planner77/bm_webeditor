@@ -1,0 +1,82 @@
+{
+  "positions": 25,
+  "anchors": 18,
+  "topology": [
+    "A1 A1 C1 C1 C1",
+    "A1 A1 C2 D2 E2",
+    "A3 B3 C3 D3 E3",
+    "A4 B4 C4 D3 E4",
+    "A5 B5 C5 D3 E5"
+  ],
+  "anchorValues": {
+    "A1": "Region",
+    "C1": "Series",
+    "C2": "First",
+    "D2": "Second",
+    "E2": "Third",
+    "A3": "East",
+    "B3": 1,
+    "C3": 2,
+    "D3": "Total",
+    "E3": 3,
+    "A4": "West",
+    "B4": 4,
+    "C4": 5,
+    "E4": 6,
+    "A5": "North",
+    "B5": 7,
+    "C5": 8,
+    "E5": 9
+  },
+  "split": {
+    "anchors": 25,
+    "blanks": [
+      "B1",
+      "A2",
+      "B2",
+      "D1",
+      "E1",
+      "D4",
+      "D5"
+    ]
+  },
+  "merge": {
+    "range": "A1:B2",
+    "anchor": "A1",
+    "value": "Region"
+  },
+  "insertDelete": {
+    "before": [
+      5,
+      5
+    ],
+    "afterInsertRow": [
+      6,
+      5
+    ],
+    "afterInsertColumn": [
+      6,
+      6
+    ],
+    "afterDelete": [
+      5,
+      5
+    ]
+  },
+  "width": {
+    "col": 2,
+    "cssPx": 112
+  },
+  "header": {
+    "rows": 2
+  },
+  "undo": {
+    "anchors": 18
+  },
+  "redo": {
+    "anchors": 25
+  },
+  "restore": {
+    "anchors": 18
+  }
+}

@@ -28,3 +28,12 @@
 | 5 Work Packet/원장/회귀/근거/비용 | I4-V07/V08 및 실제 결과 | PLAN |
 
 QUICK 변경 영향 / VERIFY·FULL I4-V01~08 및 #3 소비자 영향. 합성 oracle 독립 검산/고정 배점·분모·anchor·threshold, exact source/fixture/env/hash, 양성/음성/비교 기대/실제 결과·명령/exit/count/elapsed. 실제 수행 시 docs/ISSUE_4_FAILURE_ANALYSIS.md append, Regression Index 연결(I2-P04/P05 참고). 실환경 Windows Excel/IME/엔진 기능/성능 실측은 후속 NOT TESTED; GHCR/운영 배포 N/A. #4 결과·fixture·criteria manifest를 최초 후보 실측 전에 고정하고 Owner FINAL을 요청. 현재는 상세 계획만, 이슈 OPEN 유지.
+
+## 3. 통합 실행 기록
+
+- 착수 기준 main은 `27d566175c199b8e7eb5522d7caefee056682deb`다. #2 CLOSED/completed 및 #26~#28 OPEN을 확인했다.
+- workflow_mode=LOCAL_ONLY, execution_mode=SINGLE, HIGH. 공통 root 설정/lock 단일 writer. #4가 핵심 계약을 먼저 정의하고 #3에서 소비했다. agent 위임 0. 실제 token/active effort는 UNKNOWN.
+- REUSE_DECISION과 TEST_LIFECYCLE_REVIEW는 D1~D10, UX/R/F/W 및 #2 검증의 원장·타르볼 검사 방식을 재사용했다. 기존 테스트 파일은 없었다. 합성 fixture, 계약 회귀 및 실제 브라우저를 초기 구현에 추가했다.
+- 통합 [검증 결과](../../architecture/FOUNDATION_VERIFICATION.md), [#4 원장](../../ISSUE_4_FAILURE_ANALYSIS.md) 및 [회귀 Index](../../REGRESSION_INDEX.md).
+- DOCUMENTATION_SYNC에서는 README 실행·폐쇄망, DESIGN 실제 경로, PLAN, CRITERIA 고정 단위를 갱신했다. AGENTS는 실행 정책 변경 사항이 없어 현행 규칙을 적용했다.
+- 승인 종료점은 로컬 전체 검사 뒤 일반 fast-forward main 반영과 Owner FINAL 요청이다. PR/Actions/GHCR/운영 배포는 적용 범위 밖이며 수동 종료에는 Owner 수용이 필요하다.

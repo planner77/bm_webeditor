@@ -1,0 +1,13 @@
+{
+  "initial": {
+    "A1": 12,
+    "A2": "DIV_ZERO",
+    "A3": "REF",
+    "A4": "CIRCULAR",
+    "A5": "CIRCULAR"
+  },
+  "afterChange": {
+    "A1": 18
+  },
+  "externalRequests": 0
+}

@@ -1,0 +1,29 @@
+{
+  "positions": [
+    1000,
+    10000,
+    30000,
+    300000
+  ],
+  "first": {
+    "kind": "blank"
+  },
+  "second": {
+    "kind": "number",
+    "value": 1
+  },
+  "finalValues": [
+    49019,
+    499019,
+    999029,
+    9999029
+  ],
+  "thresholds": {
+    "normalLoadMs": 2000,
+    "normalPasteMs": 2000,
+    "editP95Ms": 100,
+    "largeLoadMs": 5000,
+    "largePasteMs": 5000,
+    "largeSaveRestoreMs": 5000
+  }
+}

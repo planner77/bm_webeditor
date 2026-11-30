@@ -1,0 +1,34 @@
+{
+  "name": "bm-webeditor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": ["apps/*", "packages/*"],
+  "engines": { "node": "24.22.3", "npm": "11.19.1" },
+  "packageManager": "npm@11.19.1",
+  "scripts": {
+    "dev:hub": "npm run dev -w @bm/benchmark",
+    "dev:doc-a": "npm run dev -w @bm/doc-tiptap",
+    "build:hub": "npm run build -w @bm/benchmark",
+    "build:doc-a": "npm run build -w @bm/doc-tiptap",
+    "preview:hub": "npm run preview -w @bm/benchmark",
+    "preview:doc-a": "npm run preview -w @bm/doc-tiptap",
+    "typecheck": "tsc --project tsconfig.json",
+    "test:unit": "vitest run",
+    "test:contracts": "vitest run tests/unit/contracts",
+    "test:fixtures": "vitest run tests/unit/fixtures",
+    "test:e2e": "playwright test",
+    "fixtures:validate": "node scripts/fixtures.mjs",
+    "lint": "node scripts/check-foundation.mjs --source",
+    "verify:admission": "node scripts/check-foundation.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  }
+}

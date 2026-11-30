@@ -1,0 +1,51 @@
+{
+  "positions": 25,
+  "dimensions": [
+    5,
+    5
+  ],
+  "values": [
+    [
+      1,
+      "Alpha",
+      null,
+      "",
+      true
+    ],
+    [
+      2,
+      "Beta",
+      0,
+      " ",
+      false
+    ],
+    [
+      -3,
+      4.5,
+      "한글",
+      "0004",
+      null
+    ],
+    [
+      "x",
+      "y",
+      "z",
+      7,
+      8
+    ],
+    [
+      9,
+      10,
+      "end",
+      false,
+      ""
+    ]
+  ],
+  "types": [
+    "number text blank text boolean",
+    "number text number text boolean",
+    "number number text text blank",
+    "text text text number number",
+    "number number text boolean text"
+  ]
+}

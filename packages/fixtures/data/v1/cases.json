@@ -1,0 +1,464 @@
+[
+  {
+    "fixtureId": "F01",
+    "caseId": "F01-C01",
+    "title": "기본 셀 5×5",
+    "requirementIds": [
+      "R01",
+      "R02",
+      "R05"
+    ],
+    "domains": [
+      "document",
+      "sheet"
+    ],
+    "directions": [
+      "EXCEL_TO_EDITOR",
+      "EDITOR_TO_EXCEL"
+    ],
+    "criteriaIds": [
+      "W01",
+      "W02"
+    ],
+    "attributes": [
+      "values",
+      "topology",
+      "types"
+    ],
+    "required": true,
+    "inputVersion": "1",
+    "expectedVersion": "1"
+  },
+  {
+    "fixtureId": "F02",
+    "caseId": "F02-C01",
+    "title": "다단 헤더와 복합 병합",
+    "requirementIds": [
+      "R01",
+      "R02",
+      "R03",
+      "R05",
+      "R08"
+    ],
+    "domains": [
+      "document",
+      "sheet"
+    ],
+    "directions": [
+      "EXCEL_TO_EDITOR",
+      "EDITOR_TO_EXCEL",
+      "INTERNAL"
+    ],
+    "criteriaIds": [
+      "W01",
+      "W02",
+      "W03"
+    ],
+    "attributes": [
+      "values",
+      "topology",
+      "types",
+      "merge",
+      "split",
+      "insert-delete",
+      "width",
+      "header",
+      "undo",
+      "redo",
+      "restore"
+    ],
+    "required": true,
+    "inputVersion": "1",
+    "expectedVersion": "1"
+  },
+  {
+    "fixtureId": "F03",
+    "caseId": "F03-C01",
+    "title": "셀 서식과 크기",
+    "requirementIds": [
+      "R01",
+      "R02",
+      "R05",
+      "R08"
+    ],
+    "domains": [
+      "document",
+      "sheet"
+    ],
+    "directions": [
+      "EXCEL_TO_EDITOR",
+      "EDITOR_TO_EXCEL"
+    ],
+    "criteriaIds": [
+      "W01",
+      "W02"
+    ],
+    "attributes": [
+      "values",
+      "topology",
+      "types",
+      "font-family",
+      "font-size",
+      "font-weight",
+      "italic",
+      "underline",
+      "strike",
+      "font-color",
+      "fill",
+      "border-top",
+      "border-right",
+      "border-bottom",
+      "border-left",
+      "align",
+      "vertical-align",
+      "wrap",
+      "number-format",
+      "row-height",
+      "col-width"
+    ],
+    "required": true,
+    "inputVersion": "1",
+    "expectedVersion": "1"
+  },
+  {
+    "fixtureId": "F04",
+    "caseId": "F04-C01",
+    "title": "날짜·표시값·식별 문자열",
+    "requirementIds": [
+      "R01",
+      "R02",
+      "R05",
+      "R06"
+    ],
+    "domains": [
+      "document",
+      "sheet"
+    ],
+    "directions": [
+      "EXCEL_TO_EDITOR",
+      "EDITOR_TO_EXCEL"
+    ],
+    "criteriaIds": [
+      "W01",
+      "W02"
+    ],
+    "attributes": [
+      "values",
+      "topology",
+      "types"
+    ],
+    "required": true,
+    "inputVersion": "1",
+    "expectedVersion": "1"
+  },
+  {
+    "fixtureId": "F05",
+    "caseId": "F05-C01",
+    "title": "한국어·English·tiếng Việt·漢字",
+    "requirementIds": [
+      "R01",
+      "R02",
+      "R05",
+      "R07"
+    ],
+    "domains": [
+      "document",
+      "sheet"
+    ],
+    "directions": [
+      "EXCEL_TO_EDITOR",
+      "EDITOR_TO_EXCEL"
+    ],
+    "criteriaIds": [
+      "W01",
+      "W02"
+    ],
+    "attributes": [
+      "values",
+      "topology",
+      "types"
+    ],
+    "required": true,
+    "inputVersion": "1",
+    "expectedVersion": "1"
+  },
+  {
+    "fixtureId": "F06",
+    "caseId": "F06-C01",
+    "title": "문서 제목 개요와 일반 서식",
+    "requirementIds": [
+      "R04",
+      "R09",
+      "R12",
+      "R14"
+    ],
+    "domains": [
+      "document"
+    ],
+    "directions": [
+      "INTERNAL"
+    ],
+    "criteriaIds": [
+      "W04",
+      "W06",
+      "W10"
+    ],
+    "attributes": [
+      "heading-level",
+      "heading-order",
+      "heading-text",
+      "hierarchy",
+      "toc-level",
+      "toc-update",
+      "toc-navigation",
+      "paragraph",
+      "ordered-list",
+      "unordered-list",
+      "quote",
+      "link",
+      "bold",
+      "italic",
+      "underline",
+      "strike",
+      "font",
+      "size",
+      "color",
+      "image",
+      "attachment",
+      "pdf",
+      "svg",
+      "presentation"
+    ],
+    "required": true,
+    "inputVersion": "1",
+    "expectedVersion": "1"
+  },
+  {
+    "fixtureId": "F07",
+    "caseId": "F07-C01",
+    "title": "내부 수식 계산과 채우기",
+    "requirementIds": [
+      "R06"
+    ],
+    "domains": [
+      "sheet"
+    ],
+    "directions": [
+      "INTERNAL"
+    ],
+    "criteriaIds": [
+      "W05"
+    ],
+    "attributes": [
+      "sum",
+      "average",
+      "min",
+      "max",
+      "count",
+      "if",
+      "round",
+      "arithmetic",
+      "relative",
+      "absolute",
+      "mixed",
+      "recalc"
+    ],
+    "required": true,
+    "inputVersion": "1",
+    "expectedVersion": "1"
+  },
+  {
+    "fixtureId": "F08",
+    "caseId": "F08-C01",
+    "title": "시트 참조와 안전한 오류",
+    "requirementIds": [
+      "R06",
+      "R07"
+    ],
+    "domains": [
+      "sheet"
+    ],
+    "directions": [
+      "INTERNAL"
+    ],
+    "criteriaIds": [
+      "W05"
+    ],
+    "attributes": [
+      "cross-sheet",
+      "dependency",
+      "div-zero",
+      "ref-error",
+      "circular"
+    ],
+    "required": true,
+    "inputVersion": "1",
+    "expectedVersion": "1"
+  },
+  {
+    "fixtureId": "F09",
+    "caseId": "F09-C01",
+    "title": "정렬·필터와 시트 도구",
+    "requirementIds": [
+      "R07",
+      "R11"
+    ],
+    "domains": [
+      "sheet"
+    ],
+    "directions": [
+      "INTERNAL"
+    ],
+    "criteriaIds": [
+      "W05"
+    ],
+    "attributes": [
+      "sort",
+      "filter",
+      "freeze",
+      "fill",
+      "validation",
+      "conditional-style",
+      "restore"
+    ],
+    "required": true,
+    "inputVersion": "1",
+    "expectedVersion": "1"
+  },
+  {
+    "fixtureId": "F10",
+    "caseId": "F10-C01",
+    "title": "결정적 성능 규모",
+    "requirementIds": [
+      "R03",
+      "R06",
+      "R07",
+      "R10",
+      "R15",
+      "R17"
+    ],
+    "domains": [
+      "document",
+      "sheet",
+      "integration"
+    ],
+    "directions": [
+      "INTERNAL"
+    ],
+    "criteriaIds": [
+      "W07"
+    ],
+    "attributes": [
+      "normal-load",
+      "normal-paste",
+      "edit-p95",
+      "large-load",
+      "large-paste",
+      "large-save",
+      "effort",
+      "public-api",
+      "ux-performance"
+    ],
+    "required": true,
+    "inputVersion": "1",
+    "expectedVersion": "1"
+  },
+  {
+    "fixtureId": "F11",
+    "caseId": "F11-C01",
+    "title": "입력 경계와 거부 사례",
+    "requirementIds": [
+      "R01",
+      "R02",
+      "R05",
+      "R06",
+      "R07",
+      "R12",
+      "R15"
+    ],
+    "domains": [
+      "document",
+      "sheet",
+      "integration"
+    ],
+    "directions": [
+      "INTERNAL"
+    ],
+    "criteriaIds": [
+      "W09",
+      "W08"
+    ],
+    "attributes": [
+      "invalid-version",
+      "malformed",
+      "overlap",
+      "duplicate",
+      "missing",
+      "bad-span",
+      "nonfinite",
+      "payload",
+      "depth",
+      "cycle",
+      "unsafe-html",
+      "unsafe-formula",
+      "literal",
+      "license",
+      "offline",
+      "release",
+      "contributors",
+      "issue-response",
+      "security-maintenance"
+    ],
+    "required": true,
+    "inputVersion": "1",
+    "expectedVersion": "1",
+    "negativeExpected": [
+      "unknownVersion",
+      "invalid",
+      "span",
+      "cap",
+      "formula",
+      "html"
+    ]
+  },
+  {
+    "fixtureId": "F12",
+    "caseId": "F12-C01",
+    "title": "표 교환·live reference·revision",
+    "requirementIds": [
+      "R03",
+      "R06",
+      "R07",
+      "R10"
+    ],
+    "domains": [
+      "document",
+      "sheet",
+      "integration"
+    ],
+    "directions": [
+      "INTERNAL"
+    ],
+    "criteriaIds": [
+      "W05"
+    ],
+    "attributes": [
+      "copy",
+      "reference",
+      "preview",
+      "apply",
+      "cancel",
+      "undo",
+      "revision",
+      "lost-formula",
+      "lost-sheet-feature"
+    ],
+    "required": true,
+    "inputVersion": "1",
+    "expectedVersion": "1",
+    "lossExpected": [
+      "formula",
+      "validation"
+    ]
+  }
+]

@@ -1,0 +1,54 @@
+{
+  "positions": 15,
+  "dimensions": [
+    3,
+    5
+  ],
+  "types": [
+    "text text number number number",
+    "date date date error blank",
+    "text text text text text"
+  ],
+  "values": [
+    [
+      "000123",
+      "12345678901234567890",
+      0,
+      -1.25,
+      0.125
+    ],
+    [
+      "1900-03-01",
+      "1904-01-02",
+      "2/29/1900",
+      "#DIV/0!",
+      null
+    ],
+    [
+      "",
+      "=text",
+      "+text",
+      "-text",
+      "@text"
+    ]
+  ],
+  "display": {
+    "E1": "12.5%",
+    "D2": "#DIV/0!"
+  },
+  "serials": {
+    "A2": [
+      "1900",
+      61
+    ],
+    "B2": [
+      "1904",
+      1
+    ],
+    "C2": [
+      "UNKNOWN",
+      60
+    ]
+  },
+  "serial60Known": "INVALID"
+}

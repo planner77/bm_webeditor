@@ -1,0 +1,33 @@
+{
+  "copyR1": [
+    2,
+    4
+  ],
+  "liveR2": [
+    3,
+    6
+  ],
+  "restoreR1": [
+    2,
+    4
+  ],
+  "missingRevision": "STALE",
+  "cancelUnchanged": true,
+  "previewUnchanged": true,
+  "undoRevision": "d1",
+  "structure": {
+    "rows": 2,
+    "cols": 2,
+    "merged": "A2:B2"
+  },
+  "losses": [
+    {
+      "field": "formula",
+      "action": "copy-cached-value"
+    },
+    {
+      "field": "validation",
+      "action": "omit-with-warning"
+    }
+  ]
+}

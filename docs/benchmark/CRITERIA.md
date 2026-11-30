@@ -89,3 +89,8 @@ Owner는 Windows 11 + 실제 사내 desktop Excel + Edge/Chrome 장비 제공 �
 ## 후보별 편입 보충 계약 rev1 (D10)
 
 [D8~D10 Owner 결정](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7293538266). [#26](https://github.com/planner77/bm_webeditor/issues/26) FortuneSheet 보안, [#27](https://github.com/planner77/bm_webeditor/issues/27) Univer 라이선스, [#28](https://github.com/planner77/bm_webeditor/issues/28) CKEditor GPL 실제 제공 경계. 평가 후보 ID/2×2 조합/100점 및 모든 필수 gate 유지. 공통 도구와 Tiptap부터 진행할 수 있으나 미편입 후보는 실제 실행/평가 금지, 해당 제품 gate FAIL/BLOCKED 보존. #4 결과 schema는 admission 상태/사유/관련 Issue와 실제 scenario status를 별도 기록한다. 보안에서 관측된 FAIL은 기존 단위에 그대로 기록하고 미실행 기능은 BLOCKED/NOT TESTED로 미측정 weight U에 반영한다. 안내 shell 또는 모의 계약 검증을 후보 기능 PASS로 표시하지 않는다. 사후 분모 제외, 후보 탈락/대체, 미해결 gate 선정은 추가 Owner 승인 없이 금지. 최종 순위는 원래 기준의 전체 증거와 Owner 수용 또는 명시적으로 재승인된 비교 범위가 확보될 때만 부여한다.
+
+
+## #4 세부 평가 단위
+
+[Fixture manifest](../../packages/fixtures/data/v1/manifest.json)와 [평가 단위·정성 anchor](../../packages/fixtures/data/v1/criteria.json)를 최초 제품 실측 전에 검증한다. 문서 54.5점, 시트 37.5점, 통합 8점의 고정 분모이고 조합 합계는 100점이다. 각 그룹은 선언된 단위 수로 millipoint 배점을 균등 분할한다. 실제 제품 집계는 검증된 결과와 필수 gate 근거를 먼저 확인한다. 산술 검산은 모의 관측치로 수행한다. [Fixture 및 검증 방법](FIXTURES.md).

@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "rows": 2,
+  "cols": 2,
+  "cells": [
+    {
+      "row": 0,
+      "col": 0,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "text",
+        "value": "Styled"
+      },
+      "style": {
+        "fontFamily": "Arial",
+        "fontSizePt": 11,
+        "weight": "bold",
+        "italic": true,
+        "underline": true,
+        "strike": false,
+        "color": "#172938",
+        "fill": "#EDF3F7",
+        "align": "center",
+        "verticalAlign": "middle",
+        "wrap": true,
+        "numberFormat": "@",
+        "borders": {
+          "top": {
+            "style": "solid",
+            "widthPx": 1,
+            "color": "#223344"
+          },
+          "right": {
+            "style": "dashed",
+            "widthPx": 1,
+            "color": "#223344"
+          },
+          "bottom": {
+            "style": "double",
+            "widthPx": 1,
+            "color": "#223344"
+          },
+          "left": {
+            "style": "dotted",
+            "widthPx": 1,
+            "color": "#223344"
+          }
+        }
+      }
+    },
+    {
+      "row": 0,
+      "col": 1,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "number",
+        "value": 0.125
+      },
+      "style": {
+        "numberFormat": "0.0%"
+      }
+    },
+    {
+      "row": 1,
+      "col": 0,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "blank"
+      },
+      "style": {
+        "confidence": "UNKNOWN"
+      }
+    },
+    {
+      "row": 1,
+      "col": 1,
+      "rowSpan": 1,
+      "colSpan": 1,
+      "value": {
+        "kind": "text",
+        "value": "Plain"
+      }
+    }
+  ],
+  "source": {
+    "kind": "EXCEL",
+    "provenance": "synthetic",
+    "version": "1",
+    "range": {
+      "startRow": 0,
+      "startCol": 0,
+      "endRow": 1,
+      "endCol": 1
+    }
+  },
+  "rowHeights": [
+    28,
+    20
+  ],
+  "colWidths": [
+    112,
+    84
+  ]
+}

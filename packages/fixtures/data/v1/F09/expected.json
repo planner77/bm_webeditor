@@ -1,0 +1,42 @@
+{
+  "order": [
+    "r2",
+    "r1",
+    "r3",
+    "r4"
+  ],
+  "visible": [
+    "r1",
+    "r3",
+    "r4"
+  ],
+  "freeze": [
+    1,
+    1
+  ],
+  "filled": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "accepted": [
+    1,
+    4
+  ],
+  "rejected": [
+    0,
+    5
+  ],
+  "highlighted": [
+    "r4"
+  ],
+  "restored": [
+    "order",
+    "visible",
+    "freeze",
+    "filled",
+    "validation",
+    "style"
+  ]
+}

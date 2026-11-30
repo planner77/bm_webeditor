@@ -1,0 +1,55 @@
+{
+  "values": [
+    "Styled",
+    0.125,
+    null,
+    "Plain"
+  ],
+  "dimensions": [
+    2,
+    2
+  ],
+  "types": [
+    "text",
+    "number",
+    "blank",
+    "text"
+  ],
+  "styleAttributes": {
+    "font-family": "Arial",
+    "font-size": 11,
+    "font-weight": "bold",
+    "italic": true,
+    "underline": true,
+    "strike": false,
+    "font-color": "#172938",
+    "fill": "#EDF3F7",
+    "border-top": "solid",
+    "border-right": "dashed",
+    "border-bottom": "double",
+    "border-left": "dotted",
+    "align": "center",
+    "vertical-align": "middle",
+    "wrap": true,
+    "number-format": [
+      "@",
+      "0.0%"
+    ],
+    "row-height": [
+      28,
+      20
+    ],
+    "col-width": [
+      112,
+      84
+    ]
+  },
+  "tolerance": {
+    "fontPt": 0.5,
+    "sizePx": 2,
+    "sizeFraction": 0.05
+  },
+  "unknown": [
+    "A2"
+  ]
+}

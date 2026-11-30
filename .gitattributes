@@ -1,0 +1,3 @@
+# The mixed-newline clipboard samples are hashed byte for byte.
+packages/fixtures/data/v1/F05/input.html -text whitespace=cr-at-eol
+packages/fixtures/data/v1/F05/input.tsv -text whitespace=cr-at-eol

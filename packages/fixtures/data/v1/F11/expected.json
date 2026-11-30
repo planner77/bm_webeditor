@@ -1,0 +1,10 @@
+{
+  "unknownVersion": "VERSION",
+  "invalid": "INVALID",
+  "span": "TOPOLOGY",
+  "cap": "LIMIT",
+  "formula": "UNSAFE",
+  "html": "REJECT_AT_IMPORT",
+  "unchanged": true,
+  "externalRequests": 0
+}

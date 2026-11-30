@@ -1,0 +1,23 @@
+import { createRoot } from 'react-dom/client'
+import { Workspace, StatusLine } from '@bm/ui'
+import '@bm/ui/styles.css'
+import { hubUrl, locationAllowed } from './draft'
+
+const root = createRoot(document.getElementById('root')!)
+function Unavailable({ loadError = false }: { loadError?: boolean }) {
+  return <Workspace>
+    <h1>편집기를 열 수 없습니다</h1>
+    <StatusLine error>{loadError ? '편집기를 불러오지 못했습니다.' : '주소 또는 선택한 후보, 모드, 시나리오를 확인하세요.'}</StatusLine>
+    <div className="actions">
+      {loadError && <button type="button" onClick={() => location.reload()}>다시 시도</button>}
+      <a className="control" href={hubUrl()}>Hub로 돌아가기</a>
+    </div>
+  </Workspace>
+}
+if (locationAllowed(location.pathname, location.search)) {
+  root.render(<Workspace><StatusLine>편집기를 여는 중입니다.</StatusLine></Workspace>)
+  void import('./editor').then(({ DocumentEditor }) => root.render(<DocumentEditor />),
+    () => root.render(<Unavailable loadError />))
+} else {
+  root.render(<Unavailable />)
+}

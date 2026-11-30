@@ -84,7 +84,9 @@ flowchart TD
 
 Hub는 후보 선택, 같은 fixture 열기, 초기화, 평가 및 결과 조회를 제공한다. 4개 논리 후보의 상태·차단 사유·관련 gate 링크를 보존한다. 미편입 후보의 실행/평가 컨트롤은 비활성화하고 엔진 없는 안내 shell만 표시한다. 적합 후보의 독립 실행/build와 초기화/오류·영향 검증은 실제 수행한다. 이후 모든 입장 gate 충족 시 2×2 조합을 검증한다. 네 엔진을 하나의 번들에 포함하지 않는다.
 
-### 3.2 제안 경로 (아직 미생성)
+### 3.2 Foundation 구현 경로 및 후속 계획
+
+[#3](docs/exec-plans/active/ISSUE_3.md)과 [#4](docs/exec-plans/active/ISSUE_4.md)의 구현 경로는 `apps/benchmark`, `apps/doc-tiptap`, `packages/ui`, `packages/contracts`, `packages/fixtures`, `tests/unit`, `tests/e2e`, `tests/manual`이다. 앱마다 loopback origin과 빌드가 독립된다. 다른 세 후보는 Hub 내부의 편입 조건 안내가 제공되며 후보 앱 경로는 각 gate의 후속이다. 비교/평가할 candidate ID와 2×2 조합은 공통 계약에서 유지한다.
 
 ```text
 apps/
@@ -119,7 +121,7 @@ React/TypeScript/Vite 및 npm workspace와 독립 앱은 D1에서 최초 검증 
 
 ### 3.3 공통 인터페이스
 
-후보 고유 모델을 범용 모델로 강제 치환하지 않는다. 각 엔진이 제공하는 native snapshot을 원본으로 보존하며, 교환 가능한 범위만 중립 계약으로 변환한다. 다음은 초기 논리 계약이며 실제 함수명은 P1에서 확정한다.
+후보 고유 모델을 범용 모델로 강제 치환하지 않는다. 각 엔진이 제공하는 native snapshot을 원본으로 보존하며, 교환 가능한 범위만 중립 계약으로 변환한다. 실제 타입·validator의 공개 진입점은 [packages/contracts](packages/contracts/src/index.ts)이며, [fixture 및 결과 인계](docs/benchmark/FIXTURES.md)에서 version과 경계를 설명한다.
 
 | 경계 | 책임 |
 | --- | --- |
@@ -411,7 +413,7 @@ NATIVE/EXTENDED 결과 각각에 대해 #4에서 세부 case/observable anchor�
 
 ## 8. 실행 단계 및 등록된 Issue 계획
 
-총괄 [#1](https://github.com/planner77/bm_webeditor/issues/1) 및 개발 Issue #2~#25, 후보별 편입 gate #26~#28 등록 완료. 직접 선행 관계, 병행 그룹, R01~R17 추적은 [전체 실행 계획](docs/exec-plans/active/PLAN.md)을 참조한다. 실제 상태/AC/Owner 결정의 원본은 각 Issue이며 제품 구현·검증은 시작하지 않았다.
+총괄 [#1](https://github.com/planner77/bm_webeditor/issues/1) 및 개발 Issue #2~#25, 후보별 편입 gate #26~#28 등록 완료. 직접 선행 관계, 병행 그룹, R01~R17 추적은 [전체 실행 계획](docs/exec-plans/active/PLAN.md)을 참조한다. 실제 상태와 Owner 결정의 원본은 각 Issue다. #3 및 #4의 Foundation 검증 범위는 [검증 결과](docs/architecture/FOUNDATION_VERIFICATION.md)에 기록한다.
 
 | 단계 | 등록된 Issue | 산출물 / 완료 조건 |
 | --- | --- | --- |
