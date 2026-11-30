@@ -1,7 +1,7 @@
 # Issue #2 Work Packet — 기술·라이선스·평가 계약
 
 - Issue: [#2](https://github.com/planner77/bm_webeditor/issues/2), Epic #1; base SHA `54820e1b8aea7933de5cd2217155d830cb73997e`.
-- 상태: **D1~D6 OWNER_DECISION_RECORDED / 기술·라이선스 검증 후 차단 기록**, 전체 LOCAL_VERIFIED/OWNER_FINAL 미충족. OPEN. 최신 결과는 §6.
+- 상태: **D1~D10 OWNER_DECISION_RECORDED / 공통 Foundation 계약 개정 및 후보별 차단 분리**, #2 OWNER_FINAL 대기, OPEN. 최신 상태 §8.
 - 근거: [조사](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7282212407), [Owner 승인](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7282401533).
 - 원본: [ADR-0001](../../architecture/ADR-0001-technology-and-oss.md), [CRITERIA v1](../../benchmark/CRITERIA.md), [DESIGN](../../../DESIGN.md), [AGENTS](../../../AGENTS.md), [README](../../../README.md), [PLAN](PLAN.md).
 - workflow_mode: 기본 LOCAL_ONLY 후속 실행; 이번에는 Owner 요청에 따른 ChatGPT의 GitHub 문서 갱신. handoff branch 없음. execution_mode=SINGLE(계약/문서 단일 writer, 하위 agent 0). 실제 모델/effort/토큰/elapsed/요약량 계측 UNKNOWN(런타임 계측 수단 없음). 별도 Agent 호출 없음.
@@ -64,3 +64,24 @@ D2/D3는 권리자/법무 승인이나 LICENSE 발급이 아니다. D6은 장비
 - 기술 해소 조건은 FortuneSheet의 지원 범위에 보안 수정이 포함된 새 그래프와 재검증이다. D1 버전 검증 기준과 D4~D6 평가 계약은 유지한다. Univer 둘의 exact 라이선스·고지 출처는 기존 upstream 질의에 대한 권한 있는 답변이 남았다.
 - 권한 확인: Owner는 이번 요청에서 저장소 자체 코드 공개·MIT 및 CKEditor 독립 GPL 비교 앱 제공에 대해 승인했다. 해당 코드의 직접 권리 보유 또는 회사 위임 여부와 CKEditor의 제공 대상은 구체화 요청 상태다. 적용 범위 확정 시 자체 코드와 제3자 코드 경계를 기록하고, CKEditor 실제 제공 산출물의 GPL 적용 범위·대응 소스·빌드 자료·고지 제공 절차를 확인한다. Owner 승인 기록과 실제 제공 검증은 별도 증거로 관리한다.
 - #2 근거와 상태를 동기화했다. 현재 보안 FAIL/라이선스 BLOCKED 및 Owner FINAL 미충족으로 OPEN이며 #3/#4는 선행 gate를 유지한다.
+
+## 8. D8~D10 Owner 결정 / 개정 AC (2026-12-01)
+
+- 기준 main 03825beff17fcd520ba9ce1fa2ab3e725fe13efa. [D8~D10 Owner 결정](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7293538266). D8 직접 저작권/MIT 권한 확인, D9 공개 소스 GPL 독립 비교 앱 제한, D10 후보별 편입 gate 분리. D1~D7/평가 배점/필수 보안 및 법적 gate 유지. [#26](https://github.com/planner77/bm_webeditor/issues/26) FortuneSheet 보안, [#27](https://github.com/planner77/bm_webeditor/issues/27) Univer 라이선스, [#28](https://github.com/planner77/bm_webeditor/issues/28) CKEditor GPL 실제 제공 경계. 공통/DOC-A는 기존 격리 근거에 기반한 초기 scope이며 #3 실제 lock 검사 필요. D10 후보별 편입: 4개 후보·2×2 평가 목표는 유지하되, Foundation의 기본 설치·공유 lock·import·번들·정상 실행/평가에는 적합성이 확인된 scope만 포함한다. 최초 scope는 공통 도구와 DOC-A(Tiptap); #3에서 실제 exact lock과 전체 보안/라이선스/NOTICE·오프라인·build/runtime gate를 다시 검증한다. DOC-B(#28), SHEET-A(#27), SHEET-B(#26)는 엔진 없는 상태 안내 shell/중립 계약만 허용한다. 해당 gate 해소·Owner 수용 전에는 기본 lock, 정상 설치/import/mount/번들/실평가/공개 제공 금지; 승인된 비공개 격리 진단만 허용한다. 차단 후보의 실검사를 PASS/N/A/0점으로 바꾸지 않으며, 보안 FAIL은 그대로 유지한다.
+- PLAN/REUSE_REVIEW: 기존 ADR, CRITERIA, 실패 원장 I2-P01~P05, 후보 및 의존성 표 재사용. Docs-only, HIGH(계약/라이선스/의존성), UI_POLICY_RESULT=N/A(제품 UI 미변경), SINGLE 단일 writer/위임 0, 토큰·elapsed·effort 실측 UNKNOWN. 제품 source/lock/fixture 미존재; 새로운 npm/브라우저/실제 Excel 실행은 NOT TESTED, #3/#4 및 후보 이슈 범위. 기존 검증은 당시 exact probe에 한정한 증거로 사용하며 다른 lock의 PASS로 승계하지 않는다.
+- D8에 따라 자체 코드 루트 MIT LICENSE 작성. 공개 GitHub 계정명 planner77을 저작권 표시명으로 사용(Owner의 직접 권리 확인에 근거). 제3자·GPL 해당 코드 예외와 LICENSE/SPDX/NOTICE·대응 소스 제공 의무를 ADR에 명시. D9 실제 GPL 제공물은 #28 및 해당 소비자에서 재검증. 회사 운영 제공/SDK 결합/GHCR/배포 승인 아님.
+- 기존 #2 AC 1/3 개정: 최초 네 후보의 실제 검증/차단 표와 승인된 공통/DOC-A 범위 및 후보별 입장 조건을 확정. 후보 자체 보안 FAIL/라이선스 BLOCKED는 #26/#27/#28에서 해소할 조건으로 계속 관리. AC 2(100점/고정 기준)·4(lifecycle/FINAL)·5(추적)는 유지. #3/#4 착수 전 #2 문서 검증·main 반영·Owner FINAL 필요. #9는 #28, #10은 #27, #11은 #26을 추가 선행. #18~#22 부분 착수 조건, #23~#25 원래 전체 완료/선정 gate 유지.
+
+| AC | 개정 범위 및 종료 판단 |
+| --- | --- |
+| 1 | 기존 exact/peer/build/license/security 조사와 차단 이력 확인; 개별 편입 gate 분리. 실제 신규 root lock은 #3에서 필수 재검증 |
+| 2 | D4~D6/CRITERIA v1 고정. #4 세부 oracle/anchor, #24 실제 환경·성능 유지 |
+| 3 | D8/D9/D10 권리/제공 범위 및 admission 정책 확정; 실제 제3자 의무의 해소 주장 아님 |
+| 4 | 문서 정합성 검증 및 main receipt, Owner FINAL 필요. 제품/GHCR/운영 배포 N/A(문서-only) |
+| 5 | Work Packet/원장/회귀/결정/편입 이슈 연결, 새 기술 미실행 명시 |
+
+최종 수용/수동 종료는 별도 Owner FINAL. 이 단계에서 #2 CLOSED 또는 #3/#4 구현 착수를 주장하지 않는다.
+
+### 문서 검산 (SCOPED)
+
+실제 후보 문서 11개, 상대 링크 87개 검사(누락 0), W01~W10 10개 합계 100점·기존 값 동일, AGENTS 24390 bytes(32 KiB 이내), 원장 기존 본문 유지, #26~#28 참조와 MIT LICENSE 확인. 제품 빌드/테스트·GHCR/운영 배포 N/A(이번 변경은 문서/라이선스/범위 계약). 원격 관리자 Actions permission API 직접 조회 제한; 앞서 Owner가 확인한 설정과 현재 main protected=false, rulesets=[], Actions run 0, repo push 권한의 관측을 근거로 일반 fast-forward만 허용. 원격 SHA·Issue 정합성 확인 receipt는 #2 댓글에 기록한다.

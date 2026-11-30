@@ -1,7 +1,7 @@
 # BM Web Editor — Design & Benchmark Specification
 
 - 초기 설계 기준: 2026-11-30
-- 개정: 토큰 효율·평가 피드백, Issue #2 D1~D6 승인 및 GitHub 설계/평가 기록 의무 반영.
+- 개정: 토큰 효율·평가 피드백, Issue #2 D1~D10 및 GitHub 설계/평가 기록 의무 반영.
 - 상태: 승인된 최초 기술·평가 계약. 실제 설치/라이선스·기능·성능·호환성 검증은 아직 완료되지 않았다.
 - 관리: 이 문서는 제품 요구 및 비교 기준의 원본이다. 작업 규칙은 [AGENTS.md](AGENTS.md), 프로젝트 개요 및 현황은 [README.md](README.md)를 따른다.
 
@@ -13,7 +13,7 @@ Word형 구조적 문서 작성, Excel형 일반 표 재사용 및 계산 가능
 
 ### 1.2 필수 원칙
 
-- Tiptap과 CKEditor 5, Univer Sheets와 FortuneSheet를 같은 비교 프로젝트에서 구현한다. 먼저 선정 후보를 구현하고 비교 후보를 나중에 축소 구현하는 방식은 금지한다.
+- Tiptap과 CKEditor 5, Univer Sheets와 FortuneSheet를 같은 비교 프로젝트의 동등한 목표로 유지한다. D10에 따라 편입 gate를 충족한 후보부터 실제 구현하며 차단 후보는 안내 shell만 허용한다. 후보별 평가 범위/기준/노력 축소 금지.
 - 후보별 기본 지원 범위와 오픈소스 API를 이용한 개발 확장을 구분한다. 기능이 없다는 사실만으로 탈락시키지 않되, 확장 비용과 안정성을 별도 기록한다.
 - 유료 라이브러리/플러그인, 상용 API, SaaS, 평가판 기능을 사용하지 않는다. 라이선스·네트워크 접근 확인을 하지 않은 패키지는 OSS 적합 판정을 보류한다.
 - 같은 업무 요구, fixture, 사용자 흐름, 장비/브라우저/Excel 환경 및 결과 기준을 적용한다. 후보의 고유 장점을 없애거나 특정 후보에 맞추어 공통 기준을 바꾸지 않는다.
@@ -46,7 +46,9 @@ P0는 최종 선정 gate, P1은 비교 검증 및 평가, P2는 후순위 feasib
 
 ## 2. 후보 및 라이선스 정책
 
-[ADR-0001](docs/architecture/ADR-0001-technology-and-oss.md)은 Owner 승인 D1/D2/D3의 세부 기술·라이선스 원본이다. Tiptap 3.35.1, CKEditor 49.1.0/React integration 12.0.0, Univer 1.6.2, FortuneSheet 1.0.4를 최초 검증한다. 자체 공통 코드 MIT 방향 및 CKEditor 해당 결합 경계 별도 GPL 검토, GPL 준수 독립 비교 유지가 승인되었다. 실제 권리자/회사 공개 권한, resolved dependency 및 결합·제공 조건은 아직 확인되지 않아 LICENSE 부여·해당 통합/운영 제공/배포는 보류한다.
+[ADR-0001](docs/architecture/ADR-0001-technology-and-oss.md)은 Owner 승인 D1~D3/D8~D10의 세부 기술·라이선스 원본이다. Tiptap 3.35.1, CKEditor 49.1.0/React integration 12.0.0, Univer 1.6.2, FortuneSheet 1.0.4는 최초 검증 버전이며 최종 채택 결과가 아니다. D8: Owner가 직접 저작권과 MIT 공개 권한을 확인했다. 자체 공통·허용적 코드에 루트 MIT LICENSE를 적용하고 제3자 원문·고지 및 별도 라이선스 경계를 유지한다. D9: CKEditor는 공개 소스 기반 GPL 준수 독립 비교 앱으로만 허용한다. 독립 lock/build/origin과 명시적 중립 데이터 교환을 적용하고, 실제 결합 범위·GPL 버전/호환성·대응 소스·빌드 방법·제3자 고지·브랜딩을 #28 및 실제 제공물에서 확인한다. 기술 격리는 GPL 면제 아님. 운영 SDK 결합, 사내 운영 제공, 상용 기능, GHCR/운영 배포는 승인 범위 외.
+
+D10 후보별 편입: 4개 후보·2×2 평가 목표는 유지하되, Foundation의 기본 설치·공유 lock·import·번들·정상 실행/평가에는 적합성이 확인된 scope만 포함한다. 최초 scope는 공통 도구와 DOC-A(Tiptap); #3에서 실제 exact lock과 전체 보안/라이선스/NOTICE·오프라인·build/runtime gate를 다시 검증한다. DOC-B(#28), SHEET-A(#27), SHEET-B(#26)는 엔진 없는 상태 안내 shell/중립 계약만 허용한다. 해당 gate 해소·Owner 수용 전에는 기본 lock, 정상 설치/import/mount/번들/실평가/공개 제공 금지; 승인된 비공개 격리 진단만 허용한다. 차단 후보의 실검사를 PASS/N/A/0점으로 바꾸지 않으며, 보안 FAIL은 그대로 유지한다. [D8~D10 Owner 결정](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7293538266); [#26](https://github.com/planner77/bm_webeditor/issues/26) FortuneSheet 보안, [#27](https://github.com/planner77/bm_webeditor/issues/27) Univer 라이선스, [#28](https://github.com/planner77/bm_webeditor/issues/28) CKEditor GPL 실제 제공 경계.
 
 | ID | 엔진 | 초기 조사 기준 | 공식 원본 |
 | --- | --- | --- | --- |
@@ -80,7 +82,7 @@ flowchart TD
     X --> R[측정 결과 및 비교 보고서]
 ```
 
-Hub는 후보 선택, 같은 fixture 열기, 초기화, 평가 및 결과 조회를 제공한다. 각 엔진은 독립 실행/빌드 가능해야 하며, 별도 앱 또는 origin이 필요한 경우 같은 실행 조건에서 전환할 수 있게 한다. 문서 후보 두 개와 시트 후보 두 개를 각각 먼저 비교하고, 이후 중립 Adapter로 가능한 2×2 조합을 검증한다. 네 엔진을 하나의 번들에 무조건 포함하지 않는다.
+Hub는 후보 선택, 같은 fixture 열기, 초기화, 평가 및 결과 조회를 제공한다. 4개 논리 후보의 상태·차단 사유·관련 gate 링크를 보존한다. 미편입 후보의 실행/평가 컨트롤은 비활성화하고 엔진 없는 안내 shell만 표시한다. 적합 후보의 독립 실행/build와 초기화/오류·영향 검증은 실제 수행한다. 이후 모든 입장 gate 충족 시 2×2 조합을 검증한다. 네 엔진을 하나의 번들에 포함하지 않는다.
 
 ### 3.2 제안 경로 (아직 미생성)
 
@@ -128,7 +130,7 @@ React/TypeScript/Vite 및 npm workspace와 독립 앱은 D1에서 최초 검증 
 | BenchmarkAdapter | 동일 scenario 실행, source/fixture/환경 지문, 경과시간·실제 결과, 실패·미지원·미실행 분리 |
 | FeedbackAdapter | page/component 의미 식별자, 후보/mode/fixture/build의 안전한 메타데이터, 로컬 enqueue/status 조회. GitHub 자격증명 및 원본 문서 접근 금지 |
 
-지원 기능은 capability와 source(NATIVE/EXTENDED/UNSUPPORTED)를 반환한다. Unsupported 기능을 무동작 성공으로 반환하지 않는다. UI/공통 API 사용 가능 여부를 엔진의 내부 구현에 종속시키지 않는다. 서로 다른 후보의 snapshot은 직접 교환 불가하며, 명시된 중립 변환만 수행한다. Adapter 공통화는 후보 고유 구현 및 라이선스 검토를 방해하지 않아야 한다.
+지원 기능은 capability와 source(NATIVE/EXTENDED/UNSUPPORTED)를 반환한다. 별도 admission 상태(검증 대상/허용/BLOCKED/FAIL), 사유와 gate Issue를 표현하고 미편입 엔진의 실행 요청을 거부한다. Unsupported 기능이나 안내 shell을 무동작 성공으로 반환하지 않는다. UI/공통 API 사용 가능 여부를 엔진 내부 구현에 종속시키지 않는다. 서로 다른 후보의 snapshot은 직접 교환 불가하며 명시된 중립 변환만 수행한다. Adapter 공통화는 후보 고유 구현 및 라이선스 검토를 방해하지 않아야 한다.
 
 ### 3.4 NATIVE와 EXTENDED 구분
 
@@ -409,11 +411,12 @@ NATIVE/EXTENDED 결과 각각에 대해 #4에서 세부 case/observable anchor�
 
 ## 8. 실행 단계 및 등록된 Issue 계획
 
-총괄 [#1](https://github.com/planner77/bm_webeditor/issues/1) 및 개발 Issue #2~#25 등록 완료. 직접 선행 관계, 병행 그룹, R01~R17 추적은 [전체 실행 계획](docs/exec-plans/active/PLAN.md)을 참조한다. 실제 상태/AC/Owner 결정의 원본은 각 Issue이며 아직 제품 구현·검증은 시작하지 않았다.
+총괄 [#1](https://github.com/planner77/bm_webeditor/issues/1) 및 개발 Issue #2~#25, 후보별 편입 gate #26~#28 등록 완료. 직접 선행 관계, 병행 그룹, R01~R17 추적은 [전체 실행 계획](docs/exec-plans/active/PLAN.md)을 참조한다. 실제 상태/AC/Owner 결정의 원본은 각 Issue이며 제품 구현·검증은 시작하지 않았다.
 
 | 단계 | 등록된 Issue | 산출물 / 완료 조건 |
 | --- | --- | --- |
-| P1 | [#2](https://github.com/planner77/bm_webeditor/issues/2), [#3](https://github.com/planner77/bm_webeditor/issues/3), [#4](https://github.com/planner77/bm_webeditor/issues/4), [#5](https://github.com/planner77/bm_webeditor/issues/5) | 네 독립 앱 최소 실행, exact version/lockfile/라이선스, 공통 schema·fixture·테스트/평가 기준 합의; R17 저토큰 runner/요약/영향 매핑 |
+| P1 | [#2](https://github.com/planner77/bm_webeditor/issues/2), [#3](https://github.com/planner77/bm_webeditor/issues/3), [#4](https://github.com/planner77/bm_webeditor/issues/4), [#5](https://github.com/planner77/bm_webeditor/issues/5) | 허용 scope의 독립 앱 최소 실행, 미편입 후보 안내 shell 및 lock/bundle 제외, exact version/lockfile/라이선스, 공통 schema·fixture·테스트/평가 기준 합의; R17 저토큰 runner/요약/영향 매핑 |
+| 후보 편입 | [#26](https://github.com/planner77/bm_webeditor/issues/26) FortuneSheet 보안, [#27](https://github.com/planner77/bm_webeditor/issues/27) Univer 라이선스, [#28](https://github.com/planner77/bm_webeditor/issues/28) CKEditor GPL 실제 제공 경계 | 후보별 안전/라이선스 실제 증거, Owner 수용 후에만 해당 엔진 편입; 공통 Foundation 선행 아님 |
 | P1-F | [#6](https://github.com/planner77/bm_webeditor/issues/6), [#7](https://github.com/planner77/bm_webeditor/issues/7) | R16 공통 메뉴, page/component 식별, 공개 미리보기/동의, 로컬 Queue 및 Codex batch 등록, 중복/오프라인/오류/receipt/보안 검증 |
 | P2-A/B | [#8](https://github.com/planner77/bm_webeditor/issues/8), [#9](https://github.com/planner77/bm_webeditor/issues/9) | 동일 F01~F06, 기능 capability·실제 표/개요·native 결과 |
 | P2-C | [#12](https://github.com/planner77/bm_webeditor/issues/12), [#13](https://github.com/planner77/bm_webeditor/issues/13), [#14](https://github.com/planner77/bm_webeditor/issues/14) | 공통 목표의 양방향 Clipboard/서식 확장, 동일 fixture 및 비용 비교 |
@@ -427,11 +430,11 @@ P1-F는 P1 공통 화면/계약 이후 우선 진행하여 후보별 평가 시�
 ## 9. 승인된 결정 및 잔여 확인
 
 - [Issue #2 Owner 승인](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7282401533): D1~D3 최초 기술·라이선스 방향/독립 비교, D4~D6 평가·예산·Windows Excel 환경 제공 가능 승인. 세부 원본 [ADR-0001](docs/architecture/ADR-0001-technology-and-oss.md), [CRITERIA v1](docs/benchmark/CRITERIA.md), [Work Packet](docs/exec-plans/active/ISSUE_2.md).
-- 정확 registry/설치/peer/engines, Linux 빌드/로컬 실행 및 lockfile 기반 전이 조사를 수행했다. FortuneSheet 전이 취약점, Univer 전이 라이선스·고지 미확정, 권리자/회사 공개 권한과 GPL 결합·제공 확인이 남았다. [Issue #2 기술 검증 결과](docs/architecture/ISSUE_2_DEPENDENCY_VALIDATION.md).
+- 정확 registry/설치/peer/engines, Linux 빌드/로컬 실행 및 lockfile 기반 전이 조사를 수행했다. [D8~D10 Owner 결정](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7293538266)에 따라 자체 코드 MIT 권한 및 독립 GPL 비교 범위를 확정하고 [#26](https://github.com/planner77/bm_webeditor/issues/26) FortuneSheet 보안, [#27](https://github.com/planner77/bm_webeditor/issues/27) Univer 라이선스, [#28](https://github.com/planner77/bm_webeditor/issues/28) CKEditor GPL 실제 제공 경계로 미해결 항목을 분리했다. [Issue #2 기술 검증 결과](docs/architecture/ISSUE_2_DEPENDENCY_VALIDATION.md). #2 개정 문서 검증 및 Owner FINAL 후 #3/#4 착수; 실제 후보/조합 검증 및 최종 선정 gate 유지.
 - #4에서 고정 case/분모/정성 anchor/독립 oracle, 실제 장비·Excel/browser build 및 성능 실측은 후속 확인. 가중치·수식·성능·노력 한도는 승인 기준이며 임의 변경 금지.
 - 로컬 저장 방식 및 독립 앱 연결 방식, 2×2 통합 조합의 실제 가능 범위.
 - 피드백 큐의 정확한 로컬 브리지/파일 방식, GitHub 테스트 대상·권한·등록 명령, 엔진별 context menu 확장 가능 범위, 선택적인 상주 처리기 도입 여부. 기본 Codex 명령형 batch 처리부터 검증한다.
 - P1 runner의 실제 명령, 영향 매핑, 로그 요약 기본 한도/증거 형식 및 실제 토큰 측정 가능 범위. AGENTS의 agent 수/effort 기본값은 품질 필요에 따라 근거 있는 예외 허용.
 - 사내 SDK로 채택 후 DB/인증/Object Storage, Docker/GHCR 릴리스 및 운영 배포 범위.
 
-D1~D6 승인 사항은 적용 기준이며 미확정 실행 세부사항 및 실제 검증 결과와 구별한다. Owner 요구사항(네 후보 비교, OSS 한정, Excel 양방향·병합·제목·스프레드시트 우선, 페이지 발표 후순위, 화면 피드백→Codex Issue 등록, 저토큰 검증, SINGLE 기본 및 필요 시 MULTI)은 고정하며, 미확정 항목은 P1의 Issue에서 구체화한다.
+D1~D10 승인 사항은 적용 기준이며 미확정 실행 세부사항 및 실제 검증 결과와 구별한다. Owner 요구사항(네 후보 비교, OSS 한정, Excel 양방향·병합·제목·스프레드시트 우선, 페이지 발표 후순위, 화면 피드백→Codex Issue 등록, 저토큰 검증, SINGLE 기본 및 필요 시 MULTI)은 고정하며, 미확정 항목은 P1의 Issue에서 구체화한다.

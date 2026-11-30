@@ -1,6 +1,6 @@
 # 비교 평가 계약 v1 — Owner 승인 기준
 
-- 상태: D4/D5/D6 승인. 수치·가중치·hard gate는 초기 비교 기준으로 채택, 실측 아님. #4에서 세부 case/독립 oracle/checklist/정성 anchor를 결과 측정 전 고정한다.
+- 상태: D4/D5/D6 승인; D10 후보별 편입 보충 개정 rev1(2026-12-01), 평가 v1 점수/분모/필수 gate 변경 없음. 수치·가중치·hard gate는 초기 비교 기준으로 채택, 실측 아님. #4에서 세부 case/독립 oracle/checklist/정성 anchor를 결과 측정 전 고정한다.
 - 근거: [Issue #2](https://github.com/planner77/bm_webeditor/issues/2), [제안](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7282212407), [Owner 승인](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7282401533), [DESIGN.md](../../DESIGN.md) §6.
 - 변경은 Owner 결정·버전·영향 후보/fixture·재검증 범위를 기록한다. 결과 확인 후 사후 분모/목표 조정 금지.
 
@@ -85,3 +85,7 @@ Owner는 Windows 11 + 실제 사내 desktop Excel + Edge/Chrome 장비 제공 �
 
 ## 7. 결과 기록과 보존
 [DESIGN](../../DESIGN.md) §6.5의 resultId/caseId/requirementIds/candidateId/mode/source/fixture/env/expected/actual/status/metrics/lossReport/evidence/failureId/시간 계약을 재사용. benchmark 방법·고정 fixture·criteria version/hash·공개 가능 Markdown/JSON/CSV 결과·개발 비용/제약/ADR을 docs/benchmark/ 이하에 버전 관리한다. 원시 로그/사내 Excel/스크린샷·민감정보는 비공개 local artifact, GitHub에는 정제 요약/hash/opaque ID만. Issue 본문/댓글에 결정·AC·실제 결과·미실행/실패·문서/commit 링크를 남긴다. 실제 결과가 없는 현재는 점수/순위/합격을 생성하지 않는다.
+
+## 후보별 편입 보충 계약 rev1 (D10)
+
+[D8~D10 Owner 결정](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7293538266). [#26](https://github.com/planner77/bm_webeditor/issues/26) FortuneSheet 보안, [#27](https://github.com/planner77/bm_webeditor/issues/27) Univer 라이선스, [#28](https://github.com/planner77/bm_webeditor/issues/28) CKEditor GPL 실제 제공 경계. 평가 후보 ID/2×2 조합/100점 및 모든 필수 gate 유지. 공통 도구와 Tiptap부터 진행할 수 있으나 미편입 후보는 실제 실행/평가 금지, 해당 제품 gate FAIL/BLOCKED 보존. #4 결과 schema는 admission 상태/사유/관련 Issue와 실제 scenario status를 별도 기록한다. 보안에서 관측된 FAIL은 기존 단위에 그대로 기록하고 미실행 기능은 BLOCKED/NOT TESTED로 미측정 weight U에 반영한다. 안내 shell 또는 모의 계약 검증을 후보 기능 PASS로 표시하지 않는다. 사후 분모 제외, 후보 탈락/대체, 미해결 gate 선정은 추가 Owner 승인 없이 금지. 최종 순위는 원래 기준의 전체 증거와 Owner 수용 또는 명시적으로 재승인된 비교 범위가 확보될 때만 부여한다.

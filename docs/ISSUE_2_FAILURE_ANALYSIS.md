@@ -40,3 +40,17 @@
 | I2-P02 · `ot-text-unicode` provenance 정정 | 올바른 upstream v4.0.0 태그와 npm gitHead 일치, tarball manifest/README 비교 exit 0. 동일 릴리스 ISC/MIT 불일치 확정. [기존 질의](https://github.com/ottypes/text-unicode/issues/11) 답변 미확보 | 원문 적용 조건 확인 전 BLOCKED |
 | I2-P02 · `react-remove-scroll-bar` 근거 보강 | 2.3.7/2.3.8 SRI 비교 및 코드/README 동일 확인. MIT 원문 추가 PR 병합 확인, 2.3.8 exact gitHead HTTP 422 및 [exact 질의](https://github.com/theKashey/react-remove-scroll-bar/issues/96) 답변 미확보 | exact 배포본 고지 확인 전 BLOCKED |
 | I2-P03 · Owner 승인 기록 | 저장소 자체 코드 공개·MIT 및 CKEditor 독립 GPL 비교 방향에 대한 Owner 승인 수신. 직접 권리 보유/회사 위임 여부와 CKEditor 제공 대상은 추가 확인 요청 | 권리 범위 및 제공 대상, 해당 GPL 대응 소스·고지 조건 확인까지 BLOCKED |
+
+## 2026-12-01 KST Owner D8~D10 및 범위 개정 이벤트 (append-only)
+
+기준 main 03825beff17fcd520ba9ce1fa2ab3e725fe13efa, [D8~D10 Owner 결정](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7293538266). 기존 probe/source/fixture/lock에 대한 FAIL/BLOCKED/NOT TESTED 이력 유지. 새로운 package audit/build/Windows 실측은 미실행. 문서/추적 계약 변경만 수행.
+
+| ID / 이벤트 | 상태 및 근거 | 잔여 처리 |
+| --- | --- | --- |
+| I2-P02 / SHEET-B | 기존 security FAIL 유지, admission BLOCKED | [#26](https://github.com/planner77/bm_webeditor/issues/26)의 실제 새 secure lock 및 Owner FINAL 전 해당 엔진 제외 |
+| I2-P02 / SHEET-A | 기존 라이선스 BLOCKED 유지 | [#27](https://github.com/planner77/bm_webeditor/issues/27) exact 고지/라이선스 및 Owner FINAL 전 해당 엔진 제외 |
+| I2-P03 / 자체 권리·GPL | Owner 직접 저작권/MIT 공개 권한(D8) 및 공개 소스 GPL 독립 비교 범위(D9) 확인; 실제 GPL 결합/제공물 조건 BLOCKED | [#28](https://github.com/planner77/bm_webeditor/issues/28)의 실제 제공 경계·source/NOTICE/검증 및 Owner FINAL 전 DOC-B 제외. 운영 결합/제공 승인 없음 |
+| I2-P01/P05 | 기존 격리 공통/DOC-A probe 근거 유지, 정식 Foundation lock/실제품 NOT TESTED | #3의 실제 허용 lock과 전체 의존성/보안/라이선스/오프라인/실행 gate; #4/후속 제품 검사 유지 |
+| I2-P04 | 실제 Windows Excel/성능 미실행 유지 | #4 절차·#24 실측 |
+
+D10은 차단 scope를 별도 gate로 이전하는 승인이지 실패를 PASS로 변환하거나 후보/배점/선정 gate를 축소하는 승인이 아니다. #2 개정 AC/문서 검증/main receipt 및 Owner FINAL 후 #3/#4 착수.

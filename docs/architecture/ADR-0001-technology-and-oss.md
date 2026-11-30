@@ -1,6 +1,6 @@
 # ADR-0001 — 공통 기술 스택, 독립 후보 앱 및 OSS 라이선스 경계
 
-- 상태: **Owner 승인된 최초 검증 기준 (D1/D2/D3)**. Linux exact 설치·최소 빌드/실행 검증 수행. 보안·라이선스·권리 승인 일부 차단. [실행 결과](ISSUE_2_DEPENDENCY_VALIDATION.md).
+- 상태: **Owner 승인 기준 D1~D3/D8~D10; 후보별 편입 분리**. Linux exact 설치·최소 빌드/실행 검증 이력은 유지. 자체 코드 권한 확정, 후보별 실제 편입 gate OPEN. [D8~D10 Owner 결정](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7293538266). [실행 결과](ISSUE_2_DEPENDENCY_VALIDATION.md).
 - 관련: [Issue #2](https://github.com/planner77/bm_webeditor/issues/2), [조사·제안](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7282212407), [Owner 결정](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7282401533), [Work Packet](../exec-plans/active/ISSUE_2.md).
 - 상위 계약: [DESIGN.md](../../DESIGN.md), [AGENTS.md](../../AGENTS.md).
 - 적용 기준: 2026-11-30 조사 버전. 이후 변경은 별도 근거/승인 및 영향 재검증.
@@ -22,6 +22,7 @@
 | Node.js | 24.22.3 LTS |
 | npm | 공식 Node `24.22.3` Linux x64 실제 동봉 `11.19.1` |
 | React / React DOM | 19.3.1 / 19.3.1 |
+| React 타입 (격리 진단으로 검증) | @types/react 19.3.3 / @types/react-dom 19.3.0, #3 exact devDependency로 명시 후 재검증 |
 | TypeScript | 7.0.2 |
 | Vite / @vitejs/plugin-react | 8.4.0 / 6.3.0 |
 | Vitest / @playwright/test | 5.1.2 / 1.65.1 |
@@ -43,9 +44,9 @@
 ```mermaid
 flowchart TD
   H["Benchmark Hub / SPA"] --> D1["Tiptap 독립 앱"]
-  H --> D2["CKEditor 독립 앱 / GPL 검토 경계"]
-  H --> S1["Univer 독립 앱"]
-  H --> S2["FortuneSheet 독립 앱"]
+  H -. "#28 편입 gate" .-> D2["CKEditor 독립 GPL 앱"]
+  H -. "#27 편입 gate" .-> S1["Univer 독립 앱"]
+  H -. "#26 편입 gate" .-> S2["FortuneSheet 독립 앱"]
   D1 --> C["중립 JSON / Adapter 계약"]
   D2 --> C
   S1 --> C
@@ -62,19 +63,19 @@ flowchart TD
 - 별도 origin/독립 앱 간 neutral JSON/명시적 API가 우선. iframe은 clipboard permission, focus, Origin, IME와 법적 경계 확인 후 결정. 기술적 격리는 라이선스 의무 면제 아님.
 - 초기 Vite SPA, native snapshot(문서는 엔진별 JSON/HTML 등, 시트는 workbook snapshot), IndexedDB 또는 로컬 파일의 정확 저장 방식은 #3/#4/#6에서 확정. 참조 revision 보존 및 원본 불변은 필수. 제한된 loopback 브리지 또는 명시적 파일 교환, 인증/Origin 검증. 브라우저에 GitHub credential 금지. 운영 PostgreSQL/Object Storage/협업/SSO는 #25 이후 별도 결정.
 
-## 3. 라이선스 결정 (D2/D3)
+## 3. 라이선스 결정 (D2/D3/D8/D9)
 
 **승인 방향**: 권리자가 승인할 수 있는 자체 공통·허용적 코드 MIT, CKEditor 결합 산출물은 별도 GPL 적용 범위를 검토한다. CKEditor는 GPL을 준수하는 독립 비교 대상으로 유지하고, 운영 제공/결합/재배포는 실제 라이선스 적합성 확인 후에만 수행한다. 전체 benchmark GPL 전환이나 별도 repo 분리는 기본안이 아니다.
 
 | 경계 | 방향/제약 |
 | --- | --- |
-| 공통 contracts/fixtures/UI/exchange 및 허용적 앱 자체 코드 | MIT 방향; 권리자·회사 공개/라이선스 부여 권한 확인 후 LICENSE/SPDX 적용 |
+| 공통 contracts/fixtures/UI/exchange 및 허용적 앱 자체 코드 | D8 직접 권리 확인; 루트 MIT LICENSE/SPDX 적용(자체 허용 코드만) |
 | Tiptap/FortuneSheet upstream | MIT 고지/원문 유지 |
 | Univer OSS upstream | Apache-2.0 LICENSE/NOTICE 등 적용 의무 유지 |
 | CKEditor OSS 및 해당 결합 코드 | 독립 앱/빌드/제공 경계; GPL-2.0-or-later에 해당 시 GPLv3 선택 경로 검토. Apache-2.0은 GPLv2-only와 비호환, GPLv3 결합 가능성은 실제 전이·결합·고지 조건 확인 필요 |
 | 회사 운영 SDK 및 계열사/외주/외부 제공 | 독립 앱이라는 사실만으로 면제되지 않음. 동일 법인 내부 이용, 브라우저 번들 제공, 공개 repo/GHCR 배포, 수정 소스 제공 의무 각각 검토 |
 
-- root LICENSE에 MIT 적용 범위를 명확히 하고 CKEditor 해당 경계의 별도 LICENSE/SPDX/고지·필요 소스 제공 의무를 표시할 예정. **이 문서 갱신은 권리자/법무 승인 또는 LICENSE 부여가 아니다.** 회사 소유 코드 공개/라이선스 권한은 아직 확인되지 않았으므로 실제 LICENSE 부여 및 해당 결합 코드 공개·배포는 보류. 기존 upstream 라이선스는 변경하지 않는다.
+- D8: Owner가 직접 저작권과 MIT 공개 권한을 확인했다. 자체 공통·허용적 코드에 루트 MIT LICENSE를 적용하고 제3자 원문·고지 및 별도 라이선스 경계를 유지한다. D9: CKEditor는 공개 소스 기반 GPL 준수 독립 비교 앱으로만 허용한다. 독립 lock/build/origin과 명시적 중립 데이터 교환을 적용하고, 실제 결합 범위·GPL 버전/호환성·대응 소스·빌드 방법·제3자 고지·브랜딩을 #28 및 실제 제공물에서 확인한다. 기술 격리는 GPL 면제 아님. 운영 SDK 결합, 사내 운영 제공, 상용 기능, GHCR/운영 배포는 승인 범위 외. 루트 [LICENSE](../../LICENSE)는 Owner의 자체 코드만 적용하며, future CKEditor 디렉터리의 해당 결합 소스는 실제 적용 GPL LICENSE/SPDX/NOTICE·대응 소스 제공을 명시해야 한다. 제3자 라이선스를 변경하지 않는다. D8은 제3자 권리/회사 코드/제공물 전체의 법무 승인 아님.
 - CKEditor는 self-host OSS, 해당 조건에서 `licenseKey: 'GPL'`, Powered by CKEditor 표시 유지. 무료 상용 플랜과 GPL 배포 구별.
 - Tiptap 상용 Pages/고급 Office, CKEditor premium/상용 LTS/무료 상용/Cloud, Univer Pro import/export/chart/pivot/print/collaboration, paid/trial/상용 SaaS 기능 제외. 실제 버전의 분류는 설치본과 공식 문서로 다시 검산.
 - #9/#14/#19의 CKEditor 해당 결합/제공 조건이 불명확하면 BLOCKED. 권리자/회사 정책 및 필요 시 법무 검토를 요청하고 승인된 비교 범위만 진행. 법적 적합성을 확정한 문서가 아니다.
@@ -84,7 +85,7 @@ flowchart TD
 승인된 연결 환경에서 npm tarball/integrity, target OS/arch optional/native 바이너리, Playwright 브라우저, 폰트/locale/worker 및 NOTICE/SBOM 확보 후 승인된 registry 또는 오프라인 cache로 반입. 깨끗한 오프라인 설치/빌드/실행과 runtime 외부 egress 0 검증. 취약점/라이선스 scan은 승인 환경 또는 최신 offline DB로 수행. localhost/HTTPS Clipboard API 및 사내 HTTP 제약 확인, DRM/보안 우회 금지. PUBLIC GitHub에는 합성 fixture 및 허용된 정제 결과만 보존.
 
 ## 5. 검증 및 후속
-#2: 최초 검증 기준과 Owner 결정/출처 기록 완료 후 실제 메타데이터/설치/lockfile 기반 전체 라이선스 및 호환성의 필수 확인 근거 확보. 실행 불가/권리 불명은 [원장](../ISSUE_2_FAILURE_ANALYSIS.md)에 남기며 gate 면제하지 않음.
+#2: 최초 검증 기준과 Owner 결정/출처 기록, 공통/DOC-A 격리 기술·OSS 검증 근거 및 분리된 후보 gate 확정. #26/#27/#28의 실제 편입 AC는 면제하지 않는다. #3에서 실제 허용 root lock과 공급/고지 및 폐쇄망 검증; #2의 계약/문서 검증과 Owner FINAL 전 #3/#4 착수 금지.
 ### 5.1 최초 검증 결과
 
 - 승인된 exact 버전으로 Linux/WSL2 strict peer·engines 설치, lock 무결성 및 4후보 최소 Vite/Chrome 실행을 확인했다. 공통·DOC-B·SHEET-B의 격리 타입 검사에는 exact React 타입 devDependency 보완이 필요하다. 별도 진단에서 `@types/react@19.3.3`와 `@types/react-dom@19.3.0`를 명시해 통과했다. D1 최초 기준은 유지한다.
@@ -100,3 +101,16 @@ flowchart TD
 - [Univer preset tag](https://github.com/dream-num/univer/blob/v1.6.2/presets/packages/preset-sheets-core/package.json), [scope](https://www.univer.ai/pricing/), [RxJS](https://www.npmjs.com/package/rxjs).
 - [FortuneSheet React](https://github.com/ruilisi/fortune-sheet/blob/v1.0.4/packages/react/package.json), [Core](https://github.com/ruilisi/fortune-sheet/blob/v1.0.4/packages/core/package.json).
 - [GNU GPL FAQ](https://www.gnu.org/licenses/gpl-faq.html), [Apache GPL compatibility](https://www.apache.org/licenses/GPL-compatibility.html), [GitHub licensing](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository).
+
+## 7. D8~D10 변경 결정 — 후보별 admission (2026-12-01)
+
+[D8~D10 Owner 결정](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7293538266). 이전 D1~D7/최초 검증 결과의 이력 보존. D10 후보별 편입: 4개 후보·2×2 평가 목표는 유지하되, Foundation의 기본 설치·공유 lock·import·번들·정상 실행/평가에는 적합성이 확인된 scope만 포함한다. 최초 scope는 공통 도구와 DOC-A(Tiptap); #3에서 실제 exact lock과 전체 보안/라이선스/NOTICE·오프라인·build/runtime gate를 다시 검증한다. DOC-B(#28), SHEET-A(#27), SHEET-B(#26)는 엔진 없는 상태 안내 shell/중립 계약만 허용한다. 해당 gate 해소·Owner 수용 전에는 기본 lock, 정상 설치/import/mount/번들/실평가/공개 제공 금지; 승인된 비공개 격리 진단만 허용한다. 차단 후보의 실검사를 PASS/N/A/0점으로 바꾸지 않으며, 보안 FAIL은 그대로 유지한다.
+
+| 범위 | Foundation admission | 실제 편입 증거/선행 |
+| --- | --- | --- |
+| 공통/DOC-A | 승인된 초기 구현 범위; 기존 probe PASS, 제품 lock NOT TESTED | #3 실제 exact lock/strict peer·engines/audit/license/SBOM/NOTICE/clean offline/build/egress/mount 검증 |
+| DOC-B CKEditor | BLOCKED (실제 GPL 경계/고지) | [#28](https://github.com/planner77/bm_webeditor/issues/28) 완료·Owner 수용; 독립 lock/build/origin 및 실제 제공물 재검증 |
+| SHEET-A Univer | BLOCKED (라이선스 2건) | [#27](https://github.com/planner77/bm_webeditor/issues/27) 완료·Owner 수용 |
+| SHEET-B FortuneSheet | FAIL (보안), admission BLOCKED | [#26](https://github.com/planner77/bm_webeditor/issues/26) 완료·Owner 수용 |
+
+#3 Hub/공통 shell, #4 neutral fixture/schema, #5 runner는 미편입 엔진을 참조하지 않는다. #9/#10/#11 및 그 소비자·조합의 실제 엔진 기능은 해당 편입과 기존 선행 gate 이후만 가능. #18~#22는 승인된 부분 범위만 병행; 전체 AC 완료 또는 추가 Owner 승인 전 종료 금지. 최종 #23/#24/#25 및 2×2 선정 gate 유지. 임의 fork/override, audit 제외, GPL 의무 면제, 후보 영구 제외/대체 또는 미측정 점수 변경은 이 결정으로 승인되지 않았다. 기술 조사·상태/문서 반영은 운영 제공이나 배포가 아니다. [실행 계획](../exec-plans/active/PLAN.md).

@@ -1,6 +1,6 @@
 # BM Web Editor
 
-> 상태: Issue #2 D1~D6 Owner 승인. Linux에서 exact 설치·빌드·최소 실행을 검증했다. 보안·라이선스 예외와 권리 확인은 [검증 결과](docs/architecture/ISSUE_2_DEPENDENCY_VALIDATION.md)를 참조한다.
+> 상태: Issue #2 D1~D10 Owner 결정 기록. Linux exact 설치·빌드·최소 실행 검증 이력은 [검증 결과](docs/architecture/ISSUE_2_DEPENDENCY_VALIDATION.md). D10으로 후보별 차단 gate를 분리했으며 #2 개정 범위의 최종 Owner 수용 전 #3/#4 착수 보류.
 
 사내 업무 시스템에서 재사용할 오픈소스 웹 문서 편집기와 스프레드시트 엔진을 **동일한 조건으로 실제 구현하여 비교 평가**하는 프로젝트다. 기본 제공 기능, 추가 개발 용이성, Office 호환성, 품질, 유지보수 및 폐쇄망 운영성을 검증한 후 사내 공통 SDK로 발전시킬 후보를 선정한다.
 
@@ -21,7 +21,9 @@
 | 문서 편집 | [Tiptap](https://github.com/ueberdosis/tiptap) OSS (MIT) | [CKEditor 5](https://github.com/ckeditor/ckeditor5) OSS (GPL-2.0-or-later 조건 검토) |
 | 스프레드시트 | [Univer Sheets](https://github.com/dream-num/univer) OSS (Apache-2.0) | [FortuneSheet](https://github.com/ruilisi/fortune-sheet) (MIT) |
 
-우선 검증 대상은 사전 조사의 가설이며 최종 선정 결과가 아니다. 네 후보 모두 실행 가능한 비교 환경을 제공하고, 기본 제공 기능(NATIVE)과 추가 개발 기능(EXTENDED)의 결과를 분리한다. 정확한 설치 패키지/버전/전이 의존성 라이선스를 확인하기 전에는 라이선스 적합성을 확정하지 않는다. GPL 후보는 별도 빌드/배포 경계를 두고, 결합·제공·재배포 조건을 검토한다. 기술적 분리가 법적 적합성을 자동 보장하지는 않는다. Owner는 자체 공통 코드 MIT 방향과 CKEditor 결합 경계 별도 GPL 검토를 승인했다. 권리자/회사 공개 권한 및 실제 결합·전이 의무 확인 전 LICENSE 부여와 해당 배포는 보류한다. [ADR-0001](docs/architecture/ADR-0001-technology-and-oss.md) 참조.
+우선 검증 대상은 사전 조사의 가설이며 최종 선정 결과가 아니다. 4개 후보 및 NATIVE/EXTENDED 비교 목표는 유지한다. D10 후보별 편입: 4개 후보·2×2 평가 목표는 유지하되, Foundation의 기본 설치·공유 lock·import·번들·정상 실행/평가에는 적합성이 확인된 scope만 포함한다. 최초 scope는 공통 도구와 DOC-A(Tiptap); #3에서 실제 exact lock과 전체 보안/라이선스/NOTICE·오프라인·build/runtime gate를 다시 검증한다. DOC-B(#28), SHEET-A(#27), SHEET-B(#26)는 엔진 없는 상태 안내 shell/중립 계약만 허용한다. 해당 gate 해소·Owner 수용 전에는 기본 lock, 정상 설치/import/mount/번들/실평가/공개 제공 금지; 승인된 비공개 격리 진단만 허용한다. 차단 후보의 실검사를 PASS/N/A/0점으로 바꾸지 않으며, 보안 FAIL은 그대로 유지한다.
+
+D8: Owner가 직접 저작권과 MIT 공개 권한을 확인했다. 자체 공통·허용적 코드에 루트 MIT LICENSE를 적용하고 제3자 원문·고지 및 별도 라이선스 경계를 유지한다. D9: CKEditor는 공개 소스 기반 GPL 준수 독립 비교 앱으로만 허용한다. 독립 lock/build/origin과 명시적 중립 데이터 교환을 적용하고, 실제 결합 범위·GPL 버전/호환성·대응 소스·빌드 방법·제3자 고지·브랜딩을 #28 및 실제 제공물에서 확인한다. 기술 격리는 GPL 면제 아님. 운영 SDK 결합, 사내 운영 제공, 상용 기능, GHCR/운영 배포는 승인 범위 외. [LICENSE](LICENSE), [ADR-0001](docs/architecture/ADR-0001-technology-and-oss.md), [D8~D10 Owner 결정](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7293538266).
 
 ## 3. 관리 원본
 
@@ -31,7 +33,7 @@
 | [DESIGN.md](DESIGN.md) | 요구사항, 비교 설계, UX, 데이터 계약, 평가 기준, 단계별 계획 |
 | [AGENTS.md](AGENTS.md) | 필수 작업 규칙, Issue lifecycle, Git/GHCR, Agent 운영 |
 | [GitHub Issues](https://github.com/planner77/bm_webeditor/issues) | 요구·결정·구현·검증·진척·수용 관리 |
-| [Epic #1](https://github.com/planner77/bm_webeditor/issues/1) / [전체 실행 계획](docs/exec-plans/active/PLAN.md) | 개발 Issue #2~#25, 의존성·병행 그룹·요구사항 추적 |
+| [Epic #1](https://github.com/planner77/bm_webeditor/issues/1) / [전체 실행 계획](docs/exec-plans/active/PLAN.md) | 개발/편입 Issue #2~#28, 의존성·병행 그룹·요구사항 추적 |
 | [Issue #2 Work Packet](docs/exec-plans/active/ISSUE_2.md) | Issue별 Work Packet / AC / 실행 기록 |
 | [Issue #2 원장](docs/ISSUE_2_FAILURE_ANALYSIS.md) / [Regression Index](docs/REGRESSION_INDEX.md) | 실패·차단·미실행·회귀 누적 관리 |
 | [ADR-0001](docs/architecture/ADR-0001-technology-and-oss.md) | 승인 기술·아키텍처·OSS 라이선스 경계 |
@@ -52,7 +54,7 @@
 | 토큰 절감 검증 | 결정적 로컬 runner, 변경 영향 매핑, 구조화된 요약/실패 발췌, exact-source 결과 재사용 |
 | 배포 | 실행 산출물 완성 후 Docker 및 승인된 수동 GHCR, 런타임 외부 접속 금지 |
 
-Owner 승인 버전으로 Linux에서 설치·빌드·lockfile 검증을 수행했다. 동봉 npm은 `11.19.1`이었다. FortuneSheet 전이 취약점과 두 Univer 전이 패키지의 라이선스·고지 확인이 남아 제품 lock의 채택은 보류 상태다. [검증 결과](docs/architecture/ISSUE_2_DEPENDENCY_VALIDATION.md). 상세 기준은 [ADR-0001](docs/architecture/ADR-0001-technology-and-oss.md), 평가 계약은 [CRITERIA v1](docs/benchmark/CRITERIA.md). 운영 DB, Object Storage, 인증/협업 및 서비스 배포는 선정 이후 별도 결정한다.
+Owner 승인 버전으로 Linux에서 격리 설치·빌드·lockfile 검증을 수행했다. npm `11.19.1`. 공통/DOC-A의 기존 기술 근거는 확보했지만 실제 Foundation lock은 #3에서 검증한다. 기존 네 후보 공유 lock은 FortuneSheet 보안 FAIL과 Univer/CKEditor 라이선스 미확정으로 채택 금지. [#26](https://github.com/planner77/bm_webeditor/issues/26) FortuneSheet 보안, [#27](https://github.com/planner77/bm_webeditor/issues/27) Univer 라이선스, [#28](https://github.com/planner77/bm_webeditor/issues/28) CKEditor GPL 실제 제공 경계. [검증 결과](docs/architecture/ISSUE_2_DEPENDENCY_VALIDATION.md), [ADR-0001](docs/architecture/ADR-0001-technology-and-oss.md), [CRITERIA v1](docs/benchmark/CRITERIA.md). 운영 DB/Object Storage/인증/협업/서비스 배포는 선정 이후 별도 결정한다.
 
 현재는 문서만 존재한다. 아래는 원격 저장소 초기 반영 후 clone하는 명령이며, 아직 설치·실행할 애플리케이션은 없다.
 
@@ -68,13 +70,14 @@ Foundation 구현 후 실제 확인한 Node/npm 버전, 설치, 실행, 재설�
 | 단계 | 결과물 | 상태 |
 | --- | --- | --- |
 | P0 | README / DESIGN / AGENTS 초기 기준 및 전체 backlog | 문서/Issue 등록 완료 |
-| P1 | 공통 harness, fixture, license inventory, 네 후보 독립 실행, 저토큰 runner | [#2](https://github.com/planner77/bm_webeditor/issues/2), [#3](https://github.com/planner77/bm_webeditor/issues/3), [#4](https://github.com/planner77/bm_webeditor/issues/4), [#5](https://github.com/planner77/bm_webeditor/issues/5) 등록 |
+| P1 | 공통 harness, fixture, license inventory, 허용 후보 독립 실행·차단 shell, 저토큰 runner | [#2](https://github.com/planner77/bm_webeditor/issues/2), [#3](https://github.com/planner77/bm_webeditor/issues/3), [#4](https://github.com/planner77/bm_webeditor/issues/4), [#5](https://github.com/planner77/bm_webeditor/issues/5) 등록 |
+| 후보 편입 | [#26](https://github.com/planner77/bm_webeditor/issues/26) FortuneSheet 보안, [#27](https://github.com/planner77/bm_webeditor/issues/27) Univer 라이선스, [#28](https://github.com/planner77/bm_webeditor/issues/28) CKEditor GPL 실제 제공 경계 | 후보별 gate OPEN |
 | P1-F | 공통 화면 피드백·Queue·Codex Issue 등록 | [#6](https://github.com/planner77/bm_webeditor/issues/6), [#7](https://github.com/planner77/bm_webeditor/issues/7) 등록 |
 | P2/P3 | 네 후보 NATIVE 및 EXTENDED, 공통 Clipboard | [#8](https://github.com/planner77/bm_webeditor/issues/8), [#9](https://github.com/planner77/bm_webeditor/issues/9), [#10](https://github.com/planner77/bm_webeditor/issues/10), [#11](https://github.com/planner77/bm_webeditor/issues/11), [#12](https://github.com/planner77/bm_webeditor/issues/12), [#13](https://github.com/planner77/bm_webeditor/issues/13), [#14](https://github.com/planner77/bm_webeditor/issues/14), [#15](https://github.com/planner77/bm_webeditor/issues/15), [#16](https://github.com/planner77/bm_webeditor/issues/16) 등록 |
 | P4 | 문서/시트 교환·2×2 통합·출력/첨부·후순위 실증 | [#17](https://github.com/planner77/bm_webeditor/issues/17), [#18](https://github.com/planner77/bm_webeditor/issues/18), [#19](https://github.com/planner77/bm_webeditor/issues/19), [#20](https://github.com/planner77/bm_webeditor/issues/20), [#21](https://github.com/planner77/bm_webeditor/issues/21), [#22](https://github.com/planner77/bm_webeditor/issues/22) 등록 |
 | P5 | 공통 검증·동일 환경 실측·평가·Owner 선정 | [#23](https://github.com/planner77/bm_webeditor/issues/23), [#24](https://github.com/planner77/bm_webeditor/issues/24), [#25](https://github.com/planner77/bm_webeditor/issues/25) 등록 |
 
-전체 개발 Issue 24개와 총괄 Epic을 등록했다. #2 D1~D6 승인 기록 및 문서 반영; 필수 잔여 확인·Owner 수용 전 #2는 OPEN, #3/#4 착수 gate 유지. 실제 진행 상태는 GitHub Issue에서 확인한다. 최초 착수는 [#2](https://github.com/planner77/bm_webeditor/issues/2)이며 세부 선행 관계/병행 그룹은 [전체 실행 계획](docs/exec-plans/active/PLAN.md)을 따른다. P1-F는 P1의 공통 화면/계약 확정 직후 진행하며, P2/P3 평가 화면에서 공통 피드백을 사용할 수 있게 한다. P2/P3은 공통 계약 확정 후 병행할 수 있다. 개별 후보의 적합성이 통합 조합의 적합성을 보장하지 않으므로 P4에서 교차 연계를 별도 검증한다. 기능 구현 완료, 검증 PASS, 공개 산출물, 선정 결정을 구분한다.
+기존 개발 Issue 24개와 후보별 편입 Issue 3개, 총괄 Epic을 등록했다. #2 D1~D10 기록 및 범위 개정; Owner FINAL 전 #2 OPEN, #3/#4 착수 gate 유지. 이후 승인된 Foundation 및 후보부터 진행하며 각 차단 후보의 실제 편입은 독립 gate 및 Owner 수용 이후만 가능하다. [전체 실행 계획](docs/exec-plans/active/PLAN.md). 기능 구현 완료, 검증 PASS, 공개 산출물, 선정 결정을 구분한다.
 
 ## 6. 개발 운영 및 공개 보안
 
