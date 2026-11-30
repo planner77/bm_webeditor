@@ -1,6 +1,6 @@
 # BM Web Editor
 
-> 상태: Issue #2 D1~D6 Owner 승인, 기술·평가 계약 문서화. 실제 설치/라이선스/호환성 검증 및 제품 구현·선정·게시 전이다.
+> 상태: Issue #2 D1~D6 Owner 승인. Linux에서 exact 설치·빌드·최소 실행을 검증했다. 보안·라이선스 예외와 권리 확인은 [검증 결과](docs/architecture/ISSUE_2_DEPENDENCY_VALIDATION.md)를 참조한다.
 
 사내 업무 시스템에서 재사용할 오픈소스 웹 문서 편집기와 스프레드시트 엔진을 **동일한 조건으로 실제 구현하여 비교 평가**하는 프로젝트다. 기본 제공 기능, 추가 개발 용이성, Office 호환성, 품질, 유지보수 및 폐쇄망 운영성을 검증한 후 사내 공통 SDK로 발전시킬 후보를 선정한다.
 
@@ -52,7 +52,7 @@
 | 토큰 절감 검증 | 결정적 로컬 runner, 변경 영향 매핑, 구조화된 요약/실패 발췌, exact-source 결과 재사용 |
 | 배포 | 실행 산출물 완성 후 Docker 및 승인된 수동 GHCR, 런타임 외부 접속 금지 |
 
-최초 검증 버전은 Owner 승인된 기준이며 실제 설치/빌드 및 lockfile 기반 적합성 검증은 미실행이다. npm 실제 버전, 직접/전이 의존성 및 integrity/라이선스 검산 후 고정한다. 상세 기준은 [ADR-0001](docs/architecture/ADR-0001-technology-and-oss.md), 평가 계약은 [CRITERIA v1](docs/benchmark/CRITERIA.md). 운영 DB, Object Storage, 인증/협업 및 서비스 배포는 선정 이후 별도 결정한다.
+Owner 승인 버전으로 Linux에서 설치·빌드·lockfile 검증을 수행했다. 동봉 npm은 `11.19.1`이었다. FortuneSheet 전이 취약점과 두 Univer 전이 패키지의 라이선스·고지 확인이 남아 제품 lock의 채택은 보류 상태다. [검증 결과](docs/architecture/ISSUE_2_DEPENDENCY_VALIDATION.md). 상세 기준은 [ADR-0001](docs/architecture/ADR-0001-technology-and-oss.md), 평가 계약은 [CRITERIA v1](docs/benchmark/CRITERIA.md). 운영 DB, Object Storage, 인증/협업 및 서비스 배포는 선정 이후 별도 결정한다.
 
 현재는 문서만 존재한다. 아래는 원격 저장소 초기 반영 후 clone하는 명령이며, 아직 설치·실행할 애플리케이션은 없다.
 

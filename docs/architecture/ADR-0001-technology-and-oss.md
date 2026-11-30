@@ -1,6 +1,6 @@
 # ADR-0001 — 공통 기술 스택, 독립 후보 앱 및 OSS 라이선스 경계
 
-- 상태: **Owner 승인된 최초 검증 기준 (D1/D2/D3)**. 설치·실행·전체 라이선스 적합성은 미검증.
+- 상태: **Owner 승인된 최초 검증 기준 (D1/D2/D3)**. Linux exact 설치·최소 빌드/실행 검증 수행. 보안·라이선스·권리 승인 일부 차단. [실행 결과](ISSUE_2_DEPENDENCY_VALIDATION.md).
 - 관련: [Issue #2](https://github.com/planner77/bm_webeditor/issues/2), [조사·제안](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7282212407), [Owner 결정](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7282401533), [Work Packet](../exec-plans/active/ISSUE_2.md).
 - 상위 계약: [DESIGN.md](../../DESIGN.md), [AGENTS.md](../../AGENTS.md).
 - 적용 기준: 2026-11-30 조사 버전. 이후 변경은 별도 근거/승인 및 영향 재검증.
@@ -20,7 +20,7 @@
 | 구성 | 최초 검증 버전 |
 | --- | --- |
 | Node.js | 24.22.3 LTS |
-| npm | 해당 Node 설치본 실제 동봉 버전 확인 후 exact 고정 |
+| npm | 공식 Node `24.22.3` Linux x64 실제 동봉 `11.19.1` |
 | React / React DOM | 19.3.1 / 19.3.1 |
 | TypeScript | 7.0.2 |
 | Vite / @vitejs/plugin-react | 8.4.0 / 6.3.0 |
@@ -85,6 +85,11 @@ flowchart TD
 
 ## 5. 검증 및 후속
 #2: 최초 검증 기준과 Owner 결정/출처 기록 완료 후 실제 메타데이터/설치/lockfile 기반 전체 라이선스 및 호환성의 필수 확인 근거 확보. 실행 불가/권리 불명은 [원장](../ISSUE_2_FAILURE_ANALYSIS.md)에 남기며 gate 면제하지 않음.
+### 5.1 최초 검증 결과
+
+- 승인된 exact 버전으로 Linux/WSL2 strict peer·engines 설치, lock 무결성 및 4후보 최소 Vite/Chrome 실행을 확인했다. 공통·DOC-B·SHEET-B의 격리 타입 검사에는 exact React 타입 devDependency 보완이 필요하다. 별도 진단에서 `@types/react@19.3.3`와 `@types/react-dom@19.3.0`를 명시해 통과했다. D1 최초 기준은 유지한다.
+- FortuneSheet가 요구하는 `uuid@^8.3.2`에 수정 릴리스가 없고 npm audit가 보안 권고를 보고했다. Univer의 `ot-text-unicode@4.0.0`는 ISC/MIT 원문 불일치, `react-remove-scroll-bar@2.3.8`는 exact 고지 미확정이다. CKEditor 62개 tarball의 GPL 2 이상 선택 경로를 확인했으며 실제 결합·제공 범위와 회사 공개·라이선스 권한은 확인 대기다. [전이 검증 보고서](ISSUE_2_DEPENDENCY_VALIDATION.md).
+
 #3: 독립 app/build/mount/dispose, #4: 계약/fixture, #5: 저토큰 runner. 후보별 실동작/성능 및 실제 Excel은 후속 Issue에 연결한다. 주요 설계 변경은 새 ADR 또는 superseding 기록 및 관련 Issue/commit 링크로 보존.
 
 ## 6. 공식 조사 근거

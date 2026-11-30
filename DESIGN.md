@@ -427,7 +427,7 @@ P1-F는 P1 공통 화면/계약 이후 우선 진행하여 후보별 평가 시�
 ## 9. 승인된 결정 및 잔여 확인
 
 - [Issue #2 Owner 승인](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7282401533): D1~D3 최초 기술·라이선스 방향/독립 비교, D4~D6 평가·예산·Windows Excel 환경 제공 가능 승인. 세부 원본 [ADR-0001](docs/architecture/ADR-0001-technology-and-oss.md), [CRITERIA v1](docs/benchmark/CRITERIA.md), [Work Packet](docs/exec-plans/active/ISSUE_2.md).
-- 잔여: 실제 registry/설치/peer/engines/lockfile·전이 license/security 검증, 권리자/회사 공개 권한과 GPL 결합/배포 확인. 최초 버전 승인과 검증 완료 구분.
+- 정확 registry/설치/peer/engines, Linux 빌드/로컬 실행 및 lockfile 기반 전이 조사를 수행했다. FortuneSheet 전이 취약점, Univer 전이 라이선스·고지 미확정, 권리자/회사 공개 권한과 GPL 결합·제공 확인이 남았다. [Issue #2 기술 검증 결과](docs/architecture/ISSUE_2_DEPENDENCY_VALIDATION.md).
 - #4에서 고정 case/분모/정성 anchor/독립 oracle, 실제 장비·Excel/browser build 및 성능 실측은 후속 확인. 가중치·수식·성능·노력 한도는 승인 기준이며 임의 변경 금지.
 - 로컬 저장 방식 및 독립 앱 연결 방식, 2×2 통합 조합의 실제 가능 범위.
 - 피드백 큐의 정확한 로컬 브리지/파일 방식, GitHub 테스트 대상·권한·등록 명령, 엔진별 context menu 확장 가능 범위, 선택적인 상주 처리기 도입 여부. 기본 Codex 명령형 batch 처리부터 검증한다.
