@@ -1,8 +1,8 @@
 # BM Web Editor — Design & Benchmark Specification
 
 - 초기 설계 기준: 2026-11-30
-- 개정: 토큰 효율 규칙 및 평가 피드백→Codex→GitHub Issue 기능 추가
-- 상태: 설계 초안. 후보 기능의 실제 지원 범위, 버전, 성능, 호환성은 아직 검증하지 않았다.
+- 개정: 토큰 효율·평가 피드백, Issue #2 D1~D6 승인 및 GitHub 설계/평가 기록 의무 반영.
+- 상태: 승인된 최초 기술·평가 계약. 실제 설치/라이선스·기능·성능·호환성 검증은 아직 완료되지 않았다.
 - 관리: 이 문서는 제품 요구 및 비교 기준의 원본이다. 작업 규칙은 [AGENTS.md](AGENTS.md), 프로젝트 개요 및 현황은 [README.md](README.md)를 따른다.
 
 ## 1. 목표와 설계 원칙
@@ -45,6 +45,8 @@ Word형 구조적 문서 작성, Excel형 일반 표 재사용 및 계산 가능
 P0는 최종 선정 gate, P1은 비교 검증 및 평가, P2는 후순위 feasibility 검증이다. R16/R17은 공통 비교 환경의 필수 구현 요구이며 후보 제품 자체의 점수에는 포함하지 않는다. 공통 기능의 결함을 후보의 기능 점수에 혼입하지 않는다. 미지원 항목의 범위 변경 또는 허용 손실은 결과를 본 뒤 몰래 변경하지 않고 Owner가 명시 승인한다. 초기 PoC에서 이미지/첨부는 로컬 합성 파일로 검증하며 운영 Object Storage와 서버 권한 시스템은 후속 범위다.
 
 ## 2. 후보 및 라이선스 정책
+
+[ADR-0001](docs/architecture/ADR-0001-technology-and-oss.md)은 Owner 승인 D1/D2/D3의 세부 기술·라이선스 원본이다. Tiptap 3.35.1, CKEditor 49.1.0/React integration 12.0.0, Univer 1.6.2, FortuneSheet 1.0.4를 최초 검증한다. 자체 공통 코드 MIT 방향 및 CKEditor 해당 결합 경계 별도 GPL 검토, GPL 준수 독립 비교 유지가 승인되었다. 실제 권리자/회사 공개 권한, resolved dependency 및 결합·제공 조건은 아직 확인되지 않아 LICENSE 부여·해당 통합/운영 제공/배포는 보류한다.
 
 | ID | 엔진 | 초기 조사 기준 | 공식 원본 |
 | --- | --- | --- | --- |
@@ -111,7 +113,7 @@ docs/
   REGRESSION_INDEX.md
 ```
 
-React/TypeScript/Vite 및 npm workspace는 초기 제안이다. P1에서 peer dependency, React 버전, 번들 격리와 오프라인 설치 가능성을 확인하여 버전·구조를 확정한다. 초기에는 최소 로컬 저장/파일 import/export 및 피드백 큐용 제한된 로컬 저장 경계를 구현하며 운영 DB/사용자 인증 플랫폼과 외부 런타임 서비스를 도입하지 않는다. 피드백 큐는 개발 PC에서만 동작하는 로컬 브리지(동일 origin 또는 인증·Origin 검증된 IPC/HTTP) 또는 명시적 파일 내보내기 방식으로 제공한다. GitHub 연결은 웹 앱 런타임이 아니라 별도 인증된 로컬 Codex/등록 도구의 개발 운영 작업이다. 사내 공통 SDK 추출은 검증 결과로 결정한다.
+React/TypeScript/Vite 및 npm workspace와 독립 앱은 D1에서 최초 검증 기준으로 승인되었다([ADR-0001](docs/architecture/ADR-0001-technology-and-oss.md)). P1에서 exact install/peer/engines/lockfile·번들 격리·오프라인 설치·실행 가능성을 실제 확인한다. 초기에는 최소 로컬 저장/파일 import/export 및 피드백 큐용 제한된 로컬 저장 경계를 구현하며 운영 DB/사용자 인증 플랫폼과 외부 런타임 서비스를 도입하지 않는다. 피드백 큐는 개발 PC에서만 동작하는 로컬 브리지(동일 origin 또는 인증·Origin 검증된 IPC/HTTP) 또는 명시적 파일 내보내기 방식으로 제공한다. GitHub 연결은 웹 앱 런타임이 아니라 별도 인증된 로컬 Codex/등록 도구의 개발 운영 작업이다. 사내 공통 SDK 추출은 검증 결과로 결정한다.
 
 ### 3.3 공통 인터페이스
 
@@ -132,7 +134,7 @@ React/TypeScript/Vite 및 npm workspace는 초기 제안이다. P1에서 peer de
 
 - NATIVE: 해당 버전의 공개 OSS 공식 패키지와 문서화된 설정만 사용. 공식 기능의 활성화와 공통 버튼 연결은 허용하며 알고리즘 수정은 하지 않는다.
 - EXTENDED: 공개 API/Extension/Plugin/Adapter로 추가 구현. 추가 코드/패키지/개발 시간, 테스트, 손실 및 유지보수 위험을 명시한다.
-- 실험 단계에서 두 경로를 독립 선택 가능하게 유지한다. NATIVE 결과를 EXTENDED 구현으로 덮어쓰지 않는다. native baseline을 먼저 측정/보존한 뒤 공통 목표 및 동일 노력 한도로 확장한다. 확장 한도(시간/기능 범위)는 P1에서 Owner와 확정한다. 후보마다 별도 예외를 주는 경우 이유를 남긴다.
+- 실험 단계에서 두 경로를 독립 선택 가능하게 유지한다. NATIVE 결과를 EXTENDED 구현으로 덮어쓰지 않는다. native baseline을 먼저 측정/보존한 뒤 공통 목표 및 동일 노력 한도로 확장한다. 확장 한도는 D5에서 승인된 [CRITERIA v1](docs/benchmark/CRITERIA.md)을 적용한다. 후보별 8h, 공통 Clipboard 16h, 조합별 4h, #21/#22 각각 4h feasibility. 필수 검증을 축소하지 않는다. 후보마다 별도 예외를 주는 경우 이유를 남긴다.
 - 기존 OSS API로 해결 가능하면 upstream fork나 private API를 우선 사용하지 않는다. 불가피하면 별도 Issue와 비용/유지 위험 평가가 필요하다.
 
 ## 4. 데이터 및 변환 계약
@@ -330,28 +332,30 @@ flowchart TD
 
 숫자 범위·예상 값·서식·병합의 expected oracle은 후보 엔진 출력과 독립적으로 작성한다. 실환경 Excel fixture는 합성 XLSX/문서로 준비한다. 실제 사내 문서를 내부 장비에서 평가하는 경우 명시 승인 및 사내 정책 준수가 필요하며 파일/클립보드/원시 화면·로그를 공개 repo에 올리지 않는다. 승인된 합성 fixture로 재현한다.
 
-### 6.3 측정 지표 및 초기 gate 제안
+### 6.3 측정 지표 및 승인 gate
+
+[D4~D6 승인 평가 계약](docs/benchmark/CRITERIA.md)을 세부 원본으로 적용한다. Windows 11 실제 사내 Excel + Edge/Chrome 제공 가능 확인; exact build/장비 및 실측은 미확인.
 
 | 지표 | 계산/검증 | 초기 목표 |
 | --- | --- | --- |
 | 구조 보존율 | 올바른 행·열·병합 anchor/span 및 범위 / 기대 항목 | 필수 케이스 100%, 여분·누락 0 |
 | 값 보존율 | 기대 값과 정확히 일치한 셀 / 기대 셀 (빈값 포함) | 필수 100%, 의도치 않은 변환 0 |
 | 유형 보존 | 기대 타입이 있는 셀의 실제 타입 또는 명시된 손실 | 핵심 텍스트/숫자·선행 0 변조 0; 알 수 없는 유형 명시 |
-| 서식 보존율 | 일치한 적용 대상 속성 수 / 기대 속성 수 | 주요 서식 90% 이상 제안; 속성별 점수도 보고 |
+| 서식 보존율 | 일치한 적용 대상 속성 수 / 기대 속성 수 | 주요 서식 90% 목표/감점, 별도 hard gate 아님; 속성별 점수도 보고 |
 | 편집 안정성 | 병합/분할·undo/redo·저장/복원·입력 테스트 | 필수 시나리오 100% 통과 |
 | 제목 구조 | heading level/order/text·TOC 대상 이동 | 필수 100% |
 | 수식/재계산 | 정의된 필수 수식 및 예상 결과·오류 처리 | 필수 100%, 부동소수 허용차 명시 |
-| 처리 시간 | 로드, 입력, 붙여넣기, 변환, 저장/복원, 초기 렌더링 | warm-up 후 최소 5회 및 충분한 표본의 median/p95; 예산 P1 합의 |
+| 처리 시간 | 로드, 입력, 붙여넣기, 변환, 저장/복원, 초기 렌더링 | warm-up 3회; 일반 30회 median/p95, 고비용 최소 5회 median/max; CRITERIA v1 목표 |
 | 자원 | 같은 장비에서 메모리·CPU·번들(압축/비압축)·오류 | 측정 방식/제약 명시, 후보 간 상대 비교 |
 | 개발 노력 | 실제 소요 작업시간·추가 코드/의존성·테스트·private API | native 대비 추가 비용 및 유지 위험 기록 |
 | 성숙도 | release 최근성, 활동 기여자, 이슈 대응 표본, 보안/라이선스 | 동일 조회일·기간·수집 방법, Star만으로 판정 금지 |
 | 폐쇄망/보안 | cold start/정상 흐름에 외부 런타임 네트워크 요청 없음; 위협 케이스 | 필수 통과 |
 
-시간 p95는 소표본에서 불안정하므로 n을 함께 보고하고 충분한 반복이 없으면 최대값 또는 참고값으로만 사용한다. 성능 cutoff, 지원 수식 범위, 중요 서식 tolerance, 확장 노력 한도는 P1에서 평가 실행 전에 확정한다. 위 값은 초기 제안이며 실측 결과가 아니다. Clipboard가 실제로 제공하지 않는 속성은 입력 근거와 함께 UNSUPPORTED로 명시하고, 결과를 높이기 위한 사후 분모 제외는 금지한다. 동일 fixture의 필수 구조/값 미보존은 선정 차단이다.
+시간 p95는 소표본에서 불안정하므로 n을 함께 보고하고 충분한 반복이 없으면 최대값 또는 참고값으로만 사용한다. 성능 목표·필수 수식·서식 tolerance·확장 노력 한도는 [CRITERIA v1](docs/benchmark/CRITERIA.md)에 승인 기준으로 기록했다. #4에서 case/분모/정성 anchor 등 세부 구현을 평가 전 고정한다. 위 값은 실측 결과가 아니다. Clipboard가 실제로 제공하지 않는 속성은 입력 근거와 함께 UNSUPPORTED로 명시하고, 결과를 높이기 위한 사후 분모 제외는 금지한다. 동일 fixture의 필수 구조/값 미보존은 선정 차단이다.
 
 ### 6.4 가중치 및 판정
 
-이전 요구 협의에 따른 조합 평가용 초기 가중치. 평가 전 Owner 승인으로 확정한다.
+Owner D4 승인 조합 평가 가중치. 세부 배점/분모/미측정 처리 및 gate는 [CRITERIA v1](docs/benchmark/CRITERIA.md)을 따른다.
 
 | 항목 | 배점 | 관측 |
 | --- | ---: | --- |
@@ -367,13 +371,15 @@ flowchart TD
 | PDF/SVG/페이지 발표 | 2 | 후순위 기능 |
 | 합계 | 100 | |
 
-NATIVE/EXTENDED 결과 각각에 대해 세부 rubrics를 P1에서 고정한다. 기능 항목은 적용 테스트 통과율을 사용하고, 정성 지표는 0~5의 관측 가능한 anchor를 명시해 0~1로 정규화한다. 가중 점수는 `sum(weight × normalizedScore)`로 계산한다. Excel 양방향 각 15점의 문서/시트 내부 배분은 초기 50:50을 제안하고 평가 전에 확정한다. 독립 후보는 영역별 점수와 분모를 보고하며, 조합 점수는 통합 결과를 포함한다. 미측정은 0점 또는 PASS로 치환하지 않는다. 미측정 가중치, 평가 coverage 및 가능한 총점 범위를 별도 보고하며 완결되지 않은 평가에는 최종 순위를 부여하지 않는다.
+NATIVE/EXTENDED 결과 각각에 대해 #4에서 세부 case/observable anchor를 평가 전에 고정한다. 기능 항목은 적용 테스트 통과율을 사용하고, 정성 지표는 0~5의 관측 가능한 anchor를 명시해 0~1로 정규화한다. 가중 점수는 `sum(weight × normalizedScore)`로 계산한다. Excel 양방향 각 15점의 문서/시트 배분은 D4 승인 50:50(각 7.5점)이다. 독립 후보는 영역별 점수와 분모를 보고하며, 조합 점수는 통합 결과를 포함한다. 미측정은 0점 또는 PASS로 치환하지 않는다. 미측정 가중치, 평가 coverage 및 가능한 총점 범위를 별도 보고하며 완결되지 않은 평가에는 최종 순위를 부여하지 않는다.
 
 최종 선정 gate: 핵심 구조·값, 병합/분할, 제목/개요, 지원 범위의 필수 수식, 저장/복원, 실제 Windows Excel, 한국어 입력, OSS 적합성 및 폐쇄망 실행. 가중치 합계가 높더라도 필수 gate 미통과면 선정 보류다. Owner가 요구 범위를 변경할 경우 결정과 영향 후보 재평가를 기록하며 실패를 PASS로 변경하지 않는다.
 
 ### 6.5 결과 및 증거 형식
 
 각 scenario는 resultId, caseId, requirementIds, candidateId, native/extended, dependency/license version, fixtureHash, git SHA/source fingerprint, environment, expected/actual, status, metrics, lossReport, command/exit 또는 manual procedure/observer, sanitized evidence, failureId, timestamp를 기록한다. 원장 및 결과의 최초 실패를 삭제하지 않고 재시도/정정을 후속 event로 추가한다. 결과는 비교 표(Markdown/JSON/CSV), 후보별 기능·추가 개발 비용, 알려진 제약, 회귀 목록, 최종 결정 문서로 정리한다.
+
+주요 결정은 관련 Issue 댓글/본문과 ADR(아키텍처 결정·대안·근거·상태·영향), 평가 기준 version/실제 결과·증거·변경 이력을 GitHub에 버전 관리한다. 관련 Work Packet/commit 링크로 연결하고 실제 실패/미실행/Owner 승인과 실측 결과를 구분한다. PUBLIC 보안 규칙을 준수해 합성·정제 결과만 공개한다.
 
 ## 7. 테스트 및 보안
 
@@ -418,13 +424,14 @@ NATIVE/EXTENDED 결과 각각에 대해 세부 rubrics를 P1에서 고정한다.
 
 P1-F는 P1 공통 화면/계약 이후 우선 진행하여 후보별 평가 시작 전에 공통 접수 기능을 제공한다. P2와 P3은 P1 계약 이후 필요 시 병행한다. 비교 대상의 구현이 완료될 때까지 선정 결론을 확정하지 않는다. 세부 Issue 번호는 위 표와 전체 실행 계획에 실제 등록 번호로 연결했다. 병행 가능한 Issue라도 SINGLE 기본 및 공통 단일 writer 규칙을 유지한다. 단계별 완료는 실제 검사 및 수용 근거를 필요로 한다.
 
-## 9. 초기 미확정 결정
+## 9. 승인된 결정 및 잔여 확인
 
-- 정확한 패키지 버전/React·Node 호환성, repo 라이선스, GPL 후보 배포·결합 조건.
-- P1의 성능 예산, 정량 점수 rubrics, 확장 노력 한도, fixture의 실제 Excel build 및 셀/서식 상세 oracle.
+- [Issue #2 Owner 승인](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7282401533): D1~D3 최초 기술·라이선스 방향/독립 비교, D4~D6 평가·예산·Windows Excel 환경 제공 가능 승인. 세부 원본 [ADR-0001](docs/architecture/ADR-0001-technology-and-oss.md), [CRITERIA v1](docs/benchmark/CRITERIA.md), [Work Packet](docs/exec-plans/active/ISSUE_2.md).
+- 잔여: 실제 registry/설치/peer/engines/lockfile·전이 license/security 검증, 권리자/회사 공개 권한과 GPL 결합/배포 확인. 최초 버전 승인과 검증 완료 구분.
+- #4에서 고정 case/분모/정성 anchor/독립 oracle, 실제 장비·Excel/browser build 및 성능 실측은 후속 확인. 가중치·수식·성능·노력 한도는 승인 기준이며 임의 변경 금지.
 - 로컬 저장 방식 및 독립 앱 연결 방식, 2×2 통합 조합의 실제 가능 범위.
 - 피드백 큐의 정확한 로컬 브리지/파일 방식, GitHub 테스트 대상·권한·등록 명령, 엔진별 context menu 확장 가능 범위, 선택적인 상주 처리기 도입 여부. 기본 Codex 명령형 batch 처리부터 검증한다.
 - P1 runner의 실제 명령, 영향 매핑, 로그 요약 기본 한도/증거 형식 및 실제 토큰 측정 가능 범위. AGENTS의 agent 수/effort 기본값은 품질 필요에 따라 근거 있는 예외 허용.
 - 사내 SDK로 채택 후 DB/인증/Object Storage, Docker/GHCR 릴리스 및 운영 배포 범위.
 
-본 문서의 설계 결정은 초기 제안이다. Owner 요구사항(네 후보 비교, OSS 한정, Excel 양방향·병합·제목·스프레드시트 우선, 페이지 발표 후순위, 화면 피드백→Codex Issue 등록, 저토큰 검증, SINGLE 기본 및 필요 시 MULTI)은 고정하며, 미확정 항목은 P1의 Issue에서 구체화한다.
+D1~D6 승인 사항은 적용 기준이며 미확정 실행 세부사항 및 실제 검증 결과와 구별한다. Owner 요구사항(네 후보 비교, OSS 한정, Excel 양방향·병합·제목·스프레드시트 우선, 페이지 발표 후순위, 화면 피드백→Codex Issue 등록, 저토큰 검증, SINGLE 기본 및 필요 시 MULTI)은 고정하며, 미확정 항목은 P1의 Issue에서 구체화한다.

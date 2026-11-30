@@ -1,6 +1,6 @@
 # BM Web Editor — 전체 개발 실행 계획
 
-상태: 2026-11-30 초기 backlog 등록. **구현/제품 검증/게시/최종 선정 전**이다.
+상태: 초기 backlog 등록, #2 D1~D6 Owner 결정 기록. **실제 설치/적합성 검증 및 제품 구현/게시/최종 선정 전**이다.
 관리 원본: [#1](https://github.com/planner77/bm_webeditor/issues/1) (Epic) 및 각 Issue의 최신 본문/댓글/Owner 결정.
 설계 기준: [DESIGN](../../../DESIGN.md), 실행 규칙: [AGENTS](../../../AGENTS.md), 프로젝트 진입: [README](../../../README.md).
 기준 main: `87fc774c06c44859fc451327a77e31d72d70f2e9`. 이 문서는 등록 시점의 버전 관리된 의존성/범위 지도이며 실시간 상태 원본이 아니다. 실제 착수 전에 GitHub의 최신 상태·AC·의존성·실패 원장과 대조한다.
@@ -126,6 +126,6 @@ flowchart TD
 | R16 화면 feedback→Codex Issue | #6, #7, #8~#11, #13~#19, #23, #24 |
 | R17 저토큰 검증 | #5 및 모든 구현 Issue, #24 |
 
-## 5. 최초 착수
+## 5. 최초 착수 및 #2 승인 상태
 
-현재 최초 착수 가능 Issue는 [#2](https://github.com/planner77/bm_webeditor/issues/2)이다. Owner가 직접 확정하지 않은 정확 버전/repo 라이선스/GPL 결합 조건, rubric 및 성능·확장 노력 한도, 실제 Excel 환경 등의 결정을 해당 Issue에서 구체화한다. #25 이후 생산 SDK/운영 DB/Object Storage/인증/협업/정식 배포는 별도 승인·후속 Issue 범위이며 이번 초기 비교 검증 backlog에 구현 완료로 포함하지 않는다.
+[#2](https://github.com/planner77/bm_webeditor/issues/2) D1~D6 [Owner 승인](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7282401533) 완료. 승인된 기술/OSS 경계는 [ADR-0001](../../architecture/ADR-0001-technology-and-oss.md), 평가·성능·예산·환경은 [CRITERIA v1](../../benchmark/CRITERIA.md), 잔여 gate 및 증거는 [Work Packet](ISSUE_2.md)을 따른다. 실제 registry/설치/lock/전이 license/security·권리자/회사 공개 및 GPL 결합 조건은 잔여 확인, Windows 환경 상세는 미수집. #2 전체 gate 및 Owner 수용 전 #3/#4 착수 조건을 유지한다. #4의 상세 oracle/anchor와 #24 실측은 후속 범위. 주요 결정·ADR·기준·실제 결과는 GitHub 문서 및 Issue에 연결한다. #25 이후 생산 SDK/운영 DB/Object Storage/인증/협업/정식 배포는 별도 승인·후속 Issue 범위이며 이번 초기 비교 검증 backlog에 구현 완료로 포함하지 않는다.
