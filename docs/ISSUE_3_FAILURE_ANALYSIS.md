@@ -14,3 +14,7 @@
 | I3-F04 · I3-V09 | `git diff --cached --check`에서 F05의 의도된 CRLF를 끝 공백으로 검출했다. | 두 파일에 Git의 CRLF 해석과 checkout byte 보존 속성을 지정했다. raw SHA와 혼합 개행 fixture를 유지한다. |
 | I3-F05 · 후보 편입 | DOC-B #28, SHEET-A #27 실제 실행 BLOCKED, SHEET-B #26 전이 보안 FAIL 및 실제 실행 BLOCKED. | 허용된 앱만 코드/설치/번들에 포함했다. 현재 scope에 대한 음성 검사를 Gate 자체의 해소로 기록하지 않는다. [#2 원장](ISSUE_2_FAILURE_ANALYSIS.md). |
 | I3-F06 · 실제 환경 | Windows 반입/실제 한글 OS IME·Excel 및 후보 제품 기능·성능 NOT TESTED. | Linux Foundation 결과 및 Chromium CDP 합성 조합과 구분한다. 실제 장비와 동일 profile 절차는 [수동 템플릿](../tests/manual/windows-excel.md), 후속 #8~#16/#23/#24. |
+
+## 2026-12-01 KST clean checkout 사건
+
+- **I3-F07 / I3-V05**. 구현 commit `710e53ce0f81d9b3e331c4aa8276ed62ed4ce3ad`, 같은 Ubuntu/WSL2, loopback 전용 namespace, Node/npm/Chromium. `BM_E2E_DEV=1 npm run test:e2e` exit 1, 4/5. 차단 경로에서 dev 모듈 요청의 절대 경로에 포함된 체크아웃 폴더 이름 `editor-`를 에디터 모듈로 오검출했다. 검사를 실제 모듈 경로 segment로 좁히고 동일 production/dev 검사를 다시 실행한다. 최초 production E2E는 5/5 exit 0.

@@ -47,7 +47,10 @@ export function foundationConfig(app) {
     plugins: [react(), buildBoundary],
     envDir: false,
     envPrefix: [],
-    server: { host: '127.0.0.1', port: hub ? 5173 : 5174, strictPort: true, headers: permissions },
+    server: {
+      host: '127.0.0.1', port: hub ? 5173 : 5174, strictPort: true, headers: permissions,
+      fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.local/**', '**/output/**'] },
+    },
     preview: { host: '127.0.0.1', port: hub ? 4173 : 4174, strictPort: true, headers: permissions },
   })
 }

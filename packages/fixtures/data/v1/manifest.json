@@ -309,11 +309,11 @@
       "inputVersion": "1",
       "expectedVersion": "1",
       "fixtureVersion": "v1",
-      "hash": "1ffe02dfab3c91a3ae947570db20ed88d6a58e5d6824421668eff0e719da7b3d",
+      "hash": "bb98490f01c5e85480993b5b685afd80081f1feeb0574b640f4f6e743e9346f4",
       "files": {
         "F06/attachment.txt": "e72586fd1b9588f1bf8cb60783ad5e6dbf504e7864f90467767c417e71678989",
-        "F06/expected.json": "8ab4a1693f94c00e07bbd6fb5de41e720fc1b34e3adec6475e44b2a1d37b0eaf",
-        "F06/image.png": "c5e84f0a510a9992094b39b71213b9fd730ea52eb895b766ed8048a3442f6a53",
+        "F06/expected.json": "b9b40a7550718e60e8ca9cf1aeb14501cc398cc38b160612e9340fd2bfc03276",
+        "F06/image.png": "bfe41ea24a1599b878322955e63aefba65302a3bb9217e3ba918beca1ca9eafd",
         "F06/input.html": "0467b8eda90ec12cc636247f8f91531a9f8e8eb48c9d06b41a71f3bec236e35c",
         "F06/input.json": "e4e76efa0e1c4672e9c2c51832f1357963b4292e07c6c5d3a429aeeb3af29e07"
       }
@@ -583,5 +583,5 @@
       }
     }
   ],
-  "canonicalHash": "41e0b9a3125a34c410dfcc5e07f15dfff5c7aca14e1415c4ce68a757df55019c"
+  "canonicalHash": "a9daeb762b6bbc2537114b032555df1e5e459aa00c295c17f373d22a1f07377c"
 }

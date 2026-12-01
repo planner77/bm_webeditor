@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
+import { crc32, inflateSync } from 'node:zlib'
 import { coordinateCells, sizes } from '../packages/fixtures/src/coordinate.mjs'
 
 const data = new URL('../packages/fixtures/data/v1/', import.meta.url)
@@ -63,5 +64,19 @@ else assert.deepEqual(json('manifest.json'), output, 'Fixture version/hash drift
 const text = read('F05/input.tsv').toString('utf8')
 assert(text.includes('"a\r\nb"\t"c\nd"\t"tab\t""quote"" &"') && text.endsWith('\r\n'))
 assert(read('F05/input.html').toString('utf8').includes('tab\t&quot;quote&quot; &amp;'))
+const image = read('F06/image.png')
+assert.equal(image.subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
+assert.deepEqual([image.readUInt32BE(16), image.readUInt32BE(20)], json('F06/expected.json').imageSize)
+const pixels = []
+let offset = 8
+while (offset < image.length) {
+  const length = image.readUInt32BE(offset)
+  const tag = image.toString('ascii', offset + 4, offset + 8)
+  const chunk = image.subarray(offset + 4, offset + 8 + length)
+  assert.equal(crc32(chunk), image.readUInt32BE(offset + 8 + length), 'F06 PNG CRC')
+  if (tag === 'IDAT') pixels.push(chunk.subarray(4))
+  offset += 12 + length
+}
+assert.equal(inflateSync(Buffer.concat(pixels)).length, 16 * (1 + 16 * 3))
 execFileSync('python3', [new URL('./fixture-workbook.py', import.meta.url).pathname], { stdio: 'inherit' })
 console.log(`Fixtures: ${cases.length}/12, 4 generator sizes × 2 runs, hash ${output.canonicalHash}`)

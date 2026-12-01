@@ -84,7 +84,7 @@ test('I3-V05/V08 four tabs, gate routes, four pairs, invalid requests and zero e
     await expect(page.getByRole('heading', { name: heading })).toBeVisible()
     await expect(editor(page)).toHaveCount(0)
   }
-  expect(trace.requests.slice(beforeBlockedRoutes).filter(url => /(?:editor[-.]|@tiptap)/.test(new URL(url).pathname))).toEqual([])
+  expect(trace.requests.slice(beforeBlockedRoutes).filter(url => /(?:\/assets\/editor-[^/]+\.js$|\/src\/editor\.tsx$|\/@tiptap(?:\/|_))/.test(new URL(url).pathname))).toEqual([])
   await page.goto('/document')
   await page.getByLabel('시나리오').selectOption('F05-C01')
   await expect(launch).toHaveCount(0)

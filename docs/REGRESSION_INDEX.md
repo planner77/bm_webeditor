@@ -24,3 +24,5 @@ D10 분리(2026-12-01): I2-P02의 FortuneSheet [#26](https://github.com/planner7
 | I3-F04 | [#3](ISSUE_3_FAILURE_ANALYSIS.md) | #3/#4 소스 개행·fixture drift | [fixture byte 검산](../scripts/fixtures.mjs) |
 | I3-F05 / I4-F03 / I2-P02/P03 | [#3](ISSUE_3_FAILURE_ANALYSIS.md) · [#4](ISSUE_4_FAILURE_ANALYSIS.md) | #26~#28 편입 | [승인 scope 그래프](../scripts/check-foundation.mjs) · [합성 contract harness](../tests/unit/contracts/adapters.test.ts) |
 | I3-F06 / I4-F02 / I2-P04 | [#3](ISSUE_3_FAILURE_ANALYSIS.md) · [#4](ISSUE_4_FAILURE_ANALYSIS.md) | #8~#16/#23/#24 실제 Excel·IME | [수동 템플릿](../tests/manual/windows-excel.md) · [합성 fixture](../packages/fixtures/data/v1/manifest.json) |
+| I3-F07 | [#3](ISSUE_3_FAILURE_ANALYSIS.md) | #3 개발 경로의 에디터 모듈 경계 | [Chromium 회귀](../tests/e2e/foundation.spec.ts) |
+| I4-F04 | [#4](ISSUE_4_FAILURE_ANALYSIS.md) | #4 F06 합성 asset 무결성 | [fixture 검사](../scripts/fixtures.mjs) |

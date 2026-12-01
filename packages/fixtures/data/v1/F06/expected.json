@@ -95,5 +95,9 @@
     "pdf": "page-and-text",
     "svg": "local-render",
     "presentation": "page-navigation"
-  }
+  },
+  "imageSize": [
+    16,
+    16
+  ]
 }
