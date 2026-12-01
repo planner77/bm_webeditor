@@ -162,8 +162,15 @@ flowchart TD
 
 [#5](https://github.com/planner77/bm_webeditor/issues/5) [Owner FINAL](https://github.com/planner77/bm_webeditor/issues/5#issuecomment-7303310411) 수용 완료. [Work Packet](ISSUE_5.md) · [실제 검증](../../architecture/VERIFICATION_RUNNER_VALIDATION.md) · [실패 원장](../../ISSUE_5_FAILURE_ANALYSIS.md). 검증 source `789e30daf8e64ea625dece0522d6ae955ff89293`, Codex main `4c576f687cb127cc0b65cd296e2b8c359dcba00c`; I5-V01~11 PASS, I5-V12 Owner 수용 충족. 실제 종료 상태/최종 문서 커밋은 Issue 원본에 따른다. #5 CLOSED 확인 후 #6(공통 피드백 UX/Queue, #3/#4/#5) 및 #12(중립 Clipboard, #4/#5)의 직접 선행 충족; #7과 이후 후보/조합은 기존 선행/편입 gate를 유지한다. 각각 기존 AC 및 위험에 맞는 고유 검사 등록과 정확한 증거가 필요하고 #5 Foundation 영수증만으로 종료할 수 없다. #6·#12의 계획·구현 자체는 별도 Issue 범위. 허용 Linux/WSL2 Runner Foundation만 수용. #26 FortuneSheet 보안 FAIL/실행 BLOCKED, #27 Univer 및 #28 CKEditor GPL 편입·실행 BLOCKED/OPEN 유지. 실제 Windows Excel·OS IME·후보 제품 채점·성능 NOT TESTED. #4 v1-rev1 51그룹/220단위/100점 및 anchor·분모 유지. GHCR/운영 배포·제품 선정 미승인.
 
-## #6/#12 상세 PLAN 및 실행 순서 (2026-12-01)
+## #6/#12 최초 상세 PLAN 및 실행 순서 이력 (2026-12-01)
 
 - #3/#4/#5 CLOSED 확인. [#6 Work Packet](ISSUE_6.md) 및 [상세 설계](../../architecture/FEEDBACK_QUEUE.md); [#12 Work Packet](ISSUE_12.md) 및 [상세 설계](../../architecture/CLIPBOARD_ADAPTER.md). 두 구현은 독립 병행 가능, 공통 registry/cases/docs 정책/lock 단일 writer. 기본 SINGLE, 필요한 독립 read-only 보안 검토 확보.
 - #6 schema 먼저 확정→#7 CLI 계약 인계; #6 완료 이후 #7 실제 연동→#8~#11 NATIVE 기준선(후보별 #26~#28 gate). #12는 후보 없이 합성 중립 converter 구현→#13~#16의 각각 NATIVE baseline 및 gate 통과 후 EXTENDED 연결. #17 교환/참조 및 #24 실제 Excel 실측은 기존 선행 관계 그대로.
 - 두 이슈는 아직 PLAN/REUSE_REVIEW, 검사/구현/종료 미실행. #4 고정 기준과 후보 편입 gate 유지. 상세 검증 ID I6-V01~10, I12-V01~12를 실제 registry/case에 반영하고 FULL exact 검사. 기존 실패/미검증을 PASS로 변경하지 않음.
+
+
+## #6/#12 OWNER_FINAL 및 후속 Gate (2026-12-01)
+
+[Issue #6](https://github.com/planner77/bm_webeditor/issues/6) 및 [Issue #12](https://github.com/planner77/bm_webeditor/issues/12)의 승인된 공통 기능 수용. 기존 구현 커밋 `a580d389bd305614ff77e155a5d6da4fe43ca44c` 및 각 Issue의 exact FULL 보고/Work Packet이 근거이며 수동 종료 상태와 문서 반영 영수증은 각 Issue 원본을 따른다. #6→#7 실제 등록, #7→#8~#11 NATIVE, #12→#13~#16 EXTENDED(각 NATIVE와 해당 편입 이후), #17 교환/참조 및 #24 실환경은 기존 선행 관계를 유지한다. #26 FortuneSheet 보안 FAIL/실행 BLOCKED, #27 Univer 라이선스 및 #28 CKEditor GPL 편입·실행 BLOCKED/OPEN 유지. #4 v1-rev1 51그룹/220단위/100점·anchor·분모 및 F01~F12 canonical fixture, NATIVE 기준 유지. 실제 Windows Excel·OS IME·후보별 제품 점수/성능 NOT TESTED; 미편입 shell은 실엔진 PASS 아님. GHCR/운영 배포/제품 선정 미승인(N/A).
+
+[#6 Work Packet](ISSUE_6.md) · [#12 Work Packet](ISSUE_12.md). 기존 평가 단위 및 기존 AC 변경 없음. #7은 #6 CLOSED, #17은 #4/#5/#12 CLOSED 확인 후 착수 가능; #8은 #7 완료가 필요하며 #9~#11의 개별 gate는 그대로다.

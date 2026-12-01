@@ -66,3 +66,16 @@ D10 분리(2026-12-01): I2-P02의 FortuneSheet [#26](https://github.com/planner7
 | I12-F03 | [#12 실패 원장](ISSUE_12_FAILURE_ANALYSIS.md) | tarball inventory, NOTICE 및 audits |
 | I12-F04 | [#12 실패 원장](ISSUE_12_FAILURE_ANALYSIS.md) | 편입 Gate, Windows Excel 및 제품 평가 후속 검증 |
 | I6-F04 | [공통 Runner preflight 원장](ISSUE_6_FAILURE_ANALYSIS.md#i6-f04-최초-두-quick-preflight-차단) | strict manifest/lock, #6/#12 재검증 |
+
+## #6/#12 최종 검증 연결 및 잔여 회귀 (2026-12-01)
+
+기존 Failure ID/원장 및 과거 검사 결과 유지. [#6 Work Packet](exec-plans/active/ISSUE_6.md) · [#12 Work Packet](exec-plans/active/ISSUE_12.md) · [registry](../scripts/verify/registry.mjs) · [case 목록](../scripts/verify/cases.json). 검증·구현 main `a580d389bd305614ff77e155a5d6da4fe43ca44c`.
+
+| 기존 Failure ID | 최종 연결 / 잔여 상태 |
+| --- | --- |
+| I6-F01/F02/F04 | [#6 exact FULL](https://github.com/planner77/bm_webeditor/issues/6#issuecomment-7305402375) / [#12 공통 검사](https://github.com/planner77/bm_webeditor/issues/12#issuecomment-7305402243); 수정 뒤 등록된 자동 검사 성공 보고, 과거 실패·DRIFT 보존 |
+| I12-F01/F02/F03 | [#12 exact FULL](https://github.com/planner77/bm_webeditor/issues/12#issuecomment-7305402243); 수정 뒤 등록된 자동 검사 성공 보고, 최초 실패 보존 |
+| I6-F03 | 실제 OS IME/#7 GitHub 등록 NOT TESTED 및 후보별 #8~#11 후속, 미편입 BLOCKED |
+| I12-F04 | Windows Excel/OS IME/제품 성능·점수 NOT TESTED, #13~#16/#24 후속 및 미편입 BLOCKED |
+
+두 exact FULL은 각 25/25 task, 86/86 unit, dev/preview 각각 12/12 browser, exit 0, reuse 0. Owner 수용은 공통 범위만, 새 실행 아님. #26 FortuneSheet 보안 FAIL/실행 BLOCKED, #27 Univer 라이선스 및 #28 CKEditor GPL 편입·실행 BLOCKED/OPEN 유지. #4 v1-rev1 51그룹/220단위/100점·anchor·분모 및 F01~F12 canonical fixture, NATIVE 기준 유지. 실제 Windows Excel·OS IME·후보별 제품 점수/성능 NOT TESTED; 미편입 shell은 실엔진 PASS 아님. GHCR/운영 배포/제품 선정 미승인(N/A).

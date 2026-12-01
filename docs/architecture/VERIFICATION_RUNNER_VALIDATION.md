@@ -58,7 +58,7 @@ Agent 토큰은 작업 및 검토 세션 누계다. suite별 비교에 귀속할
 
 ## 잔여 범위
 
-#5 Runner Foundation은 [Owner FINAL](https://github.com/planner77/bm_webeditor/issues/5#issuecomment-7303310411)로 수용했다. #26~#28 각각의 독립 편입 및 해당 Owner 수용, 실제 Windows Excel·OS IME·후보 제품 채점·성능은 후속 근거로 남는다. 현재 정확 종료 프로필은 #5 Foundation이다. 다른 Issue의 고유 AC는 registry에 해당 검사를 등록한 후 exact gate를 적용한다. workspace lock은 checkout 단위이고 공유 npm tarball cache는 npm의 SRI 기반 content-addressed 동작을 사용한다. 원문·NetLog·screenshots·소스 검증 영수증은 비공개 로컬에 보존한다.
+#5 Runner Foundation은 [Owner FINAL](https://github.com/planner77/bm_webeditor/issues/5#issuecomment-7303310411)로 수용했다. #26~#28 각각의 독립 편입 및 해당 Owner 수용, 실제 Windows Excel·OS IME·후보 제품 채점·성능은 후속 근거로 남는다. #5 검증 당시 정확 종료 프로필은 #5 Foundation이었다. 현재 #6/#12 고유 AC도 registry에 등록되어 각 exact FULL 보고 및 Owner 수용은 [#6 Work Packet](../exec-plans/active/ISSUE_6.md) 및 [#12 Work Packet](../exec-plans/active/ISSUE_12.md)을 따른다. 이후 Issue도 고유 AC 등록 및 exact gate를 적용한다. workspace lock은 checkout 단위이고 공유 npm tarball cache는 npm의 SRI 기반 content-addressed 동작을 사용한다. 원문·NetLog·screenshots·소스 검증 영수증은 비공개 로컬에 보존한다.
 
 ## 최종 수용 및 증거 경계 (2026-12-01)
 

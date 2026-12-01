@@ -1,6 +1,6 @@
 # BM Web Editor
 
-> P1 Foundation 및 결정적 로컬 검증 Runner 구현·검증 수용 완료. [#3](https://github.com/planner77/bm_webeditor/issues/3), [#4](https://github.com/planner77/bm_webeditor/issues/4) CLOSED; [#5 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/5#issuecomment-7303310411) 수용(2026-12-01). [#5 검증 결과](docs/architecture/VERIFICATION_RUNNER_VALIDATION.md) · [Work Packet](docs/exec-plans/active/ISSUE_5.md). #5 CLOSED. #6 로컬 피드백 큐와 #12 중립 Clipboard Adapter 구현 및 검증은 각 Work Packet을 따른다. #26~#28 OPEN/편입 Gate 유지, 실제 후보 제품/Windows Excel/IME/성능 미검증.
+> P1 Foundation 및 결정적 로컬 검증 Runner 구현·검증 수용 완료. [#3](https://github.com/planner77/bm_webeditor/issues/3), [#4](https://github.com/planner77/bm_webeditor/issues/4) CLOSED; [#5 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/5#issuecomment-7303310411) 수용(2026-12-01). [#5 검증 결과](docs/architecture/VERIFICATION_RUNNER_VALIDATION.md) · [Work Packet](docs/exec-plans/active/ISSUE_5.md). #5 CLOSED. #6 로컬 피드백 큐와 #12 중립 Clipboard Adapter의 공통 기능 OWNER_FINAL 수용 완료(2026-12-01). [#6 Work Packet](docs/exec-plans/active/ISSUE_6.md) · [#12 Work Packet](docs/exec-plans/active/ISSUE_12.md). 실제 종료 상태는 [#6](https://github.com/planner77/bm_webeditor/issues/6) 및 [#12](https://github.com/planner77/bm_webeditor/issues/12) 원본을 따른다. #26~#28 OPEN/편입 Gate 유지, 실제 후보 제품/Windows Excel/IME/성능 미검증.
 
 사내 업무 시스템에서 재사용할 오픈소스 웹 문서 편집기와 스프레드시트 엔진을 **동일한 조건으로 실제 구현하여 비교 평가**하는 프로젝트다. 기본 제공 기능, 추가 개발 용이성, Office 호환성, 품질, 유지보수 및 폐쇄망 운영성을 검증한 후 사내 공통 SDK로 발전시킬 후보를 선정한다.
 
@@ -131,7 +131,7 @@ Hub와 DOC-A의 페이지 피드백 또는 구성 요소 메뉴에서 작성한�
 | P4 | 문서/시트 교환·2×2 통합·출력/첨부·후순위 실증 | [#17](https://github.com/planner77/bm_webeditor/issues/17), [#18](https://github.com/planner77/bm_webeditor/issues/18), [#19](https://github.com/planner77/bm_webeditor/issues/19), [#20](https://github.com/planner77/bm_webeditor/issues/20), [#21](https://github.com/planner77/bm_webeditor/issues/21), [#22](https://github.com/planner77/bm_webeditor/issues/22) 등록 |
 | P5 | 공통 검증·동일 환경 실측·평가·Owner 선정 | [#23](https://github.com/planner77/bm_webeditor/issues/23), [#24](https://github.com/planner77/bm_webeditor/issues/24), [#25](https://github.com/planner77/bm_webeditor/issues/25) 등록 |
 
-기존 개발 Issue 24개와 편입 gate 3개 및 Epic을 관리한다. #2 CLOSED/D1~D10 유지, #3/#4 CLOSED/completed, #5 [Owner FINAL](https://github.com/planner77/bm_webeditor/issues/5#issuecomment-7303310411) 수용(2026-12-01). 실제 #5 종료 상태는 [Issue #5](https://github.com/planner77/bm_webeditor/issues/5)를 따른다. #5 CLOSED 확인 후 #6/#12 기존 선행 조건 충족. #26~#28 OPEN/후보별 편입 gate 유지. [Runner Work Packet](docs/exec-plans/active/ISSUE_5.md) · [실제 검증](docs/architecture/VERIFICATION_RUNNER_VALIDATION.md) · [전체 실행 계획](docs/exec-plans/active/PLAN.md). 제품 기능 완료·검증 PASS·게시·선정은 별개다.
+기존 개발 Issue 24개와 편입 gate 3개 및 Epic을 관리한다. #2 CLOSED/D1~D10 유지, #3/#4 CLOSED/completed, #5 [Owner FINAL](https://github.com/planner77/bm_webeditor/issues/5#issuecomment-7303310411) 수용(2026-12-01). 실제 #5 종료 상태는 [Issue #5](https://github.com/planner77/bm_webeditor/issues/5)를 따른다. #5 CLOSED 확인 후 #6/#12 공통 구현 및 exact FULL 완료 보고, Owner FINAL 수용. #7/#17 등 후속 착수는 각 실제 CLOSED와 기존 선행 조건 확인 후. #26~#28 OPEN/후보별 편입 gate 유지. [Runner Work Packet](docs/exec-plans/active/ISSUE_5.md) · [실제 검증](docs/architecture/VERIFICATION_RUNNER_VALIDATION.md) · [전체 실행 계획](docs/exec-plans/active/PLAN.md). 제품 기능 완료·검증 PASS·게시·선정은 별개다.
 
 ## 6. 개발 운영 및 공개 보안
 
@@ -142,3 +142,8 @@ Hub와 DOC-A의 페이지 피드백 또는 구성 요소 메뉴에서 작성한�
 피드백은 기본적으로 로컬 접수 → 사용자 공개용 내용 확인 → Codex 단일 등록 작업 → 실제 Issue 번호/URL 확인 순서다. 앱에 GitHub 자격 증명을 넣거나 브라우저에서 직접 Issue를 생성하지 않는다. 네트워크/권한 오류 시 대기·차단 상태를 표시하고 재등록 전 기존 Issue를 확인한다. 초기에는 Codex의 명시적 큐 처리 명령으로 동작하며 상주 자동 처리기는 별도 승인·구현·검증이 필요한 선택 기능이다. 피드백 등록만으로 구현/배포/종료를 자동 시작하지 않는다.
 
 **이 저장소는 PUBLIC이다.** 실제 사내 문서, 고객/생산 정보, 내부 주소/접속 정보, 운영 DB, 토큰, 원시 로그·스크린샷·클립보드는 업로드하지 않는다. 합성 자료와 공개 가능한 정제 결과만 Git/Issue/이미지에 남긴다. 회사의 보안 및 DRM 정책을 준수하며 우회 기능을 개발하지 않는다.
+
+
+## #6/#12 OWNER_FINAL 및 후속 Gate (2026-12-01)
+
+[Issue #6](https://github.com/planner77/bm_webeditor/issues/6) 및 [Issue #12](https://github.com/planner77/bm_webeditor/issues/12)의 승인된 공통 기능 수용. 기존 구현 커밋 `a580d389bd305614ff77e155a5d6da4fe43ca44c` 및 각 Issue의 exact FULL 보고/Work Packet이 근거이며 수동 종료 상태와 문서 반영 영수증은 각 Issue 원본을 따른다. #6→#7 실제 등록, #7→#8~#11 NATIVE, #12→#13~#16 EXTENDED(각 NATIVE와 해당 편입 이후), #17 교환/참조 및 #24 실환경은 기존 선행 관계를 유지한다. #26 FortuneSheet 보안 FAIL/실행 BLOCKED, #27 Univer 라이선스 및 #28 CKEditor GPL 편입·실행 BLOCKED/OPEN 유지. #4 v1-rev1 51그룹/220단위/100점·anchor·분모 및 F01~F12 canonical fixture, NATIVE 기준 유지. 실제 Windows Excel·OS IME·후보별 제품 점수/성능 NOT TESTED; 미편입 shell은 실엔진 PASS 아님. GHCR/운영 배포/제품 선정 미승인(N/A).
