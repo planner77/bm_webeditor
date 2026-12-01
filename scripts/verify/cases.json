@@ -41,6 +41,13 @@
     ["tests/unit/contracts/results.test.ts","I4-V07 result provenance and append-only evidence rejects product PASS from contract, blocked engine and pending Foundation admission"],
     ["tests/unit/contracts/results.test.ts","I4-V07 result provenance and append-only evidence rejects raw artifact, secret, inconsistent metrics and major loss PASS"],
     ["tests/unit/contracts/results.test.ts","I4-V07 result provenance and append-only evidence returns frozen records and rejects stale fingerprint fields, duplicate IDs and mixed runs"],
+    ["tests/unit/feedback/registration.test.mjs","I7-V01 migrates real v1 SQLite with a private recovery copy and requires renewed publication approval"],
+    ["tests/unit/feedback/registration.test.mjs","I7-V02 renders exact Korean Unicode and fenced text without evaluating user input"],
+    ["tests/unit/feedback/registration.test.mjs","I7-V03 blocks forged repository and actor, unsafe payload, disabled permissions and offline writes"],
+    ["tests/unit/feedback/registration.test.mjs","I7-V04 persists only an exact simulated GET receipt and reprocessing sends no POST"],
+    ["tests/unit/feedback/registration.test.mjs","I7-V05 scans open and closed pages, excludes PRs, and refuses ambiguity or tampered markers"],
+    ["tests/unit/feedback/registration.test.mjs","I7-V06 fences two real process claims and reconciles lost responses without blind retry"],
+    ["tests/unit/feedback/registration.test.mjs","I7-V07 binds private offline transfer and signed verified receipt to one enrolled worker"],
     ["tests/unit/feedback/queue.test.mjs","I6-V01 never inherits an ancestor Git SHA for an isolated build snapshot"],
     ["tests/unit/feedback/queue.test.mjs","I6-V01 resolves only registered semantic combinations and derives fixture and build metadata"],
     ["tests/unit/feedback/queue.test.mjs","I6-V01 verifies preview provenance against the running HTML and bundle bytes"],
@@ -95,7 +102,7 @@
     ["tests/unit/verify/runner.test.mjs","I5-V08 scoped signatures normalize transient details while preserving different causes and bounded raw offsets"],
     ["tests/unit/verify/runner.test.mjs","I5-V09 document check rejects missing relative paths and exposed evidence"],
     ["tests/unit/verify/runner.test.mjs","I5-V09 preserves initial failures and recheck events while rejecting duplicate or partial journal writes"],
-    ["tests/unit/verify/runner.test.mjs","I6-V10/I12-V12/I17-V11 binds issues to their checks, observed case prefixes and exact mode"]
+    ["tests/unit/verify/runner.test.mjs","I6-V10/I7-V10/I12-V12/I17-V11 binds issues to their checks, observed case prefixes and exact mode"]
   ],
   "browser": [
     ["tests/e2e/clipboard.spec.ts","I12-V09 checks Chromium clipboard transport, trusted gestures and permission without mounting engines",""],
@@ -104,6 +111,7 @@
     ["tests/e2e/feedback.spec.ts","I6-V06 preserves editor native menu, preexisting selection, undo and synthetic IME",""],
     ["tests/e2e/feedback.spec.ts","I6-V07 fits the five required viewports and restores keyboard or touch focus",""],
     ["tests/e2e/feedback.spec.ts","I6-V08 keeps private surface markers out and retains typed feedback across a storage error",""],
+    ["tests/e2e/feedback.spec.ts","I7-V08 shows processing, redacted uncertainty and an exact simulated receipt through the real browser",""],
     ["tests/e2e/foundation.spec.ts","I3-V05/V08 four tabs, gate routes, four pairs, invalid requests and zero external runtime requests",""],
     ["tests/e2e/foundation.spec.ts","I3-V06 cached page return restores the saved draft after an acknowledged discard",""],
     ["tests/e2e/foundation.spec.ts","I3-V06 context isolation, keyboard cancel, ten explicit editor disposals and stale node check",""],

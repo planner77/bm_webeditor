@@ -1,11 +1,13 @@
 import { createHash, randomUUID } from 'node:crypto'
-import { closeSync, lstatSync, mkdirSync, openSync, realpathSync } from 'node:fs'
+import { closeSync, lstatSync, mkdirSync, openSync, realpathSync, fsyncSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
 import { DatabaseSync, backup } from 'node:sqlite'
 import {
-  canonicalFeedback, editableFeedback, feedbackRepo, feedbackStates, sensitiveFeedback,
+  canonicalFeedback, editableFeedback, feedbackRepo, feedbackStates, publicFeedbackIssue, sensitiveFeedback,
   validateFeedbackReceipt, validateFeedbackText,
 } from '../../packages/contracts/src/feedback.mts'
+
+import { createRegistrationSchema, registrationStore, validatePublicationPayload } from './registration-store.mjs'
 
 export class QueueError extends Error {
   constructor(code, status = 400) {
@@ -68,7 +70,7 @@ export function openQueue(root, name = 'queue.sqlite') {
       throw error
     }
   }
-  let find, previous, event, insert, update
+  let find, previous, event, insert, update, registration
   try {
     db.exec('PRAGMA trusted_schema=OFF; PRAGMA foreign_keys=ON; PRAGMA synchronous=FULL;')
     write(() => {
@@ -86,10 +88,24 @@ export function openQueue(root, name = 'queue.sqlite') {
             revision INTEGER NOT NULL, state TEXT NOT NULL, at TEXT NOT NULL, request_hash TEXT NOT NULL,
             UNIQUE(id, revision)
           ) STRICT;
-          PRAGMA user_version=1;
         `)
-      } else if (version !== 1) throw new QueueError('DB_VERSION', 503)
+        createRegistrationSchema(db)
+      } else if (version !== 1 && version !== 2) throw new QueueError('DB_VERSION', 503)
       if (db.prepare('PRAGMA quick_check(1)').get().quick_check !== 'ok') throw new QueueError('DB_INTEGRITY', 503)
+      if (version === 1) {
+        const target = join(directory, 'backup-v1-' + randomUUID() + '.sqlite')
+        if (!createPrivate(target)) throw new QueueError('BACKUP_EXISTS', 409)
+        // A second read connection takes the recovery copy while BEGIN IMMEDIATE excludes writers.
+        const reader = new DatabaseSync(path, { readOnly: true, timeout: 600 })
+        try { reader.prepare('VACUUM INTO ?').run(target) }
+        finally { reader.close() }
+        for (const durable of [target, directory]) {
+          const descriptor = openSync(durable, 'r')
+          try { fsyncSync(descriptor) }
+          finally { closeSync(descriptor) }
+        }
+        createRegistrationSchema(db)
+      }
     })
     db.exec('PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;')
     find = db.prepare('SELECT * FROM items WHERE id=?')
@@ -97,25 +113,33 @@ export function openQueue(root, name = 'queue.sqlite') {
     event = db.prepare('INSERT INTO events VALUES(?,?,?,?,?,?)')
     insert = db.prepare('INSERT INTO items VALUES(?,?,?,?,?,?,?,?)')
     update = db.prepare('UPDATE items SET revision=?, state=?, updated=?, payload=?, approval=?, receipt=? WHERE id=? AND revision=?')
+    registration = registrationStore({ db, get, write, transition, digest: hash, ErrorType: QueueError })
   } catch (error) {
     db.close()
     throw error
   }
   function decode(row) {
     if (!row) throw new QueueError('NOT_FOUND', 404)
+    const metadata = registration.lookup(row.id)
     return {
       payload: JSON.parse(row.payload), revision: row.revision, state: row.state,
       createdAt: row.created, updatedAt: row.updated,
       approval: row.approval && JSON.parse(row.approval), receipt: row.receipt && JSON.parse(row.receipt),
+      ...(metadata?.reason && { reason: metadata.reason }),
+      ...(registration.locked(row.id) && { publicationLocked: true }),
     }
   }
-  const get = id => decode(find.get(id))
+  function get(id) { return decode(find.get(id)) }
   function preview(id) {
     const item = get(id)
     if (item.state !== 'DRAFT') throw new QueueError('REVIEW_REQUIRED', 409)
+    if (!validatePublicationPayload(item.payload)) throw new QueueError('PUBLIC_REVIEW', 422)
     if (sensitiveFeedback(item.payload)) throw new QueueError('SENSITIVE', 422)
     const bytes = canonicalFeedback(item.payload)
-    return { payload: item.payload, bytes, hash: hash(bytes), revision: item.revision }
+    const digest = hash(bytes)
+    const publication = publicFeedbackIssue(item.payload, digest)
+    if (!publication) throw new QueueError('PUBLIC_REVIEW', 422)
+    return { payload: item.payload, bytes, hash: digest, revision: item.revision, publication, publicationHash: hash(JSON.stringify(publication)) }
   }
   function request(requestId, descriptor, fn) {
     const fingerprint = hash(JSON.stringify(descriptor))
@@ -145,7 +169,7 @@ export function openQueue(root, name = 'queue.sqlite') {
     return request(requestId, [id, revision, operation, input], () => {
       const item = get(id)
       if (item.revision !== revision) throw new QueueError('STALE', 409)
-      if (!editableFeedback(item.state)) throw new QueueError('STATE', 409)
+      if (!editableFeedback(item.state) || registration.locked(id)) throw new QueueError('STATE', 409)
       let { payload, approval } = item
       let state
       const at = now()
@@ -155,14 +179,17 @@ export function openQueue(root, name = 'queue.sqlite') {
         payload = { ...payload, ...input }
         approval = null
         state = 'DRAFT'
+        registration.clear(id)
       } else if (operation === 'APPROVE') {
         const current = preview(id)
-        if (input?.consent !== true || input.hash !== current.hash) throw new QueueError('REVIEW_REQUIRED', 409)
+        if (input?.consent !== true || input.hash !== current.hash || input.publicationHash !== current.publicationHash) throw new QueueError('REVIEW_REQUIRED', 409)
         approval = { hash: current.hash, revision, at }
         state = 'QUEUED'
+        registration.approved(id, current.publication)
       } else if (operation === 'CANCEL') {
         approval = null
         state = 'CANCELLED'
+        registration.clear(id)
       } else throw new QueueError('INVALID')
       const changed = update.run(revision + 1, state, at, canonicalFeedback(payload),
         approval && JSON.stringify(approval), null, id, revision)
@@ -185,7 +212,40 @@ export function openQueue(root, name = 'queue.sqlite') {
     await backup(db, target)
     if (!privatePath(target, false)) throw new QueueError('PRIVATE_PATH', 503)
   }
-  return { get, list, create, change, preview, backupTo, close: () => db.close() }
+  function transition(item, state, receipt = null) {
+    const id = item.payload.feedbackId
+    const revision = item.revision + 1
+    const at = now()
+    const changed = update.run(revision, state, at, canonicalFeedback(item.payload), JSON.stringify(item.approval),
+      receipt && JSON.stringify(receipt), id, item.revision)
+    if (changed.changes !== 1) throw new QueueError('STALE', 409)
+    event.run(randomUUID(), id, revision, state, at, hash(JSON.stringify([state, id, revision])))
+    return get(id)
+  }
+  function receiveTransfer(transfer) {
+    const { payload, approval, publication, transferId, revision: originRevision } = transfer
+    const binding = transferId + ':' + originRevision
+    const id = payload.feedbackId
+    if (!validatePublicationPayload(payload) || !Number.isSafeInteger(approval.revision) || approval.revision < 1 ||
+        approval.revision >= Number.MAX_SAFE_INTEGER - 10 || !Number.isFinite(Date.parse(approval.at)) ||
+        hash(canonicalFeedback(payload)) !== approval.hash ||
+        JSON.stringify(publication) !== JSON.stringify(publicFeedbackIssue(payload, approval.hash))) throw new QueueError('PUBLIC_REVIEW', 422)
+    return write(() => {
+      const existing = find.get(id)
+      if (existing) {
+        if (registration.lookup(id)?.transfer !== 'IN:' + binding || existing.payload !== canonicalFeedback(payload) ||
+            existing.approval !== JSON.stringify(approval)) throw new QueueError('STALE', 409)
+        return get(id)
+      }
+      const revision = approval.revision + 1
+      const at = now()
+      insert.run(id, revision, 'QUEUED', at, at, canonicalFeedback(payload), JSON.stringify(approval), null)
+      event.run(randomUUID(), id, revision, 'QUEUED', at, hash(JSON.stringify(['TRANSFER', transferId])))
+      registration.bindTransfer(id, binding, approval.hash, publication)
+      return get(id)
+    })
+  }
+  return { get, list, create, change, preview, backupTo, registration, receiveTransfer, close: () => db.close() }
 }
 
 // #7 independently verifies the remote marker before calling this structural boundary.

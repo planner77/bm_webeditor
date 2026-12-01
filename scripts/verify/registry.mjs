@@ -13,6 +13,8 @@ export const manual = {
   'product.performance': 'NOT_TESTED',
   'product.candidate-scoring': 'NOT_TESTED',
 }
+export const feedbackLive = 'manual.feedback.github-registration'
+export const manualChecks = { ...manual, [feedbackLive]: 'NOT_TESTED' }
 const install = ['npm', 'ci', '--strict-peer-deps', '--engine-strict', '--no-audit']
 const npm = script => ['npm', '--silent', 'run', script]
 const node = (script, ...args) => ['node', 'scripts/' + script, ...args]
@@ -87,6 +89,10 @@ const regressions = {
   'I6-F02': ['unit.all', 'static.lint', 'admission.bundle'],
   'I6-F04': ['install.strict', 'unit.all', 'docs.integrity'],
   'I6-F03': ['manual.os-ime', 'admission.gates'],
+  'I7-F01': [feedbackLive],
+  'I7-F02': ['unit.all', 'e2e.dev', 'e2e.preview'],
+  'I7-F03': ['unit.all', 'e2e.dev', 'e2e.preview', feedbackLive],
+  'I7-F04': ['e2e.preview', 'e2e.dev', 'egress.preview', 'egress.dev'],
   'I12-F01': ['unit.all'],
   'I12-F02': ['e2e.preview', 'e2e.dev'],
   'I12-F03': ['license.inventory', 'security.audit.all', 'security.audit.prod'],
@@ -104,6 +110,23 @@ const clipboardDependencies = ['install.strict', 'deps.graph', 'security.audit.a
   'license.sbom.all', 'license.sbom.prod', 'license.inventory', 'offline.install', 'offline.graph']
 
 export const issueVerification = {
+  7: {
+    coverage: 'ISSUE_7_FEEDBACK_REGISTRATION',
+    acs: {
+      1: ['I7-V01', 'I7-V02', 'I7-V04', 'I7-V05', 'I7-V06', 'I7-V07', 'I7-V08', 'I7-V09'],
+      2: ['I7-V01', 'I7-V03', 'I7-V05', 'I7-V06', 'I7-V07', 'I7-V08', 'I7-V09'],
+      3: ['I7-V02', 'I7-V03', 'I7-V07', 'I7-V09'],
+      4: ['I7-V03', 'I7-V04', 'I7-V08', 'I7-V09'],
+      5: ['I7-V10'], 6: ['I7-V10'],
+    },
+    checks: {
+      'I7-V01': unit, 'I7-V02': unit, 'I7-V03': unit, 'I7-V04': unit, 'I7-V05': unit,
+      'I7-V06': unit, 'I7-V07': unit, 'I7-V08': egress, 'I7-V09': [feedbackLive],
+      'I7-V10': [...unit, ...gatesAndProof, ...clipboardDependencies, ...egress],
+    },
+    manual: { [feedbackLive]: manualChecks[feedbackLive] },
+    deferred: { [feedbackLive]: 'Separate Owner-approved manual synthetic GitHub registration' },
+  },
   17: {
     coverage: 'ISSUE_17_TABLE_EXCHANGE',
     acs: {
@@ -153,12 +176,13 @@ export const issueVerification = {
 export function exactIssuePlan(plan) {
   const issue = issueVerification[plan.issue]
   return plan.scope === 'EXACT' && Boolean(issue) && issue.coverage === plan.issueCoverage && !plan.unresolved.length &&
-    Object.values(issue.checks ?? {}).flat().every(task => plan.required.includes(task))
+    Object.values(issue.checks ?? {}).flat().every(task =>
+      registry[task] ? plan.required.includes(task) : Object.hasOwn(issue.manual ?? {}, task) && plan.manual?.[task] === issue.manual[task])
 }
 
 const docOnly = /^(?:README\.md|docs\/[^/]+\.md|docs\/exec-plans\/active\/[^/]+\.md)$/
 const policyDoc = /(?:FAILURE_ANALYSIS|REGRESSION_INDEX|ISSUE_5|CANDIDATE|SECURITY|LICENSE|NOTICE)/i
-const mapped = /^(?:[.](?:gitattributes|gitignore|npmrc|nvmrc)|AGENTS[.]md|DESIGN[.]md|README[.]md|LICENSE|THIRD_PARTY_NOTICES[.]txt|package(?:-lock)?[.]json|tsconfig[.]json|vitest[.]config[.]ts|playwright[.]config[.]mjs|vite[.]foundation[.]mjs|apps\/(?:doc-tiptap|benchmark)\/.+|packages\/(?:contracts|fixtures|ui|exchange)\/.+|scripts\/(?:(?:verify|local-feedback|local-exchange)\/.+|[^/]+[.](?:mjs|py))|tests\/(?:unit\/(?:contracts|fixtures|verify|clipboard|feedback|exchange)\/.+|e2e\/.+|manual\/.+)|docs\/.+[.]md)$/
+const mapped = /^(?:[.](?:gitattributes|gitignore|npmrc|nvmrc)|AGENTS[.]md|DESIGN[.]md|README[.]md|LICENSE|THIRD_PARTY_NOTICES[.]txt|package(?:-lock)?[.]json|tsconfig[.]json|vitest[.]config[.]ts|playwright[.]config[.]mjs|vite[.]foundation[.]mjs|apps\/(?:doc-tiptap|benchmark)\/.+|packages\/(?:contracts|fixtures|ui|exchange)\/.+|scripts\/(?:(?:verify|feedback|local-feedback|local-exchange)\/.+|[^/]+[.](?:mjs|py))|tests\/(?:unit\/(?:contracts|fixtures|verify|clipboard|feedback|exchange)\/.+|e2e\/.+|manual\/.+)|docs\/.+[.]md)$/
 const app = /^apps\/doc-tiptap\/(?:src\/[^/]+\.[cm]?[jt]sx?|src\/[^/]+\.css|index\.html)$/
 const direct = ['docs.integrity', 'admission.gates', 'static.lint', 'static.types', 'unit.all', 'fixtures.integrity',
   'admission.bundle', 'egress.preview', 'egress.dev']
@@ -188,7 +212,7 @@ export function planChanges(changes, mode, issue) {
     excluded: Object.fromEntries(tasks.filter(task => !selected.has(task.id)).map(task => [task.id, reason])),
     candidates: full || editor ? Object.keys(admission) : [],
     pairs: full || editor ? pairs : [], productModes: ['NATIVE', 'EXTENDED'], admission,
-    manual, issue, issueCoverage: verification?.coverage ?? 'UNREGISTERED_ISSUE',
+    manual: { ...manual, ...verification?.manual }, issue, issueCoverage: verification?.coverage ?? 'UNREGISTERED_ISSUE',
     ...(verification?.checks ? { issueChecks: verification.checks, issueACs: verification.acs, deferred: verification.deferred } : {}),
   }
 }

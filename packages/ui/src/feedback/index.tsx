@@ -1,22 +1,24 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, MouseEvent, ReactNode } from 'react'
-import { editableFeedback, feedbackRepo, feedbackKinds, feedbackPages, validateFeedbackText } from '@bm/contracts/feedback'
+import { editableFeedback, feedbackRepo, feedbackKinds, feedbackLabels as labels, feedbackPages, validateFeedbackText } from '@bm/contracts/feedback'
 import type { FeedbackKind, FeedbackPage, FeedbackTarget, FeedbackText, QueueItem, QueuePreview } from '@bm/contracts/feedback'
 import { StatusLine, Workspace } from '..'
 import { names } from '../admission'
 import { feedbackRequest, FeedbackRequestError } from './client'
 
-const labels = {
-  'document-compare': '문서 비교', 'sheet-compare': '시트 비교', 'integration-compare': '통합 비교',
-  results: '결과', 'invalid-route': '주소 오류', 'document-editor': '문서 편집기',
-  toolbar: '시나리오와 모드', 'candidate-navigation': '후보 목록', 'candidate-shell': '후보 영역',
-  'combination-list': '조합 목록', 'result-panel': '평가 결과', 'status-panel': '상태', 'editor-surface': '문단 편집 영역',
-}
 const kinds = { IMPROVEMENT: '개선점', QUESTION: '문의', BUG: '오류' }
 const states = {
   DRAFT: '초안', QUEUED: '로컬 등록 대기', CANCELLED: '취소됨', PROCESSING: '처리 중',
   UNKNOWN_REMOTE: '등록 확인 필요', REGISTERED: '등록됨', DUPLICATE_LINKED: '기존 Issue 연결됨',
   FAILED: '처리 실패', BLOCKED: '처리 차단', REVIEW_REQUIRED: '재검토 필요',
+}
+const reasons = {
+  REAPPROVAL: '공개 미리보기에서 다시 승인해 주세요.',
+  PUBLIC_REVIEW: '공개 내용을 확인해 주세요.',
+  REMOTE_ACCESS: 'GitHub 연결 또는 권한을 확인해 주세요.',
+  REMOTE_UNVERIFIED: '원격 응답 확인이 필요합니다.',
+  REMOTE_CONFLICT: '원격 Issue 내용 또는 동일 접수 표시를 확인해 주세요.',
+  TRANSFER_PENDING: '연결 PC에서 처리 중입니다.',
 }
 const emptyText: FeedbackText = { kind: 'IMPROVEMENT', title: '', description: '', reproduction: '', expected: '' }
 const fields = [['title', '제목', 160], ['description', '내용', 8000],
@@ -34,6 +36,7 @@ function itemText({ kind, title, description, reproduction, expected }: Feedback
 function errorMessage(error: unknown) {
   const code = error instanceof FeedbackRequestError ? error.message : ''
   switch (code) {
+    case 'PUBLIC_REVIEW': return '공개 제한 항목을 확인해 주세요. 링크, 멘션, 이슈 참조 또는 제어 표시를 제거하세요.'
     case 'SENSITIVE': return '비밀정보 또는 내부 주소로 보이는 내용을 제거하고 다시 시도하세요.'
     case 'STALE': case 'STATE': case 'REVIEW_REQUIRED': return '내역이 변경되었습니다. 다시 열어 현재 내용과 공개 범위를 확인하세요.'
     case 'LIMIT': case 'INVALID': return '입력 길이와 필수 항목을 확인하세요.'
@@ -193,7 +196,7 @@ export function FeedbackWorkspace({ navigation, target, children }: {
   function approve() {
     if (!item || !preview || !consent) return
     void run(async () => {
-      await mutate(`items/${item.payload.feedbackId}/approve`, 'POST', { revision: preview.revision, hash: preview.hash, consent })
+      await mutate(`items/${item.payload.feedbackId}/approve`, 'POST', { revision: preview.revision, hash: preview.hash, publicationHash: preview.publicationHash, consent })
       setPreview(null)
       setConsent(false)
       setMessage('로컬 대기열에 등록 요청을 저장했습니다.')
@@ -266,6 +269,11 @@ export function FeedbackWorkspace({ navigation, target, children }: {
             <p className="feedback-verbatim">{preview.payload.description}</p>
             {preview.payload.reproduction && <p className="feedback-verbatim">{preview.payload.reproduction}</p>}
             {preview.payload.expected && <p className="feedback-verbatim">{preview.payload.expected}</p>}
+            {preview.publication && <details>
+              <summary>GitHub에 표시될 제목 및 본문</summary>
+              <p className="feedback-verbatim"><strong>{preview.publication.title}</strong></p>
+              <pre>{preview.publication.body}</pre>
+            </details>}
             <details><summary>전체 공개 데이터</summary><pre>{preview.bytes}</pre></details>
             <label className="feedback-consent"><input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)} />
               미리보기 내용의 공개 등록 요청에 동의합니다.
@@ -290,7 +298,8 @@ export function FeedbackWorkspace({ navigation, target, children }: {
             <strong>{saved.payload.title}</strong>
             <span>{targetLabel(saved.payload.target)} · {kinds[saved.payload.kind]} · {states[saved.state]}</span>
             <time dateTime={saved.updatedAt}>{new Date(saved.updatedAt).toLocaleString('ko-KR')}</time>
-            {editableFeedback(saved.state) && <div className="actions">
+            {saved.reason && reasons[saved.reason] && <span>{reasons[saved.reason]}</span>}
+            {editableFeedback(saved.state) && !saved.publicationLocked && <div className="actions">
               <button type="button" disabled={busy} onClick={() => compose(saved.payload.target, saved)}>수정</button>
               <button type="button" disabled={busy} onClick={() => cancel(saved)}>요청 취소</button>
             </div>}

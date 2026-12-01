@@ -110,14 +110,15 @@ export function feedbackMiddleware({ root, app, port, getBuild = () => 'UNKNOWN'
         return send(response, 200, queue.create(body.requestId, target, body.text))
       }
       const fields = method === 'PATCH' && action === 'draft' ? ['text'] :
-        method === 'POST' && action === 'approve' ? ['hash', 'consent'] :
+        method === 'POST' && action === 'approve' ? ['hash', 'publicationHash', 'consent'] :
         method === 'POST' && action === 'cancel' ? [] : null
       if (!fields) throw new QueueError('NOT_FOUND', 404)
       if (!feedbackRecord(body, ['requestId', 'revision', ...fields]) || !Number.isSafeInteger(body.revision) || body.revision < 1 ||
           typeof body.requestId !== 'string' || !feedbackUuid.test(body.requestId)) invalid()
-      if (action === 'approve' && (typeof body.hash !== 'string' || !/^[a-f0-9]{64}$/.test(body.hash) || body.consent !== true)) invalid()
+      if (action === 'approve' && (body.consent !== true ||
+          [body.hash, body.publicationHash].some(value => typeof value !== 'string' || !/^[a-f0-9]{64}$/.test(value)))) invalid()
       const command = { draft: 'EDIT', approve: 'APPROVE', cancel: 'CANCEL' }[action]
-      const input = action === 'draft' ? body.text : action === 'approve' ? { hash: body.hash, consent: body.consent } : null
+      const input = action === 'draft' ? body.text : action === 'approve' ? { hash: body.hash, publicationHash: body.publicationHash, consent: body.consent } : null
       return send(response, 200, queue.change(id, body.requestId, body.revision, command, input))
     } catch (error) {
       if (!response.destroyed) send(response, error instanceof QueueError ? error.status : 503,

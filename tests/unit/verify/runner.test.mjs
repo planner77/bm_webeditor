@@ -12,7 +12,7 @@ import { installState } from '../../../scripts/verify/environment.mjs'
 import { loopbackOnly } from '../../../scripts/verify/offline.mjs'
 import { exitFor, prerequisites, runProcess } from '../../../scripts/verify/process.mjs'
 import { browserReport, coverage, evaluate, judgeAudit, unitReport } from '../../../scripts/verify/reporters.mjs'
-import { admission, casesFor, exactIssuePlan, issueVerification, manual, planChanges, registry, tasks } from '../../../scripts/verify/registry.mjs'
+import { admission, casesFor, exactIssuePlan, feedbackLive, issueVerification, manual, planChanges, registry, tasks } from '../../../scripts/verify/registry.mjs'
 import { changedPaths, checkSnapshot, git, snapshot, sourceState, validateAdmission, watchSource } from '../../../scripts/verify/source.mjs'
 
 const dirs = []
@@ -452,19 +452,24 @@ test('I5-V06 an actual PID namespace stops a detached browser-shaped descendant 
   expect(existsSync(join(dir, 'escaped'))).toBe(false)
 }, 7_000)
 
-test('I6-V10/I12-V12/I17-V11 binds issues to their checks, observed case prefixes and exact mode', () => {
-  for (const number of [6, 12, 17]) {
+test('I6-V10/I7-V10/I12-V12/I17-V11 binds issues to their checks, observed case prefixes and exact mode', () => {
+  for (const number of [6, 7, 12, 17]) {
     const issue = issueVerification[number]
     const plan = planChanges([{ status: 'M', paths: ['packages/ui/src/feedback/client.ts'] }], 'FULL', number)
     expect(exactIssuePlan(plan)).toBe(true)
-    expect(Object.keys(issue.acs)).toHaveLength(({ 6: 6, 12: 5, 17: 4 })[number])
+    expect(Object.keys(issue.acs)).toHaveLength(({ 6: 6, 7: 6, 12: 5, 17: 4 })[number])
     expect(new Set(Object.values(issue.acs).flat())).toEqual(new Set(Object.keys(issue.checks)))
     for (const [identity, tasks] of Object.entries(issue.checks)) {
-      const registered = tasks.flatMap(id => casesFor(registry[id]))
+      const registered = tasks.filter(id => registry[id]).flatMap(id => casesFor(registry[id]))
       if (registered.length) expect(registered.some(([, name]) => name.split(' ')[0].split('/').includes(identity))).toBe(true)
     }
     expect(exactIssuePlan({ ...plan, required: plan.required.filter(task => task !== 'egress.dev') })).toBe(false)
     expect(exactIssuePlan({ ...plan, scope: 'SCOPED' })).toBe(false)
-    expect(exactIssuePlan({ ...plan, issue: 7 })).toBe(false)
+    expect(exactIssuePlan({ ...plan, issue: 123 })).toBe(false)
+    if (number === 7) {
+      expect(plan.manual[feedbackLive]).toBe('NOT_TESTED')
+      expect(exactIssuePlan({ ...plan, manual: {} })).toBe(false)
+      expect(plan.required).not.toContain(feedbackLive)
+    }
   }
 })

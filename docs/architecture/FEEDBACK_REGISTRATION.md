@@ -1,6 +1,6 @@
 # Issue #7 — Feedback Registration / Receipt 상세 설계
 
-상태: PLAN / REUSE_REVIEW 예정 (2026-12-01). 기준 main `88b8cf363d3644198e1ca6850510d301c26655e2`. [#7](https://github.com/planner77/bm_webeditor/issues/7), [#6 종료](https://github.com/planner77/bm_webeditor/issues/6), [#5 Runner](VERIFICATION_RUNNER.md), [AGENTS](../../AGENTS.md), [DESIGN](../../DESIGN.md) §5.3. HIGH, R16/UX-09. 이 문서는 구현 계획이며 라이브 쓰기 승인/검증 결과가 아니다.
+초기 PLAN 이력 (2026-12-01). 구현된 계약은 §6을 따른다. 기준 main `88b8cf363d3644198e1ca6850510d301c26655e2`. [#7](https://github.com/planner77/bm_webeditor/issues/7), [#6 종료](https://github.com/planner77/bm_webeditor/issues/6), [#5 Runner](VERIFICATION_RUNNER.md), [AGENTS](../../AGENTS.md), [DESIGN](../../DESIGN.md) §5.3. HIGH, R16/UX-09. 이 문서는 구현 계획이며 라이브 쓰기 승인/검증 결과가 아니다.
 
 ## 1. 현행 재사용과 범위
 
@@ -65,3 +65,33 @@ UNKNOWN_REMOTE에는 재등록 버튼 없음. 정제된 reason code만 한국어
 | I7-V10 | 정확 issue registry/case discovery, FULL --no-reuse, privacy/security/audit/offline, docs/원장/회귀/commit/Owner FINAL, 실제 실행·비용 기록 | 5,6 |
 
 P1 재사용·schema/DB migration·lease; P2 deterministic renderer/remote port/mock & race tests; P3 explicit CLI/transfer/receipt; P4 UI/reason 및 regression; P5 승인된 live(별도 연결 phase)와 최종 FULL exact source, documentation/main, Owner FINAL. I7-V01~08 deterministic local (실 process/DB와 mock GitHub 구분), V09 explicit manual/connected evidence, V10 runner. live test 일반 FULL/test suite에서 자동 수행 금지; 승인된 수동 exact evidence registry obligation 및 별도 검산 연계. V09 미실행이면 현 AC 최종 종료는 Owner의 명시 범위 수용 또는 실제 증거 필요(기존 AC를 변경하지 않는다). 보안 independent read-only review 필요성 검토/근거 기록. [Work Packet](../exec-plans/active/ISSUE_7.md).
+
+## 6. 등록 도구와 승인 경계
+
+`node scripts/feedback/cli.mjs --help`를 사용한다. `plan`은 대기 요약을 조회한다. `suggest --id UUID --actor LOGIN`은 유사 제목 링크만 제안한다. 브라우저 미리보기에서 공개 title/body를 확인하면 payload hash와 렌더링 지문이 함께 승인된다. 기존 v1 DB를 열면 같은 SQLite 큐 안에서 v2로 마이그레이션하고 사전 복구 복사본을 남긴다. 이전 미리보기에서 승인한 건은 편집 후 재승인해야 한다.
+
+```bash
+node scripts/feedback/cli.mjs list --limit 20
+node scripts/feedback/cli.mjs plan --limit 20
+node scripts/feedback/cli.mjs register --id UUID --actor LOGIN --credential credential.json --confirm
+node scripts/feedback/cli.mjs register --batch --limit 20 --actor LOGIN --credential credential.json --confirm
+node scripts/feedback/cli.mjs reconcile --id UUID --actor LOGIN
+```
+
+로컬 Codex는 Owner가 요청한 대상과 확인된 승인만 처리한다. 새 POST 전에는 두 번의 bounded 목록 검사로 동일 ID가 없는지 확인한다. 기존 Issue 연결 또는 신규 POST 뒤에는 exact GET을 거치고, append-only SQLite intent와 receipt transaction을 사용한다. 연결·인증·결과 불확실 시 reason/state를 사용한다. 원격 응답이 유실되면 `reconcile`을 실행하여 조회로만 복구한다. 실행 전 확정한 worker/DB를 단일 writer로 사용한다.
+
+등록 PC의 Owner가 대상 public repo 하나에 한정된 fine-grained PAT의 Issues 쓰기 및 Administration 읽기 권한과 기본 Metadata 읽기 권한을 확인한다. `credential.json`은 `.local/feedback/transfers/`의 0600 파일이다. `schemaVersion` 1, `repository` `planner77/bm_webeditor`, `actor` 로그인, `actorId` 정수, `tokenSha256` 소문자 hex, `permissions` 객체 `{ "issues": "write", "administration": "read", "metadata": "read" }`를 기록한다. 토큰은 인증된 별도 로컬 환경의 `GH_TOKEN`으로 전달한다. 앱·queue·Issue·파일에 토큰 원문을 넣지 않는다. 도구는 enrollment와 실제 토큰 지문·actor/ID·repo ID·Issues·Actions 비활성을 검산한다. Scope 자체는 Owner가 발급 설정에서 확인해야 한다. [GitHub Issues API](https://docs.github.com/en/rest/issues/issues#create-an-issue) · [Actions 권한 API](https://docs.github.com/en/rest/actions/permissions#get-github-actions-permissions-for-a-repository) · [GitHub CLI 인증 환경](https://cli.github.com/manual/gh_help_environment)
+
+### 폐쇄망 전송
+
+원본 PC와 연결 PC마다 별도 Ed25519 키를 생성하고 공개키를 신뢰 경로로 교환한다. 연결 PC의 등록 키와 큐는 한 쌍으로 운영한다. 같은 개인키나 다른 writer의 DB를 복제하면 단일 writer 보장이 성립하지 않는다. 키·전송 파일은 `.local/feedback/transfers/`의 0600 basename 파일을 사용한다.
+
+```bash
+node scripts/feedback/cli.mjs export --id UUID --key origin-private.pem --peer connected-public.pem --out transfer.json
+node scripts/feedback/cli.mjs receive --file transfer.json --key connected-private.pem --peer origin-public.pem --out receipt.json --actor LOGIN --credential credential.json --confirm
+node scripts/feedback/cli.mjs import-receipt --file receipt.json --key origin-private.pem --peer connected-public.pem
+```
+
+원본 큐는 다른 등록을 차단하고 `TRANSFER_PENDING`을 표시한다. 연결 PC가 intent 저장 전에 연결 확인에 실패했다면 같은 파일을 명시적으로 다시 접수할 수 있다. intent 이후 불확실하면 그 PC에서 `reconcile`로 실제 GET을 확인한 뒤 같은 파일을 다시 접수하여 서명 receipt를 내보낸다. 잘못된 revision, 다른 대상/키, 미검증 JSON, 변조된 receipt는 수용하지 않는다. 응답 유실·DB 복원으로 기존 intent가 사라지는 이전 백업은 쓰기 용도로 바로 열지 말고 유지 관리자가 원격 marker와 인계 기록을 먼저 맞춘다.
+
+I7-V09는 Owner가 승인한 총 건수·합성 내용·대상·정리 범위에서만 수행한다. 연결 PC에서 브라우저 승인 → dry-run/전송 → 실제 create 1회와 exact GET → local receipt/Chromium 링크 → 같은 UUID 처리 시 추가 POST 0을 확인한다. 원문·raw 인증 로그는 로컬 private에 보관한다. 이 작업의 GitHub POST 통합 검사는 미승인 상태이므로 NOT TESTED이다.

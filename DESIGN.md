@@ -307,6 +307,8 @@ flowchart TD
 
 **AC / 검증**: 네 후보와 공통 페이지에서 page/component 등록 명령·정확 메타데이터·native 메뉴 보존; 키보드/터치 대체; 취소/초안/재시작 복원; 비공개 원문 자동 미수집·공개 동의 및 payload 변경 거부; 민감정보/대상 repo 위조/프롬프트 인젝션·권한/Origin 음성 검사; 정상 생성(승인된 테스트 repo 또는 승인된 합성 Issue), 동일 ID 반복 처리·응답 유실·동시 실행·오프라인·권한 오류·실제 marker/URL 재조회 및 상태 반영. mock/fixture 결과와 실제 GitHub 통합 검증은 분리한다. 라이브 GitHub 검증은 Owner가 허용한 범위에서만 실행한다.
 
+공개 승인 지문, 로컬 전용 등록 도구, durable intent, 연결 PC signed receipt 및 I7-V09 실측 절차는 [Feedback Registration](docs/architecture/FEEDBACK_REGISTRATION.md)에 정의한다. 등록 보류 또는 확인 필요 상태는 기존 피드백 내역에 정제된 사유로 표시한다.
+
 ## 6. 비교 평가 방법
 
 ### 6.1 공정성 및 실환경

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { dirname, posix, resolve } from 'node:path'
 import { git } from './source.mjs'
-import { manual, registry, regressions } from './registry.mjs'
+import { manualChecks, registry, regressions } from './registry.mjs'
 
 export const ignoredEvidence = [
   '.local/verify/runs/probe/artifacts/stdout',
@@ -33,7 +33,7 @@ export function checkDocumentation(root, source) {
   }
   const index = text('docs/REGRESSION_INDEX.md')
   const ledgerIds = new Set()
-  for (const issue of [2, 3, 4, 6, 12, 17]) {
+  for (const issue of [2, 3, 4, 6, 7, 12, 17]) {
     const path = 'docs/ISSUE_' + issue + '_FAILURE_ANALYSIS.md'
     if (issue > 4 && !files.has(path)) continue
     const content = text(path)
@@ -42,7 +42,7 @@ export function checkDocumentation(root, source) {
   if (ledgerIds.size !== Object.keys(regressions).length) throw new Error('Incomplete failure ledger mapping')
   for (const [id, tests] of Object.entries(regressions)) {
     // The index also uses shorthand IDs in grouped rows.
-    if (!ledgerIds.has(id) || !index.includes(id) || tests.some(test => !registry[test] && !manual[test])) {
+    if (!ledgerIds.has(id) || !index.includes(id) || tests.some(test => !registry[test] && !manualChecks[test])) {
       throw new Error('Unresolved regression mapping: ' + id)
     }
   }

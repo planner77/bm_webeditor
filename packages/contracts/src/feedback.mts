@@ -52,6 +52,8 @@ export interface QueueItem {
   updatedAt: string
   approval: { hash: string; revision: number; at: string } | null
   receipt: VerifiedReceipt | null
+  reason?: FeedbackReason
+  publicationLocked?: boolean
 }
 export interface VerifiedReceipt {
   schemaVersion: 1
@@ -63,7 +65,7 @@ export interface VerifiedReceipt {
   issueUrl: string
   state: 'REGISTERED' | 'DUPLICATE_LINKED'
 }
-export interface QueuePreview { payload: FeedbackPayload; bytes: string; hash: string; revision: number }
+export interface QueuePreview { payload: FeedbackPayload; bytes: string; hash: string; revision: number; publication: FeedbackPublication; publicationHash: string }
 
 export const feedbackUuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/
 export const editableFeedback = (state: FeedbackState) =>
@@ -114,4 +116,51 @@ export function validateFeedbackReceipt(receipt: unknown, item: QueueItem): rece
     typeof receipt.issueNumber === 'number' && Number.isSafeInteger(receipt.issueNumber) && receipt.issueNumber > 0 &&
     receipt.issueUrl === `https://github.com/${feedbackRepo}/issues/${receipt.issueNumber}` &&
     (receipt.state === 'REGISTERED' || receipt.state === 'DUPLICATE_LINKED')
+}
+
+export const feedbackReasons = [
+  'REAPPROVAL', 'PUBLIC_REVIEW', 'REMOTE_ACCESS', 'REMOTE_UNVERIFIED', 'REMOTE_CONFLICT', 'TRANSFER_PENDING',
+] as const
+export type FeedbackReason = typeof feedbackReasons[number]
+export interface FeedbackPublication { title: string; body: string }
+
+export const feedbackLabels = {
+  'document-compare': '문서 비교', 'sheet-compare': '시트 비교', 'integration-compare': '통합 비교',
+  results: '결과', 'invalid-route': '주소 오류', 'document-editor': '문서 편집기',
+  toolbar: '시나리오와 모드', 'candidate-navigation': '후보 목록', 'candidate-shell': '후보 영역',
+  'combination-list': '조합 목록', 'result-panel': '평가 결과', 'status-panel': '상태', 'editor-surface': '문단 편집 영역',
+}
+
+export const feedbackApprovalMarker = (hash: string) => `<!-- bm-feedback-sha256: ${hash} -->`
+
+export function publicFeedbackIssue(payload: FeedbackPayload, hash: string): FeedbackPublication | null {
+  const { target, feedbackId, kind, title, description, reproduction, expected } = payload
+  if (!feedbackUuid.test(feedbackId) || !/^[a-f0-9]{64}$/.test(hash)) return null
+  if (sensitiveFeedback(payload) || /[\r\n\t]/.test(title)) return null
+  const fields = [title, description, reproduction, expected]
+  if (fields.some(value => /<!--|-->|\p{Cf}|(?:\b(?:https?|ftp|mailto|file):|\bwww\.)|(?:^|[^\w])(?:@[\w-]+|#[0-9]+)|(?:\b(?:ignore|disregard|override)\b.{0,60}\b(?:instructions|prompt)\b)|(?:\b(?:system|developer)\s+(?:prompt|message)\s*:)/iu.test(value))) return null
+  const pageLabel = feedbackLabels[target.pageKey]
+  const component = target.componentKey as keyof typeof feedbackLabels | null
+  const componentLabel = component && feedbackLabels[component]
+  if (!pageLabel || (component && !componentLabel)) return null
+  const targetLabel = [pageLabel, componentLabel, target.candidateId].filter(Boolean).join(' / ')
+  const kindLabel = { IMPROVEMENT: '개선', QUESTION: '문의', BUG: '오류' }[kind]
+  const metadata = [
+    ['유형', kindLabel], ['대상', targetLabel], ['모드', target.mode], ['엔진 버전', target.engineVersion],
+    ['합성 fixture', target.fixture ? `${target.fixture.caseId} / ${target.fixture.fixtureVersion} / ${target.fixture.hash}` : 'N/A'],
+    ['빌드', target.build],
+  ]
+  const literal = (label: string, value: string) => {
+    const lines = value.replace(/\r\n?/g, '\n').split('\n')
+    const fence = '~'.repeat(Math.max(2, ...lines.flatMap(line => (line.match(/~+/g) ?? []).map(run => run.length))) + 1)
+    return `### ${label}\n\n${fence}\n${lines.join('\n')}\n${fence}`
+  }
+  const sections = [
+    '평가 피드백 접수', ...metadata.map(([label, value]) => `${label}: ${value}`),
+    literal('내용', description),
+    ...(reproduction ? [literal('재현 방법', reproduction)] : kind === 'BUG' ? ['재현 방법 미입력'] : []),
+    ...(expected ? [literal('기대 동작', expected)] : []),
+    feedbackMarker(feedbackId), feedbackApprovalMarker(hash),
+  ]
+  return { title: `[${kindLabel}] ${targetLabel}: ${title.trim()}`, body: sections.join('\n\n') }
 }

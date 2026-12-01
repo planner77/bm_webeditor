@@ -95,3 +95,12 @@ D10 분리(2026-12-01): I2-P02의 FortuneSheet [#26](https://github.com/planner7
 | --- | --- | --- |
 | I17-F01 | [#17 실패 원장](ISSUE_17_FAILURE_ANALYSIS.md) | [합성 계약](../tests/unit/exchange/revision.test.mjs) · [Runner 및 편입 확인](../scripts/verify/registry.mjs) · 실제 조합은 #18/#19 |
 | I17-F02 | [#17 실패 원장](ISSUE_17_FAILURE_ANALYSIS.md) | [Runner source event 회귀](../tests/unit/verify/runner.test.mjs) · egress.dev |
+
+### #7 GitHub 등록 회귀
+
+| ID | 원장 | 실제 검사 |
+| --- | --- | --- |
+| I7-F01 | [#7 실패 원장](ISSUE_7_FAILURE_ANALYSIS.md) | [I7-V09 수동 등록 gate](architecture/FEEDBACK_REGISTRATION.md), Owner 승인 전 NOT TESTED |
+| I7-F02 | [#7 실패 원장](ISSUE_7_FAILURE_ANALYSIS.md) | [기존 Queue 검사](../tests/unit/feedback/queue.test.mjs) · [실제 Chromium](../tests/e2e/feedback.spec.ts) |
+| I7-F03 | [#7 실패 원장](ISSUE_7_FAILURE_ANALYSIS.md) | [정확 승인·권한·오프라인 회귀](../tests/unit/feedback/registration.test.mjs) · I7-V09 후속 |
+| I7-F04 | [#7 실패 원장](ISSUE_7_FAILURE_ANALYSIS.md) | [기존 #6 privacy/receipt 및 #7 Browser 회귀](../tests/e2e/feedback.spec.ts) |

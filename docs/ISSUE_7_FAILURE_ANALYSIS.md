@@ -1,0 +1,29 @@
+# Issue #7 실패·차단·미실행 원장
+
+기준 main `ab3c548c00cbdd1b5482cb8d74d390e4c8d40d99`. [Work Packet](exec-plans/active/ISSUE_7.md) · [Regression Index](REGRESSION_INDEX.md).
+
+### I7-F01 실제 GitHub 합성 등록 미실행
+
+I7-V09, AC 1~4. 별도 Owner 승인 대상·합성 내용·개수·정리 범위가 없으므로 NOT TESTED. 결정적 API 모의와 합성 Browser receipt는 실제 GitHub 등록·상태를 입증하지 않는다. 승인된 건의 실제 create/GET, 반복 처리 및 receipt 표시를 연결 PC에서 수행해야 한다.
+
+### I7-F02 #6 Queue 초기화 회귀
+
+I7-V01/V06/V08, AC 1/2. Node 24.22.3, npm 11.19.1, 합성 feedback 단위 검사. 최초 `npm run test:unit -- tests/unit/feedback` exit 1, #6 회귀 5건 실패/4건 성공. 새 registration store의 callback 전달 시 `get`이 초기화되지 않아 DB open이 실패했다. 함수 선언으로 변경하고 동일 #6 회귀와 등록 검사를 재실행한다.
+
+재검사 event: callback 초기화 수정 뒤 `npm run test:unit -- tests/unit/feedback` exit 0, 기존 #6 9/9 및 #7 신규 검사 연결. 이후 정확 통합 결과는 Work Packet 및 #7 검증 댓글로 추적한다.
+
+### I7-F03 별도 읽기 전용 검토
+
+I7-V01/V03/V06/V07/V08, AC 1~4. Node 24.22.3의 임시 SQLite와 실제 Ed25519 키, 합성 원격 port. 첫 연결 실패 시 IN 전송이 BLOCKED로 고착했고, 정상 receipt 저장 뒤 같은 payload의 잘못된 origin revision을 신뢰 peer가 다시 서명하면 수용했다. 리뷰에서 출발 preview의 렌더링 지문 불일치 가능성과 토큰 scope 확인 경계도 확인했다.
+
+수정 event: 브라우저 승인 요청에 공개 title/body 지문을 추가하고 DB 승인과 비교한다. 연결된 worker의 의도 기록 전 연결 실패만 명시 재접수를 허용한다. transfer 예약과 승인 payload를 같은 transaction에서 읽고, signed envelope revision 결합 및 intent의 feedbackId UNIQUE를 적용한다. 쓰기 자격 증명은 Owner가 검토한 private enrollment와 같은 fine-grained GH_TOKEN이어야 한다. 실패 경로를 #7 단위 회귀에 등록했다. GitHub 쓰기 토큰 권한의 실제 사용 및 I7-V09는 승인 및 실제 검사 전 NOT TESTED.
+
+독립 재검사 event: Node 24.22.3 임시 SQLite/Ed25519/합성 원격으로 누락·오래된 공개 지문, 자격 증명 지문 불일치, 연결 회복 뒤 명시 접수 및 POST 최대 1회, 잘못된 revision의 유효 서명을 다시 검증했다. 로컬 차단 결함 미발견. 실제 등록은 계속 NOT TESTED.
+
+### I7-F04 첫 QUICK의 기존 Browser locator 회귀
+
+I7-V08/V10 및 기존 I6-V05/V08. QUICK `20261201095942-689ddce2a9f6`, source `a6e4066cb9402f1690dc38124293bef061498e0ce28e08fd2d030f93eb6db608`, env `96ddd2bdfdb757d2daa2aa7de68a07ff3e532a407895628d31baeff20109f43b`, Runner exit 1(호출 wrapper 143), Vitest 103/103, preview 12/13, dev 11/13. 기존 privacy locator가 새 공개 원문과 canonical 두 영역에 걸려 strict mode 실패. dev는 preview에서 저장한 합성 receipt를 같은 DB에서 다시 조회하므로 기존 전체 dialog 링크 부재 assertion도 실패했다. 두 egress task는 browser prerequisite으로 미실행.
+
+수정 event: 두 공개 표현 모두에서 비공개 sentinel 부재를 확인하고, 해당 QUEUED 행에만 receipt/link 부재를 검증한다. 제품 표시나 원래 privacy/receipt 검사를 삭제하지 않았다.
+
+재검사 event: 대상 Chromium dev 회귀 3/3, corrected QUICK `20261201100214-ae740b4ece35` exit 0, unit 103/103, dev/preview 각 13/13, 두 egress PASS. 정확 지문은 [Work Packet](exec-plans/active/ISSUE_7.md#quick-개발-결과-및-반영-gate)에 기록했다.
