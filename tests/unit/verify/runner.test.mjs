@@ -79,7 +79,7 @@ test('I5-V01 actual Vitest CLI refuses focus-only: test.only cannot satisfy the 
   const result = (() => {
     try {
       execFileSync(process.execPath, ['node_modules/vitest/vitest.mjs', 'run', '--root', dir,
-        '--config', project, '--allowOnly=false'], { stdio: 'pipe', timeout: 10_000 })
+        '--config', project, '--allowOnly=false', '--no-fsModuleCache'], { stdio: 'pipe', timeout: 10_000 })
       return 0
     } catch (error) {
       expect(String(error.stderr)).toMatch(/Unexpected .only modifier|Unexpected.*only/i)

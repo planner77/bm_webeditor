@@ -21,3 +21,9 @@
 
 - I5-V03/V12. #26 보안 FAIL/엔진 실행 BLOCKED, #27/#28 엔진 실행 BLOCKED. Windows Excel·OS IME·후보 채점·성능 NOT TESTED. 후속 실환경 검증은 [수동 절차](../tests/manual/windows-excel.md) 및 각 후보 Issue에 따른다.
 - 작업자 토큰/active effort 원천 계수는 확인되지 않아 UNKNOWN으로 기록한다. 실제 검사 시도 및 바이트는 [Work Packet](exec-plans/active/ISSUE_5.md)에 연결한다.
+
+
+### I5-F05 Vitest 변환 캐시의 설치 지문 변경
+
+- I5-V04/V10. 검증 source `3e494a7bcc09c15dce1f60988009756c142d97ba`, run `20261201055408-e37641e3ceee`. 25개 의무 검사와 Vitest 64/64, Chromium preview/dev 각 6/6 통과. 최종 `offline.install` 지문 변경으로 exit 2, 증거 차단. Vitest가 `node_modules/.vitest-cache`에 변환 모듈을 기록했다.
+- Runner의 Vitest 수집·실행 및 집중 검사 subprocess에서 디스크 변환 캐시를 비활성화했다. 기존 테스트의 전체 수집, 실행 및 기대 목록을 유지했다.
