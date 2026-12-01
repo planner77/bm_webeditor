@@ -27,3 +27,9 @@
 
 - I5-V04/V10. 검증 source `3e494a7bcc09c15dce1f60988009756c142d97ba`, run `20261201055408-e37641e3ceee`. 25개 의무 검사와 Vitest 64/64, Chromium preview/dev 각 6/6 통과. 최종 `offline.install` 지문 변경으로 exit 2, 증거 차단. Vitest가 `node_modules/.vitest-cache`에 변환 모듈을 기록했다.
 - Runner의 Vitest 수집·실행 및 집중 검사 subprocess에서 디스크 변환 캐시를 비활성화했다. 기존 테스트의 전체 수집, 실행 및 기대 목록을 유지했다.
+
+
+### I5-F06 강제 종료 후 결과 대기 정체
+
+- I5-V06. `728f9b59c92ef4270fbccc0d8bebb50c8b6e5dff`, WSL2, 실제 PID 네임스페이스. 분리된 자식 프로세스를 가진 합성 작업에 timeout을 발생시켰다. grace 타이머가 먼저 만료된 실행에서 종료 이벤트 뒤에도 Promise가 남아 Node가 exit 13과 unsettled top-level await를 반환했다.
+- 강제 종료 타이머를 소진 상태로 전환한 뒤 종료 이벤트를 처리한다. SIGTERM을 무시하는 subprocess의 SIGKILL 경로와 실제 PID 네임스페이스의 분리 자식 정리를 회귀로 고정했다.

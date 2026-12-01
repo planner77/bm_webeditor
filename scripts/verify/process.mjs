@@ -47,6 +47,7 @@ export function runProcess(argv, options) {
       reason = why
       kill('SIGTERM')
       killTimer = setTimeout(() => {
+        killTimer = undefined
         kill('SIGKILL')
         if (exit !== undefined) complete()
       }, grace)

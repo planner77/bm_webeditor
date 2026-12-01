@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
-import { closeSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
+import { closeSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { setTimeout as delay } from 'node:timers/promises'
 import { join } from 'node:path'
@@ -416,3 +416,27 @@ test('I5-V06 an owned lease rejects a simultaneous writer and permits a new writ
   }
   closeSync(acquireLease(file))
 })
+
+test('I5-V06 timeout settles when the child only exits after SIGKILL', async () => {
+  const dir = temp()
+  const result = await runProcess([process.execPath, '-e',
+    "process.on('SIGTERM',()=>{}); console.log('ready'); setInterval(()=>{},1000)"],
+  { cwd: dir, stdout: join(dir, 'out'), stderr: join(dir, 'err'), timeout: 350, grace: 40 })
+  expect(readFileSync(join(dir, 'out'), 'utf8')).toBe('ready\n')
+  expect(result).toMatchObject({ reason: 'TIMED_OUT', signal: 'SIGKILL' })
+})
+
+test('I5-V06 an actual PID namespace stops a detached browser-shaped descendant on timeout', async () => {
+  const dir = temp()
+  const escaped = "setTimeout(()=>require('node:fs').writeFileSync('escaped','yes'),1600)"
+  const root = "require('node:fs').writeFileSync('started','yes');" +
+    "require('node:child_process').spawn(process.execPath,['-e'," + JSON.stringify(escaped) +
+    "],{detached:true,stdio:'ignore'}).unref();setInterval(()=>{},1000)"
+  const result = await runProcess([
+    'unshare', '-Urn', '--pid', '--fork', '--kill-child', '--mount-proc', process.execPath, '-e', root,
+  ], { cwd: dir, stdout: join(dir, 'out'), stderr: join(dir, 'err'), timeout: 800, grace: 100 })
+  expect(result.reason).toBe('TIMED_OUT')
+  expect(existsSync(join(dir, 'started'))).toBe(true)
+  await delay(1_850)
+  expect(existsSync(join(dir, 'escaped'))).toBe(false)
+}, 7_000)

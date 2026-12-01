@@ -41,6 +41,7 @@ D10 분리(2026-12-01): I2-P02의 FortuneSheet [#26](https://github.com/planner7
 | I5-F01 | [#5 원장](ISSUE_5_FAILURE_ANALYSIS.md#i5-f01-npm-설정-경로-충돌) | [install.strict / offline.install](../scripts/verify/registry.mjs) |
 | I5-F02 | [#5 원장](ISSUE_5_FAILURE_ANALYSIS.md#i5-f02-vite-생성-디렉터리의-설치-지문-오검출) | [I5-V04 설치 지문 회귀](../tests/unit/verify/runner.test.mjs) |
 | I5-F03 | [#5 원장](ISSUE_5_FAILURE_ANALYSIS.md#i5-f03-독립-검토에서-발견한-증거-및-스냅샷-검산-누락) | [I5-V04/V05/V08 Runner 회귀](../tests/unit/verify/runner.test.mjs) |
+| I5-F06 | [#5 원장](ISSUE_5_FAILURE_ANALYSIS.md#i5-f06-강제-종료-후-결과-대기-정체) | [I5-V06 timeout 및 PID 네임스페이스 회귀](../tests/unit/verify/runner.test.mjs) |
 | I5-F05 | [#5 원장](ISSUE_5_FAILURE_ANALYSIS.md#i5-f05-vitest-변환-캐시의-설치-지문-변경) | [unit.discovery 및 unit.all](../scripts/verify/registry.mjs) · [설치 지문 회귀](../tests/unit/verify/runner.test.mjs) |
 | I5-F04 | [#5 원장](ISSUE_5_FAILURE_ANALYSIS.md#i5-f04-실제-제품과-owner-수용-미실측) | [편입 검사 및 별도 실환경 항목](../scripts/verify/registry.mjs) · [Windows Excel 절차](../tests/manual/windows-excel.md) |
 
