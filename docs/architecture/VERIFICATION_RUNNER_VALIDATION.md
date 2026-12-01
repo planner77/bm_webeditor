@@ -33,7 +33,7 @@
 | I5-V09 | PASS | 기존 실패 ID 19개, #5 초기 사건 7개, ignored 경로 4개 및 Markdown 상대 경로를 검사했다. 최초 사건, 정정/재검사 및 중복·부분 기록 검출을 보존했다. |
 | I5-V10 | PASS | cold: FULL 25/25, 연결 audit 전체·production 권고 0, CycloneDX 전체 94 / production 50 components, 135개 exact package LICENSE/NOTICE. F01~F12 hash·합성 XLSX·PNG 검사, 두 build, source/bundle admission, loopback Chromium 및 NetLog가 통과했다. 실제 NetLog 외부 앱 요청은 두 모드 모두 0이었다. |
 | I5-V11 | PASS | 동일 계획·환경·phase·설치 지문·case 집합으로 baseline, cold, warm의 범위와 실행량을 대조했다. 아래 비교를 따른다. |
-| I5-V12 | Owner FINAL 대기 | AC 증거 및 결과 문서 ↔ 검증 소스와 비교했다. 결과 영수증만 별도 문서 커밋으로 추가했다. 원격 exact main SHA 및 Actions 상태는 [Issue #5](https://github.com/planner77/bm_webeditor/issues/5)의 수동 receipt를 따른다. |
+| I5-V12 | 충족 (OWNER_FINAL) | AC 증거 및 결과 문서 ↔ 검증 소스 비교, MAIN_PUSHED 원격 확인 및 [Owner FINAL](https://github.com/planner77/bm_webeditor/issues/5#issuecomment-7303310411) 수용. 종료 문서 정합화의 최종 원격 SHA는 [Issue #5](https://github.com/planner77/bm_webeditor/issues/5)의 수동 receipt를 따른다. 새 실행 PASS가 아닌 기존 검증 증거의 수용이다. |
 
 ## 동일 범위 효율 비교
 
@@ -58,4 +58,8 @@ Agent 토큰은 작업 및 검토 세션 누계다. suite별 비교에 귀속할
 
 ## 잔여 범위
 
-#26~#28의 독립 편입 및 Owner 수용, 실제 Windows Excel·OS IME·후보 제품 채점·성능은 후속 근거로 남는다. 현재 정확 종료 프로필은 #5 Foundation이다. 다른 Issue의 고유 AC는 registry에 해당 검사를 등록한 후 exact gate를 적용한다. workspace lock은 checkout 단위이고 공유 npm tarball cache는 npm의 SRI 기반 content-addressed 동작을 사용한다. 원문·NetLog·screenshots·소스 검증 영수증은 비공개 로컬에 보존한다.
+#5 Runner Foundation은 [Owner FINAL](https://github.com/planner77/bm_webeditor/issues/5#issuecomment-7303310411)로 수용했다. #26~#28 각각의 독립 편입 및 해당 Owner 수용, 실제 Windows Excel·OS IME·후보 제품 채점·성능은 후속 근거로 남는다. 현재 정확 종료 프로필은 #5 Foundation이다. 다른 Issue의 고유 AC는 registry에 해당 검사를 등록한 후 exact gate를 적용한다. workspace lock은 checkout 단위이고 공유 npm tarball cache는 npm의 SRI 기반 content-addressed 동작을 사용한다. 원문·NetLog·screenshots·소스 검증 영수증은 비공개 로컬에 보존한다.
+
+## 최종 수용 및 증거 경계 (2026-12-01)
+
+[Owner FINAL](https://github.com/planner77/bm_webeditor/issues/5#issuecomment-7303310411). 검증 소스 `789e30daf8e64ea625dece0522d6ae955ff89293`와 기존 main `4c576f687cb127cc0b65cd296e2b8c359dcba00c` 사이 변경은 검증 결과 문서 3개뿐이다. 종료 시 수정은 문서 정합화에 한정하며 테스트를 재실행하거나 후속 문서 SHA에 대한 새로운 exact 영수증을 주장하지 않는다. 비공개 원문 및 런타임 환경은 종료 검토에서 직접 확인하지 않았다. AC 6개 수용은 기존 실제 #5 Foundation 증거의 범위에 한한다. 허용 Linux/WSL2 Runner Foundation만 수용. #26 FortuneSheet 보안 FAIL/실행 BLOCKED, #27 Univer 및 #28 CKEditor GPL 편입·실행 BLOCKED/OPEN 유지. 실제 Windows Excel·OS IME·후보 제품 채점·성능 NOT TESTED. #4 v1-rev1 51그룹/220단위/100점 및 anchor·분모 유지. GHCR/운영 배포·제품 선정 미승인.

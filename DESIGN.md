@@ -2,7 +2,7 @@
 
 - 초기 설계 기준: 2026-11-30
 - 개정: 토큰 효율·평가 피드백, Issue #2 D1~D10 및 GitHub 설계/평가 기록 의무, #3/#4 Foundation/평가 단위 최종 수용 반영.
-- 상태: #2 승인 계약 및 #3/#4 Foundation 구현·검증/Owner FINAL 수용. 실제 후보 기능/Windows Excel/OS IME/성능·선정 및 미편입 후보의 적합성은 미검증/차단.
+- 상태: #2 승인 계약 및 #3/#4 Foundation·#5 결정적 검증 Runner 구현·검증/Owner FINAL 수용. #5의 수용 범위는 [실제 결과](docs/architecture/VERIFICATION_RUNNER_VALIDATION.md) 참조. 실제 후보 기능/Windows Excel/OS IME/성능·선정 및 미편입 후보의 적합성은 미검증/차단.
 - 관리: 이 문서는 제품 요구 및 비교 기준의 원본이다. 작업 규칙은 [AGENTS.md](AGENTS.md), 프로젝트 개요 및 현황은 [README.md](README.md)를 따른다.
 
 ## 1. 목표와 설계 원칙
@@ -411,7 +411,7 @@ NATIVE/EXTENDED 결과 각각에 대해 #4에서 세부 case/observable anchor�
 - Agent 기본 입력은 요약(예: 2 KiB 목표), 실패별 최초 관련 stack/expected/actual과 필요한 주변 로그(예: 실패당 최대 40줄부터, 총 8 KiB 목표). 반복 signature는 묶고 raw artifact의 경로/offset을 남긴다. 잘림/누락 표시 필수. 해결에 필요한 경우 추가 범위만 읽으며 오류 원인·보안 증거를 자르거나 필수 로그를 삭제하지 않는다. 전체 로그를 매번 모델에 전송하거나 성공 로그를 재요약하지 않는다.
 - 변경 영향이 없는 검사의 exact evidence 재사용, 실행 캐시 및 병렬화로 시간도 줄인다. source 변경 이후 무조건 전체 재실행하거나 이전 source PASS를 승계하는 두 극단을 금지한다. 정확한 결과 재사용 조건을 만족하지 않으면 영향 기준에 따라 재검증하며 최종 필수 gate는 현재 정확 source에 대해 실제 PASS 증거를 갖춘다. 원인 교정 후 같은 실패 케이스부터 재현하고 최종 gate는 생략하지 않는다. 취소/timeout/불명확 결과·누락 케이스는 PASS 아님.
 - Work Packet에는 위험/영향과 모드, 수행 횟수, cache hit/재사용 근거, 실행/경과시간, 로그 원문/요약량, 실제 Agent 호출 수와 모델/effort, 토큰 수(클라이언트가 제공하는 실제 사용량과 측정 범위), 미수집 사유를 남긴다. 토큰 추정과 실제 사용량을 구분하고 알 수 없으면 UNKNOWN. 동일 범위의 검증 coverage와 품질을 먼저 비교한 뒤 토큰/시간 개선을 판단한다. 고정 절감률을 보장하지 않는다.
-- AC: deterministic runner의 양성/음성(실패·취소·누락·drift·잘못된 cache·UNKNOWN 영향·로그 잘림) 검사, raw 로그 보존 및 요약 일치, 네 후보 간 영향 확장 확인, 필수 테스트 누락 차단, 동일 source 재사용/변경 후 무효화, 토큰/시간/실행 횟수 기록 및 범위 명시. 초기 결과는 계획이며 실제 도구가 마련되기 전 PASS 아님.
+- AC: deterministic runner의 양성/음성(실패·취소·누락·drift·잘못된 cache·UNKNOWN 영향·로그 잘림) 검사, raw 로그 보존 및 요약 일치, 네 후보 간 영향 확장 확인, 필수 테스트 누락 차단, 동일 source 재사용/변경 후 무효화, 토큰/시간/실행 횟수 기록 및 범위 명시. 계획·미실행은 PASS가 아니다. #5의 구현·검증 결과는 [실제 검증](docs/architecture/VERIFICATION_RUNNER_VALIDATION.md) 및 [Owner FINAL](https://github.com/planner77/bm_webeditor/issues/5#issuecomment-7303310411)를 따른다.
 
 ## 8. 실행 단계 및 등록된 Issue 계획
 
@@ -446,3 +446,7 @@ D1~D10 승인 사항은 적용 기준이며 미확정 실행 세부사항 및 �
 ### 9.1 Foundation 최종 수용
 
 [#3 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/3#issuecomment-7298570062), [#4 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/4#issuecomment-7298570696) 수용 완료(2026-12-01). 실제 종료 상태는 [#3](https://github.com/planner77/bm_webeditor/issues/3), [#4](https://github.com/planner77/bm_webeditor/issues/4)의 원본을 따른다. 두 이슈 CLOSED 확인 후 #5 착수 가능. #26~#28 OPEN/후보별 편입 gate 유지. [검증 증거](docs/architecture/FOUNDATION_VERIFICATION.md). 이 수용은 허용 scope의 Linux 최소 실행 및 후보 독립 합성 계약에 한정하며, #26~#28 실제 편입이나 운영 제공·제품 평가/선정 승인으로 해석하지 않는다. UX/보안/평가 계약 변경 없이 후속 #5의 결정적 runner/증거 무결성·실패 추적을 구현한다.
+
+## #5 Runner Foundation OWNER_FINAL (2026-12-01)
+
+[Owner FINAL](https://github.com/planner77/bm_webeditor/issues/5#issuecomment-7303310411)로 R17의 허용 Foundation 범위 수용. 실제 명령·영향 매핑·로그 요약/증거 형식 및 계측 경계는 [Runner 실행 계약](docs/architecture/VERIFICATION_RUNNER.md), [실제 검증](docs/architecture/VERIFICATION_RUNNER_VALIDATION.md), [Work Packet](docs/exec-plans/active/ISSUE_5.md)을 따른다. 기존 설계·필수 검사 및 평가 계약 변경 없음. 허용 Linux/WSL2 Runner Foundation만 수용. #26 FortuneSheet 보안 FAIL/실행 BLOCKED, #27 Univer 및 #28 CKEditor GPL 편입·실행 BLOCKED/OPEN 유지. 실제 Windows Excel·OS IME·후보 제품 채점·성능 NOT TESTED. #4 v1-rev1 51그룹/220단위/100점 및 anchor·분모 유지. GHCR/운영 배포·제품 선정 미승인.

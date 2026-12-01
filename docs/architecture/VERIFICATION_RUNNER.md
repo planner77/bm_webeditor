@@ -10,7 +10,7 @@
 - 동일 checkout 실행은 OS 파일 잠금으로 직렬화한다. 체크아웃의 기존 node_modules와 output은 사용하지 않는다. 연결 phase에만 정책상 허용된 레지스트리·GitHub 접근을 수행한다. 제품 subprocess에는 별도 HOME을 주고 사용자 npm 자격 증명과 환경 설정을 제외한다.
 - `--baseline`은 같은 명령·검증 정책으로 캐시 없이 실행하고 각 명령의 실제 출력과 종료 상태를 비공개 transcript에 모은다. 기본 출력은 구조화 요약이다. `--summary`는 증거를 검증한 뒤 요약을 읽고, `--failure`는 서명과 byte offset으로 정제된 실패 발췌를 읽는다. 원문은 `.local/verify`에 보관한다.
 
-아래 §1~10은 [e9d5514의 설계](https://github.com/planner77/bm_webeditor/blob/e9d551426f0dcdccf068f11c629e4b2169915842/docs/architecture/VERIFICATION_RUNNER.md)를 보존한다. 적용 CLI와 실제 증거는 위 계약 및 Work Packet을 따른다.
+#5 Runner Foundation은 [실제 검증](VERIFICATION_RUNNER_VALIDATION.md) 및 [Owner FINAL](https://github.com/planner77/bm_webeditor/issues/5#issuecomment-7303310411)로 수용했다(2026-12-01). 후속 Issue의 고유 AC 등록·exact 증거, 편입 Gate와 실제 실환경 검증은 유지한다. 아래 §1~10은 [e9d5514의 설계](https://github.com/planner77/bm_webeditor/blob/e9d551426f0dcdccf068f11c629e4b2169915842/docs/architecture/VERIFICATION_RUNNER.md)를 보존한다. 적용 CLI와 실제 증거는 위 계약 및 Work Packet을 따른다.
 
 ## 1. 결정 / 범위 및 성공 기준
 

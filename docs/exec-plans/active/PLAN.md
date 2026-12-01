@@ -1,6 +1,6 @@
 # BM Web Editor — 전체 개발 실행 계획
 
-상태: #2 CLOSED/D1~D10 유지, #3/#4 Foundation 구현·검증 및 Owner FINAL 수용 완료. 두 이슈의 실제 CLOSED 확인 후 #5 착수. #26~#28 편입 gate OPEN 유지. 후보 제품 실측·최종 선정 전.
+상태: #2 CLOSED/D1~D10 유지, #3/#4 Foundation CLOSED 및 #5 Runner Foundation [Owner FINAL](https://github.com/planner77/bm_webeditor/issues/5#issuecomment-7303310411) 수용 완료. #5의 실제 CLOSED 확인 후 #6·#12 기존 선행 조건에 따라 착수 가능. #26~#28 편입 gate OPEN 유지. 후보 제품 실측·최종 선정 전.
 관리 원본: [#1](https://github.com/planner77/bm_webeditor/issues/1) (Epic) 및 각 Issue의 최신 본문/댓글/Owner 결정.
 설계 기준: [DESIGN](../../../DESIGN.md), 실행 규칙: [AGENTS](../../../AGENTS.md), 프로젝트 진입: [README](../../../README.md).
 기준 main: `87fc774c06c44859fc451327a77e31d72d70f2e9`. 이 문서는 등록 시점의 버전 관리된 의존성/범위 지도이며 실시간 상태 원본이 아니다. 실제 착수 전에 GitHub의 최신 상태·AC·의존성·실패 원장과 대조한다.
@@ -154,6 +154,10 @@ flowchart TD
 
 [#3 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/3#issuecomment-7298570062), [#4 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/4#issuecomment-7298570696) 수용 완료(2026-12-01). 실제 종료 상태는 [#3](https://github.com/planner77/bm_webeditor/issues/3), [#4](https://github.com/planner77/bm_webeditor/issues/4)의 원본을 따른다. 두 이슈 CLOSED 확인 후 #5 착수 가능. #26~#28 OPEN/후보별 편입 gate 유지. [#3 Work Packet](ISSUE_3.md) · [#4 Work Packet](ISSUE_4.md) · [검증 결과](../../architecture/FOUNDATION_VERIFICATION.md). 검증 source `8ca7e2486ce6dca30d576ddec8e85faeb00fba23` 및 기존 main `b6013549caf10447353dc61975e0d9eebedd729d`의 실행 증거를 수용했다. #3 I3-V01~09 Linux/Foundation 범위 PASS, #4 I4-V01~08 PASS, 51그룹/220단위·고정 분모 100점 수용. #5만 기존 선행 조건 충족 후 다음 공통 개발 대상이다. #6/#7/#8 이후 기존 선행 관계 유지. #26/#27/#28 편입 Gate 조사/해소는 독립 가능하나 실제 해당 후보의 의존성/번들/실행/제품 평가/제공은 gate 완료·Owner 수용 전 금지. 실제 Windows Excel/OS IME/제품 기능·성능 NOT TESTED, 게시/운영 배포/선정 미승인. 이 기록은 이전 계획/실행 이력과 구별된다.
 
-## 10. #5 저토큰 Runner 설계 및 인계 (2026-12-01)
+## 10. #5 저토큰 Runner 최초 설계 및 인계 이력 (2026-12-01)
 
 #3/#4 CLOSED 확인, #5 OPEN/PLAN. [Issue #5](https://github.com/planner77/bm_webeditor/issues/5) · [Runner 상세 설계](../../architecture/VERIFICATION_RUNNER.md) · [Work Packet](ISSUE_5.md). 기존 Foundation 테스트 및 명령, 원장/회귀 ID를 재사용하고 deterministic discovery/impact/DAG/phase/structured report/exact evidence/cache/실패 요약을 구현한다. Node 내장 기능과 기존 도구 우선, SINGLE/단일 writer, #5 자체 HIGH 및 no-reuse FULL·같은 scope의 재사용/효율 비교 검증 필수. I5-V01~12는 예정 검사, NOT TESTED. #26~#28 OPEN/편입 Gate 유지, v1-rev1 51그룹/220단위/100점 기준 유지. #6/#7 및 후보 구현은 기존 선행 조건 이후 진행. 실제 실행/검사 및 Owner FINAL 전 #5 종료 금지.
+
+## 11. #5 OWNER_FINAL 및 후속 착수 (2026-12-01)
+
+[#5](https://github.com/planner77/bm_webeditor/issues/5) [Owner FINAL](https://github.com/planner77/bm_webeditor/issues/5#issuecomment-7303310411) 수용 완료. [Work Packet](ISSUE_5.md) · [실제 검증](../../architecture/VERIFICATION_RUNNER_VALIDATION.md) · [실패 원장](../../ISSUE_5_FAILURE_ANALYSIS.md). 검증 source `789e30daf8e64ea625dece0522d6ae955ff89293`, Codex main `4c576f687cb127cc0b65cd296e2b8c359dcba00c`; I5-V01~11 PASS, I5-V12 Owner 수용 충족. 실제 종료 상태/최종 문서 커밋은 Issue 원본에 따른다. #5 CLOSED 확인 후 #6(공통 피드백 UX/Queue, #3/#4/#5) 및 #12(중립 Clipboard, #4/#5)의 직접 선행 충족; #7과 이후 후보/조합은 기존 선행/편입 gate를 유지한다. 각각 기존 AC 및 위험에 맞는 고유 검사 등록과 정확한 증거가 필요하고 #5 Foundation 영수증만으로 종료할 수 없다. #6·#12의 계획·구현 자체는 별도 Issue 범위. 허용 Linux/WSL2 Runner Foundation만 수용. #26 FortuneSheet 보안 FAIL/실행 BLOCKED, #27 Univer 및 #28 CKEditor GPL 편입·실행 BLOCKED/OPEN 유지. 실제 Windows Excel·OS IME·후보 제품 채점·성능 NOT TESTED. #4 v1-rev1 51그룹/220단위/100점 및 anchor·분모 유지. GHCR/운영 배포·제품 선정 미승인.

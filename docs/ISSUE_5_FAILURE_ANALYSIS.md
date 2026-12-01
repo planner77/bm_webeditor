@@ -46,3 +46,9 @@
 
 - I5-F02에서 확인한 Vite 생성 디렉터리는 지문 정규화의 대상이다. 첫 DRIFT의 상세 파일 차이는 보존되지 않았다. I5-F05에서 설치 지문을 변경한 별도 Vitest 디스크 캐시를 재현하고 실행에서 비활성화했다.
 - 최종 소스 `789e30daf8e64ea625dece0522d6ae955ff89293`의 FULL cold `20261201060430-e49ab1ad069e`는 exit 0, 필수 25/25, Vitest 66/66 및 Chromium 6+6이었다. 같은 source의 VERIFY·baseline·warm과 세부 재검사 및 잔여 범위는 [실행 결과](architecture/VERIFICATION_RUNNER_VALIDATION.md)를 따른다.
+
+## I5-F04 계측 정정 및 OWNER_FINAL 연결 (2026-12-01)
+
+최초 I5-F04의 UNKNOWN 및 제품 미실측 원문을 유지한다. [실제 검증 §동일 범위 효율 비교](architecture/VERIFICATION_RUNNER_VALIDATION.md)의 Codex 세션 스냅샷(2026-12-01T06:07:27.092Z)으로 작업자 누적 토큰이 추가 확인되었다: Manager 입력 11,516,573(캐시 입력 11,327,104 포함), 출력 82,246, 총 11,598,819; Independent QA 입력 1,495,265(캐시 입력 1,446,016 포함), 출력 5,437, 총 1,500,702; 합계 13,099,521. suite별 Agent 토큰·active effort 시간은 여전히 UNKNOWN이며 실행별 Runner LLM 호출은 0이다. 각 조건 단회 비교, cold 49.56초/warm 40.24초, subprocess 24→12; raw와 요약 바이트 차이를 토큰 절감률로 해석하지 않는다.
+
+[Owner FINAL](https://github.com/planner77/bm_webeditor/issues/5#issuecomment-7303310411)로 I5-F04 중 Owner 수용 절차를 충족했다. 허용 Linux/WSL2 Runner Foundation만 수용. #26 FortuneSheet 보안 FAIL/실행 BLOCKED, #27 Univer 및 #28 CKEditor GPL 편입·실행 BLOCKED/OPEN 유지. 실제 Windows Excel·OS IME·후보 제품 채점·성능 NOT TESTED. #4 v1-rev1 51그룹/220단위/100점 및 anchor·분모 유지. GHCR/운영 배포·제품 선정 미승인. 실환경 후속 [수동 절차](../tests/manual/windows-excel.md) 및 개별 Issue에 따른다. 초기 실패/취소/미실행은 삭제하거나 제품 PASS로 바꾸지 않는다. 종료 검토에서 새 로컬 테스트 실행 없음; 검증 소스와 문서-only 원격 변경을 대조했다.

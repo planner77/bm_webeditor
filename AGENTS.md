@@ -60,7 +60,7 @@ P1에서 실제 존재하는 검사 명령과 위험별 gate를 문서화한다.
 
 ### 4.1 토큰 및 실행 시간 절감 강제 규칙
 
-DESIGN §7.1의 `QUICK`(작업 중 영향 검사), `VERIFY`(최종 공통+영향+위험 gate), `FULL`(광범위/공통 경계 또는 영향 미상) 계약을 적용한다. 실제 명령은 P1에서 구현/문서화한다. 스크립트가 테스트를 실행하고 LLM을 호출하지 않는다. Agent는 범위 판단·실패 분석·최종 증거 검산에 집중한다.
+DESIGN §7.1의 `QUICK`(작업 중 영향 검사), `VERIFY`(최종 공통+영향+위험 gate), `FULL`(광범위/공통 경계 또는 영향 미상) 계약을 적용한다. 실제 명령은 [README §4.3](README.md#43-issue-기반-검증-runner) 및 [Runner 실행 계약](docs/architecture/VERIFICATION_RUNNER.md)을 따른다. #5의 허용 Foundation 수용 증거는 [실제 검증](docs/architecture/VERIFICATION_RUNNER_VALIDATION.md)에 기록한다. 후속 Issue 고유 AC는 registry에 등록하고 해당 exact gate를 검증한다. 스크립트가 테스트를 실행하고 LLM을 호출하지 않는다. Agent는 범위 판단·실패 분석·최종 증거 검산에 집중한다.
 
 1. **선택과 재사용:** 변경 파일/AC/직접 및 인접 소비자/실패 원장으로 검사 범위를 매핑한다. 작업 중에는 필요한 검사부터 실행한다. UNKNOWN/공통 계약·fixture·clipboard/security 변경은 영향 전체로 확대한다. 중복 테스트 추가 전 기존 coverage를 확인하고 필수 검사를 임의 skip하지 않는다. 같은 정확 source(실제 변경 내용 포함)/lock/fixture/env/검사 범위 및 무결성이 확인된 PASS 증거만 최종 gate에 재사용한다. source drift나 증거 부족 시 필요한 재검증을 실행한다. build/test cache는 검증 증거와 구분한다.
 2. **출력 제어:** runner가 stdout/stderr/trace 원문을 비공개 artifact에 저장하고 exit/count/실패 signature/지문/범위/시간 요약 JSON을 생성한다. Agent는 요약(초기 2 KiB 목표)과 최초 실패별 핵심 로그(40줄부터, 총 8 KiB 목표)를 기본 읽는다. 중복 signature를 묶는다. 잘림을 표시하고 필요 시 해당 파일/offset만 추가 읽는다. 원문 삭제, 실패 숨기기, PASS 조작, 필요한 추가 증거 차단 금지.
