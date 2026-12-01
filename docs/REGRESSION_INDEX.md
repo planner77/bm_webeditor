@@ -29,3 +29,7 @@ D10 분리(2026-12-01): I2-P02의 FortuneSheet [#26](https://github.com/planner7
 | I3-F08 | [#3](ISSUE_3_FAILURE_ANALYSIS.md) | #3 HMR browser egress 증거 | [Chrome NetLog 검사](../scripts/check-runtime-netlog.mjs) |
 | I3-F09 | [#3](ISSUE_3_FAILURE_ANALYSIS.md) | #3 ignored evidence 경계 | [.gitignore](../.gitignore) |
 | I3-F10 | [#3](ISSUE_3_FAILURE_ANALYSIS.md) | #3 저장 실패·캐시 복귀 | [Chromium 회귀](../tests/e2e/foundation.spec.ts) |
+
+## #5 Runner 매핑 계획 (2026-12-01)
+
+[상세 설계 §8.2](architecture/VERIFICATION_RUNNER.md#82-회귀-매핑-기존-원장-재사용-구현-시-실제-registry로-연결)에서 I2-P01~P05, I3-F01~F10, I4-F01~F04를 기존 실제 suite와 Runner의 누락/지문/격리/원장 검산에 연결할 예정이다. [#5 Work Packet](exec-plans/active/ISSUE_5.md). 구현 시 실제 registry/selector 및 신규 실패 이력을 추가하고 경로/ID·회귀 연결을 검증한다. 현재 계획 기록만, 기존 실패 해결 판정/테스트 결과 변경 없음.

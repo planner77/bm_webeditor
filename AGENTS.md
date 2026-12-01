@@ -101,7 +101,7 @@ DESIGN §7.1의 `QUICK`(작업 중 영향 검사), `VERIFY`(최종 공통+영향
 | --- | --- |
 | 요구/후보/평가/fixture/아키텍처/UI/보안 | [DESIGN.md](DESIGN.md) |
 | 화면 피드백/Queue/Codex Issue 등록 | [DESIGN.md](DESIGN.md) §5.3, 이 문서 §1/§5.1/§6 |
-| 저토큰 runner/검증 결과 계약 | [DESIGN.md](DESIGN.md) §7.1, 이 문서 §4/§5.1 |
+| 저토큰 runner/검증 결과 계약 | [DESIGN.md](DESIGN.md) §7.1, 이 문서 §4/§5.1; [#5 상세 설계](docs/architecture/VERIFICATION_RUNNER.md) (구현 전 PLAN; 실제 CLI는 README 검증 후 확정) |
 | 현황/설치/실행/배포 안내 | [README.md](README.md) |
 | Issue lifecycle/Agent/원격 반영 | 이 문서와 현재 GitHub Issue |
 | 세부 실행/테스트 및 승인 | 해당 Work Packet (예정 경로: docs/exec-plans/active/) |

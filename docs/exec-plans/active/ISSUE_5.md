@@ -1,0 +1,30 @@
+# Issue #5 Work Packet — Deterministic Verification Runner
+
+- 상태: PLAN / REUSE_REVIEW 설계 완료 예정. 실제 Runner 구현·검사 미수행(2026-12-01).
+- Issue: [#5](https://github.com/planner77/bm_webeditor/issues/5); 기준 main `e83fb738e780418751a0bb6bdc87a4622e35edf2`. #3/#4 CLOSED/completed ([#3 종료](https://github.com/planner77/bm_webeditor/issues/3#issuecomment-7298603554), [#4 종료](https://github.com/planner77/bm_webeditor/issues/4#issuecomment-7298605160)), #26~#28 OPEN. Codex 착수 시 최신 main/Issue/원장/실제 checkout 및 지문 재확인.
+- 설계 원본: [VERIFICATION_RUNNER.md](../../architecture/VERIFICATION_RUNNER.md), [AGENTS](../../../AGENTS.md), [DESIGN](../../../DESIGN.md), [README](../../../README.md), [Foundation 검증](../../architecture/FOUNDATION_VERIFICATION.md), [#3 원장](../../ISSUE_3_FAILURE_ANALYSIS.md), [#4 원장](../../ISSUE_4_FAILURE_ANALYSIS.md), [Regression Index](../../REGRESSION_INDEX.md), [CRITERIA](../../benchmark/CRITERIA.md).
+- 목표/AC: R17, AGENTS §2~5/DESIGN §7.1, 기존 AC 6개 유지. HIGH(공통 검증 정책/보안/입장 Gate/증거 신뢰). UI_POLICY_RESULT=N/A(로컬 CLI·테스트·문서).
+- workflow_mode=LOCAL_ONLY, execution_mode=SINGLE 기본. 이번 계획 위임 0, 실제 token/elapsed/effort UNKNOWN. Codex는 필수 independent read-only 검토 필요성 및 실제 역할/모델/effort를 기록, 필요한 경우에만 MULTI. 결정적 test 프로세스 병렬은 Agent 위임 아님. 품질 축소 금지.
+- REUSE_DECISION/TEST_LIFECYCLE_REVIEW: 기존 root npm commands, Vitest 42(31 계약/11 fixture), Playwright 6씩 dev/preview, admission/NetLog/fixture/license scripts와 기존 실패 이력 재사용. 실제 discovery/정확한 필수 집합을 검산하고 #5 Runner 자체 test 추가. 현재 별도 integration script 없음; 합성 contract/E2E와 실제 제품 통합 구별. 과거 accepted 결과는 참고 baseline, 신규 source PASS/cache로 승계 금지. 상세 map은 설계 §2/8.2.
+
+## 1. 범위·소유권·인계
+
+- scripts/verify, tests/unit/verify*, 필요한 격리 process fixtures, root script/config의 최소 변경, docs/exec-plans/templates* 및 관련 README/설계/원장/Regression Index. #5 단일 writer. 기존 의존성/lock/테스트 기준/원본을 유지하고 변경 필요 시 근거/영향/승인 절차. 새 runtime 의존성 기본 금지.
+- CLI/registry/impact/discovery, exact working tree/phase/env/lock/fixture/criteria/installed graph fingerprint, DAG/process/timeout/cancel/connected-offline, structured report+coverage, private evidence/cache, 로그/실패 grouping/회귀 검산 및 기록 proposal. #4 product BenchmarkResult/평가 기준 v1-rev1(51그룹/220단위/100점)은 그대로. 실제 차단 후보 실행/설치/import/번들/평가/제공 금지. #6 이후 기능/실제 Excel 제품 평가/배포/자동 종료 범위 외.
+- 초기 운영값(2KiB summary, 8KiB 발췌·40줄부터, concurrency 1→격리 확인 시 2, retry 0) 및 CLI/scope/timeout/phase 구현 기본안은 설계에 명시. 변경 시 근거/효과/필수 gate 유지 기록. #5에서 실제 command/exit/환경/결과를 검증해 README에 확정.
+- 후보·mode·fixture/env: 네 논리 후보/4 pair/NATIVE·EXTENDED, 허용 공통/DOC-A 실제 Linux Foundation, blocked 후보는 안내·음성 계약 검사만. F01~F12/criteria/hash·동결 oracle, 현재 Node 24.22.3/npm 11.19.1, WSL2/Ubuntu+Chromium 실제 환경을 재수집. Windows Excel/IME 및 제품 평가 NOT TESTED는 후속. connected/offline phase를 명확히 분리.
+
+## 2. 검증 매핑 (예정; 신규 실행 없음)
+
+| AC | 계획 evidence | 상태 |
+| --- | --- | --- |
+| 1 실제 runner/검사 명령·exit/count/elapsed | I5-V01/V02/V06/V07/V10 | NOT TESTED |
+| 2 실패/차단/미실행/취소/timeout/drift/cache/누락 | I5-V01~V08/V10 | NOT TESTED |
+| 3 영향·same-exact·로그·측정 | I5-V02~V05/V07~V11 | NOT TESTED |
+| 4 README/AGENTS/원장/테스트 절차 | I5-V09~V12 | PLAN |
+| 5 lifecycle/Owner FINAL | I5-V12 및 실제 main·수용 | PLAN |
+| 6 Work Packet/원장/회귀/근거/비용 | I5-V09/V11/V12 | PLAN |
+
+#5 자체는 HIGH/FULL: 기존 actual Foundation 검사와 Runner 자체 양성/음성, clean exact+connected security/license 및 실제 loopback-only offline install/build/dev+preview Chromium/NetLog 포함. 적어도 한 번 --no-reuse FULL 실행, 같은 scope·source·phase/env의 반복 재사용/무효화 검사 및 효율 비교. 계획/SCOPED/partial/모의 PASS는 최종 제품 증거 대체 아님. #26 FAIL·실행 BLOCKED, #27/#28 BLOCKED 유지. 실제 명령/exit/case list/count/elapsed/source/fixture/lock/env/hash/원본 private artifact 및 정제 요약 기록. 미확정/누락/실패는 OPEN.
+- 검증 명령은 구현 전 미존재인 CLI를 현재 실행한 것으로 표시하지 않는다. [설계 §9](../../architecture/VERIFICATION_RUNNER.md#9-구현-순서-및-검증-계획)에서 I5-V01~12 상세 합격 기준을 따른다. 실제 수행 시 docs/ISSUE_5_FAILURE_ANALYSIS.md를 만들고 신규 실패/차단/미실행을 append, Regression Index의 실제 경로/테스트 ID와 연결. 기존 I2-P01~P05/I3-F01~F10/I4-F01~F04 이력 삭제 금지.
+- 승인 종료점: 구현·로컬 최종 gate·문서·일반 fast-forward main 반영 후 Owner FINAL 요청. PR/Actions/자동 게시/종료/GHCR/운영 배포 없음. 실제 token/active effort 미수집은 UNKNOWN. 이 계획 반영만으로 AC 체크/이슈 종료/제품 PASS가 아니다.

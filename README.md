@@ -94,6 +94,8 @@ BM_E2E_DEV=1 npm run test:e2e
 
 [공통 계약·fixture 안내](docs/benchmark/FIXTURES.md) · [Windows Excel 수동 절차](tests/manual/windows-excel.md) · [런타임 제3자 고지](THIRD_PARTY_NOTICES.txt).
 
+**#5 저토큰 검증 Runner(상세 설계/구현 전):** [Runner 설계](docs/architecture/VERIFICATION_RUNNER.md) · [Work Packet](docs/exec-plans/active/ISSUE_5.md) · [Issue #5](https://github.com/planner77/bm_webeditor/issues/5). 기존 npm 명령/검증 절차를 재사용하며 새로운 CLI/구조화된 결과·캐시·회귀 매핑의 실제 사용법은 구현·로컬 검증 후 확정한다. 현재 예정 명령을 실행 가능한 것으로 표시하지 않는다.
+
 ## 5. 진행 단계
 
 | 단계 | 결과물 | 상태 |

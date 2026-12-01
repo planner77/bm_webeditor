@@ -396,6 +396,8 @@ NATIVE/EXTENDED 결과 각각에 대해 #4에서 세부 case/observable anchor�
 
 ### 7.1 저토큰 로컬 검증 실행 계약 (R17)
 
+#5의 상세 구현 계약과 기존 테스트 재사용/검증 계획은 [VERIFICATION_RUNNER.md](docs/architecture/VERIFICATION_RUNNER.md) 및 [Work Packet](docs/exec-plans/active/ISSUE_5.md)에 기록한다(PLAN, 실행 전). 기존 R17, #4 고정 평가 기준 및 #26~#28의 편입 gate를 바꾸지 않는다.
+
 원칙: **테스트 수행 자체는 LLM을 호출하지 않는다.** Agent는 검사 범위를 계획하고 결정적 runner를 실행한 뒤 요약을 판독한다. 테스트 케이스 선정/합격 기준의 생략으로 토큰을 줄이지 않는다. OS·브라우저·Excel 실측이나 필요한 독립 검토는 유지한다.
 
 | 단계 | 동작 | 비용 절감 경계 |
