@@ -45,3 +45,7 @@ REUSE_DECISION / TEST_LIFECYCLE_REVIEW: 현행 UI, Queue, CLI, GitHub adapter와
 LOCAL_ONLY/SINGLE, 위임 0. Agent 모델 세부형·effort·토큰·착수 확인 총 경과 시간 UNKNOWN(미계측). 이 차단은 런타임·설치·제품 계약·운영 정책의 변경을 수반하지 않아 README/DESIGN/AGENTS 편집은 N/A다. #6의 [I6-F03 후속 기록](../../ISSUE_6_FAILURE_ANALYSIS.md#i6-f03-실제-github-등록-후속-기록)과 [회귀 Index](../../REGRESSION_INDEX.md)에 연결했다. 등록 호스트에 대상 저장소 전용 자격 증명과 기존 스키마의 private enrollment가 준비되면 [I7-V09 절차](../../architecture/FEEDBACK_REGISTRATION.md#i7-v09-실행-상태)에서 재개한다. #7 OPEN, GHCR 및 운영 배포 N/A.
 
 차단 문서 검증 `git diff --check` 및 기존 Runner의 `checkDocumentation` 직접 호출을 문서 작성 중과 최종 정정 후에 실행했다. 두 검사는 각 3회, 모두 exit 0. 로컬 링크 512개, 회귀 ID 33개, #5 원장 event 7개, private evidence ignore 4개를 검산했다.
+
+### dotenv 자격 증명 재확인
+
+Owner가 안내한 로컬 `.env`에 classic PAT가 있음을 형식만 확인했다. #7의 기존 [등록 자격 증명 검증](../../../scripts/feedback/credential.mjs)은 저장소 하나로 제한한 fine-grained PAT와 private enrollment를 요구한다. 발견한 토큰은 이 등록에 사용하지 않았다. [I7-F01](../../ISSUE_7_FAILURE_ANALYSIS.md#i7-v09-전용-자격-증명-착수-차단)의 쓰기 전 BLOCKED와 실제 등록 0건을 유지한다.
