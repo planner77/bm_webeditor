@@ -463,3 +463,8 @@ R16의 로컬 접수·초안·공개 승인 경계는 [Feedback Queue](docs/arch
 ## #6/#12 OWNER_FINAL 및 후속 Gate (2026-12-01)
 
 [Issue #6](https://github.com/planner77/bm_webeditor/issues/6) 및 [Issue #12](https://github.com/planner77/bm_webeditor/issues/12)의 승인된 공통 기능 수용. 기존 구현 커밋 `a580d389bd305614ff77e155a5d6da4fe43ca44c` 및 각 Issue의 exact FULL 보고/Work Packet이 근거이며 수동 종료 상태와 문서 반영 영수증은 각 Issue 원본을 따른다. #6→#7 실제 등록, #7→#8~#11 NATIVE, #12→#13~#16 EXTENDED(각 NATIVE와 해당 편입 이후), #17 교환/참조 및 #24 실환경은 기존 선행 관계를 유지한다. #26 FortuneSheet 보안 FAIL/실행 BLOCKED, #27 Univer 라이선스 및 #28 CKEditor GPL 편입·실행 BLOCKED/OPEN 유지. #4 v1-rev1 51그룹/220단위/100점·anchor·분모 및 F01~F12 canonical fixture, NATIVE 기준 유지. 실제 Windows Excel·OS IME·후보별 제품 점수/성능 NOT TESTED; 미편입 shell은 실엔진 PASS 아님. GHCR/운영 배포/제품 선정 미승인(N/A).
+
+
+## 후속 공통 기능 상세 계획 — #7 / #17 (2026-12-01)
+
+[#7 등록·Receipt 상세 설계](docs/architecture/FEEDBACK_REGISTRATION.md) · [Work Packet](docs/exec-plans/active/ISSUE_7.md), [#17 중립 Table Exchange·Snapshot·Revision 상세 설계](docs/architecture/TABLE_EXCHANGE.md) · [Work Packet](docs/exec-plans/active/ISSUE_17.md). 기준 main `88b8cf363d3644198e1ca6850510d301c26655e2`; 선행 #4/#5/#6/#12 CLOSED. 기존 #6 Queue의 CLI-only lease/remote verification/receipt, #12 및 #4의 중립 계약을 additive로 활용하는 계획. 기능 파일 독립, shared registry/cases/exports/docs single writer. #7 합성 live GitHub 등록은 별도 Owner 승인 필요; #17 합성 F11/F12 계약 harness만, 실제 조합 #18/#19. #26~#28 gate 및 기존 NATIVE/fixture/criteria 분모 불변. 기존 AC/Owner 결정 변경 없음. 구현/검증/게시/종료 증거 아님.

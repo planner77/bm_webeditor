@@ -1,0 +1,67 @@
+# Issue #7 — Feedback Registration / Receipt 상세 설계
+
+상태: PLAN / REUSE_REVIEW 예정 (2026-12-01). 기준 main `88b8cf363d3644198e1ca6850510d301c26655e2`. [#7](https://github.com/planner77/bm_webeditor/issues/7), [#6 종료](https://github.com/planner77/bm_webeditor/issues/6), [#5 Runner](VERIFICATION_RUNNER.md), [AGENTS](../../AGENTS.md), [DESIGN](../../DESIGN.md) §5.3. HIGH, R16/UX-09. 이 문서는 구현 계획이며 라이브 쓰기 승인/검증 결과가 아니다.
+
+## 1. 현행 재사용과 범위
+
+- [feedback.mts](../../packages/contracts/src/feedback.mts): feedbackRepo, UUID v4, schemaVersion 1, canonicalFeedback, sensitiveFeedback, validateFeedbackReceipt, states, QueueItem, VerifiedReceipt. [queue.mjs](../../scripts/local-feedback/queue.mjs): node:sqlite, private .local 경계, revision CAS, requestId 및 append-only events, backup, DRAFT→QUEUED/CANCELLED. APPROVE는 승인 대상 draft revision을 저장하고 row revision은 +1이므로 두 revision을 혼동하지 않는다. 현재 acceptVerifiedReceipt는 구조 확인만 하는 순수 함수이며 DB 쓰기나 실제 원격 검증이 아니다.
+- [http.mjs](../../scripts/local-feedback/http.mjs)는 browser의 draft/preview/approve/cancel/read만, [공통 UI](../../packages/ui/src/feedback/index.tsx)는 이미 PROCESSING/UNKNOWN_REMOTE/REGISTERED/DUPLICATE_LINKED 등 상태·검증 URL 링크를 렌더한다. 브라우저 등록/receipt endpoint 추가 금지. [기존 queue 검사](../../tests/unit/feedback/queue.test.mjs), [E2E](../../tests/e2e/feedback.spec.ts)를 확장.
+- 신규 구현: 같은 Queue repository에 서버 전용 claim/checkpoint/complete/reconcile, CLI/정형 renderer/remote port/receipt 파일 교환, 사용자 명령/로컬 Codex skill 문서, 정제 사유 표시 및 테스트. 신규 DB/Agent 상주/자동 구현/PR/CI/GHCR/종료 없음. 기존 승인/보안·앱 egress 규칙 유지. R16은 공통 품질이며 제품 점수 아님.
+
+## 2. 구조 / 파일 소유권
+
+```text
+사용자 → #6 공개 preview/consent → QUEUED (private SQLite)
+                         ↓ 명시적 로컬 실행만
+Codex command → deterministic CLI → queue.claim/CAS & persisted intent
+                   → approval/repo/privacy guard → deterministic template
+                   → remote read / dedupe → at-most-one create attempt
+                   → exact GET verification → transaction(receipt + state + event)
+                   → 기존 same-origin GET → 내역 UI
+offline export → 승인된 연결 PC CLI → 검증된 receipt → import/reconcile
+```
+
+- scripts/local-feedback/queue.mjs의 기존 transaction/request/event/private path 재사용; migration v1→v2 필요성 확인, schemaVersion 1 공개 payload/receipt 유지(호환 envelope additive). processing lease/attempt phase/remote number/lastErrorCode/event timestamp/approval hash 등은 private 저장. backup 복원 및 v1 실 DB migration 전후 hash/row 및 취소 상태 비교, 알 수 없는 DB version 명시 거부. 실패 시 원본 DB 보존. 브라우저에는 안전한 상태/정제 코드/확인된 receipt만 projection. 동시 thread/process의 동일 DB 외에 연결 PC export도 단일 writer 인계 필요.
+- scripts/feedback/cli.mjs, render.mjs, github.mjs 등 제안 경로; remote port는 mock과 gh subprocess 구현 분리. Node built-in, shell:false argv, 고정 hostname github.com/API·repo path, 입력은 stdin/안전 private 파일, 제한 시간/응답 크기, stdout/stderr 정제. 사용자 텍스트는 argv 명령/템플릿 코드/Agent 지시로 실행하지 않는다. gh CLI 설치/버전 및 auth status/권한은 연결 PC에서 확인; 브라우저/앱/lock에 credential·GitHub SDK 추가 없음. 신규 네트워크 허용은 오직 지정된 별도 로컬 등록 도구; 기존 앱/source guard 광범위 예외 금지. #17과 별도 파일 소유, 공유 registry/cases/docs 단일 writer.
+- 제안 CLI: `node scripts/feedback/cli.mjs list`, `plan --limit 20`(dry run, no create), `register --id <uuid>` 또는 `register --batch --limit 20 --confirm`, `reconcile --id <uuid>`(read-only remote), `export --id <uuid>`, `import-receipt --file <private-file>`. 정확 명령/옵션은 구현·테스트 후 README에 기록. 기본 limit 20, hard max 100, sequential, bounded timeout, create 자동 retry 0; CLI 기본은 읽기 또는 plan. 인수/파일 경로·기존 v1 contract 확인. 배치별 결과와 실패 code만 출력, 실제 token/elapsed/attempt count 측정 가능 시 기록.
+
+## 3. 승인 및 원격 쓰기 계약
+
+1. preflight: 고정 public repo planner77/bm_webeditor, 실제 immutable repo ID/owner, archived/Issues enabled, authenticated actor 및 Issues write 최소 권한, 실제 Actions/자동화 안전 조건, Owner가 허용한 연결 환경 확인. 확인 불가/다른 host 또는 repo/권한 부족은 BLOCKED. 기본 브라우저 런타임은 offline 유지. 로그·queue·export에 token/env dump 없음. 원격 실제 create live fixture는 별도 Owner 승인 범위만(대상·합성 내용·건수·정리 방식); 이 설계는 승인 아님.
+2. payload 전체 exact schema와 semantic context allowlist, UUID, canonical UTF-8 SHA-256, 승인 hash/revision 관계 및 현재 상태 검산. row CAS revision과 approval revision을 구분. 의심 비밀/내부 IP/URL/업무 데이터/제어문자/HTML marker 위조/비인가 링크·멘션/이슈 교차참조·injection 검토. 자동 탐지 완전성 보장 없음: 의심스러우면 REVIEW_REQUIRED, 정제/내용 변경은 DRAFT→새 승인. 사용자 내용의 의미를 LLM이 임의 보강하지 않음. payload hash 불일치/승인 유실/queue 무결성 문제는 fail closed.
+3. deterministic template: 제목 [개선]/[문의]/[오류] + 안전한 표시 대상 + 승인 제목, 본문에는 승인 필드, public candidate/mode/fixture/build, 재현·기대, 불확실성(있는 경우), 고정 marker 한 개 `<!-- bm-feedback-id: UUID -->` 및 승인 SHA-256 marker 한 개(추가 계약). metadata/template version만 기계적으로 추가. Markdown/HTML 사용자 입력을 literal로 안전하게 렌더하고 실제 공개할 title/body/mentions 효과 미리보기, 의미 변경 또는 새로운 공개 정보가 생기면 재승인. UTF-8/크기/URL·marker escape, arbitrary labels/assignees/close/PR 변경 금지; 승인된 존재 라벨만 옵션, 부재 정상. 유사 내용은 제안만, 동일 UUID와 구분.
+4. Dedupe: 동일 UUID를 open+closed issue에서 확인, PR 제외, search index는 hint일 뿐; exhaustive bounded pagination/실제 GET, repo/number/정확한 single marker/hash/승인 렌더링 동등성 검산. 조회 실패·pagination 제한·복수 marker·본문 변조·중복 ID·다른 repo는 REVIEW_REQUIRED/UNKNOWN_REMOTE, 절대 새 create로 진행하지 않음. 일치 1건은 DUPLICATE_LINKED(또는 기존 REGISTERED 보존). 0건 + 신규 승인 + 아직 create intent 없음 + 전용 lease + 안전한 preflight일 때만 create. GitHub 원격 unique constraint 없음: 완전한 exactly-once 보장 금지. 로컬 외 동시 writer 금지.
+5. POST 직전 SQLite transaction으로 CREATE_INTENT 및 attemptId 저장, 이후 한 번만 호출(응답 수신 여부와 무관). 응답 2xx라도 number/URL은 후보, GET issue exact repo/issue number/URL/marker/hash/body 확인 후만 VerifiedReceipt. GitHub 원문과 승인 payload를 대조하고 차이는 REVIEW_REQUIRED. 확인 전 DB의 REGISTERED 및 링크 표시 금지. 성공은 receipt + state + event 원자 commit. 원격 성공 후 로컬 실패/응답 소실/timeout/5xx/ambiguous auth/lease 만료는 UNKNOWN_REMOTE; 복구는 원격 read-only reconcile. 명시적인 원격 미생성 근거 및 Owner 조정 없이 재생성 금지. 명백한 사전 요청 오류만 FAILED/BLOCKED.
+6. claim CAS: QUEUED→PROCESSING, private lease(owner/attempt/deadline/fencing token), claim과 approval hash/revision verify 동일 transaction; lease TTL 초기 120s 제안, bounded read/renew, stale holder receipt/POST 금지. lease expiry 후 POST intent가 있으면 UNKNOWN_REMOTE, 없음이 durable로 입증되면 새 확인 후 제한적으로 claim; UNKNOWN_REMOTE는 자동 edit/cancel/retry 없음. 단일 worker 및 임의 외부 writer 없음이 전제. DB commit 이전 중단→재시작 복구, crash after intent→read-only 확인. terminal REGISTERED/DUPLICATE_LINKED/CANCELLED 수정 금지, 기존 Issue 수정/종료는 별도 Owner 요청.
+7. 오프라인: 명시적 승인 건만 versioned export(opaque exportId, repo, id, approved canonical bytes/hash, revision/attempt), private path/size/schema 확인. 하나의 transfer owner/lease를 durable하게 설정하여 원본 PC와 연결 PC 중복 writer 차단. 연결 PC도 동일 조회/create/GET 규칙. receipt import는 정확 id/repo/hash/revision/remote number/marker+provenance 및 replay 검산. 외부 JSON의 구조만 믿지 않는다: 연결 PC의 사전 신뢰된 signing key로 서명한 envelope(예: Node crypto Ed25519, local public key fingerprint 수동 등록, key/분실/교체 관리 검증) 또는 실제 재조회 가능한 승인된 연결 도구만 신뢰. 신뢰 설정 미완성·파일 위변조/다른 승인/복수 receipt는 BLOCKED/REVIEW_REQUIRED/UNKNOWN_REMOTE; offline에서는 network 실패를 PASS로 바꾸지 않음. 개인키/원시 payload Git 금지. 서명/파일 프로토콜은 설계 제안이며 별도 의존성 필요 시 OSS gate.
+
+## 4. UX (계획 목업)
+
+기존 피드백 내역의 상태/링크/필터 재사용. UI_POLICY_RESULT=REQUIRED(정제 실패 사유 및 실제 receipt 연결 검증). 별도 등록 버튼/브라우저 쓰기 route 없음. 기존 dialog와 36px desktop/44px touch, focus/selection/scroll 유지.
+
+```text
+변경 전: [오류] 문서 비교 · 로컬 등록 대기
+변경 후: [오류] 문서 비교 · 처리 중
+         [오류] 표 편집 · 등록 확인 필요    사유: 원격 응답 확인 필요
+         [개선] 문서 비교 · 등록됨         [GitHub Issue 열기]
+         [문의] 결과 · 재검토 필요        사유: 공개 내용 확인
+```
+
+UNKNOWN_REMOTE에는 재등록 버튼 없음. 정제된 reason code만 한국어 표시, 내부 ID·token·raw error 숨김. terminal link canonical URL만, 새 조회/사용자 갱신으로 persisted state 반영; 실제 remote create는 브라우저에서 실행하지 않는다. dev/preview 실제 UI 및 390/768/1024/1440/1920 viewport·keyboard/focus/browser evidence 남김. #6 검증된 selection/undo/IME/native context를 회귀; 실제 OS IME/실엔진은 기존 후속 scope.
+
+## 5. 구현 순서 및 검증 계획
+
+| ID | 필수 검사 / 합격 기준 | AC |
+| --- | --- | --- |
+| I7-V01 | existing v1 DB migration/backup/restore, canonical approval/hash/revision/CAS, cancel/edit/stale; v1 payload/receipt 호환, private DB 원본 보존 | 1,2 |
+| I7-V02 | deterministic renderer snapshot oracle, marker 1개, Unicode/KO/EN/VN·개행·정확 payload, URL/label/title/bounds 및 no-LLM | 1,3 |
+| I7-V03 | repo/actor/permission/archived/Issues/Actions/offline·unknown guard, 민감 정보/command/prompt/marker/mention injection, no secret/argv shell/runtime egress | 2,3,4 |
+| I7-V04 | mock normal create→GET→persist 및 verified marker/hash/repo/number/URL; UI는 GET 전 등록되지 않음 | 1,4 |
+| I7-V05 | 동일 ID open/closed 및 PR 제외, pagination/search lag, 유사건 제안, 0/1/2+·변조 marker, 동일 요청 재실행에서 create count 0 또는 최대 1 | 1,2 |
+| I7-V06 | 실제 temp SQLite 2 process claim race, fencing/lease expiry/crash before/after intent, response lost, 5xx/timeout, DB fail after create, receipt commit 실패→UNKNOWN_REMOTE; blind retry 0 | 1,2 |
+| I7-V07 | offline export/import exact consent/transfer owner/signature or connected verification, tamper/replay/wrong repo/id/hash/stale file/unsupported version, no plaintext secret | 1,2,3 |
+| I7-V08 | 실제 Chromium dev/preview 내역/상태/reason/filter/receipt 링크·오류·cancel 및 #6 UX/egress 회귀. fixture receipt는 mock 증거 | 1,2,4 |
+| I7-V09 | 별도 Owner 승인 합성 live: actual authenticated create 1건, actual GET marker/hash/title/body/URL, 동일 UUID 재처리 create 0, local persisted receipt+UI 링크. 미승인/권한 불가 = BLOCKED 또는 NOT TESTED; mock 대체 금지 | 1,2,3,4 |
+| I7-V10 | 정확 issue registry/case discovery, FULL --no-reuse, privacy/security/audit/offline, docs/원장/회귀/commit/Owner FINAL, 실제 실행·비용 기록 | 5,6 |
+
+P1 재사용·schema/DB migration·lease; P2 deterministic renderer/remote port/mock & race tests; P3 explicit CLI/transfer/receipt; P4 UI/reason 및 regression; P5 승인된 live(별도 연결 phase)와 최종 FULL exact source, documentation/main, Owner FINAL. I7-V01~08 deterministic local (실 process/DB와 mock GitHub 구분), V09 explicit manual/connected evidence, V10 runner. live test 일반 FULL/test suite에서 자동 수행 금지; 승인된 수동 exact evidence registry obligation 및 별도 검산 연계. V09 미실행이면 현 AC 최종 종료는 Owner의 명시 범위 수용 또는 실제 증거 필요(기존 AC를 변경하지 않는다). 보안 independent read-only review 필요성 검토/근거 기록. [Work Packet](../exec-plans/active/ISSUE_7.md).

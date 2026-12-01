@@ -79,3 +79,10 @@ D10 분리(2026-12-01): I2-P02의 FortuneSheet [#26](https://github.com/planner7
 | I12-F04 | Windows Excel/OS IME/제품 성능·점수 NOT TESTED, #13~#16/#24 후속 및 미편입 BLOCKED |
 
 두 exact FULL은 각 25/25 task, 86/86 unit, dev/preview 각각 12/12 browser, exit 0, reuse 0. Owner 수용은 공통 범위만, 새 실행 아님. #26 FortuneSheet 보안 FAIL/실행 BLOCKED, #27 Univer 라이선스 및 #28 CKEditor GPL 편입·실행 BLOCKED/OPEN 유지. #4 v1-rev1 51그룹/220단위/100점·anchor·분모 및 F01~F12 canonical fixture, NATIVE 기준 유지. 실제 Windows Excel·OS IME·후보별 제품 점수/성능 NOT TESTED; 미편입 shell은 실엔진 PASS 아님. GHCR/운영 배포/제품 선정 미승인(N/A).
+
+
+### #7/#17 상세 계획 회귀 연결 (2026-12-01, 실행 전)
+
+[#7 I7-V01~10](architecture/FEEDBACK_REGISTRATION.md) · [Work Packet](exec-plans/active/ISSUE_7.md): #6 I6-F01/F02/F03/F04, #5 I5-F03/F04/F06/F07, #2 I2-P05, #3 I3-F03/F05/F09/F10 관련 저장/보안/접근·원격 미실측. [queue unit](../tests/unit/feedback/queue.test.mjs) 및 [feedback E2E](../tests/e2e/feedback.spec.ts) 재사용. I6-F03의 #7 실제 GitHub 등록 미실측은 Owner 승인 합성 live 근거 전 해소 아님.
+
+[#17 I17-V01~11](architecture/TABLE_EXCHANGE.md) · [Work Packet](exec-plans/active/ISSUE_17.md): #12 I12-F01/F02/F03, #4 I4-F01/F02/F03/F04, #3 I3-F03/F04/F05/F06/F09, #5 I5-F03/F04/F07 계약/fixture/편입/증거. [contract tests](../tests/unit/contracts/adapters.test.ts) · [F11 expected](../packages/fixtures/data/v1/F11/expected.json) · [F12 expected](../packages/fixtures/data/v1/F12/expected.json) · [registry](../scripts/verify/registry.mjs). 기존 원장/ID·결과 보존. 구현 시 실제 발견 case/신규 실패 원장/영향을 연결하고 exact FULL 재검증; 지금은 계획만, 실패 해결·제품 PASS 주장 없음.
