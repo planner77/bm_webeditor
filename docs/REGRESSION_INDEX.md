@@ -89,6 +89,8 @@ D10 분리(2026-12-01): I2-P02의 FortuneSheet [#26](https://github.com/planner7
 
 ### #17 교환 계약 회귀
 
+원격 구현 SHA `a0a8938`의 [QUICK 및 exact FULL 재검증](exec-plans/active/ISSUE_17.md#원격-main-재검증-2026-12-01)에서 기존 회귀가 통과했다. 실제 조합과 실환경은 기존 후속 Issue에서 추적한다.
+
 | ID | 원장 | 실제 검사 |
 | --- | --- | --- |
 | I17-F01 | [#17 실패 원장](ISSUE_17_FAILURE_ANALYSIS.md) | [합성 계약](../tests/unit/exchange/revision.test.mjs) · [Runner 및 편입 확인](../scripts/verify/registry.mjs) · 실제 조합은 #18/#19 |

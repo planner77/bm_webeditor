@@ -19,3 +19,16 @@ LOCAL_IMPLEMENTED. [I17-V01~10](../../../tests/unit/exchange/revision.test.mjs) 
 ### QUICK 개발 근거
 
 `npm --silent run verify -- --mode QUICK --issue 17 --base ab3c548c00cbdd1b5482cb8d74d390e4c8d40d99`. Run `20261201094907-6080785dd05f`, SCOPED/FULL, exit 0, 25/25 tasks, Vitest 96/96, Chromium dev/preview 각각 12/12, 재사용 0, 73.644초, 요약 769B. 두 audit 권고 0 및 dev/preview NetLog 외부 앱 요청 0. Node 24.22.3/npm 11.19.1, Linux x64 WSL2. source `24fa132d5a6eab7202c1b79a33258544954d684cf71898a585939447bad46c42`, lock `1f1bda757c2e930eaa733b929488820afc9855b983c72b710d4619e97ce52b50`, fixture `f64cd1bef1dcaa4ea5b084d601f4206f3ca0672d6bff75eb3b80a7795cc700a9`, criteria `fe4f838fe83736857d8a90ec1b0e8d57a7d24e7930873526b87aad8d2d92b6b9`, environment `63ac7ef374016a7aa56be30dfc3afc783e22e3496baddddb64052401a40184c4`, 봉인 `82019ae2dfec23575f92143d6ab4b8bc80ef8d3a5acd6ae228896459a1625117`. 첫 QUICK은 [I17-F02](../../ISSUE_17_FAILURE_ANALYSIS.md)에 보존한다. SINGLE, 위임 0, 실제 모델 세부형·effort·토큰 UNKNOWN(미계측), Runner LLM 0. 로컬 raw는 ignored/private.
+
+### 원격 main 재검증 (2026-12-01)
+
+원격 구현 SHA `a0a89388c79158bea53f22b3e3e6980aa2510f5a`를 Git과 GitHub API에서 대조했다. #4/#5/#12 CLOSED 및 Owner FINAL, #26~#28 OPEN과 편입 차단을 재확인했다. LOCAL_ONLY/SINGLE, Agent 위임 0, 세부 effort 및 Agent 토큰 UNKNOWN(미계측). 재사용 검토 결과 기존 `@bm/exchange/table`, SQLite store, F02/F11/F12 oracle과 Runner의 I17-V01~11 등록이 현재 구현 및 AC와 일치했다. #7 구현 후보는 별도 로컬 브랜치에 있다. 이번 #17 갱신은 검증 기록만 포함하므로 README/DESIGN/AGENTS 기능·정책 변경은 N/A다.
+
+| 명령 (`npm --silent run verify --` 뒤) | Run | 결과 |
+| --- | --- | --- |
+| `--mode QUICK --issue 17 --base ab3c548c00cbdd1b5482cb8d74d390e4c8d40d99` | `20261201111103-71f9b9210578` | SCOPED/FULL, exit 0, 47.917초 |
+| `--mode FULL --issue 17 --base ab3c548c00cbdd1b5482cb8d74d390e4c8d40d99 --no-reuse` | `20261201111152-7851608e47ed` | EXACT/ELIGIBLE, exit 0, 46.448초 |
+
+두 실행 모두 25/25 작업, Vitest 96/96, Chromium dev 및 preview 각각 12/12, 결과 재사용 0, npm 전체/운영 권고 0, Chromium NetLog 외부 앱 요청 0, 요약 각각 769B, Runner LLM 0. Node 24.22.3/npm 11.19.1, Linux x64 WSL2, Playwright Chromium. source `d8ef77ce42147198d17717f48ac90eedb1fcb927d2d1ac76141915ccb3e48f`, environment `293c204b8baae125c99f2b655e1c405b7b709649961a002c267a5bbd664596ef`, FULL 봉인 `fc1e856204dd2245b61a587cfa06520118801a307454682649629214f3276c22`. lock·fixture·criteria 지문은 위 기록과 같다.
+
+AC 1~3의 중립 변환·리비전·저장 복구·네 논리 소비자와 네 합성 조합을 재검증했다. AC 4의 main 반영 근거는 [기존 검증과 반영 댓글](https://github.com/planner77/bm_webeditor/issues/17#issuecomment-7307389034), 검증 문서 커밋의 별도 exact 영수증은 [Issue #17](https://github.com/planner77/bm_webeditor/issues/17)을 참조한다. 기존 [실패 원장](../../ISSUE_17_FAILURE_ANALYSIS.md)과 [회귀 매핑](../../REGRESSION_INDEX.md)을 유지한다. 실제 조합은 #18/#19, Windows Excel/OS IME 및 제품 성능은 후속 실측 범위다. Owner FINAL 대기, Issue OPEN. GHCR 및 운영 배포 N/A.
