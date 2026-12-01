@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { relative } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
@@ -7,6 +8,7 @@ import { blockedPackage } from './scripts/admission-boundary.mjs'
 
 export function foundationConfig(app) {
   const hub = app === 'hub'
+  const workspace = fileURLToPath(new URL('.', import.meta.url)).replaceAll('\\', '/')
   const permissions = {
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'no-referrer',
@@ -49,7 +51,7 @@ export function foundationConfig(app) {
     envPrefix: [],
     server: {
       host: '127.0.0.1', port: hub ? 5173 : 5174, strictPort: true, headers: permissions,
-      fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.local/**', '**/output/**'] },
+      fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', workspace + '.local/**', workspace + 'output/**'] },
     },
     preview: { host: '127.0.0.1', port: hub ? 4173 : 4174, strictPort: true, headers: permissions },
   })

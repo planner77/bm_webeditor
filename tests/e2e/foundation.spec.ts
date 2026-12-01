@@ -190,6 +190,30 @@ test('I3-V06 corrupted, cross-engine, quota and reset failure protect original d
   expect(await page.evaluate(key => sessionStorage.getItem(key), draftKey)).toBe(wrongEngine)
 })
 
+test('I3-V06 cached page return restores the saved draft after an acknowledged discard', async ({ page, baseURL }) => {
+  const { doc } = addresses(baseURL)
+  await page.goto(doc)
+  await editor(page).fill('persisted before leaving')
+  await expect(page.getByRole('status')).toContainText('저장했습니다')
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => { throw new DOMException('Synthetic quota', 'QuotaExceededError') }
+  })
+  await editor(page).fill('discarded edits')
+  await expect(page.getByRole('alert')).toContainText('저장할 수 없습니다')
+  await page.evaluate(() => {
+    // Dispatch both lifecycle events in the same document to exercise the BFCache branch
+    // independently of headless browser cache eligibility.
+    window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }))
+    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))
+  })
+  await expect(editor(page)).toHaveText('persisted before leaving')
+  const confirmations: string[] = []
+  page.on('dialog', dialog => { confirmations.push(dialog.type()); void dialog.accept() })
+  await page.getByRole('link', { name: 'Hub로 돌아가기' }).click()
+  await expect(page.getByRole('heading', { name: '문서 비교' })).toBeVisible()
+  expect(confirmations).toEqual([])
+})
+
 test('I3-V07 five viewports, coarse touch, focus order, native context menu and Chromium IME simulation', async ({ browser, baseURL }, info) => {
   const { hubPort } = addresses(baseURL)
   for (const width of [390, 768, 1024, 1440, 1920]) {

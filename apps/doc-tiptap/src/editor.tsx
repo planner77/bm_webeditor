@@ -74,6 +74,7 @@ export function DocumentEditor() {
     const onPageHide = () => dispose()
     const onPageShow = (event: PageTransitionEvent) => {
       if (event.persisted && disposed) {
+        pending.current = false
         leaving.current = false
         setGeneration(value => value + 1)
       }
