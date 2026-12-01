@@ -7,8 +7,10 @@ const count = (rows, status) => rows.filter(row => row.status === status).length
 const key = row => JSON.stringify(row.id)
 
 export function coverage(expected, observed, list = false) {
-  const expectedKeys = expected.map(JSON.stringify)
+  const expectedKeys = expected.map(id => JSON.stringify(id))
   const actualKeys = observed.map(key)
+  const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0
+  const ordered = [...observed].sort((a, b) => compare(key(a), key(b)))
   const expectedSet = new Set(expectedKeys)
   const actualSet = new Set(actualKeys)
   const missing = expected.filter(id => !actualSet.has(JSON.stringify(id)))
@@ -20,7 +22,7 @@ export function coverage(expected, observed, list = false) {
   const status = counts.FAIL ? 'FAIL' :
     complete && (list || counts.PASS === expected.length) ? 'PASS' : 'BLOCKED'
   return { status, reason: status === 'PASS' ? null : duplicate ? 'DUPLICATE_CASE' :
-    !complete ? 'CASE_SET_MISMATCH' : 'CASE_STATUS', expected, observed, missing, extra, duplicate, counts }
+    !complete ? 'CASE_SET_MISMATCH' : 'CASE_STATUS', expected, observed: ordered, missing, extra, duplicate, counts }
 }
 
 function unitPath(root, path) {
@@ -112,7 +114,7 @@ export function evaluate(task, process, paths, root, discovered) {
       if (!list) {
         const discovery = coverage(expected, discovered ?? [], true)
         if (discovery.status !== 'PASS') return { ...result, status: 'BLOCKED', reason: 'DISCOVERY_MISMATCH' }
-        result.discovered = discovered.map(row => row.id)
+        result.discovered = discovery.observed.map(row => row.id)
       }
     } else if (task.kind === 'audit') {
       result = judgeAudit(json())

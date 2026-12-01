@@ -60,6 +60,9 @@ test('I5-V01 fixed CLI rejects arbitrary commands, invalid refs, conflicting mod
 test('I5-V01 expected, discovered and executed sets reject zero, duplicates, skip, todo and missing cases', () => {
   expect(coverage(expected, [answer]).status).toBe('PASS')
   expect(coverage(expected, [{ ...answer, status: 'DISCOVERED' }], true).status).toBe('PASS')
+  const another = { id: [expected[0][0], 'later case'], status: 'PASS' }
+  const both = [...expected, another.id]
+  expect(coverage(both, [another, answer]).observed).toEqual(coverage(both, [answer, another]).observed)
   expect(coverage(expected, []).missing).toEqual(expected)
   expect(coverage([], []).status).toBe('BLOCKED')
   expect(coverage(expected, [answer, answer]).duplicate).toBe(true)
