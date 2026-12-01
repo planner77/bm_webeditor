@@ -1,6 +1,6 @@
 # Issue #5 Work Packet — Deterministic Verification Runner
 
-- 상태: LOCAL_IMPLEMENTED. 설계 단계 기록과 실제 구현 기록을 아래에 보존한다.
+- 상태: LOCAL_VERIFIED / DOCUMENTATION_SYNC. 원격 반영 영수증 및 Owner FINAL은 Issue #5를 원본으로 한다.
 - Issue: [#5](https://github.com/planner77/bm_webeditor/issues/5); 기준 main `e83fb738e780418751a0bb6bdc87a4622e35edf2`. #3/#4 CLOSED/completed ([#3 종료](https://github.com/planner77/bm_webeditor/issues/3#issuecomment-7298603554), [#4 종료](https://github.com/planner77/bm_webeditor/issues/4#issuecomment-7298605160)), #26~#28 OPEN. Codex 착수 시 최신 main/Issue/원장/실제 checkout 및 지문 재확인.
 - 설계 원본: [VERIFICATION_RUNNER.md](../../architecture/VERIFICATION_RUNNER.md), [AGENTS](../../../AGENTS.md), [DESIGN](../../../DESIGN.md), [README](../../../README.md), [Foundation 검증](../../architecture/FOUNDATION_VERIFICATION.md), [#3 원장](../../ISSUE_3_FAILURE_ANALYSIS.md), [#4 원장](../../ISSUE_4_FAILURE_ANALYSIS.md), [Regression Index](../../REGRESSION_INDEX.md), [CRITERIA](../../benchmark/CRITERIA.md).
 - 목표/AC: R17, AGENTS §2~5/DESIGN §7.1, 기존 AC 6개 유지. HIGH(공통 검증 정책/보안/입장 Gate/증거 신뢰). UI_POLICY_RESULT=N/A(로컬 CLI·테스트·문서).
@@ -33,6 +33,22 @@
 ## 구현 기록
 
 - 실제 시작 main `e9d551426f0dcdccf068f11c629e4b2169915842`. #3/#4 CLOSED/completed와 #26~#28 OPEN을 REST로 확인했다. 대상 프로젝트에서 GitHub Actions 비활성, main 보호 없음, 활성 ruleset 없음 및 push 권한을 확인했다.
-- `workflow_mode=LOCAL_ONLY`. 구현·실행·문서 담당은 단일 writer로 유지했다. HIGH gate의 증거 무결성 검토에만 read-only QA 1명을 사용해 `execution_mode=MULTI`로 전환했다. 위임 모델은 세션 기본값을 상속했고 구체 모델·effort는 UNKNOWN이다. 코드 작성·검사 실행은 Manager가 담당했다.
+- `workflow_mode=LOCAL_ONLY`. 구현·실행·문서 담당은 단일 writer로 유지했다. HIGH gate의 증거 무결성 검토에만 read-only QA 1명을 사용해 `execution_mode=MULTI`로 전환했다. Manager와 QA 모두 세션 계측 기준 gpt-6.2-sol high를 사용했다. 코드 작성·검사 실행은 Manager가 담당했다.
 - 기존 42개 단위와 Chromium 6개를 보존했다. Vitest의 실제 수집 방식을 사용해 parameterized case를 포함하고 계약·oracle·Runner 단위 테스트를 한 명령에서 실행한다. 독립 제품 Integration suite는 등록돼 있지 않다. 기존 브라우저 통합 경로를 실행한다.
 - [회귀 인덱스](../../REGRESSION_INDEX.md) · [#5 초기 실패와 수정](../../ISSUE_5_FAILURE_ANALYSIS.md) · [실제 CLI 및 계약](../../architecture/VERIFICATION_RUNNER.md). #4 평가 파일 및 #26~#28용 제품 설치/실행 범위를 변경하지 않았다.
+
+
+## 최종 로컬 증거
+
+[상세 실행 결과](../../architecture/VERIFICATION_RUNNER_VALIDATION.md)의 I5-V01~12 표가 실제 검증 원본이다. 검증 소스 `789e30daf8e64ea625dece0522d6ae955ff89293`. FULL cold, direct baseline 및 warm의 required 25/25, Vitest 66/66, Chromium dev 및 preview 각각 6/6. 별도 VERIFY에서 고정 host 포트를 점유한 상태로 동일 격리 브라우저 검사 및 FULL 범위를 통과했다.
+
+| AC | 근거 | 판정 |
+| --- | --- | --- |
+| 1 | I5-V01/V06/V07/V10 실행 및 구조화 보고서 | PASS |
+| 2 | I5-V01~V08 차단·취소·회귀 음성, 정합성 및 phase | PASS |
+| 3 | I5-V02~V08/V10/V11 네 후보 영향, 증거 무결성 및 실측 | PASS |
+| 4 | I5-V09/V10/V12 README·AGENTS·원장·검증 계약 | PASS |
+| 5 | I5-V12 구현·로컬 검증·문서 및 원격 확인, Owner 수용 | Owner FINAL 대기 |
+| 6 | I5-V09/V11/V12 Work Packet, 원장, 회귀, 계측 | PASS |
+
+같은 검사 범위에서 외부 명령은 24회에서 12회, wall은 49.56초에서 40.24초로 감소했다. 실행별 Runner LLM 호출 0회였다. 누적 작업자 계측과 실행별 비공개 run ID는 상세 실행 결과를 따른다. #4 평가 기준은 v1-rev1의 51그룹/220단위/100점 계약을 적용했다. #26 보안 FAIL, #27/#28 편입 BLOCKED 및 실제 Windows Excel/OS IME/제품 성능 NOT TESTED를 유지한다.

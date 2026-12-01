@@ -40,3 +40,9 @@
 - I5-V01/V05/V08. 독립 재검토에서 `3f700430ab751c05f60428b94b864c6d460362ee`의 영수증 검산이 자체 선언한 task와 case 목록을 받아들였다. 문서 한 건을 담은 축소 계획을 #5 EXACT로 표시할 수 있었다.
 - 영향 분석으로 필수 계획을 다시 계산하고 등록된 case와 명령·phase·의존 증거를 검산한다. 축소 FULL 거부와 정상 QUICK 영수증, warm 원본 유실 거부를 한 회귀에서 확인한다.
 - 수정을 위해 해당 source의 비교 중 실행 `20261201060216-188cb8c6c127`을 SIGTERM으로 취소했다. 실제 `CANCELLED`, exit 130, 검사 8건 통과 후 나머지 차단. 부분 원문과 초기 사건을 보존한다.
+
+
+## 최종 재검사 및 원인 정정
+
+- I5-F02에서 확인한 Vite 생성 디렉터리는 지문 정규화의 대상이다. 첫 DRIFT의 상세 파일 차이는 보존되지 않았다. I5-F05에서 설치 지문을 변경한 별도 Vitest 디스크 캐시를 재현하고 실행에서 비활성화했다.
+- 최종 소스 `789e30daf8e64ea625dece0522d6ae955ff89293`의 FULL cold `20261201060430-e49ab1ad069e`는 exit 0, 필수 25/25, Vitest 66/66 및 Chromium 6+6이었다. 같은 source의 VERIFY·baseline·warm과 세부 재검사 및 잔여 범위는 [실행 결과](architecture/VERIFICATION_RUNNER_VALIDATION.md)를 따른다.
