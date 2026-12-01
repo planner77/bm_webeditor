@@ -23,7 +23,7 @@ Options: --plan | --list | --no-reuse | --resume <run-id> | --baseline
          --summary <run-id> [--failure <signature> [--offset N] [--limit 1..8192]]
          --profile foundation-linux | --help
          --phase host|connected|offline (plan/list view)
-QUICK evidence is SCOPED. VERIFY/FULL exact eligibility covers registered issues #5, #6 and #12.
+QUICK evidence is SCOPED. VERIFY/FULL exact eligibility covers registered issue coverage.
 Exit: 0 complete, 1 check failure, 2 blocked/incomplete, 3 invalid/internal, 124 timeout, 130 cancelled.`
 
 const optionTypes = {

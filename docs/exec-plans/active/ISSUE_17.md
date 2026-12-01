@@ -7,3 +7,15 @@
 - 후보/mode: 허용 DOC-A와 공통 계약/합성 shell/harness; DOC-B/#28, SHEET-A/#27 BLOCKED, SHEET-B/#26 security FAIL/runtime BLOCKED. NATIVE 원본/평가 기준/51그룹/220단위/100점/anchor/분모 및 F01~F12 canonical 불변. 실제 Windows Excel/OS IME/차단 후보와 제품 성능 NOT TESTED.
 - QUICK 개발 검사 `npm run verify -- --mode QUICK --issue 17 --base <actual-base>` (실제 CLI 옵션 확인). 최종 HIGH `npm run verify -- --mode FULL --issue 17 --base <actual-base> --no-reuse`, exact evidence; VERIFY 및 영향 확대는 runner 정책. 동일 checkout fixed ports/DB/output 공유 실행 금지. 기존 #6/#12 검증 source a580d38의 25/25 task, 86/86 unit, Chromium dev/preview 12/12 각각은 역사적 baseline, 새 source PASS 아님. 정확 actual counts/discovery 확인, fresh audit/connected-offline/NetLog, case raw는 ignored/private, seal/hash/exit/source/lock/fixture/env/cost를 기록.
 - lifecycle PLAN → REUSE_REVIEW → LOCAL_IMPLEMENTED → LOCAL_VERIFIED → DOCUMENTATION_SYNC → MAIN_PUSHED → Owner FINAL 및 수동 종료. 구현 전 실패 원장 `docs/ISSUE_17_FAILURE_ANALYSIS.md` 생성, 실제 최초 실패/차단/미실행만 append; [Regression Index](../../REGRESSION_INDEX.md) 기존 ID 유지 및 신규 매핑. README/DESIGN/AGENTS/관련 문서 실제 변경 또는 N/A 이유. 현재 문서 계획만, 코드/테스트 실행/실환경/Owner FINAL 미수행, token/elapsed/effort/execution metrics UNKNOWN. GHCR/운영 배포/PR/Actions/자동 종료 미승인/N/A. 필수 FAIL/BLOCKED/NOT TESTED/UNKNOWN 또는 drift/승인 누락 시 종료 금지.
+
+## 착수 및 REUSE_REVIEW
+
+최신 원격 base `ab3c548c00cbdd1b5482cb8d74d390e4c8d40d99`. #4/#5/#12 CLOSED 및 Owner FINAL, #26/#27/#28 OPEN 확인. 독립 clone, LOCAL_ONLY/SINGLE, 위임 0. #17 기능은 `packages/exchange/src/table*`, `scripts/local-exchange/`, 관련 회귀가 소유한다. #7과 공유하는 registry/cases/docs 지문은 같은 writer가 직렬로 갱신한다.
+
+REUSE_DECISION: NeutralTable/NativeSnapshot/Range/Result/LossReport 및 strict validators, F02/F11/F12 고정 oracle, SQLite와 기존 Runner를 재사용한다. Clipboard 파서는 별도 transport이므로 교환에서 사용하지 않는다. TEST_LIFECYCLE_REVIEW: 기존 계약/Clipboard/fixture/편입/브라우저 회귀는 유지한다. 독립 완료 조건과 실패 재현에 필요한 새 검사를 등록한다.
+
+LOCAL_IMPLEMENTED. [I17-V01~10](../../../tests/unit/exchange/revision.test.mjs) 및 [I17-V11 exact/discovery](../../../scripts/verify/registry.mjs) 연결. 새 패키지 의존성 0개, 엔진별 연결 비용은 #18/#19에서 측정. AGENTS 정책 변경 N/A. GHCR/운영 배포 N/A(미승인). 최종 source와 exact 실행 봉인은 [#17 검증 기록](https://github.com/planner77/bm_webeditor/issues/17)에 연결한다.
+
+### QUICK 개발 근거
+
+`npm --silent run verify -- --mode QUICK --issue 17 --base ab3c548c00cbdd1b5482cb8d74d390e4c8d40d99`. Run `20261201094907-6080785dd05f`, SCOPED/FULL, exit 0, 25/25 tasks, Vitest 96/96, Chromium dev/preview 각각 12/12, 재사용 0, 73.644초, 요약 769B. 두 audit 권고 0 및 dev/preview NetLog 외부 앱 요청 0. Node 24.22.3/npm 11.19.1, Linux x64 WSL2. source `24fa132d5a6eab7202c1b79a33258544954d684cf71898a585939447bad46c42`, lock `1f1bda757c2e930eaa733b929488820afc9855b983c72b710d4619e97ce52b50`, fixture `f64cd1bef1dcaa4ea5b084d601f4206f3ca0672d6bff75eb3b80a7795cc700a9`, criteria `fe4f838fe83736857d8a90ec1b0e8d57a7d24e7930873526b87aad8d2d92b6b9`, environment `63ac7ef374016a7aa56be30dfc3afc783e22e3496baddddb64052401a40184c4`, 봉인 `82019ae2dfec23575f92143d6ab4b8bc80ef8d3a5acd6ae228896459a1625117`. 첫 QUICK은 [I17-F02](../../ISSUE_17_FAILURE_ANALYSIS.md)에 보존한다. SINGLE, 위임 0, 실제 모델 세부형·effort·토큰 UNKNOWN(미계측), Runner LLM 0. 로컬 raw는 ignored/private.

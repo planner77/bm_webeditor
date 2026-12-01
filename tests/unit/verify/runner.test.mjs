@@ -452,12 +452,12 @@ test('I5-V06 an actual PID namespace stops a detached browser-shaped descendant 
   expect(existsSync(join(dir, 'escaped'))).toBe(false)
 }, 7_000)
 
-test('I6-V10/I12-V12 binds both issues to their checks, observed case prefixes and exact mode', () => {
-  for (const number of [6, 12]) {
+test('I6-V10/I12-V12/I17-V11 binds issues to their checks, observed case prefixes and exact mode', () => {
+  for (const number of [6, 12, 17]) {
     const issue = issueVerification[number]
     const plan = planChanges([{ status: 'M', paths: ['packages/ui/src/feedback/client.ts'] }], 'FULL', number)
     expect(exactIssuePlan(plan)).toBe(true)
-    expect(Object.keys(issue.acs)).toHaveLength(number === 6 ? 6 : 5)
+    expect(Object.keys(issue.acs)).toHaveLength(({ 6: 6, 12: 5, 17: 4 })[number])
     expect(new Set(Object.values(issue.acs).flat())).toEqual(new Set(Object.keys(issue.checks)))
     for (const [identity, tasks] of Object.entries(issue.checks)) {
       const registered = tasks.flatMap(id => casesFor(registry[id]))

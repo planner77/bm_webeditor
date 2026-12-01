@@ -86,3 +86,10 @@ D10 분리(2026-12-01): I2-P02의 FortuneSheet [#26](https://github.com/planner7
 [#7 I7-V01~10](architecture/FEEDBACK_REGISTRATION.md) · [Work Packet](exec-plans/active/ISSUE_7.md): #6 I6-F01/F02/F03/F04, #5 I5-F03/F04/F06/F07, #2 I2-P05, #3 I3-F03/F05/F09/F10 관련 저장/보안/접근·원격 미실측. [queue unit](../tests/unit/feedback/queue.test.mjs) 및 [feedback E2E](../tests/e2e/feedback.spec.ts) 재사용. I6-F03의 #7 실제 GitHub 등록 미실측은 Owner 승인 합성 live 근거 전 해소 아님.
 
 [#17 I17-V01~11](architecture/TABLE_EXCHANGE.md) · [Work Packet](exec-plans/active/ISSUE_17.md): #12 I12-F01/F02/F03, #4 I4-F01/F02/F03/F04, #3 I3-F03/F04/F05/F06/F09, #5 I5-F03/F04/F07 계약/fixture/편입/증거. [contract tests](../tests/unit/contracts/adapters.test.ts) · [F11 expected](../packages/fixtures/data/v1/F11/expected.json) · [F12 expected](../packages/fixtures/data/v1/F12/expected.json) · [registry](../scripts/verify/registry.mjs). 기존 원장/ID·결과 보존. 구현 시 실제 발견 case/신규 실패 원장/영향을 연결하고 exact FULL 재검증; 지금은 계획만, 실패 해결·제품 PASS 주장 없음.
+
+### #17 교환 계약 회귀
+
+| ID | 원장 | 실제 검사 |
+| --- | --- | --- |
+| I17-F01 | [#17 실패 원장](ISSUE_17_FAILURE_ANALYSIS.md) | [합성 계약](../tests/unit/exchange/revision.test.mjs) · [Runner 및 편입 확인](../scripts/verify/registry.mjs) · 실제 조합은 #18/#19 |
+| I17-F02 | [#17 실패 원장](ISSUE_17_FAILURE_ANALYSIS.md) | [Runner source event 회귀](../tests/unit/verify/runner.test.mjs) · egress.dev |

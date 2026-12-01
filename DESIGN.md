@@ -468,3 +468,7 @@ R16의 로컬 접수·초안·공개 승인 경계는 [Feedback Queue](docs/arch
 ## 후속 공통 기능 상세 계획 — #7 / #17 (2026-12-01)
 
 [#7 등록·Receipt 상세 설계](docs/architecture/FEEDBACK_REGISTRATION.md) · [Work Packet](docs/exec-plans/active/ISSUE_7.md), [#17 중립 Table Exchange·Snapshot·Revision 상세 설계](docs/architecture/TABLE_EXCHANGE.md) · [Work Packet](docs/exec-plans/active/ISSUE_17.md). 기준 main `88b8cf363d3644198e1ca6850510d301c26655e2`; 선행 #4/#5/#6/#12 CLOSED. 기존 #6 Queue의 CLI-only lease/remote verification/receipt, #12 및 #4의 중립 계약을 additive로 활용하는 계획. 기능 파일 독립, shared registry/cases/exports/docs single writer. #7 합성 live GitHub 등록은 별도 Owner 승인 필요; #17 합성 F11/F12 계약 harness만, 실제 조합 #18/#19. #26~#28 gate 및 기존 NATIVE/fixture/criteria 분모 불변. 기존 AC/Owner 결정 변경 없음. 구현/검증/게시/종료 증거 아님.
+
+### #17 중립 표 교환 계약
+
+확장 경로의 양방향 projection, 정확 revision 참조, 미리보기와 확인, 취소 및 undo는 [Table Exchange 계약](docs/architecture/TABLE_EXCHANGE.md)에서 정의한다. 지원 범위는 네 논리 소비자의 합성 Harness다. 실제 조합 및 UI 연결은 #18/#19의 각 편입 및 조합 gate에 따른다.

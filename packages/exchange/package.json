@@ -3,6 +3,6 @@
   "version": "1.0.0",
   "type": "module",
   "private": true,
-  "exports": { ".": "./src/adapter.ts", "./browser": "./src/browser.ts" },
+  "exports": { ".": "./src/adapter.ts", "./browser": "./src/browser.ts", "./table": "./src/table/index.ts" },
   "dependencies": { "@bm/contracts": "1.0.0", "entities": "9.0.0", "parse5": "8.1.1" }
 }

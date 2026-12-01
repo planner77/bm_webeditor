@@ -69,3 +69,7 @@ UI_POLICY_RESULT=N/A: #17 has no product screen change. Test-only harness API/co
 | I17-V11 | #5 exact issue registry/cases + FULL --no-reuse, actual browser dev/preview regressions, fresh audit/offline/NetLog; docs/failure/regression/commit/Owner FINAL | 4 |
 
 P1 current validators/ports+fixtures inventory and additive contract; P2 pure selection/mapper/loss + F12 independent oracle; P3 snapshot/revision store + persistence/fault tests; P4 preview/confirm/cancel/undo/4 consumer harness; P5 registry/coverage and FULL, documentation/main/Owner FINAL. F11/F12 fixture hashes fixed. No UI/native engine connection or actual Excel claimed. Work Packet [#17](../exec-plans/active/ISSUE_17.md). #18/#19 proceed only for admitted combination after #17 plus relevant NATIVE/EXTENDED gates; #19 GPL boundary verification separate. All feature/contract choices above are plan proposals pending code review and actual validation, not implementation acceptance.
+
+## 6. 구현 경계
+
+`@bm/exchange/table`은 순수 projection과 기존 ExchangePreview를 확장한 버전 계약을 제공한다. Node 호스트의 [SQLite store](../../scripts/local-exchange/store.mjs)는 별도 `.local/exchange`에 보관한다. 새 native revision은 승인된 plan의 불변 모델을 받아 순수 변환하는 소비자 codec에서 만든다. 호환 codec이 없으면 명시적으로 거부한다. 저장은 canonical JSON 의미를 보존하고 원래 파일의 공백·키 순서나 실행 엔진 상태를 저장했다는 의미는 아니다. DB 개별 레코드 32 MiB, SQLite 512 MiB, 활성 plan 100개와 유효 기간 30분을 적용한다. 확인과 undo에는 새 epoch를 할당한다. 기존 native/clipboard API와 평가 fixture의 경계는 그대로 사용한다. 실행 근거는 [Work Packet](../exec-plans/active/ISSUE_17.md)에서 추적한다.

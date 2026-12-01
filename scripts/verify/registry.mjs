@@ -90,6 +90,8 @@ const regressions = {
   'I12-F01': ['unit.all'],
   'I12-F02': ['e2e.preview', 'e2e.dev'],
   'I12-F03': ['license.inventory', 'security.audit.all', 'security.audit.prod'],
+  'I17-F01': ['admission.gates', 'unit.all', 'manual.windows-excel', 'manual.os-ime'],
+  'I17-F02': ['docs.integrity', 'egress.dev', 'unit.all'],
   'I12-F04': ['manual.windows-excel', 'product.candidate-scoring', 'product.performance', 'admission.gates'],
 }
 export { regressions }
@@ -102,6 +104,21 @@ const clipboardDependencies = ['install.strict', 'deps.graph', 'security.audit.a
   'license.sbom.all', 'license.sbom.prod', 'license.inventory', 'offline.install', 'offline.graph']
 
 export const issueVerification = {
+  17: {
+    coverage: 'ISSUE_17_TABLE_EXCHANGE',
+    acs: {
+      1: ['I17-V01', 'I17-V02', 'I17-V03', 'I17-V04', 'I17-V05', 'I17-V10'],
+      2: ['I17-V01', 'I17-V03', 'I17-V04', 'I17-V05', 'I17-V06', 'I17-V07', 'I17-V08'],
+      3: ['I17-V04', 'I17-V07', 'I17-V09', 'I17-V10'],
+      4: ['I17-V11'],
+    },
+    checks: {
+      'I17-V01': unit, 'I17-V02': unit, 'I17-V03': unit, 'I17-V04': unit, 'I17-V05': unit,
+      'I17-V06': unit, 'I17-V07': unit, 'I17-V08': unit, 'I17-V09': [...unit, ...gatesAndProof],
+      'I17-V10': unit, 'I17-V11': [...unit, ...gatesAndProof, ...clipboardDependencies, ...egress],
+    },
+    deferred: { 'exchange.live-engine-combinations': '#18 and #19', 'manual.windows-excel': '#24', 'manual.os-ime': '#24' },
+  },
   5: { coverage: 'ISSUE_5_FOUNDATION' },
   6: {
     coverage: 'ISSUE_6_FEEDBACK',
@@ -141,7 +158,7 @@ export function exactIssuePlan(plan) {
 
 const docOnly = /^(?:README\.md|docs\/[^/]+\.md|docs\/exec-plans\/active\/[^/]+\.md)$/
 const policyDoc = /(?:FAILURE_ANALYSIS|REGRESSION_INDEX|ISSUE_5|CANDIDATE|SECURITY|LICENSE|NOTICE)/i
-const mapped = /^(?:[.](?:gitattributes|gitignore|npmrc|nvmrc)|AGENTS[.]md|DESIGN[.]md|README[.]md|LICENSE|THIRD_PARTY_NOTICES[.]txt|package(?:-lock)?[.]json|tsconfig[.]json|vitest[.]config[.]ts|playwright[.]config[.]mjs|vite[.]foundation[.]mjs|apps\/(?:doc-tiptap|benchmark)\/.+|packages\/(?:contracts|fixtures|ui|exchange)\/.+|scripts\/(?:(?:verify|local-feedback)\/.+|[^/]+[.](?:mjs|py))|tests\/(?:unit\/(?:contracts|fixtures|verify|clipboard|feedback)\/.+|e2e\/.+|manual\/.+)|docs\/.+[.]md)$/
+const mapped = /^(?:[.](?:gitattributes|gitignore|npmrc|nvmrc)|AGENTS[.]md|DESIGN[.]md|README[.]md|LICENSE|THIRD_PARTY_NOTICES[.]txt|package(?:-lock)?[.]json|tsconfig[.]json|vitest[.]config[.]ts|playwright[.]config[.]mjs|vite[.]foundation[.]mjs|apps\/(?:doc-tiptap|benchmark)\/.+|packages\/(?:contracts|fixtures|ui|exchange)\/.+|scripts\/(?:(?:verify|local-feedback|local-exchange)\/.+|[^/]+[.](?:mjs|py))|tests\/(?:unit\/(?:contracts|fixtures|verify|clipboard|feedback|exchange)\/.+|e2e\/.+|manual\/.+)|docs\/.+[.]md)$/
 const app = /^apps\/doc-tiptap\/(?:src\/[^/]+\.[cm]?[jt]sx?|src\/[^/]+\.css|index\.html)$/
 const direct = ['docs.integrity', 'admission.gates', 'static.lint', 'static.types', 'unit.all', 'fixtures.integrity',
   'admission.bundle', 'egress.preview', 'egress.dev']

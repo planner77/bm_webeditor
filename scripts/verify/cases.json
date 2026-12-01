@@ -50,6 +50,16 @@
     ["tests/unit/feedback/queue.test.mjs","I6-V03 rolls back a real filesystem-full write and recovers the original revision"],
     ["tests/unit/feedback/queue.test.mjs","I6-V04 enforces local HTTP Origin, Fetch Metadata, CSRF, schema and request size"],
     ["tests/unit/feedback/queue.test.mjs","I6-V09 validates synthetic receipt identity and keeps unresolved remote work outside browser edits"],
+    ["tests/unit/exchange/revision.test.mjs","I17-V01 preserves v1 contracts and enforces native and neutral scope"],
+    ["tests/unit/exchange/revision.test.mjs","I17-V02 transfers independent F12 spans, literal type, style and F02 topology with offsets"],
+    ["tests/unit/exchange/revision.test.mjs","I17-V03 copies cached F12 scalars with explicit loss and retains the native expression"],
+    ["tests/unit/exchange/revision.test.mjs","I17-V04 rejects F11 unsafe formulas, invalid geometry, partial merges and version drift"],
+    ["tests/unit/exchange/revision.test.mjs","I17-V05 resolves an exact pinned F12 revision across head changes and rejects missing or mismatched identity"],
+    ["tests/unit/exchange/revision.test.mjs","I17-V06 requires one exact, unexpired confirmation and rolls back an interrupted write"],
+    ["tests/unit/exchange/revision.test.mjs","I17-V07 restores private SQLite backup, rolls back a killed writer and denies unknown schema or path"],
+    ["tests/unit/exchange/revision.test.mjs","I17-V08 undoes only the current operation and advances epoch across F12 ABA"],
+    ["tests/unit/exchange/revision.test.mjs","I17-V09 runs all four logical consumers and four synthetic candidate pairings with no engine imports"],
+    ["tests/unit/exchange/revision.test.mjs","I17-V10 bounds active plans, reports unknown feature inventory and projects deterministic selections"],
     ["tests/unit/fixtures/oracles.test.ts","I4-V01/V03 rejects fixture schema drift, unknown version and unsafe paths"],
     ["tests/unit/fixtures/oracles.test.ts","I4-V03 independent fixture evaluation checks F12 copy vs live state and requires explicit conversion loss"],
     ["tests/unit/fixtures/oracles.test.ts","I4-V03 independent fixture evaluation crosschecks F07 and F08 calculations and expected errors using independent arithmetic"],
@@ -85,7 +95,7 @@
     ["tests/unit/verify/runner.test.mjs","I5-V08 scoped signatures normalize transient details while preserving different causes and bounded raw offsets"],
     ["tests/unit/verify/runner.test.mjs","I5-V09 document check rejects missing relative paths and exposed evidence"],
     ["tests/unit/verify/runner.test.mjs","I5-V09 preserves initial failures and recheck events while rejecting duplicate or partial journal writes"],
-    ["tests/unit/verify/runner.test.mjs","I6-V10/I12-V12 binds both issues to their checks, observed case prefixes and exact mode"]
+    ["tests/unit/verify/runner.test.mjs","I6-V10/I12-V12/I17-V11 binds issues to their checks, observed case prefixes and exact mode"]
   ],
   "browser": [
     ["tests/e2e/clipboard.spec.ts","I12-V09 checks Chromium clipboard transport, trusted gestures and permission without mounting engines",""],
