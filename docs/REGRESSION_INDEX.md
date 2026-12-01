@@ -49,3 +49,7 @@ D10 분리(2026-12-01): I2-P02의 FortuneSheet [#26](https://github.com/planner7
 [Runner registry](../scripts/verify/registry.mjs)의 회귀 매핑은 위 원장 ID와 등록 명령을 검산한다.
 
 #5 [Owner FINAL](https://github.com/planner77/bm_webeditor/issues/5#issuecomment-7303310411) 수용(2026-12-01). [실제 검증](architecture/VERIFICATION_RUNNER_VALIDATION.md) I5-V09/V10 및 [실패 원장](ISSUE_5_FAILURE_ANALYSIS.md)의 최종 재검사·I5-F04 계측 정정에 연결한다. 기존 ID와 테스트/수동 경로는 유지하며 I5-F04 제품 미실측과 #26~#28 편입 차단은 해소된 것으로 처리하지 않는다.
+
+## #6/#12 회귀 계획 (2026-12-01)
+
+[#6 I6-V01~10](architecture/FEEDBACK_QUEUE.md), [#12 I12-V01~12](architecture/CLIPBOARD_ADAPTER.md). #6은 I3-F02/F03/F05/F07/F08/F09/F10, I4-F01/F03, I5-F03/F04/F07 및 I2-P05의 관련 보안/저장/브라우저/증거 경계; #12는 I2-P02/P03/P04/P05, I3-F03/F04/F05/F06/F09, I4-F01/F02/F03, I5-F03/F04/F07의 관련 계약/fixture/편입/실측/증거 경계를 재사용한다. 실제 신규 case 및 관련 failure ID/원장 링크를 각 구현 시 registry와 docs integrity에 반영. 기존 원장 ID와 결과 유지, 신규 실행/실패 해소를 주장하지 않음.
