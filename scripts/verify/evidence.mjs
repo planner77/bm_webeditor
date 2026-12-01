@@ -2,7 +2,8 @@ import {
   appendFileSync, constants, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync,
 } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { registry } from './registry.mjs'
+import { casesFor, planChanges, registry } from './registry.mjs'
+import { loopbackOnly } from './offline.mjs'
 import { coverage } from './reporters.mjs'
 import { digest, readJson, sha, treeRecords } from './source.mjs'
 
@@ -42,28 +43,57 @@ export function seal(dir, result) {
   return complete
 }
 
-function checkReceipts(store, result, seen, validated) {
+export function receiptIdentity(source, environment, plan) {
+  return digest({ source: source.hash, base: source.base, lock: source.lock, criteria: source.criteria,
+    fixtures: source.fixture, registry: source.registry, environment: environment?.hash ?? null, plan })
+}
+
+export function receiptTaskKey(task, receipt) {
+  const dependencies = (task.needs ?? []).map(id => {
+    const row = receipt.results[id]
+    return [id, row.key, row.details, row.observed?.map(item => item.id), row.outputHash]
+  })
+  const install = ['install.strict', 'offline.install'].includes(task.id) ? null : receipt.phases[task.phase]?.installedHash ?? null
+  return digest({ source: receipt.source.hash, task, expected: casesFor(task), dependencies,
+    install, env: receipt.identity, scope: receipt.plan.scope })
+}
+
+function checkReceipts(store, dir, result, seen, validated) {
   const complete = ['ELIGIBLE', 'SCOPED'].includes(result.gate)
   const required = result.plan?.required
   if (!Array.isArray(required) || new Set(required).size !== required.length || !result.results ||
       required.some(id => !registry[id] || !result.results[id])) throw new Error('Incomplete evidence plan')
   if (!complete) return
-  if (result.exit !== 0 || typeof result.identity !== 'string' || !/^[0-9a-f]{64}$/.test(result.identity) ||
-      !required.length || Object.keys(result.results).length !== required.length ||
-      (result.gate === 'ELIGIBLE' ? result.plan.scope !== 'EXACT' : result.plan.scope !== 'SCOPED')) {
-    throw new Error('Invalid completed run')
+  const { source, environment, plan, phases } = result
+  if (!['QUICK', 'VERIFY', 'FULL'].includes(plan.mode) || !Number.isSafeInteger(plan.issue) || plan.issue < 1) {
+    throw new Error('Invalid completed run mode or issue')
+  }
+  const expectedPlan = planChanges(source.changes, plan.mode, plan.issue)
+  if (result.exit !== 0 || !required.length || Object.keys(result.results).length !== required.length ||
+      digest(expectedPlan) !== digest(plan) || receiptIdentity(source, environment, plan) !== result.identity ||
+      (result.gate === 'ELIGIBLE' ? plan.scope !== 'EXACT' || plan.issueCoverage !== 'ISSUE_5_FOUNDATION' ||
+        plan.unresolved.length : plan.scope !== 'SCOPED')) {
+    throw new Error('Invalid completed run plan or identity')
+  }
+  const plannedPhases = [...new Set(required.map(id => registry[id].phase))].filter(phase => phase !== 'host').sort()
+  if (digest(Object.keys(phases).sort()) !== digest(plannedPhases) || plannedPhases.some(phase =>
+    !/^[0-9a-f]{64}$/.test(phases[phase].installedHash) ||
+    phases[phase].hash !== digest([phase, environment.hash, phases[phase].installedHash]))) {
+    throw new Error('Invalid completed phase provenance')
   }
   const paths = new Set(result.artifacts.map(([path]) => path))
   for (const id of required) {
     const row = result.results[id]
     const task = registry[id]
-    if (row.status !== 'PASS' || row.exit !== 0 || row.reason || !/^[0-9a-f]{64}$/.test(row.key)) {
+    if (row.status !== 'PASS' || row.exit !== 0 || row.reason || row.key !== receiptTaskKey(task, result) ||
+        task.command && digest(row.argv) !== digest(task.command) || task.phase !== 'host' && row.cwd !== task.phase) {
       throw new Error('Missing successful task proof')
     }
     if (task.kind?.startsWith('unit') || task.kind?.startsWith('browser')) {
       const list = task.kind.endsWith('-list')
-      if (coverage(row.expected, row.observed, list).status !== 'PASS' ||
-          !list && coverage(row.expected, row.discovered.map(id => ({ id, status: 'DISCOVERED' })), true).status !== 'PASS') {
+      const expected = casesFor(task)
+      if (digest(expected) !== digest(row.expected) || coverage(expected, row.observed, list).status !== 'PASS' ||
+          !list && coverage(expected, row.discovered.map(id => ({ id, status: 'DISCOVERED' })), true).status !== 'PASS') {
         throw new Error('Incomplete case proof')
       }
     }
@@ -84,6 +114,16 @@ function checkReceipts(store, result, seen, validated) {
     if (task.kind === 'inventory') mandatory.push('inventory/inventory.json', 'inventory/THIRD_PARTY_NOTICES.txt')
     if (row.disposition !== 'EXECUTED' || mandatory.some(file => !paths.has(id + '/' + file))) {
       throw new Error('Required raw task proof is missing')
+    }
+    if (task.phase === 'offline') {
+      const proof = readJson(join(dir, 'artifacts', id, 'namespace.json'))
+      if (row.isolation !== true || proof.parent !== environment.connected ||
+          !loopbackOnly(proof.interfaces, proof.ipv4, proof.ipv6, proof.namespace, proof.parent)) {
+        throw new Error('Invalid sealed isolation proof')
+      }
+    }
+    if (task.kind === 'docs' && digest(readJson(join(dir, 'artifacts', id, 'stdout'))) !== digest(row.details)) {
+      throw new Error('Invalid sealed document proof')
     }
   }
 }
@@ -107,7 +147,7 @@ export function openRun(store, id, seen = new Set(), validated = new Map()) {
   if (result.id !== id || result.version !== evidenceVersion || digest(artifactLedger(dir)) !== digest(result.artifacts)) {
     throw new Error('Evidence artifact mismatch')
   }
-  checkReceipts(store, result, ancestors, validated)
+  checkReceipts(store, dir, result, ancestors, validated)
   const receipt = { dir, result }
   validated.set(id, receipt)
   return receipt

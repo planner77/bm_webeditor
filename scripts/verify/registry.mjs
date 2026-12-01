@@ -21,9 +21,11 @@ const sbom = ['npm', 'sbom', '--sbom-format', 'cyclonedx']
 const offline = { phase: 'offline' }
 const connected = { phase: 'connected' }
 const dev = { BM_E2E_DEV: '1' }
+const gates = ['gh', 'api', 'repos/planner77/bm_webeditor/issues?state=open&per_page=100',
+  '--jq', '[.[] | select(.number == 26 or .number == 27 or .number == 28) | {number,body,state}]']
 export const tasks = [
   { id: 'docs.integrity', phase: 'host', kind: 'docs' },
-  { id: 'admission.gates', phase: 'host', kind: 'gates', fresh: true },
+  { id: 'admission.gates', phase: 'host', kind: 'gates', fresh: true, command: gates },
   { id: 'install.strict', ...connected, command: install, fresh: true, timeout: 600 },
   { id: 'deps.graph', ...connected, command: ['npm', 'ls', '--all', '--json'], needs: ['install.strict'], kind: 'graph' },
   { id: 'security.audit.all', ...connected, command: audit, needs: ['install.strict'], kind: 'audit', fresh: true, timeout: 300 },

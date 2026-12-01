@@ -16,7 +16,7 @@ import { loopbackOnly } from './offline.mjs'
 import { evaluate } from './reporters.mjs'
 import { exitFor, prerequisites, runProcess } from './process.mjs'
 import { checkDocumentation, ignoredEvidence } from './docs.mjs'
-import { appendEvents, excerpt, failureGroups, findOrigin, openRun, priorRuns, privateDirectory, reuseReason, seal, summary } from './evidence.mjs'
+import { appendEvents, excerpt, failureGroups, findOrigin, openRun, priorRuns, privateDirectory, receiptIdentity, receiptTaskKey, reuseReason, seal, summary } from './evidence.mjs'
 
 const help = `Usage: npm run verify -- --mode QUICK|VERIFY|FULL --issue N --base <full SHA>
 Options: --plan | --list | --no-reuse | --resume <run-id> | --baseline
@@ -88,8 +88,6 @@ function lookup(root, store, opts) {
   return 0
 }
 
-const gateCommand = ['gh', 'api', 'repos/planner77/bm_webeditor/issues?state=open&per_page=100',
-  '--jq', '[.[] | select(.number == 26 or .number == 27 or .number == 28) | {number,body,state}]']
 export function validateGates(rows) {
   return Array.isArray(rows) && rows.length === 3 && new Set(rows.map(row => row.number)).size === 3 &&
     rows.every(row => row.state === 'open' && typeof row.body === 'string' && sha(row.body) === gateReceipts[row.number])
@@ -135,10 +133,10 @@ async function execute(task, ctx, paths) {
     }
   }
   if (task.kind === 'gates') {
-    const child = await runProcess(gateCommand, { ...paths, cwd: ctx.root, timeout: 30_000, signal: ctx.signal })
+    const child = await runProcess(argv, { ...paths, cwd: ctx.root, timeout: 30_000, signal: ctx.signal })
     let valid = false
     try { valid = validateGates(readJson(paths.stdout)) } catch { /* missing or stale receipt */ }
-    return { ...child, argv: gateCommand, status: child.exit === 0 && valid && !child.reason ? 'PASS' : 'BLOCKED',
+    return { ...child, argv: task.command, status: child.exit === 0 && valid && !child.reason ? 'PASS' : 'BLOCKED',
       reason: child.reason ?? (child.exit === 0 && valid ? null : 'ADMISSION_EVIDENCE_UNAVAILABLE') }
   }
   const workspace = ctx.workspaces[task.phase]
@@ -175,16 +173,6 @@ function makeWorkspace(dir, root, source, phase) {
   privateDirectory(workspace)
   snapshot(root, workspace, source.files)
   return { root: workspace, home, install: null }
-}
-
-function taskKey(task, ctx) {
-  const workspace = ctx.workspaces[task.phase]
-  const dependencies = (task.needs ?? []).map(id => {
-    const row = ctx.results[id]
-    return [id, row.key, row.details, row.observed?.map(item => item.id), row.outputHash]
-  })
-  return digest({ source: ctx.source.hash, task, expected: casesFor(task), dependencies,
-    install: workspace?.install || null, env: ctx.identity, scope: ctx.plan.scope })
 }
 
 function reportMetrics(results, artifacts, start, baseline, coverage) {
@@ -229,6 +217,10 @@ async function run(root, locations, opts, source, plan) {
   const abort = () => controller.abort()
   for (const name of ['SIGINT', 'SIGTERM']) process.once(name, abort)
   const workspaces = {}
+  const sourceProof = { head: source.head, base: source.base, hash: source.hash, lock: source.lock,
+    criteria: source.criteria, fixture: source.fixtures, registry: source.registry, changes: source.changes }
+  const phaseProofs = () => Object.fromEntries(Object.entries(workspaces).map(([phase, ws]) =>
+    [phase, { hash: digest([phase, env.hash, ws.install]), installedHash: ws.install }]))
   const results = {}
   let identity = null
   let cache = { misses: [] }
@@ -246,8 +238,7 @@ async function run(root, locations, opts, source, plan) {
         validateAdmission(root, source)
         env = environment()
       }
-      identity = digest({ source: source.hash, base: source.base, lock: source.lock, criteria: source.criteria,
-        fixtures: source.fixtures, registry: source.registry, environment: env?.hash ?? null, plan })
+      identity = receiptIdentity(sourceProof, env, plan)
       const origins = opts.resume ? [opts.resume] : priorRuns(locations.store).filter(candidate => candidate !== id)
       if (!opts['no-reuse'] && !opts.baseline) cache = findOrigin(locations.store, origins, identity)
       if (opts.resume && !cache.origin) {
@@ -274,7 +265,7 @@ async function run(root, locations, opts, source, plan) {
           results[name] = { status: 'BLOCKED', reason: 'ADMISSION_EVIDENCE_UNAVAILABLE', disposition: 'NOT_RUN', expected: casesFor(task) }
           continue
         }
-        const key = taskKey(task, ctx)
+        const key = receiptTaskKey(task, { source: sourceProof, plan, results, phases: phaseProofs(), identity })
         const selectedOrigin = cache.origin?.result
         const referenced = selectedOrigin?.results[name]?.origin
         const origin = referenced ? openRun(locations.store, referenced, new Set(), validated).result : selectedOrigin
@@ -348,11 +339,9 @@ async function run(root, locations, opts, source, plan) {
       Object.fromEntries(Object.entries(coverage).filter(([name]) => ['unit.all', 'e2e.preview', 'e2e.dev'].includes(name))
         .map(([name, counts]) => [name, [counts.PASS, counts.expected]])))
     const result = { id, gate, exit, identity, results, groups, metrics, coverage, logs, plan, cacheMisses: cache.misses,
-      source: { head: source.head, base: source.base, hash: source.hash, lock: source.lock, criteria: source.criteria,
-        fixture: source.fixtures, registry: source.registry },
+      source: sourceProof,
       environment: env ? { ...env.details, hash: env.hash } : null,
-      phases: Object.fromEntries(Object.entries(workspaces).map(([phase, ws]) =>
-        [phase, { hash: digest([phase, env.hash, ws.install]), installedHash: ws.install }])),
+      phases: phaseProofs(),
     }
     const compact = summary(result)
     appendEvents(join(locations.base, 'events.jsonl'), groups.map(group => ({
@@ -362,6 +351,7 @@ async function run(root, locations, opts, source, plan) {
       artifacts: artifacts.filter(([path]) => path.startsWith(group.task + '/')),
     })))
     seal(dir, result)
+    if (complete && gate !== 'BLOCKED') openRun(locations.store, id)
     print(compact)
     return exit
   } finally {

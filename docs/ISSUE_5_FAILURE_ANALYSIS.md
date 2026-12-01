@@ -33,3 +33,10 @@
 
 - I5-V06. `728f9b59c92ef4270fbccc0d8bebb50c8b6e5dff`, WSL2, 실제 PID 네임스페이스. 분리된 자식 프로세스를 가진 합성 작업에 timeout을 발생시켰다. grace 타이머가 먼저 만료된 실행에서 종료 이벤트 뒤에도 Promise가 남아 Node가 exit 13과 unsettled top-level await를 반환했다.
 - 강제 종료 타이머를 소진 상태로 전환한 뒤 종료 이벤트를 처리한다. SIGTERM을 무시하는 subprocess의 SIGKILL 경로와 실제 PID 네임스페이스의 분리 자식 정리를 회귀로 고정했다.
+
+
+### I5-F07 자체 선언한 EXACT 범위를 영수증이 수용
+
+- I5-V01/V05/V08. 독립 재검토에서 `3f700430ab751c05f60428b94b864c6d460362ee`의 영수증 검산이 자체 선언한 task와 case 목록을 받아들였다. 문서 한 건을 담은 축소 계획을 #5 EXACT로 표시할 수 있었다.
+- 영향 분석으로 필수 계획을 다시 계산하고 등록된 case와 명령·phase·의존 증거를 검산한다. 축소 FULL 거부와 정상 QUICK 영수증, warm 원본 유실 거부를 한 회귀에서 확인한다.
+- 수정을 위해 해당 source의 비교 중 실행 `20261201060216-188cb8c6c127`을 SIGTERM으로 취소했다. 실제 `CANCELLED`, exit 130, 검사 8건 통과 후 나머지 차단. 부분 원문과 초기 사건을 보존한다.

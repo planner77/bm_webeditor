@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { afterEach, expect, test } from 'vitest'
 import { acquireLease, argumentsFor, validateGates } from '../../../scripts/verify/cli.mjs'
 import { checkDocumentation } from '../../../scripts/verify/docs.mjs'
-import { appendEvents, excerpt, failureGroups, openRun, reuseReason, seal, summary } from '../../../scripts/verify/evidence.mjs'
+import { appendEvents, excerpt, failureGroups, openRun, receiptIdentity, receiptTaskKey, reuseReason, seal, summary } from '../../../scripts/verify/evidence.mjs'
 import { installState } from '../../../scripts/verify/environment.mjs'
 import { loopbackOnly } from '../../../scripts/verify/offline.mjs'
 import { exitFor, prerequisites, runProcess } from '../../../scripts/verify/process.mjs'
@@ -364,16 +364,24 @@ test('I5-V05 warm receipts depend on original raw proof even after the warm seal
   const warm = pathFor(warmId)
   const fake = pathFor(fakeId)
   const task = 'docs.integrity'
-  const row = { ...pass, key: 'a'.repeat(64), elapsedMs: 3 }
-  const exactReceipt = { exit: 0, gate: 'ELIGIBLE', identity: 'b'.repeat(64), plan: { scope: 'EXACT', required: [task] } }
-  seal(fake, { ...exactReceipt, id: fakeId, results: { [task]: row } })
+  const source = { hash: 'a'.repeat(64), changes: [{ status: 'M', paths: ['README.md'] }] }
+  const plan = planChanges(source.changes, 'QUICK', 5)
+  const base = { exit: 0, gate: 'SCOPED', source, plan, environment: null, phases: {},
+    identity: receiptIdentity(source, null, plan) }
+  const details = { links: 1, regressions: 0, issue5Events: 0, ignoredPaths: 4 }
+  const row = { ...pass, key: receiptTaskKey(registry[task], { ...base, results: {} }), elapsedMs: 3, details }
+  seal(fake, { ...base, id: fakeId, results: { [task]: row } })
   expect(() => openRun(store, fakeId)).toThrow('Required raw task proof')
   const coldLog = join(cold, 'artifacts', task, 'stdout')
-  writeFileSync(coldLog, 'paired proof', { mode: 0o600 })
+  writeFileSync(coldLog, JSON.stringify(details), { mode: 0o600 })
   writeFileSync(join(cold, 'artifacts', task, 'stderr'), '', { mode: 0o600 })
-  seal(cold, { ...exactReceipt, id: coldId, results: { [task]: row } })
-  seal(warm, { ...exactReceipt, id: warmId, results: { [task]: { ...row, disposition: 'REUSED', origin: coldId, elapsedMs: 0 } } })
-  expect(openRun(store, warmId).result.gate).toBe('ELIGIBLE')
+  seal(cold, { ...base, id: coldId, results: { [task]: row } })
+  seal(warm, { ...base, id: warmId, results: { [task]: { ...row, disposition: 'REUSED', origin: coldId, elapsedMs: 0 } } })
+  expect(openRun(store, warmId).result.gate).toBe('SCOPED')
+  const reduced = { ...planChanges(source.changes, 'FULL', 5), required: [task] }
+  seal(fake, { ...base, gate: 'ELIGIBLE', id: fakeId, plan: reduced,
+    identity: receiptIdentity(source, null, reduced), results: { [task]: row } })
+  expect(() => openRun(store, fakeId)).toThrow('Invalid completed run plan')
   unlinkSync(coldLog)
   expect(() => openRun(store, warmId)).toThrow('artifact mismatch')
 })
