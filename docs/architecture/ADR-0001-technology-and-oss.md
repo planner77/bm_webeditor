@@ -114,3 +114,8 @@ flowchart TD
 | SHEET-B FortuneSheet | FAIL (보안), admission BLOCKED | [#26](https://github.com/planner77/bm_webeditor/issues/26) 완료·Owner 수용 |
 
 #3 Hub/공통 shell, #4 neutral fixture/schema, #5 runner는 미편입 엔진을 참조하지 않는다. #9/#10/#11 및 그 소비자·조합의 실제 엔진 기능은 해당 편입과 기존 선행 gate 이후만 가능. #18~#22는 승인된 부분 범위만 병행; 전체 AC 완료 또는 추가 Owner 승인 전 종료 금지. 최종 #23/#24/#25 및 2×2 선정 gate 유지. 임의 fork/override, audit 제외, GPL 의무 면제, 후보 영구 제외/대체 또는 미측정 점수 변경은 이 결정으로 승인되지 않았다. 기술 조사·상태/문서 반영은 운영 제공이나 배포가 아니다. [실행 계획](../exec-plans/active/PLAN.md).
+
+
+## 8. #3/#4 Foundation 실제 구현 범위
+
+D1 승인 버전과 D10 편입 범위에서 공통 도구와 DOC-A를 구현했다. 현재 DOC-A 최소 문단은 React 화면에서 Tiptap OSS core, pm, StarterKit의 공개 API를 사용한다. 편집기에 필요한 범위의 exact lock을 별도로 검증했다. 나머지 세 후보에는 Hub의 편입 조건 안내가 있다. #2의 진단 이력은 별도로 유지한다. [실제 #3/#4 검증](FOUNDATION_VERIFICATION.md) · [runtime 고지](../../THIRD_PARTY_NOTICES.txt).

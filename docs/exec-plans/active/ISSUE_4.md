@@ -1,7 +1,7 @@
 # Issue #4 Work Packet — Neutral Contracts / Fixture / Oracle / Results
 
 - 계획 기준 main: `86b3bd85706e1b6ad151602c0a819380fc2978d2` (#2 CLOSED/completed 및 [Owner FINAL](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7293952152), [종료 receipt](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7293999421)). 실제 Codex 착수 시 최신 main/Issue/설계/원장과 source fingerprint 재확인.
-- 상태: PLAN / REUSE_REVIEW 초안 반영, 실제 구현·실행 검사 미수행. 아래는 계획이며 PASS/제품 선정/배포/종료 승인이 아니다.
+- 계획 당시 상태: PLAN / REUSE_REVIEW 초안 반영, 실제 구현·실행 검사 미수행. 아래는 계획이며 PASS/제품 선정/배포/종료 승인이 아니다.
 - 기준: [AGENTS](../../../AGENTS.md), [DESIGN](../../../DESIGN.md), [ADR-0001](../../architecture/ADR-0001-technology-and-oss.md), [CRITERIA v1/rev1](../../benchmark/CRITERIA.md), [#2 기술 검증](../../architecture/ISSUE_2_DEPENDENCY_VALIDATION.md), [#2 실패 원장](../../ISSUE_2_FAILURE_ANALYSIS.md), [Regression Index](../../REGRESSION_INDEX.md), [전체 실행 계획](PLAN.md).
 - workflow_mode: LOCAL_ONLY; execution_mode: SINGLE 기본, 하위 agent 0(이번 설계). HIGH 위험; 독립 검토 필요 시 read-only reviewer를 최소 추가. 구현/검증/공통 경계 단일 writer, PR/CI/자동 종료 금지. 실제 token/elapsed/effort UNKNOWN(계측원 미노출).
 - REUSE_DECISION/TEST_LIFECYCLE_REVIEW: 기준 tree에는 문서 및 LICENSE만 있고 제품 source/lockfile/runner/fixture/test 없음. D1~D10, 기존 UX/R/F/W 계약, #2 I2-P01~P05와 exact probe 근거 활용; 제품 lock/검사 PASS로 승계 금지. 실제 기존 코드/테스트/회귀가 추가됐는지 착수 시 재조회.
@@ -37,3 +37,10 @@ QUICK 변경 영향 / VERIFY·FULL I4-V01~08 및 #3 소비자 영향. 합성 ora
 - 통합 [검증 결과](../../architecture/FOUNDATION_VERIFICATION.md), [#4 원장](../../ISSUE_4_FAILURE_ANALYSIS.md) 및 [회귀 Index](../../REGRESSION_INDEX.md).
 - DOCUMENTATION_SYNC에서는 README 실행·폐쇄망, DESIGN 실제 경로, PLAN, CRITERIA 고정 단위를 갱신했다. AGENTS는 실행 정책 변경 사항이 없어 현행 규칙을 적용했다.
 - 승인 종료점은 로컬 전체 검사 뒤 일반 fast-forward main 반영과 Owner FINAL 요청이다. PR/Actions/GHCR/운영 배포는 적용 범위 밖이며 수동 종료에는 Owner 수용이 필요하다.
+
+### 로컬 검증 및 수용
+
+- **LOCAL_IMPLEMENTED / LOCAL_VERIFIED / DOCUMENTATION_SYNC**. [I4-V01~08 최종 증거](../../architecture/FOUNDATION_VERIFICATION.md). 계약 31개·fixture 11개 exit 0. 12개 case·독립 expected 및 포맷, 6 Adapter, 네 후보·네 조합·두 모드, 51개 그룹·220 평가 단위와 100점 분모를 검증했다.
+- AC1~3의 계약·fixture/hash/추적·합성 harness를 확인했다. AC4의 Owner 수용과 종료는 대기 중이다. AC5의 Work Packet/원장/회귀를 통합 source 및 evidence에 연결했다.
+- [Fixture 및 API 인계](../../benchmark/FIXTURES.md). 실제 Excel/Windows IME/엔진 성능과 점수는 NOT TESTED. 법률 및 보안 gate의 실제 후보 편입은 #26~#28에서 진행한다. UI_POLICY_RESULT=N/A, #3 Hub 소비자 영향은 통합 검사에 포함했다.
+- Owner FINAL에서 최초 실측 전의 세부 단위·anchor·고정 분모와 #3/#4 Foundation 범위 수용을 확인한다.

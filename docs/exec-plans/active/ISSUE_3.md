@@ -1,7 +1,7 @@
 # Issue #3 Work Packet — Benchmark Hub / 허용 후보 실행 기반
 
 - 계획 기준 main: `86b3bd85706e1b6ad151602c0a819380fc2978d2` (#2 CLOSED/completed 및 [Owner FINAL](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7293952152), [종료 receipt](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7293999421)). 실제 Codex 착수 시 최신 main/Issue/설계/원장과 source fingerprint 재확인.
-- 상태: PLAN / REUSE_REVIEW 초안 반영, 실제 구현·실행 검사 미수행. 아래는 계획이며 PASS/제품 선정/배포/종료 승인이 아니다.
+- 계획 당시 상태: PLAN / REUSE_REVIEW 초안 반영, 실제 구현·실행 검사 미수행. 아래는 계획이며 PASS/제품 선정/배포/종료 승인이 아니다.
 - 기준: [AGENTS](../../../AGENTS.md), [DESIGN](../../../DESIGN.md), [ADR-0001](../../architecture/ADR-0001-technology-and-oss.md), [CRITERIA v1/rev1](../../benchmark/CRITERIA.md), [#2 기술 검증](../../architecture/ISSUE_2_DEPENDENCY_VALIDATION.md), [#2 실패 원장](../../ISSUE_2_FAILURE_ANALYSIS.md), [Regression Index](../../REGRESSION_INDEX.md), [전체 실행 계획](PLAN.md).
 - workflow_mode: LOCAL_ONLY; execution_mode: SINGLE 기본, 하위 agent 0(이번 설계). HIGH 위험; 독립 검토 필요 시 read-only reviewer를 최소 추가. 구현/검증/공통 경계 단일 writer, PR/CI/자동 종료 금지. 실제 token/elapsed/effort UNKNOWN(계측원 미노출).
 - REUSE_DECISION/TEST_LIFECYCLE_REVIEW: 기준 tree에는 문서 및 LICENSE만 있고 제품 source/lockfile/runner/fixture/test 없음. D1~D10, 기존 UX/R/F/W 계약, #2 I2-P01~P05와 exact probe 근거 활용; 제품 lock/검사 PASS로 승계 금지. 실제 기존 코드/테스트/회귀가 추가됐는지 착수 시 재조회.
@@ -36,3 +36,10 @@ QUICK 변경 영향 / VERIFY·FULL I3-V01~09 및 관련 #4 영향. exact source/
 - 통합 [검증 결과](../../architecture/FOUNDATION_VERIFICATION.md), [#3 원장](../../ISSUE_3_FAILURE_ANALYSIS.md) 및 [회귀 Index](../../REGRESSION_INDEX.md).
 - DOCUMENTATION_SYNC에서는 README 실행·폐쇄망, DESIGN 실제 경로, PLAN, CRITERIA 고정 단위를 갱신했다. AGENTS는 실행 정책 변경 사항이 없어 현행 규칙을 적용했다.
 - 승인 종료점은 로컬 전체 검사 뒤 일반 fast-forward main 반영과 Owner FINAL 요청이다. PR/Actions/GHCR/운영 배포는 적용 범위 밖이며 수동 종료에는 Owner 수용이 필요하다.
+
+### 로컬 검증 및 수용
+
+- **LOCAL_IMPLEMENTED / LOCAL_VERIFIED / DOCUMENTATION_SYNC**. I3-V01~09의 Foundation/Linux 적용 범위는 [최종 증거](../../architecture/FOUNDATION_VERIFICATION.md)를 따른다. 실제 chromium dev/production 각 6/6, layer별 전체 unit 42/42, strict/offline 설치와 build 2개, audit 2개 exit 0, 차단 모듈 음성 10/10.
+- AC1~3의 root exact lock, 최소 실제 mount/dispose, blocked 안내, UI/keyboard/storage와 README 실행 경계를 검사했다. AC4의 Owner 수용과 종료는 대기 중이다. AC5의 Work Packet/원장/회귀를 통합 source 및 evidence에 연결했다.
+- UI_POLICY_RESULT 적용. [목업 구현·UX-01~09·실제 증거](../../architecture/FOUNDATION_VERIFICATION.md#ui와-적용-범위). synthetic Chromium 조합 및 cache lifecycle을 실제 Windows 장비 검증과 별개로 기록한다.
+- #26~#28 편입 조건은 기존 상태 유지. 실제 Windows/Excel와 제품 평가·성능은 NOT TESTED. Owner FINAL 대기.
