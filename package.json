@@ -20,7 +20,8 @@
     "test:e2e": "playwright test",
     "fixtures:validate": "node scripts/fixtures.mjs",
     "lint": "node scripts/check-foundation.mjs --source",
-    "verify:admission": "node scripts/check-foundation.mjs"
+    "verify:admission": "node scripts/check-foundation.mjs",
+    "verify": "node scripts/verify/cli.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

@@ -1,6 +1,6 @@
 # Issue #5 Work Packet — Deterministic Verification Runner
 
-- 상태: PLAN / REUSE_REVIEW 설계 완료 예정. 실제 Runner 구현·검사 미수행(2026-12-01).
+- 상태: LOCAL_IMPLEMENTED. 설계 단계 기록과 실제 구현 기록을 아래에 보존한다.
 - Issue: [#5](https://github.com/planner77/bm_webeditor/issues/5); 기준 main `e83fb738e780418751a0bb6bdc87a4622e35edf2`. #3/#4 CLOSED/completed ([#3 종료](https://github.com/planner77/bm_webeditor/issues/3#issuecomment-7298603554), [#4 종료](https://github.com/planner77/bm_webeditor/issues/4#issuecomment-7298605160)), #26~#28 OPEN. Codex 착수 시 최신 main/Issue/원장/실제 checkout 및 지문 재확인.
 - 설계 원본: [VERIFICATION_RUNNER.md](../../architecture/VERIFICATION_RUNNER.md), [AGENTS](../../../AGENTS.md), [DESIGN](../../../DESIGN.md), [README](../../../README.md), [Foundation 검증](../../architecture/FOUNDATION_VERIFICATION.md), [#3 원장](../../ISSUE_3_FAILURE_ANALYSIS.md), [#4 원장](../../ISSUE_4_FAILURE_ANALYSIS.md), [Regression Index](../../REGRESSION_INDEX.md), [CRITERIA](../../benchmark/CRITERIA.md).
 - 목표/AC: R17, AGENTS §2~5/DESIGN §7.1, 기존 AC 6개 유지. HIGH(공통 검증 정책/보안/입장 Gate/증거 신뢰). UI_POLICY_RESULT=N/A(로컬 CLI·테스트·문서).
@@ -28,3 +28,11 @@
 #5 자체는 HIGH/FULL: 기존 actual Foundation 검사와 Runner 자체 양성/음성, clean exact+connected security/license 및 실제 loopback-only offline install/build/dev+preview Chromium/NetLog 포함. 적어도 한 번 --no-reuse FULL 실행, 같은 scope·source·phase/env의 반복 재사용/무효화 검사 및 효율 비교. 계획/SCOPED/partial/모의 PASS는 최종 제품 증거 대체 아님. #26 FAIL·실행 BLOCKED, #27/#28 BLOCKED 유지. 실제 명령/exit/case list/count/elapsed/source/fixture/lock/env/hash/원본 private artifact 및 정제 요약 기록. 미확정/누락/실패는 OPEN.
 - 검증 명령은 구현 전 미존재인 CLI를 현재 실행한 것으로 표시하지 않는다. [설계 §9](../../architecture/VERIFICATION_RUNNER.md#9-구현-순서-및-검증-계획)에서 I5-V01~12 상세 합격 기준을 따른다. 실제 수행 시 docs/ISSUE_5_FAILURE_ANALYSIS.md를 만들고 신규 실패/차단/미실행을 append, Regression Index의 실제 경로/테스트 ID와 연결. 기존 I2-P01~P05/I3-F01~F10/I4-F01~F04 이력 삭제 금지.
 - 승인 종료점: 구현·로컬 최종 gate·문서·일반 fast-forward main 반영 후 Owner FINAL 요청. PR/Actions/자동 게시/종료/GHCR/운영 배포 없음. 실제 token/active effort 미수집은 UNKNOWN. 이 계획 반영만으로 AC 체크/이슈 종료/제품 PASS가 아니다.
+
+
+## 구현 기록
+
+- 실제 시작 main `e9d551426f0dcdccf068f11c629e4b2169915842`. #3/#4 CLOSED/completed와 #26~#28 OPEN을 REST로 확인했다. 대상 프로젝트에서 GitHub Actions 비활성, main 보호 없음, 활성 ruleset 없음 및 push 권한을 확인했다.
+- `workflow_mode=LOCAL_ONLY`. 구현·실행·문서 담당은 단일 writer로 유지했다. HIGH gate의 증거 무결성 검토에만 read-only QA 1명을 사용해 `execution_mode=MULTI`로 전환했다. 위임 모델은 세션 기본값을 상속했고 구체 모델·effort는 UNKNOWN이다. 코드 작성·검사 실행은 Manager가 담당했다.
+- 기존 42개 단위와 Chromium 6개를 보존했다. Vitest의 실제 수집 방식을 사용해 parameterized case를 포함하고 계약·oracle·Runner 단위 테스트를 한 명령에서 실행한다. 독립 제품 Integration suite는 등록돼 있지 않다. 기존 브라우저 통합 경로를 실행한다.
+- [회귀 인덱스](../../REGRESSION_INDEX.md) · [#5 초기 실패와 수정](../../ISSUE_5_FAILURE_ANALYSIS.md) · [실제 CLI 및 계약](../../architecture/VERIFICATION_RUNNER.md). #4 평가 파일 및 #26~#28용 제품 설치/실행 범위를 변경하지 않았다.

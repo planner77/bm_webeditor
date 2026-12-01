@@ -94,7 +94,24 @@ BM_E2E_DEV=1 npm run test:e2e
 
 [공통 계약·fixture 안내](docs/benchmark/FIXTURES.md) · [Windows Excel 수동 절차](tests/manual/windows-excel.md) · [런타임 제3자 고지](THIRD_PARTY_NOTICES.txt).
 
-**#5 저토큰 검증 Runner(상세 설계/구현 전):** [Runner 설계](docs/architecture/VERIFICATION_RUNNER.md) · [Work Packet](docs/exec-plans/active/ISSUE_5.md) · [Issue #5](https://github.com/planner77/bm_webeditor/issues/5). 기존 npm 명령/검증 절차를 재사용하며 새로운 CLI/구조화된 결과·캐시·회귀 매핑의 실제 사용법은 구현·로컬 검증 후 확정한다. 현재 예정 명령을 실행 가능한 것으로 표시하지 않는다.
+### 4.3 Issue 기반 검증 Runner
+
+Linux에서 위의 고정 Node/npm 및 Chromium 반입 절차를 준비하고, 작업 시작 시점의 전체 main SHA를 전달한다. `gh auth status`로 공개 편입 Issue 조회가 가능한 계정을 확인한다. `PLAYWRIGHT_BROWSERS_PATH`를 반입한 Chromium 경로로 지정한다.
+
+```sh
+BASE=$(git rev-parse origin/main)
+npm --silent run verify -- --mode QUICK --issue 5 --base "$BASE" --plan
+npm --silent run verify -- --mode QUICK --issue 5 --base "$BASE"
+npm --silent run verify -- --mode FULL --issue 5 --base "$BASE" --no-reuse
+npm --silent run verify -- --mode FULL --issue 5 --base "$BASE" --resume <run-id>
+npm --silent run verify -- --summary <run-id>
+npm --silent run verify -- --summary <run-id> --failure <signature> --offset 0 --limit 2048
+```
+
+- QUICK은 변경 경로와 소비자·회귀에 맞춰 검사한다. 공통, 정책, 불명확한 영향은 FULL 범위로 확대하며 QUICK 영수증의 증거 범위는 SCOPED다. VERIFY는 필수 계획을 실행하며 #5에서는 HIGH/FULL로 확대한다. FULL은 #5 Foundation의 연결 및 격리 검사를 수행한다.
+- `--plan`과 `--list`의 상태는 NOT_TESTED다. `--phase host|connected|offline`는 계획 열람 필터다. 다른 이슈는 공통 검사 결과를 사용할 수 있으며 exact 종료에는 해당 Issue의 등록된 AC 범위가 필요하다.
+- 증거는 `.local/verify/runs/`에 보존한다. `--summary`는 원본 해시와 재사용 연결을 검증한 JSON을 반환한다. 재사용은 같은 입력에서 성공한 검사에 한정한다. 연결 편입 확인, 설치, audit, 라이선스 확인과 격리 build·Chromium·NetLog는 실행마다 수행한다.
+- 종료 코드는 완료 0, 검사 실패 1, 차단·누락·drift 2, 인자·내부 오류 3, timeout 124, 취소 130이다. 결과의 gate와 scope를 함께 확인한다. `--help`와 [실행 계약](docs/architecture/VERIFICATION_RUNNER.md)을 참조한다.
 
 ## 5. 진행 단계
 
@@ -108,7 +125,7 @@ BM_E2E_DEV=1 npm run test:e2e
 | P4 | 문서/시트 교환·2×2 통합·출력/첨부·후순위 실증 | [#17](https://github.com/planner77/bm_webeditor/issues/17), [#18](https://github.com/planner77/bm_webeditor/issues/18), [#19](https://github.com/planner77/bm_webeditor/issues/19), [#20](https://github.com/planner77/bm_webeditor/issues/20), [#21](https://github.com/planner77/bm_webeditor/issues/21), [#22](https://github.com/planner77/bm_webeditor/issues/22) 등록 |
 | P5 | 공통 검증·동일 환경 실측·평가·Owner 선정 | [#23](https://github.com/planner77/bm_webeditor/issues/23), [#24](https://github.com/planner77/bm_webeditor/issues/24), [#25](https://github.com/planner77/bm_webeditor/issues/25) 등록 |
 
-기존 개발 Issue 24개와 편입 gate 3개 및 Epic을 관리한다. #2 CLOSED/D1~D10 유지. [#3 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/3#issuecomment-7298570062), [#4 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/4#issuecomment-7298570696) 수용 완료(2026-12-01). 실제 종료 상태는 [#3](https://github.com/planner77/bm_webeditor/issues/3), [#4](https://github.com/planner77/bm_webeditor/issues/4)의 원본을 따른다. 두 이슈 CLOSED 확인 후 #5 착수 가능. #26~#28 OPEN/후보별 편입 gate 유지. 이후 #5 정식 저토큰 runner 및 후속 공통 기능을 진행한다. 제품 기능 완료·검증 PASS·게시·선정은 별개다. [전체 실행 계획](docs/exec-plans/active/PLAN.md).
+기존 개발 Issue 24개와 편입 gate 3개 및 Epic을 관리한다. #2 CLOSED/D1~D10 유지. [#3 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/3#issuecomment-7298570062), [#4 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/4#issuecomment-7298570696) 수용 완료(2026-12-01). 실제 종료 상태는 [#3](https://github.com/planner77/bm_webeditor/issues/3), [#4](https://github.com/planner77/bm_webeditor/issues/4)의 원본을 따른다. 두 이슈 CLOSED 확인 후 #5 착수 가능. #26~#28 OPEN/후보별 편입 gate 유지. #5 실행 상태와 증거는 [Work Packet](docs/exec-plans/active/ISSUE_5.md)에서 확인한다. 제품 기능 완료·검증 PASS·게시·선정은 별개다. [전체 실행 계획](docs/exec-plans/active/PLAN.md).
 
 ## 6. 개발 운영 및 공개 보안
 

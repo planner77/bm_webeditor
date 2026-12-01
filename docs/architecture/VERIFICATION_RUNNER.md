@@ -1,9 +1,16 @@
 # Issue #5 — 로컬 검증 Runner 상세 설계 v1
 
-- 상태: **PLAN / 구현 전**, 2026-12-01. 기준 main `e83fb738e780418751a0bb6bdc87a4622e35edf2`; [Issue #5](https://github.com/planner77/bm_webeditor/issues/5)의 AC와 [Work Packet](../exec-plans/active/ISSUE_5.md)이 실행 원본이다.
-- [AGENTS](../../AGENTS.md) §2~5, [DESIGN](../../DESIGN.md) §7.1/R17, [ADR-0001](ADR-0001-technology-and-oss.md), [Foundation 검증](FOUNDATION_VERIFICATION.md), [#3 원장](../ISSUE_3_FAILURE_ANALYSIS.md), [#4 원장](../ISSUE_4_FAILURE_ANALYSIS.md), [Regression Index](../REGRESSION_INDEX.md), [CRITERIA](../benchmark/CRITERIA.md), [Fixture](../benchmark/FIXTURES.md)를 적용한다.
-- #3/#4 CLOSED/completed 및 Owner FINAL [#3](https://github.com/planner77/bm_webeditor/issues/3#issuecomment-7298570062), [#4](https://github.com/planner77/bm_webeditor/issues/4#issuecomment-7298570696). #26~#28 OPEN/편입 Gate 유지. #4의 v1-rev1 51그룹/220단위/100점·anchor·분모는 변경하지 않는다.
-- 아래 CLI, 모듈명, JSON 구조, 초기 운영값, 검사 ID는 Codex 구현을 위한 설계다. 현재 존재하는 실행 명령과 구별하며 #5 제품 구현/실행 검사 PASS를 주장하지 않는다.
+[Issue #5](https://github.com/planner77/bm_webeditor/issues/5) · [Work Packet](../exec-plans/active/ISSUE_5.md) · [실행 명령](../../README.md#43-issue-기반-검증-runner) · [실패 원장](../ISSUE_5_FAILURE_ANALYSIS.md). #3/#4 CLOSED/completed와 #26~#28의 OPEN 및 편입 Gate를 적용한다.
+
+## 구현된 CLI 및 증거 계약
+
+- [등록 명령 및 회귀 매핑](../../scripts/verify/registry.mjs)과 [필수 case 목록](../../scripts/verify/cases.json)을 실제 Vitest runtime discovery, Playwright list 및 JSON 실행 결과와 비교한다. 다른 Issue의 acceptance 근거는 별도 obligation을 등록해야 exact gate를 만족한다.
+- 연결·격리는 Runner가 함께 구성한다. `--phase`는 계획 열람에 적용한다. 격리 task는 독립된 user/network/PID 네임스페이스와 별도 `/proc`에서 실행하며 IPv4/IPv6 loopback 및 default route 부재를 실행별로 확인한다. 고정 Chromium 포트와 검사 순서, 기존 dev/preview 환경 및 NetLog 검사기를 유지한다.
+- 캐시는 source·계획·환경·설치본·명령·선행 증거가 일치하는 완료 영수증으로 제한한다. warm 영수증 조회 시 원본 증거도 검증한다. 편입 확인, 양쪽 설치, audit, 라이선스 inventory, 빌드, Chromium, NetLog는 새로 실행한다. `--resume`에서 원본이 유실됐거나 조건이 맞지 않으면 차단한다.
+- 동일 checkout 실행은 OS 파일 잠금으로 직렬화한다. 체크아웃의 기존 node_modules와 output은 사용하지 않는다. 연결 phase에만 정책상 허용된 레지스트리·GitHub 접근을 수행한다. 제품 subprocess에는 별도 HOME을 주고 사용자 npm 자격 증명과 환경 설정을 제외한다.
+- `--baseline`은 같은 명령·검증 정책으로 캐시 없이 실행하고 각 명령의 실제 출력과 종료 상태를 비공개 transcript에 모은다. 기본 출력은 구조화 요약이다. `--summary`는 증거를 검증한 뒤 요약을 읽고, `--failure`는 서명과 byte offset으로 정제된 실패 발췌를 읽는다. 원문은 `.local/verify`에 보관한다.
+
+아래 §1~10은 [e9d5514의 설계](https://github.com/planner77/bm_webeditor/blob/e9d551426f0dcdccf068f11c629e4b2169915842/docs/architecture/VERIFICATION_RUNNER.md)를 보존한다. 적용 CLI와 실제 증거는 위 계약 및 Work Packet을 따른다.
 
 ## 1. 결정 / 범위 및 성공 기준
 

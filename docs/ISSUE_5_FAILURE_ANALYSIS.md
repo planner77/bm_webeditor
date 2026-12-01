@@ -1,0 +1,23 @@
+# Issue #5 실패·차단·미실행 원장
+
+[Work Packet](exec-plans/active/ISSUE_5.md) · [회귀 인덱스](REGRESSION_INDEX.md). 원문은 비공개 저장소의 opaque run ID로 연결한다. 각 초기 기록 뒤에 수정 및 재검사를 덧붙인다.
+
+### I5-F01 npm 설정 경로 충돌
+
+- I5-V06/V10. 기준 `e9d5514`의 작업 트리, Linux/WSL2, Node 24.22.3/npm 11.19.1. run `20261201054914-b8d5e63e3671`. FULL `--no-reuse` exit 2, `install.strict` 차단, downstream 미실행. npm이 같은 설정 파일을 user/global용으로 이중 로딩했다.
+- 설정 경로를 분리했다. run `20261201054938-8c27a4c99b29`의 연결·격리 설치가 모두 exit 0이었다. 별도 지문 실패는 I5-F02에 남긴다.
+
+### I5-F02 Vite 생성 디렉터리의 설치 지문 오검출
+
+- I5-V04/V10. 기준 `e9d5514`의 작업 트리, Node/npm/Chromium 및 loopback 네임스페이스. run `20261201054938-8c27a4c99b29`에서 25개 검사 명령이 통과했고 최종 증거는 DRIFT로 차단됐다. 프로세스 종료 코드 2. Vite가 workspace에 생성한 `.vite`/ `.vite-temp`만 담긴 node_modules 디렉터리가 설치 지문에 새로 포함됐다.
+- 생성물만 담은 컨테이너를 정규화했다. 실제 패키지 바이트 변조와 생성 디렉터리를 구별하는 회귀를 추가했다.
+
+### I5-F03 독립 검토에서 발견한 증거 및 스냅샷 검산 누락
+
+- I5-V04/V05/V08. 초기 구현에서 독립 read-only 검토가 실제 임시 스냅샷과 영수증으로 재현했다. 스냅샷에 새 파일을 만든 뒤 검산이 true였고, 원본 없는 완료 영수증을 캐시 후보로 수용했으며, 1-byte 발췌가 26 bytes를 출력했다. warm 영수증의 원본 연결 강제와 명시적 잘못된 resume 거부도 필요했다.
+- 스냅샷 전체 파일 집합과 실행 중 소스 변경을 확인한다. 필수 원본·원본 연결·sealed digest를 검증하고, 잘못된 명시적 resume을 차단한다. 발췌 byte 상한을 적용한다. timeout/cancel과 브라우저 자손 정리에는 별도 PID 네임스페이스를 사용한다.
+
+### I5-F04 실제 제품과 Owner 수용 미실측
+
+- I5-V03/V12. #26 보안 FAIL/엔진 실행 BLOCKED, #27/#28 엔진 실행 BLOCKED. Windows Excel·OS IME·후보 채점·성능 NOT TESTED. 후속 실환경 검증은 [수동 절차](../tests/manual/windows-excel.md) 및 각 후보 Issue에 따른다.
+- 작업자 토큰/active effort 원천 계수는 확인되지 않아 UNKNOWN으로 기록한다. 실제 검사 시도 및 바이트는 [Work Packet](exec-plans/active/ISSUE_5.md)에 연결한다.

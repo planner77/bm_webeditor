@@ -33,3 +33,14 @@ D10 분리(2026-12-01): I2-P02의 FortuneSheet [#26](https://github.com/planner7
 ## #5 Runner 매핑 계획 (2026-12-01)
 
 [상세 설계 §8.2](architecture/VERIFICATION_RUNNER.md#82-회귀-매핑-기존-원장-재사용-구현-시-실제-registry로-연결)에서 I2-P01~P05, I3-F01~F10, I4-F01~F04를 기존 실제 suite와 Runner의 누락/지문/격리/원장 검산에 연결할 예정이다. [#5 Work Packet](exec-plans/active/ISSUE_5.md). 구현 시 실제 registry/selector 및 신규 실패 이력을 추가하고 경로/ID·회귀 연결을 검증한다. 현재 계획 기록만, 기존 실패 해결 판정/테스트 결과 변경 없음.
+
+## #5 Runner 회귀
+
+| ID | 원본 | 현재 검사 |
+| --- | --- | --- |
+| I5-F01 | [#5 원장](ISSUE_5_FAILURE_ANALYSIS.md#i5-f01-npm-설정-경로-충돌) | [install.strict / offline.install](../scripts/verify/registry.mjs) |
+| I5-F02 | [#5 원장](ISSUE_5_FAILURE_ANALYSIS.md#i5-f02-vite-생성-디렉터리의-설치-지문-오검출) | [I5-V04 설치 지문 회귀](../tests/unit/verify/runner.test.mjs) |
+| I5-F03 | [#5 원장](ISSUE_5_FAILURE_ANALYSIS.md#i5-f03-독립-검토에서-발견한-증거-및-스냅샷-검산-누락) | [I5-V04/V05/V08 Runner 회귀](../tests/unit/verify/runner.test.mjs) |
+| I5-F04 | [#5 원장](ISSUE_5_FAILURE_ANALYSIS.md#i5-f04-실제-제품과-owner-수용-미실측) | [편입 검사 및 별도 실환경 항목](../scripts/verify/registry.mjs) · [Windows Excel 절차](../tests/manual/windows-excel.md) |
+
+[Runner registry](../scripts/verify/registry.mjs)의 회귀 매핑은 위 원장 ID와 등록 명령을 검산한다.

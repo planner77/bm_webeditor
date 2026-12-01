@@ -1,0 +1,127 @@
+import { readJson } from './source.mjs'
+
+export const admission = {
+  'DOC-A': { eligibility: 'ALLOWED', gate: 'VALIDATION_REQUIRED', evidence: 'FOUNDATION' },
+  'DOC-B': { eligibility: 'BLOCKED', gate: 'BLOCKED', issue: 28, runtime: 'BLOCKED', product: 'NOT_TESTED' },
+  'SHEET-A': { eligibility: 'BLOCKED', gate: 'BLOCKED', issue: 27, runtime: 'BLOCKED', product: 'NOT_TESTED' },
+  'SHEET-B': { eligibility: 'BLOCKED', gate: 'FAIL', issue: 26, runtime: 'BLOCKED', product: 'NOT_TESTED' },
+}
+const pairs = ['DOC-A', 'DOC-B'].flatMap(doc => ['SHEET-A', 'SHEET-B'].map(sheet => [doc, sheet]))
+export const manual = {
+  'manual.windows-excel': 'NOT_TESTED',
+  'manual.os-ime': 'NOT_TESTED',
+  'product.performance': 'NOT_TESTED',
+  'product.candidate-scoring': 'NOT_TESTED',
+}
+const install = ['npm', 'ci', '--strict-peer-deps', '--engine-strict', '--no-audit']
+const npm = script => ['npm', '--silent', 'run', script]
+const node = (script, ...args) => ['node', 'scripts/' + script, ...args]
+const audit = ['npm', 'audit', '--json', '--audit-level=low']
+const sbom = ['npm', 'sbom', '--sbom-format', 'cyclonedx']
+const offline = { phase: 'offline' }
+const connected = { phase: 'connected' }
+const dev = { BM_E2E_DEV: '1' }
+export const tasks = [
+  { id: 'docs.integrity', phase: 'host', kind: 'docs' },
+  { id: 'admission.gates', phase: 'host', kind: 'gates', fresh: true },
+  { id: 'install.strict', ...connected, command: install, fresh: true, timeout: 600 },
+  { id: 'deps.graph', ...connected, command: ['npm', 'ls', '--all', '--json'], needs: ['install.strict'], kind: 'graph' },
+  { id: 'security.audit.all', ...connected, command: audit, needs: ['install.strict'], kind: 'audit', fresh: true, timeout: 300 },
+  { id: 'security.audit.prod', ...connected, command: [...audit, '--omit=dev'], needs: ['install.strict'], kind: 'audit', fresh: true, timeout: 300 },
+  { id: 'license.sbom.all', ...connected, command: sbom, needs: ['install.strict'], kind: 'sbom' },
+  { id: 'license.sbom.prod', ...connected, command: [...sbom, '--omit=dev'], needs: ['install.strict'], kind: 'sbom' },
+  { id: 'license.inventory', ...connected, command: node('inspect-foundation-licenses.mjs', '@artifact/inventory'),
+    needs: ['install.strict'], kind: 'inventory', fresh: true, timeout: 600 },
+  { id: 'offline.install', ...offline, command: [...install, '--offline'], needs: ['install.strict'], fresh: true, timeout: 300 },
+  { id: 'offline.graph', ...offline, command: ['npm', 'ls', '--all', '--json'], kind: 'graph', needs: ['offline.install'] },
+  { id: 'static.lint', ...offline, command: npm('lint'), needs: ['offline.install'] },
+  { id: 'static.types', ...offline, command: npm('typecheck'), needs: ['offline.install'] },
+  { id: 'unit.discovery', ...offline, command: ['node', 'node_modules/vitest/vitest.mjs', 'list', '--no-staticParse', '--json'],
+    kind: 'unit-list', needs: ['offline.install'] },
+  { id: 'unit.all', ...offline, command: [...npm('test:unit'), '--', '--allowOnly=false', '--reporter=json', '--outputFile=@artifact/report.json'],
+    kind: 'unit', needs: ['unit.discovery'] },
+  { id: 'fixtures.integrity', ...offline, command: npm('fixtures:validate'), needs: ['offline.install'] },
+  { id: 'build.hub', ...offline, command: npm('build:hub'), output: 'apps/benchmark/dist', needs: ['offline.install'], fresh: true },
+  { id: 'build.doc-a', ...offline, command: npm('build:doc-a'), output: 'apps/doc-tiptap/dist', needs: ['offline.install'], fresh: true },
+  { id: 'admission.bundle', ...offline, command: npm('verify:admission'), needs: ['build.hub', 'build.doc-a'] },
+  ...['preview', 'dev'].flatMap(mode => {
+    const env = mode === 'dev' ? dev : {}
+    const port = mode === 'dev' ? '5173' : '4173'
+    const needs = mode === 'dev' ? ['offline.install'] : ['admission.bundle']
+    const browser = { ...offline, env, timeout: 300 }
+    return [
+      { id: 'e2e.list.' + mode, ...browser, command: [...npm('test:e2e'), '--', '--list', '--reporter=json'],
+        kind: 'browser-list', needs: ['offline.install'] },
+      { id: 'e2e.' + mode, ...browser, command: [...npm('test:e2e'), '--', '--reporter=json'], kind: 'browser',
+        needs: [...needs, 'e2e.list.' + mode], port, mode, fresh: true },
+      { id: 'egress.' + mode, ...offline, command: node('check-runtime-netlog.mjs', 'output/playwright/net-' + mode + '.json', port),
+        needs: ['e2e.' + mode], fresh: true },
+    ]
+  }),
+]
+export const registry = Object.fromEntries(tasks.map(task => [task.id, task]))
+
+const regressions = {
+  'I2-P01': ['install.strict', 'deps.graph', 'static.types', 'unit.all'],
+  'I2-P02': ['admission.gates', 'security.audit.all', 'security.audit.prod', 'license.inventory', 'admission.bundle'],
+  'I2-P03': ['admission.gates', 'admission.bundle'],
+  'I2-P04': ['manual.windows-excel', 'product.performance'],
+  'I2-P05': ['offline.install', 'egress.preview', 'egress.dev', 'manual.os-ime'],
+  'I3-F01': ['static.types', 'unit.all'],
+  'I3-F02': ['e2e.list.preview', 'e2e.preview'],
+  'I3-F03': ['egress.preview', 'egress.dev'],
+  'I3-F04': ['fixtures.integrity', 'docs.integrity'],
+  'I3-F05': ['admission.gates', 'static.lint', 'admission.bundle', 'unit.all'],
+  'I3-F06': ['manual.windows-excel', 'manual.os-ime', 'product.performance'],
+  'I3-F07': ['e2e.dev'],
+  'I3-F08': ['egress.dev'],
+  'I3-F09': ['docs.integrity'],
+  'I3-F10': ['e2e.preview', 'e2e.dev'],
+  'I4-F01': ['static.types', 'unit.all', 'e2e.preview'],
+  'I4-F02': ['manual.windows-excel', 'manual.os-ime', 'product.performance'],
+  'I4-F03': ['admission.gates', 'admission.bundle', 'unit.all', 'product.candidate-scoring'],
+  'I4-F04': ['fixtures.integrity'],
+}
+export { regressions }
+
+const docOnly = /^(?:README\.md|docs\/[^/]+\.md|docs\/exec-plans\/active\/[^/]+\.md)$/
+const policyDoc = /(?:FAILURE_ANALYSIS|REGRESSION_INDEX|ISSUE_5|CANDIDATE|SECURITY|LICENSE|NOTICE)/i
+const mapped = /^(?:[.](?:gitattributes|gitignore|npmrc|nvmrc)|AGENTS[.]md|DESIGN[.]md|README[.]md|LICENSE|THIRD_PARTY_NOTICES[.]txt|package(?:-lock)?[.]json|tsconfig[.]json|vitest[.]config[.]ts|playwright[.]config[.]mjs|vite[.]foundation[.]mjs|apps\/(?:doc-tiptap|benchmark)\/.+|packages\/(?:contracts|fixtures|ui)\/.+|scripts\/(?:verify\/.+|[^/]+[.](?:mjs|py))|tests\/(?:unit\/(?:contracts|fixtures|verify)\/.+|e2e\/.+|manual\/.+)|docs\/.+[.]md)$/
+const app = /^apps\/doc-tiptap\/(?:src\/[^/]+\.[cm]?[jt]sx?|src\/[^/]+\.css|index\.html)$/
+const direct = ['docs.integrity', 'admission.gates', 'static.lint', 'static.types', 'unit.all', 'fixtures.integrity',
+  'admission.bundle', 'egress.preview', 'egress.dev']
+
+export function planChanges(changes, mode, issue) {
+  const paths = [...new Set(changes.flatMap(change => change.paths))].sort()
+  const unresolved = paths.filter(path => !mapped.test(path))
+  const uncertain = changes.some(change => /^(?:[?RCDTUXB])/.test(change.status))
+  const docs = paths.length > 0 && paths.every(path => docOnly.test(path) && !policyDoc.test(path))
+  const editor = paths.length > 0 && paths.every(path => app.test(path))
+  const full = mode === 'FULL' || !paths.length || uncertain || (!docs && !editor) || (issue === 5 && mode !== 'QUICK')
+  const reason = full ? 'FULL policy, common or uncertain impact' : docs ? 'Documentation only' : 'DOC-A and its hub consumer'
+  const selected = new Set()
+  function add(id) {
+    if (selected.has(id)) return
+    selected.add(id)
+    for (const need of registry[id].needs ?? []) add(need)
+  }
+  for (const id of full ? tasks.map(task => task.id) : docs && mode === 'QUICK' ? ['docs.integrity'] :
+    [...(docs ? ['docs.integrity', 'admission.gates', 'static.lint', 'static.types', 'unit.all'] : direct),
+      ...(mode === 'VERIFY' ? ['deps.graph', 'offline.graph'] : [])]) add(id)
+  const required = tasks.map(task => task.id).filter(id => selected.has(id))
+  return {
+    mode, effectiveMode: full ? 'FULL' : mode, scope: mode === 'QUICK' ? 'SCOPED' : 'EXACT',
+    risk: full ? 'HIGH' : docs ? 'LOW' : 'MEDIUM', reason, paths, unresolved, required,
+    excluded: Object.fromEntries(tasks.filter(task => !selected.has(task.id)).map(task => [task.id, reason])),
+    candidates: full || editor ? Object.keys(admission) : [],
+    pairs: full || editor ? pairs : [], productModes: ['NATIVE', 'EXTENDED'], admission,
+    manual, issue, issueCoverage: issue === 5 ? 'ISSUE_5_FOUNDATION' : 'UNREGISTERED_ISSUE',
+  }
+}
+
+export function casesFor(task, file = new URL('./cases.json', import.meta.url)) {
+  const cases = readJson(file)
+  if (task.kind?.startsWith('unit')) return cases.unit
+  if (task.kind?.startsWith('browser')) return cases.browser
+  return []
+}
