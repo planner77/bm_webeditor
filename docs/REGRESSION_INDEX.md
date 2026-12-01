@@ -98,6 +98,8 @@ D10 분리(2026-12-01): I2-P02의 FortuneSheet [#26](https://github.com/planner7
 
 ### #7 GitHub 등록 회귀
 
+최신 main 기준 [재검증](exec-plans/active/ISSUE_7.md#최신-원격-main-기준-재검증-2026-12-01)은 기존 queue·Chromium 및 합성 등록 회귀를 추적한다. I7-F01의 실제 GitHub 등록은 별도 Owner 승인 대기다.
+
 | ID | 원장 | 실제 검사 |
 | --- | --- | --- |
 | I7-F01 | [#7 실패 원장](ISSUE_7_FAILURE_ANALYSIS.md) | [I7-V09 수동 등록 gate](architecture/FEEDBACK_REGISTRATION.md), Owner 승인 전 NOT TESTED |

@@ -27,3 +27,5 @@ I7-V08/V10 및 기존 I6-V05/V08. QUICK `20261201095942-689ddce2a9f6`, source `a
 수정 event: 두 공개 표현 모두에서 비공개 sentinel 부재를 확인하고, 해당 QUEUED 행에만 receipt/link 부재를 검증한다. 제품 표시나 원래 privacy/receipt 검사를 삭제하지 않았다.
 
 재검사 event: 대상 Chromium dev 회귀 3/3, corrected QUICK `20261201100214-ae740b4ece35` exit 0, unit 103/103, dev/preview 각 13/13, 두 egress PASS. 정확 지문은 [Work Packet](exec-plans/active/ISSUE_7.md#quick-개발-결과-및-반영-gate)에 기록했다.
+
+재확인 event (2026-12-01, I7-F01): main `f6cf6d3` 기준 QUICK `20261201111549-c0271fac94d7`의 자동 검사 25/25가 PASS였다. 실제 GitHub actor/repo·목록·#7/#17 GET은 읽기로 확인했다. I7-V09의 승인 및 전용 쓰기 자격 증명을 통한 POST와 receipt 왕복은 NOT TESTED, 실제 등록은 0건이다. [재검증 명령과 절차](exec-plans/active/ISSUE_7.md#최신-원격-main-기준-재검증-2026-12-01).
