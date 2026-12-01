@@ -1,6 +1,6 @@
 # BM Web Editor — 전체 개발 실행 계획
 
-상태: #2 D1~D10 Owner 결정 기록 및 편입 gate #26~#28 분리. 제품 구현/실측/최종 선정 전; [Owner FINAL](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7293952152) 수용 완료. [#2](https://github.com/planner77/bm_webeditor/issues/2)의 CLOSED 확인 후 #3/#4 착수 가능; #26~#28 편입 gate 유지.
+상태: #2 CLOSED/D1~D10 유지, #3/#4 Foundation 구현·검증 및 Owner FINAL 수용 완료. 두 이슈의 실제 CLOSED 확인 후 #5 착수. #26~#28 편입 gate OPEN 유지. 후보 제품 실측·최종 선정 전.
 관리 원본: [#1](https://github.com/planner77/bm_webeditor/issues/1) (Epic) 및 각 Issue의 최신 본문/댓글/Owner 결정.
 설계 기준: [DESIGN](../../../DESIGN.md), 실행 규칙: [AGENTS](../../../AGENTS.md), 프로젝트 진입: [README](../../../README.md).
 기준 main: `87fc774c06c44859fc451327a77e31d72d70f2e9`. 이 문서는 등록 시점의 버전 관리된 의존성/범위 지도이며 실시간 상태 원본이 아니다. 실제 착수 전에 GitHub의 최신 상태·AC·의존성·실패 원장과 대조한다.
@@ -149,3 +149,7 @@ flowchart TD
 ## 8. #3/#4 통합 실행
 
 실제 착수 기준 main은 `27d566175c199b8e7eb5522d7caefee056682deb`다. #4 neutral wire 계약을 먼저 정의하고 #3의 앱과 실행 환경에서 소비했다. root package 및 lock은 #3 소유로 관리했다. 구현·검증·Owner 수용 추적은 [#4 Primary Work Packet](ISSUE_4.md), [#3 Foundation Work Packet](ISSUE_3.md)과 [통합 검증](../../architecture/FOUNDATION_VERIFICATION.md)에 있다. #5 정식 runner, #6 피드백, #8 이후의 후보 기능과 편입 gate #26~#28은 해당 Issue에서 관리한다.
+
+## 9. #3/#4 OWNER_FINAL 및 후속 착수 (2026-12-01)
+
+[#3 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/3#issuecomment-7298570062), [#4 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/4#issuecomment-7298570696) 수용 완료(2026-12-01). 실제 종료 상태는 [#3](https://github.com/planner77/bm_webeditor/issues/3), [#4](https://github.com/planner77/bm_webeditor/issues/4)의 원본을 따른다. 두 이슈 CLOSED 확인 후 #5 착수 가능. #26~#28 OPEN/후보별 편입 gate 유지. [#3 Work Packet](ISSUE_3.md) · [#4 Work Packet](ISSUE_4.md) · [검증 결과](../../architecture/FOUNDATION_VERIFICATION.md). 검증 source `8ca7e2486ce6dca30d576ddec8e85faeb00fba23` 및 기존 main `b6013549caf10447353dc61975e0d9eebedd729d`의 실행 증거를 수용했다. #3 I3-V01~09 Linux/Foundation 범위 PASS, #4 I4-V01~08 PASS, 51그룹/220단위·고정 분모 100점 수용. #5만 기존 선행 조건 충족 후 다음 공통 개발 대상이다. #6/#7/#8 이후 기존 선행 관계 유지. #26/#27/#28 편입 Gate 조사/해소는 독립 가능하나 실제 해당 후보의 의존성/번들/실행/제품 평가/제공은 gate 완료·Owner 수용 전 금지. 실제 Windows Excel/OS IME/제품 기능·성능 NOT TESTED, 게시/운영 배포/선정 미승인. 이 기록은 이전 계획/실행 이력과 구별된다.

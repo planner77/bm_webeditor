@@ -119,3 +119,7 @@ flowchart TD
 ## 8. #3/#4 Foundation 실제 구현 범위
 
 D1 승인 버전과 D10 편입 범위에서 공통 도구와 DOC-A를 구현했다. 현재 DOC-A 최소 문단은 React 화면에서 Tiptap OSS core, pm, StarterKit의 공개 API를 사용한다. 편집기에 필요한 범위의 exact lock을 별도로 검증했다. 나머지 세 후보에는 Hub의 편입 조건 안내가 있다. #2의 진단 이력은 별도로 유지한다. [실제 #3/#4 검증](FOUNDATION_VERIFICATION.md) · [runtime 고지](../../THIRD_PARTY_NOTICES.txt).
+
+### 8.1 Foundation Owner FINAL
+
+[#3 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/3#issuecomment-7298570062), [#4 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/4#issuecomment-7298570696) 수용 완료(2026-12-01). 실제 종료 상태는 [#3](https://github.com/planner77/bm_webeditor/issues/3), [#4](https://github.com/planner77/bm_webeditor/issues/4)의 원본을 따른다. 두 이슈 CLOSED 확인 후 #5 착수 가능. #26~#28 OPEN/후보별 편입 gate 유지. [검증 결과](FOUNDATION_VERIFICATION.md). 공통/DOC-A의 실제 Linux lock 및 최소 구현·검증은 수용되었으나 제품 비교/제공 적합성과 다른 후보의 보안·라이선스 의무는 별도다. GPL 독립 lock/build/origin/대응 소스·고지 및 후보별 편입 AC 유지. 운영 SDK·GHCR/운영 배포 미승인.

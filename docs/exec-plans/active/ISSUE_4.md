@@ -44,3 +44,11 @@ QUICK 변경 영향 / VERIFY·FULL I4-V01~08 및 #3 소비자 영향. 합성 ora
 - AC1~3의 계약·fixture/hash/추적·합성 harness를 확인했다. AC4의 Owner 수용과 종료는 대기 중이다. AC5의 Work Packet/원장/회귀를 통합 source 및 evidence에 연결했다.
 - [Fixture 및 API 인계](../../benchmark/FIXTURES.md). 실제 Excel/Windows IME/엔진 성능과 점수는 NOT TESTED. 법률 및 보안 gate의 실제 후보 편입은 #26~#28에서 진행한다. UI_POLICY_RESULT=N/A, #3 Hub 소비자 영향은 통합 검사에 포함했다.
 - Owner FINAL에서 최초 실측 전의 세부 단위·anchor·고정 분모와 #3/#4 Foundation 범위 수용을 확인한다.
+
+## 4. OWNER_FINAL — 최종 수용 및 수동 종료 승인 (2026-12-01)
+
+- 최신 상태: **OWNER_FINAL 수용 / 수동 completed 종료 승인**. [Issue #4](https://github.com/planner77/bm_webeditor/issues/4)의 실제 상태가 원본이다. 위 PLAN/대기 기록은 이전 이력이다.
+- [Owner 수용 기록](https://github.com/planner77/bm_webeditor/issues/4#issuecomment-7298570696) 및 [#3 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/3#issuecomment-7298570062), [#4 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/4#issuecomment-7298570696). 원격 main `b6013549caf10447353dc61975e0d9eebedd729d`와 실행 source `8ca7e2486ce6dca30d576ddec8e85faeb00fba23` 비교 ahead 1/behind 0, 차이는 Markdown 6개만. 기존 lock/제품 source/fixture/criteria 변경 없음. 보호 false, rulesets 0, Actions Run 0, push 권한 true. #2 CLOSED, #3/#4 및 #26~#28 OPEN인 상태에서 승인 확인.
+- I4-V01~08 8/8 PASS; contract 31/31, fixture 11/11, F01~F12, 6 Adapter/4 후보/4 조합/2 모드, 51그룹·220단위·정성 anchor·고정 분모(54.5/37.5/8, 총 100점) 및 최초 실측 전 동결 수용. [검증 보고서](../../architecture/FOUNDATION_VERIFICATION.md)와 각 실패 원장/회귀 Index의 기존 증거를 보존한다. AC1~3/5의 실제 근거 및 AC4의 Owner FINAL 충족. 문서 상태 동기화와 main exact SHA 확인 후 수동 종료한다.
+- 이번 작업은 SCOPED 문서/원격 정합성 재검산 및 종료다. 로컬 npm/browser/실제 Excel을 새로 실행하지 않으며 기존 실행 결과와 이번 확인을 구분한다. SINGLE, 위임 0, token/elapsed/effort UNKNOWN. 관리자 Actions 설정 직접 조회 제한은 기존 Owner 확인과 현재 관측에 근거. GHCR/운영 배포 N/A(미승인).
+- #26 security FAIL·실행 BLOCKED, #27/#28 BLOCKED 및 OPEN/편입 필수 AC 유지. Windows Excel/OS IME/후보 제품 기능·성능 NOT TESTED(후속 범위). 제품 점수·순위·최종 선정 및 배포를 승인한 것이 아니다. #5는 두 이슈의 실제 CLOSED 확인 후 진행. 최종 원격 commit/close receipt는 해당 Issue에 기록한다.

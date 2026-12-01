@@ -1,6 +1,6 @@
 # 비교 평가 계약 v1 — Owner 승인 기준
 
-- 상태: D4/D5/D6 승인; D10 후보별 편입 보충 개정 rev1(2026-12-01), 평가 v1 점수/분모/필수 gate 변경 없음. 수치·가중치·hard gate는 초기 비교 기준으로 채택, 실측 아님. #4에서 세부 case/독립 oracle/checklist/정성 anchor를 결과 측정 전 고정한다.
+- 상태: D4/D5/D6 승인; D10 후보별 편입 보충 개정 rev1(2026-12-01), 평가 v1 점수/분모/필수 gate 변경 없음. 수치·가중치·hard gate는 초기 비교 기준으로 채택, 실측 아님. #4에서 세부 case/독립 oracle/checklist/정성 anchor를 최초 후보 실측 전에 고정·검증했고 [Owner FINAL](https://github.com/planner77/bm_webeditor/issues/4#issuecomment-7298570696)로 수용했다.
 - 근거: [Issue #2](https://github.com/planner77/bm_webeditor/issues/2), [제안](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7282212407), [Owner 승인](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7282401533), [DESIGN.md](../../DESIGN.md) §6.
 - 변경은 Owner 결정·버전·영향 후보/fixture·재검증 범위를 기록한다. 결과 확인 후 사후 분모/목표 조정 금지.
 
@@ -93,4 +93,8 @@ Owner는 Windows 11 + 실제 사내 desktop Excel + Edge/Chrome 장비 제공 �
 
 ## #4 세부 평가 단위
 
-[Fixture manifest](../../packages/fixtures/data/v1/manifest.json)와 [평가 단위·정성 anchor](../../packages/fixtures/data/v1/criteria.json)를 최초 제품 실측 전에 검증한다. 문서 54.5점, 시트 37.5점, 통합 8점의 고정 분모이고 조합 합계는 100점이다. 각 그룹은 선언된 단위 수로 millipoint 배점을 균등 분할한다. 실제 제품 집계는 검증된 결과와 필수 gate 근거를 먼저 확인한다. 산술 검산은 모의 관측치로 수행한다. [Fixture 및 검증 방법](FIXTURES.md).
+[Fixture manifest](../../packages/fixtures/data/v1/manifest.json)와 [평가 단위·정성 anchor](../../packages/fixtures/data/v1/criteria.json)를 최초 제품 실측 전에 검증했으며 [#4 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/4#issuecomment-7298570696)에서 수용했다. 문서 54.5점, 시트 37.5점, 통합 8점의 고정 분모이고 조합 합계는 100점이다. 각 그룹은 선언된 단위 수로 millipoint 배점을 균등 분할한다. 실제 제품 집계는 검증된 결과와 필수 gate 근거를 먼저 확인한다. 산술 검산은 모의 관측치로 수행한다. [Fixture 및 검증 방법](FIXTURES.md).
+
+## Owner FINAL — v1-rev1 평가 기준 동결 (2026-12-01)
+
+[#3 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/3#issuecomment-7298570062), [#4 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/4#issuecomment-7298570696). [criteria.json](../../packages/fixtures/data/v1/criteria.json) v1-rev1의 51그룹, 중복 없는 220개 평가 단위, W01~W10 기존 가중치 총 100점, domain 분모 문서 54.5/시트 37.5/통합 8점, 6종 anchor 및 9개 mandatory gate를 수용한다. 검증 source `8ca7e2486ce6dca30d576ddec8e85faeb00fba23`, 기준 JSON SHA-256 `fe4f838fe83736857d8a90ec1b0e8d57a7d24e7930873526b87aad8d2d92b6b9`(Codex 검증 기록), Git blob `42f8d7994ae5f83b0a5abb931eea06f60e0aa63b`. [검증 결과](../architecture/FOUNDATION_VERIFICATION.md). 이후 평가 기준 파일·분모·fixture 변경은 별도 Owner 승인/버전/영향 재검증. #26~#28 편입 gate 및 미측정/필수 gate 판정 유지. 실제 후보 측정과 결과는 아직 없으며 이번은 기준 승인이다.

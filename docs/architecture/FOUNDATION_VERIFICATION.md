@@ -100,3 +100,7 @@ CycloneDX SHA-256은 전체 `33aa687d1727c04ba1f9f85272dbc2a0f5133325a90af2701d4
 | I4-V08 | PASS | 같은 clean checkout의 contract 31개, fixture 11개, #3 소비자와 동시 검증 및 문서·원장; Owner FINAL 별도 |
 
 실제 Windows Excel 개방·양방향 clipboard·OS IME, 네 후보의 제품 기능·성능 및 평가/선정은 **NOT TESTED**. DOC-B #28, SHEET-A #27, SHEET-B #26의 실제 엔진 실행은 **BLOCKED**, #26의 기존 보안은 **FAIL**이다. Docker/이미지·GHCR·운영 배포는 이번 Issue의 실행 범위 밖이다.
+
+## 2026-12-01 Owner FINAL 및 종료 확인 기준
+
+[#3 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/3#issuecomment-7298570062), [#4 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/4#issuecomment-7298570696). 기존 `8ca7e2486ce6dca30d576ddec8e85faeb00fba23` 실행 증거와 `b6013549caf10447353dc61975e0d9eebedd729d` 원격 상태(문서 6개만 추가)를 수용했다. 원격 기준 파일의 51그룹/220 unique unit/100점/3개 domain 분모 및 F01~F12 12 case를 재검산했다. 이번은 문서·원격 정합성 검사로 기존 실행을 반복하지 않았다. 제품 source·lockfile·fixture·criteria.json 및 실패 원장은 변경하지 않는다. #26 FAIL·실행 BLOCKED, #27/#28 BLOCKED/OPEN, Windows Excel/OS IME/제품 평가·성능 NOT TESTED 및 게시·배포 미승인 유지. 최종 commit과 수동 종료 receipt는 각 Issue 원본에 기록한다.

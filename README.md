@@ -1,6 +1,6 @@
 # BM Web Editor
 
-> P1 Foundation에는 Benchmark Hub, Tiptap 독립 최소 편집기, F01~F12 공통 계약과 합성 fixture가 있다. 검증 범위와 Owner FINAL 상태는 [#3 Work Packet](docs/exec-plans/active/ISSUE_3.md) 및 [#4 Work Packet](docs/exec-plans/active/ISSUE_4.md)에 기록한다.
+> P1 Foundation 구현 및 Linux/합성 계약 검증 완료. [#3 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/3#issuecomment-7298570062), [#4 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/4#issuecomment-7298570696) 수용 완료(2026-12-01). 실제 종료 상태는 [#3](https://github.com/planner77/bm_webeditor/issues/3), [#4](https://github.com/planner77/bm_webeditor/issues/4)의 원본을 따른다. 두 이슈 CLOSED 확인 후 #5 착수 가능. #26~#28 OPEN/후보별 편입 gate 유지. [#3 Work Packet](docs/exec-plans/active/ISSUE_3.md) · [#4 Work Packet](docs/exec-plans/active/ISSUE_4.md). 실제 후보 제품/Windows Excel/IME/성능은 미검증.
 
 사내 업무 시스템에서 재사용할 오픈소스 웹 문서 편집기와 스프레드시트 엔진을 **동일한 조건으로 실제 구현하여 비교 평가**하는 프로젝트다. 기본 제공 기능, 추가 개발 용이성, Office 호환성, 품질, 유지보수 및 폐쇄망 운영성을 검증한 후 사내 공통 SDK로 발전시킬 후보를 선정한다.
 
@@ -106,7 +106,7 @@ BM_E2E_DEV=1 npm run test:e2e
 | P4 | 문서/시트 교환·2×2 통합·출력/첨부·후순위 실증 | [#17](https://github.com/planner77/bm_webeditor/issues/17), [#18](https://github.com/planner77/bm_webeditor/issues/18), [#19](https://github.com/planner77/bm_webeditor/issues/19), [#20](https://github.com/planner77/bm_webeditor/issues/20), [#21](https://github.com/planner77/bm_webeditor/issues/21), [#22](https://github.com/planner77/bm_webeditor/issues/22) 등록 |
 | P5 | 공통 검증·동일 환경 실측·평가·Owner 선정 | [#23](https://github.com/planner77/bm_webeditor/issues/23), [#24](https://github.com/planner77/bm_webeditor/issues/24), [#25](https://github.com/planner77/bm_webeditor/issues/25) 등록 |
 
-기존 개발 Issue 24개와 후보별 편입 Issue 3개, 총괄 Epic을 등록했다. #2 D1~D10 기록 및 범위 개정; [Owner FINAL](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7293952152) 수용 완료. [#2](https://github.com/planner77/bm_webeditor/issues/2)의 CLOSED 확인 후 #3/#4 착수 가능; #26~#28 편입 gate 유지. 이후 승인된 Foundation 및 후보부터 진행하며 각 차단 후보의 실제 편입은 독립 gate 및 Owner 수용 이후만 가능하다. [전체 실행 계획](docs/exec-plans/active/PLAN.md). 기능 구현 완료, 검증 PASS, 공개 산출물, 선정 결정을 구분한다.
+기존 개발 Issue 24개와 편입 gate 3개 및 Epic을 관리한다. #2 CLOSED/D1~D10 유지. [#3 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/3#issuecomment-7298570062), [#4 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/4#issuecomment-7298570696) 수용 완료(2026-12-01). 실제 종료 상태는 [#3](https://github.com/planner77/bm_webeditor/issues/3), [#4](https://github.com/planner77/bm_webeditor/issues/4)의 원본을 따른다. 두 이슈 CLOSED 확인 후 #5 착수 가능. #26~#28 OPEN/후보별 편입 gate 유지. 이후 #5 정식 저토큰 runner 및 후속 공통 기능을 진행한다. 제품 기능 완료·검증 PASS·게시·선정은 별개다. [전체 실행 계획](docs/exec-plans/active/PLAN.md).
 
 ## 6. 개발 운영 및 공개 보안
 

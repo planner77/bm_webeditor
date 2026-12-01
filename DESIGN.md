@@ -1,8 +1,8 @@
 # BM Web Editor — Design & Benchmark Specification
 
 - 초기 설계 기준: 2026-11-30
-- 개정: 토큰 효율·평가 피드백, Issue #2 D1~D10 및 GitHub 설계/평가 기록 의무 반영.
-- 상태: 승인된 최초 기술·평가 계약. 실제 설치/라이선스·기능·성능·호환성 검증은 아직 완료되지 않았다.
+- 개정: 토큰 효율·평가 피드백, Issue #2 D1~D10 및 GitHub 설계/평가 기록 의무, #3/#4 Foundation/평가 단위 최종 수용 반영.
+- 상태: #2 승인 계약 및 #3/#4 Foundation 구현·검증/Owner FINAL 수용. 실제 후보 기능/Windows Excel/OS IME/성능·선정 및 미편입 후보의 적합성은 미검증/차단.
 - 관리: 이 문서는 제품 요구 및 비교 기준의 원본이다. 작업 규칙은 [AGENTS.md](AGENTS.md), 프로젝트 개요 및 현황은 [README.md](README.md)를 따른다.
 
 ## 1. 목표와 설계 원칙
@@ -433,10 +433,14 @@ P1-F는 P1 공통 화면/계약 이후 우선 진행하여 후보별 평가 시�
 
 - [Issue #2 Owner 승인](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7282401533): D1~D3 최초 기술·라이선스 방향/독립 비교, D4~D6 평가·예산·Windows Excel 환경 제공 가능 승인. 세부 원본 [ADR-0001](docs/architecture/ADR-0001-technology-and-oss.md), [CRITERIA v1](docs/benchmark/CRITERIA.md), [Work Packet](docs/exec-plans/active/ISSUE_2.md).
 - 정확 registry/설치/peer/engines, Linux 빌드/로컬 실행 및 lockfile 기반 전이 조사를 수행했다. [D8~D10 Owner 결정](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7293538266)에 따라 자체 코드 MIT 권한 및 독립 GPL 비교 범위를 확정하고 [#26](https://github.com/planner77/bm_webeditor/issues/26) FortuneSheet 보안, [#27](https://github.com/planner77/bm_webeditor/issues/27) Univer 라이선스, [#28](https://github.com/planner77/bm_webeditor/issues/28) CKEditor GPL 실제 제공 경계로 미해결 항목을 분리했다. [Issue #2 기술 검증 결과](docs/architecture/ISSUE_2_DEPENDENCY_VALIDATION.md). [Owner FINAL](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7293952152) 수용 완료. [#2](https://github.com/planner77/bm_webeditor/issues/2)의 CLOSED 확인 후 #3/#4 착수 가능; #26~#28 편입 gate 유지. 실제 후보/조합 검증 및 최종 선정 gate 유지.
-- #4에서 고정 case/분모/정성 anchor/독립 oracle, 실제 장비·Excel/browser build 및 성능 실측은 후속 확인. 가중치·수식·성능·노력 한도는 승인 기준이며 임의 변경 금지.
+- #4는 F01~F12 독립 oracle, 51그룹/220단위·정성 anchor 및 고정 분모(문서 54.5/시트 37.5/통합 8, 합계 100점)를 최초 실측 전에 구현·검증했고 [#3 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/3#issuecomment-7298570062), [#4 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/4#issuecomment-7298570696)로 수용했다. [CRITERIA](docs/benchmark/CRITERIA.md) · [Fixture](docs/benchmark/FIXTURES.md). 실제 장비·Excel/browser build·실제 Excel/IME/성능은 후속 실측. 가중치·수식·성능·노력 한도 임의 변경 금지.
 - 로컬 저장 방식 및 독립 앱 연결 방식, 2×2 통합 조합의 실제 가능 범위.
 - 피드백 큐의 정확한 로컬 브리지/파일 방식, GitHub 테스트 대상·권한·등록 명령, 엔진별 context menu 확장 가능 범위, 선택적인 상주 처리기 도입 여부. 기본 Codex 명령형 batch 처리부터 검증한다.
 - P1 runner의 실제 명령, 영향 매핑, 로그 요약 기본 한도/증거 형식 및 실제 토큰 측정 가능 범위. AGENTS의 agent 수/effort 기본값은 품질 필요에 따라 근거 있는 예외 허용.
 - 사내 SDK로 채택 후 DB/인증/Object Storage, Docker/GHCR 릴리스 및 운영 배포 범위.
 
 D1~D10 승인 사항은 적용 기준이며 미확정 실행 세부사항 및 실제 검증 결과와 구별한다. Owner 요구사항(네 후보 비교, OSS 한정, Excel 양방향·병합·제목·스프레드시트 우선, 페이지 발표 후순위, 화면 피드백→Codex Issue 등록, 저토큰 검증, SINGLE 기본 및 필요 시 MULTI)은 고정하며, 미확정 항목은 P1의 Issue에서 구체화한다.
+
+### 9.1 Foundation 최종 수용
+
+[#3 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/3#issuecomment-7298570062), [#4 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/4#issuecomment-7298570696) 수용 완료(2026-12-01). 실제 종료 상태는 [#3](https://github.com/planner77/bm_webeditor/issues/3), [#4](https://github.com/planner77/bm_webeditor/issues/4)의 원본을 따른다. 두 이슈 CLOSED 확인 후 #5 착수 가능. #26~#28 OPEN/후보별 편입 gate 유지. [검증 증거](docs/architecture/FOUNDATION_VERIFICATION.md). 이 수용은 허용 scope의 Linux 최소 실행 및 후보 독립 합성 계약에 한정하며, #26~#28 실제 편입이나 운영 제공·제품 평가/선정 승인으로 해석하지 않는다. UX/보안/평가 계약 변경 없이 후속 #5의 결정적 runner/증거 무결성·실패 추적을 구현한다.

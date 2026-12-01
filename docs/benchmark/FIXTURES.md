@@ -19,3 +19,7 @@
 [CRITERIA](CRITERIA.md)·[criteria.json](../../packages/fixtures/data/v1/criteria.json)은 각 단위의 관측 방법과 기대치, 필수 gate, 범위 및 가중치를 정한다. 값·유형·topology 단위는 선언된 case 전체 위치를 비교하며 스타일은 F03의 속성 단위다. 적용 영역의 고정 분모를 사용한다. 정성 anchor의 확인 항목별 비중은 1/5이며 미확인 항목의 비중은 미측정 합계에 더한다. W08 응답률은 같은 조회일 직전 12개월 중 30일 관찰창이 확보된 최근 20건까지의 사람이 올린 Issue를 표본으로 삼는다. 동률은 숫자 ID 오름차순이다. 확인 가능한 사람 maintainer 응답만 분자에 포함하고 역할·일자 또는 표본을 확인할 수 없으면 미측정 근거를 남긴다.
 
 제품 집계에 앞서 `validateBenchmarkResult`와 신뢰된 scope의 `createResultLedger`에서 evidence·편입 상태·source/fixture/criteria/env 일치를 확인한다. 평가 산술 함수 `scoreRubric`에는 검증된 제품 관측치를 전달한다. 합성 계약 증거와 과거 편입 진단은 `productEvaluation=false`로 기록한다. 필수 gate와 측정 범위가 전부 충족되어야 `ELIGIBLE_FOR_REVIEW`를 얻는다. 실제 결과 수집 및 runner 연결은 후속 Issue에서 진행한다.
+
+## Foundation 인수 및 fixture 동결 (2026-12-01)
+
+[#3 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/3#issuecomment-7298570062), [#4 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/4#issuecomment-7298570696). F01~F12 합성 manifest 및 독립 oracle·평가 단위/anchor·분모의 최초 실측 전 버전을 수용한다. 검증 당시 manifest byte SHA-256 `45f568eb519a222444547a553b0fbcaa790631db850fdd6ba29789e7c2de0857`, Git blob `98fb3632e74d47278ce4af580f951f192bc70629`; 원본 파일/criteria 수정 없음. [검증 결과](../architecture/FOUNDATION_VERIFICATION.md). 실제 Windows Excel/OS IME/제품 실측 NOT TESTED, #26~#28 편입 gate 유지.
