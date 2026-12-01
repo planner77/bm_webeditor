@@ -41,9 +41,9 @@ for (const event of events) {
   const parentOf = entries => sources.get(entries.find(entry =>
     entry.type === types.SOCKET_ALIVE)?.params?.source_dependency?.id) ?? []
   const parent = parentOf(parentOf(sequence))
+  const destinations = parent.filter(entry => entry.type === types.TCP_CONNECT_JOB_CONNECTOR_CONNECT_START)
   const knownProbe = params.address === '[2001:4860:4860::8888]:443' &&
-    parent.some(entry => entry.type === types.SOCKET_POOL_CONNECT_JOB_CREATED && entry.params?.group_id &&
-      checkUrl(entry.params.group_id)) &&
+    destinations.length > 0 && destinations.every(entry => checkAddress(entry.params?.address)) &&
     parent.some(entry => entry.type === types.HOST_RESOLVER_MANAGER_IPV6_REACHABILITY_CHECK &&
       entry.params?.cached === false && entry.params?.ipv6_available === false) &&
     sequence.some(entry => entry.type === type && entry.phase === phases.PHASE_END &&

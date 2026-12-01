@@ -18,3 +18,5 @@
 ## 2026-12-01 KST clean checkout 사건
 
 - **I3-F07 / I3-V05**. 구현 commit `710e53ce0f81d9b3e331c4aa8276ed62ed4ce3ad`, 같은 Ubuntu/WSL2, loopback 전용 namespace, Node/npm/Chromium. `BM_E2E_DEV=1 npm run test:e2e` exit 1, 4/5. 차단 경로에서 dev 모듈 요청의 절대 경로에 포함된 체크아웃 폴더 이름 `editor-`를 에디터 모듈로 오검출했다. 검사를 실제 모듈 경로 segment로 좁히고 동일 production/dev 검사를 다시 실행한다. 최초 production E2E는 5/5 exit 0.
+- **I3-F08 / I3-V08**. 구현 commit `6c1c8c1f4ad9a6902f404076ad848349d0440f63`, loopback 전용 namespace. `node scripts/check-runtime-netlog.mjs output/playwright/net-dev.json 5173` exit 1. dev HMR의 IPv6 probe는 no-route/payload 0과 로컬 TCP 목적지를 기록했으나 일부 TCP job에는 socket pool 그룹 필드가 없었다. 실제 connector의 목적지로 provenance를 확인하고 로컬 TCP만 검사 허용했다. 최초 dev 브라우저 회귀 자체는 5/5 exit 0.
+- **I3-F09 / I3-V09**. 구현 commit `710e53ce0f81d9b3e331c4aa8276ed62ed4ce3ad`, clean 연결 checkout. 문서/ignore 확인 wrapper에서 `git check-ignore --quiet`에 경로를 복수 전달하여 exit 128. tarball inventory까지 exit 0. 후속 검사에서 경로별 호출로 적용한다.
