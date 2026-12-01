@@ -94,4 +94,10 @@ node scripts/feedback/cli.mjs import-receipt --file receipt.json --key origin-pr
 
 원본 큐는 다른 등록을 차단하고 `TRANSFER_PENDING`을 표시한다. 연결 PC가 intent 저장 전에 연결 확인에 실패했다면 같은 파일을 명시적으로 다시 접수할 수 있다. intent 이후 불확실하면 그 PC에서 `reconcile`로 실제 GET을 확인한 뒤 같은 파일을 다시 접수하여 서명 receipt를 내보낸다. 잘못된 revision, 다른 대상/키, 미검증 JSON, 변조된 receipt는 수용하지 않는다. 응답 유실·DB 복원으로 기존 intent가 사라지는 이전 백업은 쓰기 용도로 바로 열지 말고 유지 관리자가 원격 marker와 인계 기록을 먼저 맞춘다.
 
-I7-V09는 Owner가 승인한 총 건수·합성 내용·대상·정리 범위에서만 수행한다. 연결 PC에서 브라우저 승인 → dry-run/전송 → 실제 create 1회와 exact GET → local receipt/Chromium 링크 → 같은 UUID 처리 시 추가 POST 0을 확인한다. 원문·raw 인증 로그는 로컬 private에 보관한다. 이 작업의 GitHub POST 통합 검사는 미승인 상태이므로 NOT TESTED이다.
+I7-V09는 Owner가 승인한 총 건수·합성 내용·대상·정리 범위에서만 수행한다. 연결 PC에서 브라우저 승인 → dry-run/전송 → 실제 create 1회와 exact GET → local receipt/Chromium 링크 → 같은 UUID 처리 시 추가 POST 0을 확인한다. 원문·raw 인증 로그는 로컬 private에 보관한다. 최초 구현 시점에는 GitHub POST 통합 검사가 미승인이어서 NOT TESTED였다.
+
+### I7-V09 실행 상태
+
+[Issue #7 Owner 결정](https://github.com/planner77/bm_webeditor/issues/7)에 따라 공개 합성 Issue는 최대 1건을 등록하며 검증 성공 후 같은 Issue를 수동 종료할 수 있다. 연결하고 쓰기 전에 저장소를 하나로 한정한 fine-grained PAT와 해당 토큰의 지문을 기록한 private enrollment를 준비한다. 최초 UUID를 고정해 실제 UI와 기존 CLI로 처리하고 open/closed 조회에서 marker가 붙은 Issue 1건과 동일 UUID의 추가 POST 0건을 검산한다. 수동 종료 직전 번호·repo·marker·hash·공개 내용을 재검산하고 종료 후 exact GET에서 CLOSED를 확인한다.
+
+이번 시도는 전용 `GH_TOKEN` 및 `credential.json`이 실행 환경에 없어 쓰기 전에 BLOCKED됐다. 실제 등록 건수는 0건이다. [Work Packet](../exec-plans/active/ISSUE_7.md#i7-v09-owner-승인-후-착수-확인-2026-12-01) · [I7-F01 차단 event](../ISSUE_7_FAILURE_ANALYSIS.md#i7-v09-전용-자격-증명-착수-차단).

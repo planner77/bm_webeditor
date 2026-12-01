@@ -98,11 +98,11 @@ D10 분리(2026-12-01): I2-P02의 FortuneSheet [#26](https://github.com/planner7
 
 ### #7 GitHub 등록 회귀
 
-최신 main 기준 [재검증](exec-plans/active/ISSUE_7.md#최신-원격-main-기준-재검증-2026-12-01)은 기존 queue·Chromium 및 합성 등록 회귀를 추적한다. I7-F01의 실제 GitHub 등록은 별도 Owner 승인 대기다.
+최신 main 기준 [재검증](exec-plans/active/ISSUE_7.md#최신-원격-main-기준-재검증-2026-12-01)은 기존 queue·Chromium 및 합성 등록 회귀를 추적한다. Owner는 후속 LIVE에 승인했다. I7-F01은 전용 자격 증명 및 등록 파일 부재로 BLOCKED다. [#6 I6-F03 후속](ISSUE_6_FAILURE_ANALYSIS.md#i6-f03-실제-github-등록-후속-기록).
 
 | ID | 원장 | 실제 검사 |
 | --- | --- | --- |
-| I7-F01 | [#7 실패 원장](ISSUE_7_FAILURE_ANALYSIS.md) | [I7-V09 수동 등록 gate](architecture/FEEDBACK_REGISTRATION.md), Owner 승인 전 NOT TESTED |
+| I7-F01 | [#7 실패 원장](ISSUE_7_FAILURE_ANALYSIS.md) | [I7-V09 수동 등록 gate](architecture/FEEDBACK_REGISTRATION.md#i7-v09-실행-상태) · [최신 차단 event](ISSUE_7_FAILURE_ANALYSIS.md#i7-v09-전용-자격-증명-착수-차단) |
 | I7-F02 | [#7 실패 원장](ISSUE_7_FAILURE_ANALYSIS.md) | [기존 Queue 검사](../tests/unit/feedback/queue.test.mjs) · [실제 Chromium](../tests/e2e/feedback.spec.ts) |
 | I7-F03 | [#7 실패 원장](ISSUE_7_FAILURE_ANALYSIS.md) | [정확 승인·권한·오프라인 회귀](../tests/unit/feedback/registration.test.mjs) · I7-V09 후속 |
 | I7-F04 | [#7 실패 원장](ISSUE_7_FAILURE_ANALYSIS.md) | [기존 #6 privacy/receipt 및 #7 Browser 회귀](../tests/e2e/feedback.spec.ts) |

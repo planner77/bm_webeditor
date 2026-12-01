@@ -29,3 +29,7 @@ I7-V08/V10 및 기존 I6-V05/V08. QUICK `20261201095942-689ddce2a9f6`, source `a
 재검사 event: 대상 Chromium dev 회귀 3/3, corrected QUICK `20261201100214-ae740b4ece35` exit 0, unit 103/103, dev/preview 각 13/13, 두 egress PASS. 정확 지문은 [Work Packet](exec-plans/active/ISSUE_7.md#quick-개발-결과-및-반영-gate)에 기록했다.
 
 재확인 event (2026-12-01, I7-F01): main `f6cf6d3` 기준 QUICK `20261201111549-c0271fac94d7`의 자동 검사 25/25가 PASS였다. 실제 GitHub actor/repo·목록·#7/#17 GET은 읽기로 확인했다. I7-V09의 승인 및 전용 쓰기 자격 증명을 통한 POST와 receipt 왕복은 NOT TESTED, 실제 등록은 0건이다. [재검증 명령과 절차](exec-plans/active/ISSUE_7.md#최신-원격-main-기준-재검증-2026-12-01).
+
+### I7-V09 전용 자격 증명 착수 차단
+
+I7-F01 후속 event (2026-12-01, AC 1~4, 공통 피드백·합성 1건). Owner 승인 상태를 확보했으나, 검증 환경의 `GH_TOKEN` 및 `.local/feedback/transfers/credential.json` 유무를 값 출력 없이 검사했을 때 둘 다 없었다. 기대는 승인된 repo 한정 fine-grained 자격 증명과 등록 파일의 결합 확인이다. 실제 결과는 기존 인증으로 읽기 전용 actor·repo·Actions 조회만 가능하고 전용 자격 증명 preflight는 미실행이었다. 등록 CLI 호출 및 exit는 N/A, 원격 등록 POST 0건, UUID·receipt·테스트 Issue 미생성, I7-V09 및 MAIN_PUSHED BLOCKED. 기존 관리자 인증의 권한을 등록에 사용하지 않았다. source `bbc7bd7`, base `f6cf6d3`, 기존 lock·fixture·criteria와 환경 지문은 [이전 exact FULL](https://github.com/planner77/bm_webeditor/issues/7#issuecomment-7309468147)을 참조한다. 소스 수정 없이 전용 자격 증명과 private enrollment를 준비한 뒤 수동 LIVE를 재개한다. [Work Packet](exec-plans/active/ISSUE_7.md#i7-v09-owner-승인-후-착수-확인-2026-12-01).

@@ -33,3 +33,15 @@ REUSE_DECISION / TEST_LIFECYCLE_REVIEW: 기존 #6 승인·queue·UI 및 #7 migra
 실제 GitHub port에서 읽기 전용 actor/repo preflight, Issue 목록, #7/#17 exact GET을 별도로 확인했다. AC 1~4의 등록 및 receipt 증거는 합성 remote와 실제 로컬 SQLite/Chromium에서 생성했다. AC 5/6의 최종 명령은 `npm --silent run verify -- --mode FULL --issue 7 --base f6cf6d3881230ac2281beaaf3b7fef16264f7e19 --no-reuse`, exact 커밋과 결과는 [Issue #7 검증 댓글](https://github.com/planner77/bm_webeditor/issues/7)에 연결한다.
 
 I7-V09는 Owner가 승인한 공개 합성 내용·건수·대상·정리 범위와 전용 등록 자격 증명으로 실제 create → exact GET → 같은 UUID 재처리 → Chromium 내역의 검증 링크 절차를 실행해야 한다. 현재 NOT TESTED, 실제 등록 0건, MAIN_PUSHED BLOCKED, Owner FINAL 대기 및 Issue OPEN. [I7-F01](../../ISSUE_7_FAILURE_ANALYSIS.md#i7-f01-실제-github-합성-등록-미실행) · [Regression Index](../../REGRESSION_INDEX.md). GHCR 및 운영 배포 N/A.
+
+### I7-V09 Owner 승인 후 착수 확인 (2026-12-01)
+
+[Issue #7 Owner 결정](https://github.com/planner77/bm_webeditor/issues/7)으로 동일 저장소의 공개 합성 테스트 Issue 최대 1건과 검증 성공 후 그 Issue의 수동 종료가 승인됐다. 실행 전 기준은 원격 main `f6cf6d3881230ac2281beaaf3b7fef16264f7e19`와 깨끗한 로컬 후보 `bbc7bd7738df47583bb58c89692603e07fd4d263`다. Git과 API에서 같은 main SHA를 확인했고, 기존 커밋의 고정 lock·fixture·criteria·편입 설정에도 drift가 없었다. #5/#6 CLOSED 및 Owner FINAL, #26~#28 OPEN과 편입 차단을 재확인했다.
+
+연결 환경에서 읽기 전용으로 actor `planner77`의 ID `45478892`, `planner77/bm_webeditor`의 repo ID `1477912337`, 공개·비보관·Issues 활성, Actions 비활성 및 Run 0을 확인했다. 전용 쓰기 preflight에 필요한 `GH_TOKEN`과 owner 전용 enrollment 파일 `.local/feedback/transfers/credential.json`이 모두 없어 **I7-V09 BLOCKED**다. 등록 토큰의 actor/권한·대상·지문 검산은 미실행이다. UI 초안/Queue 생성, UUID 확정, CLI 등록, 원격 exact GET·marker·hash·receipt·Chromium 링크, 같은 UUID 재실행 및 테스트 Issue 종료는 미실행이다. 실제 신규 등록과 등록 POST는 0건이며, 동일 UUID 재처리의 추가 생성 여부는 NOT TESTED다. [I7-F01 차단 event](../../ISSUE_7_FAILURE_ANALYSIS.md#i7-v09-전용-자격-증명-착수-차단).
+
+REUSE_DECISION / TEST_LIFECYCLE_REVIEW: 현행 UI, Queue, CLI, GitHub adapter와 registry의 I7-V01~10 매핑을 그대로 적용했다. I7-V01~08 및 I7-V10 자동 검사 증거는 기존 `20261201111549-c0271fac94d7` QUICK과 `20261201111725-ae64b25738a3` FULL에 있다. 이전 FULL의 봉인·source/base·결과를 재검산했다(25/25, Vitest 103/103, Chromium dev/preview 각 13/13, exit 0, 재사용 0, 49.734초). [이전 exact 지문 및 검증 결과](https://github.com/planner77/bm_webeditor/issues/7#issuecomment-7309468147). 이번 중단 조건에 따라 새 QUICK/FULL 실행은 각각 0회다. AC 1~4의 기존 로컬 증거는 유효하며 해당 LIVE 증거는 미확보, AC 5는 MAIN_PUSHED BLOCKED·Owner FINAL 대기, AC 6은 로컬 기록 갱신 및 Issue에서 추적한다. AC 체크 상태는 기존 그대로다.
+
+LOCAL_ONLY/SINGLE, 위임 0. Agent 모델 세부형·effort·토큰·착수 확인 총 경과 시간 UNKNOWN(미계측). 이 차단은 런타임·설치·제품 계약·운영 정책의 변경을 수반하지 않아 README/DESIGN/AGENTS 편집은 N/A다. #6의 [I6-F03 후속 기록](../../ISSUE_6_FAILURE_ANALYSIS.md#i6-f03-실제-github-등록-후속-기록)과 [회귀 Index](../../REGRESSION_INDEX.md)에 연결했다. 등록 호스트에 대상 저장소 전용 자격 증명과 기존 스키마의 private enrollment가 준비되면 [I7-V09 절차](../../architecture/FEEDBACK_REGISTRATION.md#i7-v09-실행-상태)에서 재개한다. #7 OPEN, GHCR 및 운영 배포 N/A.
+
+차단 문서 검증 `git diff --check` 및 기존 Runner의 `checkDocumentation` 직접 호출을 문서 작성 중과 최종 정정 후에 실행했다. 두 검사는 각 3회, 모두 exit 0. 로컬 링크 512개, 회귀 ID 33개, #5 원장 event 7개, private evidence ignore 4개를 검산했다.

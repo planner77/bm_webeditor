@@ -32,3 +32,7 @@
 I6-F01/F02/F04: 이전 discovery/HTTP/locator, build 출처/receipt, manifest/lock·Git drift·queue 경로 fallback 실패/차단 이력 보존. 해당 수정 이후 최종 전체 등록 검사 성공 보고를 연결한다. I6-F04의 공통 #12 재검증은 [#12 원장](ISSUE_12_FAILURE_ANALYSIS.md) 참조. 이전 exit 1/2, BLOCKED 및 DRIFT를 PASS로 소급 변경하지 않는다.
 
 I6-F03: Windows OS IME 및 #7 실제 GitHub 등록 NOT TESTED; #8~#11의 후보별 실엔진 동작은 후속 검증, #26~#28 미편입 엔진 실행 BLOCKED. #26 FortuneSheet 보안 FAIL/실행 BLOCKED, #27 Univer 라이선스 및 #28 CKEditor GPL 편입·실행 BLOCKED/OPEN 유지. #4 v1-rev1 51그룹/220단위/100점·anchor·분모 및 F01~F12 canonical fixture, NATIVE 기준 유지. 실제 Windows Excel·OS IME·후보별 제품 점수/성능 NOT TESTED; 미편입 shell은 실엔진 PASS 아님. GHCR/운영 배포/제품 선정 미승인(N/A). Owner의 공통 범위 수용이며 새 테스트 실행·private raw 확인·후속 제품 검증의 PASS 전환이 아니다. 실제 종료 receipt는 [Issue #6](https://github.com/planner77/bm_webeditor/issues/6) 참조.
+
+### I6-F03 실제 GitHub 등록 후속 기록
+
+2026-12-01 #7의 합성 LIVE 시험에 Owner 승인이 부여됐다. 전용 자격 증명과 enrollment 부재로 [I7-V09는 쓰기 전에 BLOCKED](ISSUE_7_FAILURE_ANALYSIS.md#i7-v09-전용-자격-증명-착수-차단)되어 I6-F03의 후속 실제 GitHub 등록은 NOT TESTED다.
