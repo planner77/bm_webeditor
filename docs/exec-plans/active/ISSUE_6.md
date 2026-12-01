@@ -23,3 +23,17 @@
 ## 기록 및 종료
 
 REUSE_DECISION/TEST_LIFECYCLE_REVIEW는 설계의 기존 실제 코드·fixture·테스트 map 참조; 착수 때 변경 여부 재검토. 예상 검사 ID는 설계 원본. 신규 실패/차단/미실행 원장 docs/ISSUE_6_FAILURE_ANALYSIS.md와 Regression Index를 실제 실행 시 append-only로 생성/연결; 현재 계획만으로 실패/회귀 통과 기록을 만들지 않는다. 명령·actual exit/count/elapsed·source/lock/fixture/env 지문·증거 링크·독립 검토·실제 토큰/effort/요약량을 기록(미수집 UNKNOWN). DOCUMENTATION_SYNC/MAIN_PUSHED는 검증된 exact source 및 원격 설정/권한/일반 fast-forward 확인 후. 기존 AC 체크 유지, 필수 FAIL/BLOCKED/NOT TESTED/UNKNOWN/drift 시 OPEN. Owner FINAL 이후 수동 종료; GHCR/배포/PR/CI/제품 선정 없음. 본 계획 기록은 코드 반영/실행/종료 승인이 아니다.
+
+## 통합 실행 기록 — Primary #6 / 관련 #12
+
+- 착수 base `2cfb4508123bd107452284455ae68c8d18592e51`. 기존 문서 폴더와 다른 checkout의 변경을 보존하기 위해 별도 worktree에서 구현했다. #3~#5 CLOSED와 #26~#28 OPEN을 재조회했다. Primary #6은 두 Issue 공통 Runner/lock/원장 통합을 담당한다. [#12 Work Packet](ISSUE_12.md).
+- REUSE_DECISION. Workspace/StatusLine, 후보 admission/routes, DOC-A 편집 저장소, 계약/fixture validator를 유지했다. additive versioned feedback 계약과 SQLite 서버 저장소를 추가했다. 브라우저 URL, 클립보드, DOM 데이터, 선택 및 문서 내용은 피드백 입력으로 전달하지 않는다.
+- TEST_LIFECYCLE_REVIEW. 기존 66 unit, 6+6 browser, 25 Runner task를 유지했다. 신규 케이스의 실제 discovery와 결과가 [cases](../../../scripts/verify/cases.json)에 일치해야 한다. [새 원장](../../ISSUE_6_FAILURE_ANALYSIS.md) 및 [회귀](../../REGRESSION_INDEX.md).
+- 실제 workflow_mode=LOCAL_ONLY. SINGLE 기반에서 계약/구현/공통 파일은 한 writer가 담당했다. 보안·품질 독립 검사가 필요한 HIGH 범위에서 read-only Agent 1명으로만 MULTI를 사용했다. 빌드 출처, receipt 링크, Clipboard 경계와 작업량 결과를 반영했다. Manager Codex GPT-6 기반, 작업자 정확 model/effort/Token 계측 UNKNOWN. Runner LLM 호출 0.
+- UI_POLICY_RESULT=REQUIRED. [설계 목업](../../architecture/FEEDBACK_QUEUE.md#6-ui-목업-및-이벤트-설계-예정), 제품 UI 전후 경계는 Hub 공통 진입점/구성 요소 메뉴와 편집기 주변 진입점 추가다. 동일 Hub 화면의 변경 전 1440px Chromium 스크린샷 SHA-256 `bda3bc559bd90bbb9ff515fc68defa70ee8a73388cb5440552cab8f2e8e95dbf`. 변경 후는 격리 preview/dev Runner의 합성 화면 5개 viewport 및 공개 미리보기 증거로 보관한다.
+- 적용 환경 Node 24.22.3 / npm 11.19.1 / Chromium r1255 / Linux WSL2. Node 내장 SQLite 3.54.1. 실제 tmpfs ENOSPC, SIGKILL 복원, 동시 writer, backup과 Origin·payload·receipt 음성 검사를 합성 DB로 수행했다. 최초 실패와 후속 실환경의 미실행은 원장에 둔다.
+- 종료점은 FULL no-reuse 검산, 일반 fast-forward와 Owner FINAL 요청이다. PR/Actions/게시/배포는 실행 범위 밖이며 GHCR 및 운영 배포 N/A(승인 없음). 제품 평가와 Windows 실환경은 후속 Issue에 둔다. 정책 변경이 없어 AGENTS 갱신 N/A.
+
+### 개발 검사
+
+`npm run verify -- --mode QUICK --issue 6 --base 2cfb4508123bd107452284455ae68c8d18592e51` 재검사 `20261201082450-7a16a4013112`, exit 0, SCOPED/FULL 확대. 25/25 task, 86/86 unit, Chromium preview/dev 12/12 각각, NetLog 두 범위 외부 앱 요청 0. 45.967초, 명령 24, 실행 25, 재사용 0, 요약 769B. source `0794ae555a592409d82e48d3356f2bb66d4bd36f76020f359b730612c0cd8370`, lock `1f1bda757c2e930eaa733b929488820afc9855b983c72b710d4619e97ce52b50`, fixture `f64cd1bef1dcaa4ea5b084d601f4206f3ca0672d6bff75eb3b80a7795cc700a9`, env `70bb36487e273380f56ea3b273b4a8d93929dbe7703d46b830698d2a83be785b`. 직접 I6-V06 재검사에서 DOC-A 복사/붙여넣기 1/1 PASS. 최종 exact FULL은 Issue의 MAIN_PUSHED/Owner FINAL 요청 기록에서 해당 source 및 sealed run ID로 추적한다.

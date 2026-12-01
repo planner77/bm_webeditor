@@ -199,3 +199,7 @@ AC는 기존 Issue 본문 6개를 그대로 사용한다. QUICK 개발 검사, V
 초기 제안: 성공 summary 2 KiB, 실패 발췌 8 KiB·그룹당 최대 40줄부터(기존 정책 목표 유지), raw retention은 최소 해당 Issue 검증/회귀에 필요할 때까지 local 보존, 자동 삭제/원격 업로드 없음. 동시 실행 기본 1, 검증된 자원 분리 시 최대 2부터, retries 0. timeout/profile/cache freshness/출력 제한은 로컬 검증 후 근거와 실제 값 기록; 필수 검사·로그 삭제/실행 생략·승인 범위 확대의 근거 아님. 고정된 100점 기준 및 후보별 admission은 변경하지 않는다. 실제 환경/도구 버전상 reporter·namespace·cache 검증 방법이 불가하면 대안을 검증하고 불가 범위 BLOCKED 기록.
 
 Owner 수용 전에 구현/검증 결과, 기존 테스트 coverage 비교, 실패 원장과 안전한 공개 요약, 사용법, 최종 원격 receipt를 제시한다. 실제 Windows Excel/OS IME 및 후보 제품 평가·성능은 해당 후속 Issue에서 실행한다. [#26](https://github.com/planner77/bm_webeditor/issues/26), [#27](https://github.com/planner77/bm_webeditor/issues/27), [#28](https://github.com/planner77/bm_webeditor/issues/28)의 편입 Gate는 유지한다.
+
+## #6 및 #12 고유 검증
+
+[registry](../../scripts/verify/registry.mjs)가 #6의 AC 6개/I6-V01~10 및 #12의 AC 5개/I12-V01~12를 기존 연결·격리 검사와 실제 [case 목록](../../scripts/verify/cases.json)에 연결한다. exact 영수증은 등록 Issue, 전체 적용 task, discovery 및 실행 집합을 확인한다. QUICK은 SCOPED이며 이 변경 범위에서는 공통/HIGH로 검사 범위를 확대한다. 실제 OS IME, Windows Excel, 제품 평가 및 #7 원격 접수의 후속 상태는 자동 완료 판정과 별도로 기록한다.

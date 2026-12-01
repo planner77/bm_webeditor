@@ -1,6 +1,6 @@
 # BM Web Editor
 
-> P1 Foundation 및 결정적 로컬 검증 Runner 구현·검증 수용 완료. [#3](https://github.com/planner77/bm_webeditor/issues/3), [#4](https://github.com/planner77/bm_webeditor/issues/4) CLOSED; [#5 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/5#issuecomment-7303310411) 수용(2026-12-01). [#5 검증 결과](docs/architecture/VERIFICATION_RUNNER_VALIDATION.md) · [Work Packet](docs/exec-plans/active/ISSUE_5.md). #5의 실제 종료는 Issue 원본을 따르며, CLOSED 확인 후 #6/#12 착수 가능. #26~#28 OPEN/편입 Gate 유지, 실제 후보 제품/Windows Excel/IME/성능 미검증.
+> P1 Foundation 및 결정적 로컬 검증 Runner 구현·검증 수용 완료. [#3](https://github.com/planner77/bm_webeditor/issues/3), [#4](https://github.com/planner77/bm_webeditor/issues/4) CLOSED; [#5 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/5#issuecomment-7303310411) 수용(2026-12-01). [#5 검증 결과](docs/architecture/VERIFICATION_RUNNER_VALIDATION.md) · [Work Packet](docs/exec-plans/active/ISSUE_5.md). #5 CLOSED. #6 로컬 피드백 큐와 #12 중립 Clipboard Adapter 구현 및 검증은 각 Work Packet을 따른다. #26~#28 OPEN/편입 Gate 유지, 실제 후보 제품/Windows Excel/IME/성능 미검증.
 
 사내 업무 시스템에서 재사용할 오픈소스 웹 문서 편집기와 스프레드시트 엔진을 **동일한 조건으로 실제 구현하여 비교 평가**하는 프로젝트다. 기본 제공 기능, 추가 개발 용이성, Office 호환성, 품질, 유지보수 및 폐쇄망 운영성을 검증한 후 사내 공통 SDK로 발전시킬 후보를 선정한다.
 
@@ -108,10 +108,16 @@ npm --silent run verify -- --summary <run-id>
 npm --silent run verify -- --summary <run-id> --failure <signature> --offset 0 --limit 2048
 ```
 
-- QUICK은 변경 경로와 소비자·회귀에 맞춰 검사한다. 공통, 정책, 불명확한 영향은 FULL 범위로 확대하며 QUICK 영수증의 증거 범위는 SCOPED다. VERIFY는 필수 계획을 실행하며 #5에서는 HIGH/FULL로 확대한다. FULL은 #5 Foundation의 연결 및 격리 검사를 수행한다.
+- QUICK은 변경 경로와 소비자·회귀에 맞춰 검사한다. 공통, 정책, 불명확한 영향은 FULL 범위로 확대하며 QUICK 영수증의 증거 범위는 SCOPED다. VERIFY는 필수 계획을 실행한다. #5/#6/#12의 최종 고위험 범위는 FULL이며 계약·브라우저·연결 및 격리 검사를 포함한다.
 - `--plan`과 `--list`의 상태는 NOT_TESTED다. `--phase host|connected|offline`는 계획 열람 필터다. 다른 이슈는 공통 검사 결과를 사용할 수 있으며 exact 종료에는 해당 Issue의 등록된 AC 범위가 필요하다.
 - 증거는 `.local/verify/runs/`에 보존한다. `--summary`는 원본 해시와 재사용 연결을 검증한 JSON을 반환한다. 재사용은 같은 입력에서 성공한 검사에 한정한다. 연결 편입 확인, 설치, audit, 라이선스 확인과 격리 build·Chromium·NetLog는 실행마다 수행한다.
 - 종료 코드는 완료 0, 검사 실패 1, 차단·누락·drift 2, 인자·내부 오류 3, timeout 124, 취소 130이다. 결과의 gate와 scope를 함께 확인한다. `--help`와 [실행 계약](docs/architecture/VERIFICATION_RUNNER.md)을 참조한다.
+
+### 4.4 로컬 피드백과 Clipboard 교환
+
+Hub와 DOC-A의 페이지 피드백 또는 구성 요소 메뉴에서 작성한다. 공개 미리보기와 동의를 거친 등록 요청은 로컬 큐에 저장되며, 피드백 내역에서 초안을 수정하거나 요청을 취소할 수 있다. 두 앱은 `.local/feedback/queue.sqlite`를 사용한다. 디스크 경로는 Linux owner 전용이며 HTTP 접수의 경계는 신뢰된 로컬 머신이다. 실제 GitHub 등록은 #7 범위다. [#6 Work Packet](docs/exec-plans/active/ISSUE_6.md)
+
+`@bm/exchange`는 EXTENDED 전용 HTML/TSV 및 중립 표 계약을 제공한다. 후보별 연결과 실제 Excel 검증은 별도로 진행한다. [#12 Work Packet](docs/exec-plans/active/ISSUE_12.md)
 
 ## 5. 진행 단계
 

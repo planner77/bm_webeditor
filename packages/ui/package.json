@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "type": "module",
   "private": true,
-  "exports": { ".": "./src/index.tsx", "./styles.css": "./src/styles.css", "./admission": "./src/admission.ts" },
+  "exports": { ".": "./src/index.tsx", "./styles.css": "./src/styles.css", "./admission": "./src/admission.ts", "./feedback": "./src/feedback/index.tsx" },
   "dependencies": { "@bm/contracts": "1.0.0" },
   "peerDependencies": { "react": "19.3.1" }
 }

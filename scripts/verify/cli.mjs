@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url'
 import { performance } from 'node:perf_hooks'
 import { parseArgs } from 'node:util'
 import { git, digest, sourceState, snapshot, checkSnapshot, validateAdmission, readJson, sha, treeRecords, watchSource } from './source.mjs'
-import { admission, casesFor, planChanges, registry } from './registry.mjs'
+import { admission, casesFor, exactIssuePlan, planChanges, registry } from './registry.mjs'
 import { environment, installState } from './environment.mjs'
 import { loopbackOnly } from './offline.mjs'
 import { evaluate } from './reporters.mjs'
@@ -23,7 +23,7 @@ Options: --plan | --list | --no-reuse | --resume <run-id> | --baseline
          --summary <run-id> [--failure <signature> [--offset N] [--limit 1..8192]]
          --profile foundation-linux | --help
          --phase host|connected|offline (plan/list view)
-QUICK evidence is SCOPED. VERIFY/FULL exact eligibility covers Issue #5 Foundation.
+QUICK evidence is SCOPED. VERIFY/FULL exact eligibility covers registered issues #5, #6 and #12.
 Exit: 0 complete, 1 check failure, 2 blocked/incomplete, 3 invalid/internal, 124 timeout, 130 cancelled.`
 
 const optionTypes = {
@@ -323,7 +323,7 @@ async function run(root, locations, opts, source, plan) {
     }
     const complete = Object.values(results).every(row => row.status === 'PASS')
     const gate = !complete ? 'BLOCKED' : plan.scope === 'SCOPED' ? 'SCOPED' :
-      plan.issueCoverage === 'ISSUE_5_FOUNDATION' && !plan.unresolved?.length ? 'ELIGIBLE' : 'BLOCKED'
+      exactIssuePlan(plan) ? 'ELIGIBLE' : 'BLOCKED'
     const exit = exitFor(Object.values(results), gate)
     const groups = failureGroups(results, root)
     const artifacts = treeRecords(join(dir, 'artifacts'))

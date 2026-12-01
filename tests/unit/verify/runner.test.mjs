@@ -12,7 +12,7 @@ import { installState } from '../../../scripts/verify/environment.mjs'
 import { loopbackOnly } from '../../../scripts/verify/offline.mjs'
 import { exitFor, prerequisites, runProcess } from '../../../scripts/verify/process.mjs'
 import { browserReport, coverage, evaluate, judgeAudit, unitReport } from '../../../scripts/verify/reporters.mjs'
-import { admission, manual, planChanges, registry, tasks } from '../../../scripts/verify/registry.mjs'
+import { admission, casesFor, exactIssuePlan, issueVerification, manual, planChanges, registry, tasks } from '../../../scripts/verify/registry.mjs'
 import { changedPaths, checkSnapshot, git, snapshot, sourceState, validateAdmission, watchSource } from '../../../scripts/verify/source.mjs'
 
 const dirs = []
@@ -141,7 +141,7 @@ test('I5-V03 pinned Foundation admission refuses changed lock, fixture criteria 
   const pinPaths = ['package-lock.json', 'packages/fixtures/data/v1/criteria.json', 'packages/ui/src/admission.ts', '.npmrc']
   // The Runner itself tests an isolated source copy, which has no Git metadata.
   const tracked = [...pinPaths, 'package.json', 'apps/doc-tiptap/package.json', 'apps/benchmark/package.json',
-    'packages/contracts/package.json', 'packages/ui/package.json', 'packages/fixtures/package.json']
+    'packages/contracts/package.json', 'packages/ui/package.json', 'packages/fixtures/package.json', 'packages/exchange/package.json']
   const dir = temp()
   for (const path of tracked) {
     mkdirSync(join(dir, path, '..'), { recursive: true })
@@ -451,3 +451,20 @@ test('I5-V06 an actual PID namespace stops a detached browser-shaped descendant 
   await delay(1_850)
   expect(existsSync(join(dir, 'escaped'))).toBe(false)
 }, 7_000)
+
+test('I6-V10/I12-V12 binds both issues to their checks, observed case prefixes and exact mode', () => {
+  for (const number of [6, 12]) {
+    const issue = issueVerification[number]
+    const plan = planChanges([{ status: 'M', paths: ['packages/ui/src/feedback/client.ts'] }], 'FULL', number)
+    expect(exactIssuePlan(plan)).toBe(true)
+    expect(Object.keys(issue.acs)).toHaveLength(number === 6 ? 6 : 5)
+    expect(new Set(Object.values(issue.acs).flat())).toEqual(new Set(Object.keys(issue.checks)))
+    for (const [identity, tasks] of Object.entries(issue.checks)) {
+      const registered = tasks.flatMap(id => casesFor(registry[id]))
+      if (registered.length) expect(registered.some(([, name]) => name.split(' ')[0].split('/').includes(identity))).toBe(true)
+    }
+    expect(exactIssuePlan({ ...plan, required: plan.required.filter(task => task !== 'egress.dev') })).toBe(false)
+    expect(exactIssuePlan({ ...plan, scope: 'SCOPED' })).toBe(false)
+    expect(exactIssuePlan({ ...plan, issue: 7 })).toBe(false)
+  }
+})

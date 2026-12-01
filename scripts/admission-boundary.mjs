@@ -1,11 +1,39 @@
 export const blockedPackage = /(?:@(?:ckeditor(?:5)?|univer(?:js)?|fortune-sheet|tiptap-pro|tiptap-cloud)\/|\b(?:ckeditor5|luckysheet|universheet|fortunesheet|tiptap-pro|tiptap-cloud)(?:[/@.-]|$)|@tiptap\/[^/]*(?:premium|extension-pages|collaboration|ai-toolkit))/i
 
-export function checkRuntimeSource(text, area) {
+const feedbackClient = 'packages/ui/src/feedback/client.ts'
+const fixedCall = "fetch(endpoint + path, { ...init, credentials: 'omit', redirect: 'error', cache: 'no-store' })"
+function feedbackFetch(text, parseSync) {
+  if (!parseSync) {
+    if (!/^const endpoint = '\/api\/feedback\/v1\/'$/m.test(text) || text.split(/\bfetch\b/).length !== 2) return ''
+    return text.replace(fixedCall, '')
+  }
+  const parsed = parseSync(feedbackClient, text)
+  if (parsed.errors.length) return ''
+  const endpoint = parsed.program.body.flatMap(node => node.type === 'VariableDeclaration' && node.kind === 'const' ? node.declarations : [])
+    .filter(node => node.id.type === 'Identifier' && node.id.name === 'endpoint' && node.init?.value === '/api/feedback/v1/')
+  if (endpoint.length !== 1) return ''
+  const matches = []
+  const visit = node => {
+    if (!node || typeof node !== 'object') return
+    if (node.type === 'Identifier' && node.name === 'fetch') matches.push(node)
+    for (const value of Object.values(node)) {
+      if (Array.isArray(value)) value.forEach(visit)
+      else if (value && typeof value === 'object') visit(value)
+    }
+  }
+  visit(parsed.program)
+  if (matches.length !== 1) return ''
+  const from = matches[0].start
+  if (!text.startsWith(fixedCall, from)) return ''
+  return text.slice(0, from) + text.slice(from + fixedCall.length)
+}
+
+export function checkRuntimeSource(text, area, path, parseSync) {
   const problems = []
   const staticModule = /\b(?:import|export)\s+(?:(?:[^"'();]+?\s+from)\s*)?['"]([^'"\r\n]+)['"]/g
   const dynamicModule = /\bimport\s*\(\s*([^)]*)\)/g
   for (const [, specifier] of text.matchAll(staticModule)) {
-    if (blockedPackage.test(specifier) || area !== 'doc-a' && specifier.startsWith('@tiptap/') || /^(?:[a-z]+:|\/\/)/i.test(specifier)) {
+    if (blockedPackage.test(specifier) || area !== 'doc-a' && specifier.startsWith('@tiptap/') || area !== 'exchange' && /(?:@bm\/exchange|packages\/exchange|local-feedback|^parse5$|^entities$)/.test(specifier) || /^(?:[a-z]+:|\/\/)/i.test(specifier)) {
       problems.push('module outside admission scope: ' + specifier)
     }
   }
@@ -13,7 +41,8 @@ export function checkRuntimeSource(text, area) {
     if (area !== 'doc-a' || !/^(['"])\.\/editor\1\s*$/.test(argument)) problems.push('dynamic resolver outside admission scope')
   }
   if (/\b(?:require|eval|Function)\s*\(|import\.meta\.glob\s*\(/.test(text)) problems.push('unsupported dynamic code loader')
-  if (/\b(?:fetch|WebSocket|EventSource|XMLHttpRequest|sendBeacon|Worker|SharedWorker)\s*\(|\bserviceWorker\s*\.\s*register\s*\(/.test(text)) {
+  const networkSource = path === feedbackClient ? feedbackFetch(text, parseSync) : text
+  if (!networkSource && text || /\b(?:fetch|WebSocket|EventSource|XMLHttpRequest|sendBeacon|Worker|SharedWorker)\s*\(|\bserviceWorker\s*\.\s*register\s*\(/.test(networkSource)) {
     problems.push('runtime networking or worker outside Foundation scope')
   }
   return problems

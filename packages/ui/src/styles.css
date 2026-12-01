@@ -99,3 +99,75 @@ dialog .actions { justify-content: flex-end; margin-block-end: 0; }
 @media (pointer: coarse) {
   :root { --control: 44px; }
 }
+
+.feedback-actions, .feedback-section-head, .feedback-dialog-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.feedback-actions { margin-inline-start: auto; padding-block: 5px; }
+.feedback-section-head, .feedback-dialog-head { justify-content: space-between; }
+.feedback-section-head h2, .feedback-dialog-head h2 { margin-block: 0; }
+.feedback-section-head { margin-block-end: 12px; }
+.feedback-menu {
+  position: fixed;
+  z-index: 2;
+  display: grid;
+  gap: 4px;
+  inline-size: 240px;
+  padding: 6px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 14px rgb(23 41 56 / 16%);
+}
+.feedback-menu button { text-align: start; border-color: transparent; }
+.feedback-dialog {
+  inline-size: min(100% - 32px, 640px);
+  max-inline-size: none;
+  max-block-size: calc(100dvh - 32px);
+  padding: clamp(14px, 3vw, 24px);
+  overflow: auto;
+}
+.feedback-target { color: var(--muted); margin-block: 12px; }
+.feedback-fields, .feedback-filters {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.feedback-fields label, .feedback-filters label { display: grid; gap: 4px; min-inline-size: 0; }
+.feedback-fields input:not([type="checkbox"]), .feedback-fields textarea {
+  inline-size: 100%;
+  min-block-size: var(--control);
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font: inherit;
+}
+.feedback-fields textarea { resize: vertical; }
+.feedback-filters { grid-template-columns: repeat(auto-fit, minmax(124px, 1fr)); margin-block: 14px; }
+.feedback-filters select { max-inline-size: 100%; }
+.feedback-preview { background: var(--accent-soft); padding: 14px; border-radius: var(--radius); }
+.feedback-preview pre, .feedback-verbatim { white-space: pre-wrap; overflow-wrap: anywhere; }
+.feedback-fields .feedback-consent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: var(--control);
+  margin-block: 6px;
+}
+.feedback-history { list-style: none; padding: 0; margin: 12px 0; }
+.feedback-history li { padding: 12px 0; border-block-start: 1px solid var(--line); }
+.feedback-history li > span, .feedback-history time { display: block; color: var(--muted); }
+.feedback-visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

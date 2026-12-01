@@ -53,3 +53,16 @@ D10 분리(2026-12-01): I2-P02의 FortuneSheet [#26](https://github.com/planner7
 ## #6/#12 회귀 계획 (2026-12-01)
 
 [#6 I6-V01~10](architecture/FEEDBACK_QUEUE.md), [#12 I12-V01~12](architecture/CLIPBOARD_ADAPTER.md). #6은 I3-F02/F03/F05/F07/F08/F09/F10, I4-F01/F03, I5-F03/F04/F07 및 I2-P05의 관련 보안/저장/브라우저/증거 경계; #12는 I2-P02/P03/P04/P05, I3-F03/F04/F05/F06/F09, I4-F01/F02/F03, I5-F03/F04/F07의 관련 계약/fixture/편입/실측/증거 경계를 재사용한다. 실제 신규 case 및 관련 failure ID/원장 링크를 각 구현 시 registry와 docs integrity에 반영. 기존 원장 ID와 결과 유지, 신규 실행/실패 해소를 주장하지 않음.
+
+## #6 및 #12 구현 중 관찰
+
+| ID | 원본 | 현재 검증 |
+| --- | --- | --- |
+| I6-F01 | [#6 실패 원장](ISSUE_6_FAILURE_ANALYSIS.md) | SQLite/HTTP, Chromium preview/dev |
+| I6-F02 | [#6 실패 원장](ISSUE_6_FAILURE_ANALYSIS.md) | build 출처 지문, 로컬 origin, receipt 구조 |
+| I6-F03 | [#6 실패 원장](ISSUE_6_FAILURE_ANALYSIS.md) | 편입 Gate, 실제 OS IME와 #7 후속 검증 |
+| I12-F01 | [#12 실패 원장](ISSUE_12_FAILURE_ANALYSIS.md) | 중립 표 병합·CR·두 MIME 계약 |
+| I12-F02 | [#12 실패 원장](ISSUE_12_FAILURE_ANALYSIS.md) | 합성 ClipboardEvent, permission 및 NetLog |
+| I12-F03 | [#12 실패 원장](ISSUE_12_FAILURE_ANALYSIS.md) | tarball inventory, NOTICE 및 audits |
+| I12-F04 | [#12 실패 원장](ISSUE_12_FAILURE_ANALYSIS.md) | 편입 Gate, Windows Excel 및 제품 평가 후속 검증 |
+| I6-F04 | [공통 Runner preflight 원장](ISSUE_6_FAILURE_ANALYSIS.md#i6-f04-최초-두-quick-preflight-차단) | strict manifest/lock, #6/#12 재검증 |

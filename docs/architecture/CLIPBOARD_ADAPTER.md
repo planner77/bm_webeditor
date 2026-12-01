@@ -70,3 +70,11 @@ P1 기존 oracle/criteria/adapter strict review 및 pure package 경계/정확 p
 | I12-V12 | #5 registry/case actual exact FULL no-reuse, 기존 66 unit·6+6 browser + 신규 actual count, 비용·원장·회귀·문서·Owner FINAL; 실제 Excel/제품 NOT TESTED | 4,5 |
 
 UI_POLICY_RESULT=N/A(제품 UI 변경 없음); test-only browser harness/실 transport 증거는 필수, 생산 화면 변경이 발견되면 UX-01~09 목업/실제 증거 및 영향 재계획. F01~F05/F11 모든 지정 관측 및 손실/미지원 사실을 남기고 필요한 보존 AC 실패는 OPEN. 실제 Windows Excel 왕복/OS IME/후보 제품 점수·performance는 [수동 절차](../../tests/manual/windows-excel.md) 및 후속 #13~#16/#24, 제품 평가 PASS 아님. 기존 #12 AC 5개와 필수 gate 변경 없음.
+
+## 8. 구현된 변환 경계
+
+- [@bm/exchange](../../packages/exchange/package.json)는 기존 ClipboardAdapter 및 NeutralTable을 소비한다. `createClipboardAdapter(source)`에 출처와 증거 종류를 명시한다. 알려지지 않은 출처에는 UNSUPPORTED, NATIVE 호출에는 ORDER를 반환한다. 가시 문자열과 raw 타입을 분리하며 변경 없이 유지할 수 없는 값과 스타일은 LossReport로 드러낸다.
+- `parse5@8.1.1` (MIT)의 공개 tree adapter와 `entities@9.0.0` (BSD-2-Clause)의 공개 HTML entity decoder로 inert tree와 원본 줄바꿈을 대조한다. [exact NOTICE](../../THIRD_PARTY_NOTICES.txt)와 [lock](../../package-lock.json)에 두 패키지를 고정했다. 두 parser 의존성과 교환 workspace는 Hub/DOC-A 정상 앱 번들 검사를 통과할 수 없다.
+- 기존 표 상한과 입력 16 MiB, 직렬화 결과 32 MiB, HTML 32 depth·600,000 노드·요소당 32 속성, 셀 표시 32,767 UTF-16 단위로 제한한다. CSS는 선언 문자열 8 KiB, style block 64 KiB, 총 매핑 규칙 1,024개, 매칭 64개/요소, class 16개/요소까지 지원한다. 구조·동시 MIME 충돌·출력 한도 초과는 실패한다.
+- Excel 텍스트 표시를 위해 `x:str`을 출력하고, neutral 타입 왕복에는 고정된 구조 메타데이터를 사용한다. 수식은 캐시된 표시값만 내보내며 위험 문자열 보호와 병합/타입/서식 손실은 보고한다. 이 동작의 Windows Excel 보존율은 #24에서 검증한다. F05 원문은 이스케이프 문자열을 포함하므로 canonical fixture는 그대로 비교하고, 별도 합성 변형에서 실제 CRLF·LF·탭과 quoted TSV를 확인한다.
+- [Chromium transport harness](../../tests/e2e/clipboard.spec.ts)는 합성 이벤트와 실제 Chromium secure context, denied copy, trusted gesture 경계를 검증한다. 사용자 동작에 붙이는 포트만 export한다. 후보별 설치·runtime 연결·undo 및 NATIVE baseline 승인 범위는 #13~#16이 소유한다.

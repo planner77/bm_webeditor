@@ -2,7 +2,7 @@ import {
   appendFileSync, constants, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync,
 } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { casesFor, planChanges, registry } from './registry.mjs'
+import { casesFor, exactIssuePlan, planChanges, registry } from './registry.mjs'
 import { loopbackOnly } from './offline.mjs'
 import { coverage } from './reporters.mjs'
 import { digest, readJson, sha, treeRecords } from './source.mjs'
@@ -71,8 +71,7 @@ function checkReceipts(store, dir, result, seen, validated) {
   const expectedPlan = planChanges(source.changes, plan.mode, plan.issue)
   if (result.exit !== 0 || !required.length || Object.keys(result.results).length !== required.length ||
       digest(expectedPlan) !== digest(plan) || receiptIdentity(source, environment, plan) !== result.identity ||
-      (result.gate === 'ELIGIBLE' ? plan.scope !== 'EXACT' || plan.issueCoverage !== 'ISSUE_5_FOUNDATION' ||
-        plan.unresolved.length : plan.scope !== 'SCOPED')) {
+      (result.gate === 'ELIGIBLE' ? !exactIssuePlan(plan) : plan.scope !== 'SCOPED')) {
     throw new Error('Invalid completed run plan or identity')
   }
   const plannedPhases = [...new Set(required.map(id => registry[id].phase))].filter(phase => phase !== 'host').sort()

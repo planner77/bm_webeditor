@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
 import { Editor } from '@tiptap/core'
 import StarterKit from '@tiptap/starter-kit'
-import { Workspace, StatusLine } from '@bm/ui'
+import { StatusLine } from '@bm/ui'
+import { ComponentFeedbackButton, FeedbackWorkspace } from '@bm/ui/feedback'
 import { blocked, hubUrl, readDraft, scope, startContent, storageKey, storeDraft } from './draft'
 
 const extensions = [StarterKit.configure({
@@ -132,18 +133,22 @@ export function DocumentEditor() {
     setGeneration(value => value + 1)
   }
 
-  return <Workspace navigation={<a className="control" href={hubUrl()} onClick={goBack}>Hub로 돌아가기</a>}>
+  return <FeedbackWorkspace target={{ pageKey: 'document-editor', componentKey: null,
+    candidateId: scope.engineId, caseId: scope.fixture.caseId }} navigation={<a className="control" href={hubUrl()} onClick={goBack}>Hub로 돌아가기</a>}>
     <div className="doc-page">
       <h1>Tiptap</h1>
       <p className="lede">NATIVE 모드에서 합성 기본 문단을 편집할 수 있습니다. 초안은 현재 탭에 저장됩니다.</p>
-      <section className="panel editor-panel" aria-labelledby="editor-title">
+      <section className="panel editor-panel" data-feedback-target="editor-surface" aria-labelledby="editor-title">
         <div className="editor-head">
           <h2 id="editor-title">합성 기본 문단</h2>
-          <button ref={reset} type="button" disabled={mountFailed} onClick={() => dialog.current?.showModal()}>초기화</button>
+          <div className="feedback-actions">
+            <ComponentFeedbackButton component="editor-surface" />
+            <button ref={reset} type="button" disabled={mountFailed} onClick={() => dialog.current?.showModal()}>초기화</button>
+          </div>
         </div>
         <div className="editor-content" ref={host} />
       </section>
-      <StatusLine error={problem}>{message}</StatusLine>
+      <div data-feedback-target="status-panel"><StatusLine error={problem}>{message}</StatusLine></div>
       {mountFailed && <button type="button" onClick={() => setGeneration(value => value + 1)}>편집기 다시 열기</button>}
       {problem && canEdit && <button type="button" onClick={() => editor.current && save(editor.current)}>저장 다시 시도</button>}
       <details>
@@ -160,5 +165,5 @@ export function DocumentEditor() {
         </div>
       </dialog>
     </div>
-  </Workspace>
+  </FeedbackWorkspace>
 }

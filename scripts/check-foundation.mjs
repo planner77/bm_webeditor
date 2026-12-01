@@ -3,6 +3,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { parseSync } from 'vite'
 import { blockedPackage, checkRuntimeSource } from './admission-boundary.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -11,7 +12,7 @@ const read = path => readFileSync(join(root, path), 'utf8')
 const json = path => JSON.parse(read(path))
 const policy = [
   ['apps/benchmark', 'hub'], ['apps/doc-tiptap', 'doc-a'], ['packages/ui', 'common'],
-  ['packages/fixtures', 'common'], ['packages/contracts', 'common'],
+  ['packages/exchange', 'exchange'], ['packages/fixtures', 'common'], ['packages/contracts', 'common'],
 ]
 const installed = execFileSync('npm', ['ls', '--all', '--parseable'], { cwd: root, encoding: 'utf8' }).trim().split('\n')
 const lock = json('package-lock.json')
@@ -51,7 +52,7 @@ function* files(folder) {
 for (const [folder, area] of policy) {
   for (const path of files(join(folder, 'src'))) {
     const source = read(path)
-    const violations = checkRuntimeSource(source, area)
+    const violations = checkRuntimeSource(source, area, relative(root, path).replaceAll('\\', '/'), parseSync)
     assert.deepEqual(violations, [], path)
     if (/\.css$/.test(path)) assert(!/\b(?:url\s*\(|@import\b)/i.test(source), 'External CSS source: ' + path)
   }
@@ -64,10 +65,13 @@ const classified = [
   ["import CKEditor from 'ckeditor5'", 'hub'], ["export * from '@univerjs/presets'", 'doc-a'],
   ["import '@fortune-sheet/core'", 'hub'], ["import { Page } from '@tiptap-pro/extension-pages'", 'doc-a'],
   ["import '@tiptap/extension-pages'", 'doc-a'], ["import '@tiptap/core'", 'hub'],
+  ["import { createClipboardAdapter } from '@bm/exchange'", 'doc-a'],
+  ["fetch('/api/feedback/v1/session')", 'common'],
+  ["const endpoint = '/api/feedback/v1/'; fetch(endpoint + other)", 'common', 'packages/ui/src/feedback/client.ts'],
   ["import(location.search)", 'doc-a'], ["import('./editor')", 'hub'],
   ["import('https://fixture.invalid/example.js')", 'doc-a'], ["import.meta.glob('./engine/*.ts')", 'doc-a'],
 ]
-for (const [sample, area] of classified) assert(checkRuntimeSource(sample, area).length > 0, 'Missed policy negative')
+for (const [sample, area, file] of classified) assert(checkRuntimeSource(sample, area, file, parseSync).length > 0, 'Missed policy negative')
 assert.deepEqual(checkRuntimeSource("void import('./editor')", 'doc-a'), [])
 if (!sourceOnly) {
   for (const [folder, area] of policy.slice(0, 2)) {
@@ -78,7 +82,7 @@ if (!sourceOnly) {
     assert(graph.length && graph.some(path => /react-dom\//.test(path)))
     const tiptap = graph.some(path => /\/node_modules\/@tiptap\/core\//.test(path))
     assert.equal(tiptap, area === 'doc-a')
-    for (const path of graph) assert(!blockedPackage.test(path) && (area === 'doc-a' || !path.includes('@tiptap/')), 'Forbidden bundled module: ' + path)
+    for (const path of graph) assert(!/(?:packages\/exchange|scripts\/local-feedback|node_modules\/(?:parse5|entities))\//.test(path) && !blockedPackage.test(path) && (area === 'doc-a' || !path.includes('@tiptap/')), 'Forbidden bundled module: ' + path)
     for (const path of files(join(folder, 'dist'))) {
       const text = read(path)
       assert(!/\b(?:https?:)?\/\/[^ '"<>]+\/(?:assets|scripts)\//i.test(text), 'Unexpected external asset prefix: ' + path)

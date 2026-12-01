@@ -65,7 +65,7 @@ async function worker() {
     assert.equal(manifest?.name, item.name, item.id)
     assert.equal(manifest?.version, item.version, item.id)
     assert.equal(manifest?.license, item.license, item.id)
-    assert(['MIT', 'Apache-2.0', 'BSD-3-Clause', 'ISC', 'MPL-2.0'].includes(item.license), 'License outside approved investigation: ' + item.id)
+    assert(['MIT', 'Apache-2.0', 'BSD-3-Clause', 'BSD-2-Clause', 'ISC', 'MPL-2.0'].includes(item.license), 'License outside approved investigation: ' + item.id)
     assert(!item.production || item.license !== 'MPL-2.0', 'MPL needs separate production review: ' + item.id)
     item.repository = manifest.repository ?? null
     item.platform = { os: manifest.os, cpu: manifest.cpu, libc: manifest.libc }

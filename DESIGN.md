@@ -454,3 +454,7 @@ D1~D10 승인 사항은 적용 기준이며 미확정 실행 세부사항 및 �
 ## #6/#12 상세 설계 착수 (2026-12-01)
 
 [#6 피드백/Queue 상세 설계](docs/architecture/FEEDBACK_QUEUE.md) 및 [#12 Clipboard 상세 설계](docs/architecture/CLIPBOARD_ADAPTER.md), [#6 Work Packet](docs/exec-plans/active/ISSUE_6.md), [#12 Work Packet](docs/exec-plans/active/ISSUE_12.md). #3/#4/#5 CLOSED를 확인했으며 두 이슈는 기존 scope에서 병행 가능. 공통 registry/cases/검증 정책은 단일 writer. #6은 same-origin loopback/로컬 SQLite 제안 및 #7 등록 경계, #12는 엔진 독립 EXTENDED converter/안전한 inert parser 검토 및 #13~#16 native baseline·편입 이후 hook 경계. 상세 선택 및 초기 제한값은 계획 제안이며 구현/실검증 전. #26~#28 gate 및 #4 51그룹/220단위/100점·anchor·분모 유지. 실제 Windows Excel/OS IME 및 제품 평가 NOT TESTED. 기존 AC/보안/라이선스/배포 승인 변경 없음.
+
+## #6 및 #12 구현 연결
+
+R16의 로컬 접수·초안·공개 승인 경계는 [Feedback Queue](docs/architecture/FEEDBACK_QUEUE.md#8-구현된-로컬-접수-계약)를 따른다. 실제 GitHub 등록과 receipt 조정은 #7 범위다. 중립 표 Clipboard의 inert HTML/TSV 및 손실 보고는 [Clipboard Adapter](docs/architecture/CLIPBOARD_ADAPTER.md#8-구현된-변환-경계)를 따른다. #4 평가 기준과 NATIVE 진입점, #26~#28의 편입 Gate를 유지한다.

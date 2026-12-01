@@ -53,7 +53,7 @@ export function environment() {
 
 export function installState(root) {
   const directories = ['node_modules', ...['apps/benchmark', 'apps/doc-tiptap', 'packages/contracts',
-    'packages/fixtures', 'packages/ui'].map(path => path + '/node_modules')]
+    'packages/fixtures', 'packages/ui', 'packages/exchange'].map(path => path + '/node_modules')]
   return digest(directories.filter(path => existsSync(join(root, path))).map(path =>
     [path, treeRecords(join(root, path), name => /(?:^|\/)\.vite(?:-temp)?(?:\/|$)/.test(name))])
     .filter(([, entries]) => entries.length))

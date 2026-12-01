@@ -83,12 +83,65 @@ const regressions = {
   'I4-F02': ['manual.windows-excel', 'manual.os-ime', 'product.performance'],
   'I4-F03': ['admission.gates', 'admission.bundle', 'unit.all', 'product.candidate-scoring'],
   'I4-F04': ['fixtures.integrity'],
+  'I6-F01': ['unit.all', 'e2e.preview', 'e2e.dev'],
+  'I6-F02': ['unit.all', 'static.lint', 'admission.bundle'],
+  'I6-F04': ['install.strict', 'unit.all', 'docs.integrity'],
+  'I6-F03': ['manual.os-ime', 'admission.gates'],
+  'I12-F01': ['unit.all'],
+  'I12-F02': ['e2e.preview', 'e2e.dev'],
+  'I12-F03': ['license.inventory', 'security.audit.all', 'security.audit.prod'],
+  'I12-F04': ['manual.windows-excel', 'product.candidate-scoring', 'product.performance', 'admission.gates'],
 }
 export { regressions }
 
+const unit = ['unit.discovery', 'unit.all']
+const browser = ['e2e.list.preview', 'e2e.preview', 'e2e.list.dev', 'e2e.dev']
+const egress = [...browser, 'egress.preview', 'egress.dev']
+const gatesAndProof = ['docs.integrity', 'admission.gates', 'fixtures.integrity', 'admission.bundle']
+const clipboardDependencies = ['install.strict', 'deps.graph', 'security.audit.all', 'security.audit.prod',
+  'license.sbom.all', 'license.sbom.prod', 'license.inventory', 'offline.install', 'offline.graph']
+
+export const issueVerification = {
+  5: { coverage: 'ISSUE_5_FOUNDATION' },
+  6: {
+    coverage: 'ISSUE_6_FEEDBACK',
+    acs: {
+      1: ['I6-V01', 'I6-V05', 'I6-V06'], 2: ['I6-V02', 'I6-V03', 'I6-V05', 'I6-V09'],
+      3: ['I6-V01', 'I6-V02', 'I6-V04', 'I6-V08'], 4: ['I6-V05', 'I6-V06', 'I6-V07', 'I6-V08', 'I6-V09'],
+      5: ['I6-V10'], 6: ['I6-V10'],
+    },
+    checks: {
+      'I6-V01': unit, 'I6-V02': unit, 'I6-V03': unit, 'I6-V04': unit, 'I6-V05': browser, 'I6-V06': browser,
+      'I6-V07': browser, 'I6-V08': egress, 'I6-V09': unit, 'I6-V10': [...unit, ...gatesAndProof],
+    },
+    deferred: { 'manual.os-ime': '#8 and candidate issues', 'manual.windows-excel': '#24', 'feedback.github-registration': '#7' },
+  },
+  12: {
+    coverage: 'ISSUE_12_CLIPBOARD',
+    acs: {
+      1: ['I12-V01', 'I12-V02', 'I12-V03', 'I12-V04', 'I12-V05', 'I12-V06', 'I12-V07', 'I12-V08', 'I12-V10'],
+      2: ['I12-V01', 'I12-V08', 'I12-V09'], 3: ['I12-V07', 'I12-V09', 'I12-V10', 'I12-V11'],
+      4: ['I12-V11', 'I12-V12'], 5: ['I12-V12'],
+    },
+    checks: {
+      'I12-V01': unit, 'I12-V02': unit, 'I12-V03': unit, 'I12-V04': unit, 'I12-V05': unit, 'I12-V06': unit,
+      'I12-V07': unit, 'I12-V08': unit, 'I12-V09': egress, 'I12-V10': unit,
+      'I12-V11': [...unit, ...gatesAndProof, ...clipboardDependencies], 'I12-V12': [...unit, ...gatesAndProof],
+    },
+    deferred: { 'manual.windows-excel': '#24', 'manual.os-ime': '#13 through #16',
+      'product.performance': '#21 and #24', 'product.candidate-scoring': '#24 and #25' },
+  },
+}
+
+export function exactIssuePlan(plan) {
+  const issue = issueVerification[plan.issue]
+  return plan.scope === 'EXACT' && Boolean(issue) && issue.coverage === plan.issueCoverage && !plan.unresolved.length &&
+    Object.values(issue.checks ?? {}).flat().every(task => plan.required.includes(task))
+}
+
 const docOnly = /^(?:README\.md|docs\/[^/]+\.md|docs\/exec-plans\/active\/[^/]+\.md)$/
 const policyDoc = /(?:FAILURE_ANALYSIS|REGRESSION_INDEX|ISSUE_5|CANDIDATE|SECURITY|LICENSE|NOTICE)/i
-const mapped = /^(?:[.](?:gitattributes|gitignore|npmrc|nvmrc)|AGENTS[.]md|DESIGN[.]md|README[.]md|LICENSE|THIRD_PARTY_NOTICES[.]txt|package(?:-lock)?[.]json|tsconfig[.]json|vitest[.]config[.]ts|playwright[.]config[.]mjs|vite[.]foundation[.]mjs|apps\/(?:doc-tiptap|benchmark)\/.+|packages\/(?:contracts|fixtures|ui)\/.+|scripts\/(?:verify\/.+|[^/]+[.](?:mjs|py))|tests\/(?:unit\/(?:contracts|fixtures|verify)\/.+|e2e\/.+|manual\/.+)|docs\/.+[.]md)$/
+const mapped = /^(?:[.](?:gitattributes|gitignore|npmrc|nvmrc)|AGENTS[.]md|DESIGN[.]md|README[.]md|LICENSE|THIRD_PARTY_NOTICES[.]txt|package(?:-lock)?[.]json|tsconfig[.]json|vitest[.]config[.]ts|playwright[.]config[.]mjs|vite[.]foundation[.]mjs|apps\/(?:doc-tiptap|benchmark)\/.+|packages\/(?:contracts|fixtures|ui|exchange)\/.+|scripts\/(?:(?:verify|local-feedback)\/.+|[^/]+[.](?:mjs|py))|tests\/(?:unit\/(?:contracts|fixtures|verify|clipboard|feedback)\/.+|e2e\/.+|manual\/.+)|docs\/.+[.]md)$/
 const app = /^apps\/doc-tiptap\/(?:src\/[^/]+\.[cm]?[jt]sx?|src\/[^/]+\.css|index\.html)$/
 const direct = ['docs.integrity', 'admission.gates', 'static.lint', 'static.types', 'unit.all', 'fixtures.integrity',
   'admission.bundle', 'egress.preview', 'egress.dev']
@@ -99,7 +152,8 @@ export function planChanges(changes, mode, issue) {
   const uncertain = changes.some(change => /^(?:[?RCDTUXB])/.test(change.status))
   const docs = paths.length > 0 && paths.every(path => docOnly.test(path) && !policyDoc.test(path))
   const editor = paths.length > 0 && paths.every(path => app.test(path))
-  const full = mode === 'FULL' || !paths.length || uncertain || (!docs && !editor) || (issue === 5 && mode !== 'QUICK')
+  const verification = issueVerification[issue]
+  const full = mode === 'FULL' || !paths.length || uncertain || (!docs && !editor) || (verification && mode !== 'QUICK')
   const reason = full ? 'FULL policy, common or uncertain impact' : docs ? 'Documentation only' : 'DOC-A and its hub consumer'
   const selected = new Set()
   function add(id) {
@@ -117,7 +171,8 @@ export function planChanges(changes, mode, issue) {
     excluded: Object.fromEntries(tasks.filter(task => !selected.has(task.id)).map(task => [task.id, reason])),
     candidates: full || editor ? Object.keys(admission) : [],
     pairs: full || editor ? pairs : [], productModes: ['NATIVE', 'EXTENDED'], admission,
-    manual, issue, issueCoverage: issue === 5 ? 'ISSUE_5_FOUNDATION' : 'UNREGISTERED_ISSUE',
+    manual, issue, issueCoverage: verification?.coverage ?? 'UNREGISTERED_ISSUE',
+    ...(verification?.checks ? { issueChecks: verification.checks, issueACs: verification.acs, deferred: verification.deferred } : {}),
   }
 }
 

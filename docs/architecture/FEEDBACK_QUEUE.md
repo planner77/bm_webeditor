@@ -96,3 +96,11 @@ P1 schema/semantic registry/canonical hash/상태/정제/limits + #7 계약 snap
 | I6-V10 | #5 registry/case exact mapping, FULL no-reuse, 기존 66 unit·6+6 browser 회귀 유지 및 신규 실제 count, 문서/실패 원장/회귀·effort·Owner FINAL | 5,6 |
 
 I6-V01~04/09 unit+실 temp DB/process integration(기존 Vitest, 실제 process 실행 구분), I6-V05~08 browser dev/preview 및 manual OS IME 절차. 실제 Windows OS IME·후보 엔진 고유 menu/실 GitHub 등록은 적용 범위 및 후속 owner gate 명시, 미실행 PASS 금지. UI_POLICY_RESULT=REQUIRED, 계획 목업만(실 evidence 없음). 원래 AC 6개 유지. 필수 검사 미확인 시 OPEN.
+
+## 8. 구현된 로컬 접수 계약
+
+- [버전 계약](../../packages/contracts/src/feedback.mts), [공통 화면](../../packages/ui/src/feedback/index.tsx), [loopback HTTP](../../scripts/local-feedback/http.mjs), [SQLite 저장소](../../scripts/local-feedback/queue.mjs). 공통 shell의 시나리오·후보와 실제 DOC-A 편집기의 허용 범위에서 등록된 의미 대상을 제공한다. 페이지 버튼과 구성 요소 메뉴, 모달 초안/미리보기/명시 동의, 내역·분류·취소가 두 앱의 로컬 큐를 사용한다.
+- Vite dev 5173/5174 및 preview 4173/4174에서만 접근한다. 브라우저에서 nonce와 Origin/Host/Fetch Metadata를 확인한다. 같은 머신의 로컬 프로세스는 신뢰 경계 안에 있고 헤더는 OS 사용자 인증을 제공하지 않는다. 디스크의 큐/백업은 owner 전용 경로와 퍼미션을 확인한다. dev/HMR 출처는 UNKNOWN, preview는 빌드 시 기록한 Git 출처와 실제 HTML/asset 바이트를 대조한다. git 없는 격리 Runner 또는 dirty build의 UI 메타데이터는 UNKNOWN이다.
+- SQLite에는 수정 가능한 초안, CAS revision, append-only 상태 이벤트, 승인된 canonical payload SHA-256과 UTC 시각을 둔다. 저장소 계층은 SQL parameter binding, WAL, FULL 및 bounded busy timeout을 사용한다. 손상·버전 불일치를 발견하면 기존 DB를 보존한다. 합성 backup을 별도 private 파일로 열어 복구를 확인한다.
+- #7 receipt 계약은 `schemaVersion=1`, `<!-- bm-feedback-id: UUID -->`, payload hash, 정확한 repository/issueNumber/URL을 사용한다. #7 CLI가 독립적으로 확인한 원격 receipt만 처리할 수 있으며 현재 브라우저 API는 receipt route를 제공하지 않는다. DRAFT, QUEUED, CANCELLED만 로컬 앱에서 생성한다. 처리 실패·유실·재확인 상태와 receipt 조정은 #7에 남아 있다.
+- 실제 Windows OS IME 검증은 후보 이슈 담당자가 DOC-A BYOD 또는 Windows 실기에서 수행한다. 한글 composition을 시작한 뒤 메뉴 키와 우클릭을 시도하고, IME 확정 전후의 선택/undo/redo/붙여넣기를 비교한 뒤 포커스 복귀를 확인한다. 합성 자료만 사용하고 결과와 OS/브라우저 버전을 기록한다.

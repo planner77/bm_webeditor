@@ -12,7 +12,7 @@ export const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
 export const fileHash = file => sha(readFileSync(file))
 export const criteriaPath = 'packages/fixtures/data/v1/criteria.json'
 const approved = {
-  'package-lock.json': '6b1207df450882820eb066137bc3175f34bd27795ad0700f3a7d4ab50af32d0e',
+  'package-lock.json': '1f1bda757c2e930eaa733b929488820afc9855b983c72b710d4619e97ce52b50',
   [criteriaPath]: 'fe4f838fe83736857d8a90ec1b0e8d57a7d24e7930873526b87aad8d2d92b6b9',
   '.npmrc': '4e2023d3d3f218f0a389b340669dc3884bd110bd2b5c1ac9350e2783ecc919a7',
   'packages/ui/src/admission.ts': '015333b78c059f28d33bb32f67ae175693756784a69fcb39413598a4f72e0b36',
@@ -105,7 +105,7 @@ export function snapshot(root, target, files) {
   }
 }
 
-const generated = /^(?:output(?:\/|$)|(?:node_modules|(?:apps|packages)\/[^/]+\/node_modules)(?:\/|$)|apps\/(?:benchmark|doc-tiptap)\/dist(?:\/|$))/
+const generated = /^(?:[.]local\/feedback(?:\/|$)|output(?:\/|$)|(?:node_modules|(?:apps|packages)\/[^/]+\/node_modules)(?:\/|$)|apps\/(?:benchmark|doc-tiptap)\/dist(?:\/|$))/
 
 export function checkSnapshot(root, files) {
   const expected = new Set(files.filter(([, , hash]) => hash !== null).map(([path]) => path))
@@ -176,8 +176,8 @@ export function validateAdmission(root, source) {
     }
     if (/(^|\/)\.npmrc$/.test(path) && path !== '.npmrc') throw new Error('Unapproved npm configuration')
     if (!/^(apps|packages)\/[^/]+\/src\/.*\.[cm]?[jt]sx?$/.test(path)) continue
-    const area = path.startsWith('apps/doc-tiptap/') ? 'doc-a' : 'common'
-    if (blockedPackage.test(path) || checkRuntimeSource(readFileSync(join(root, path), 'utf8'), area).length) {
+    const area = path.startsWith('apps/doc-tiptap/') ? 'doc-a' : path.startsWith('packages/exchange/') ? 'exchange' : 'common'
+    if (blockedPackage.test(path) || checkRuntimeSource(readFileSync(join(root, path), 'utf8'), area, path).length) {
       throw new Error('Runtime source outside Foundation admission: ' + path)
     }
   }

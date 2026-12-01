@@ -33,8 +33,10 @@ export function checkDocumentation(root, source) {
   }
   const index = text('docs/REGRESSION_INDEX.md')
   const ledgerIds = new Set()
-  for (const issue of [2, 3, 4]) {
-    const content = text('docs/ISSUE_' + issue + '_FAILURE_ANALYSIS.md')
+  for (const issue of [2, 3, 4, 6, 12]) {
+    const path = 'docs/ISSUE_' + issue + '_FAILURE_ANALYSIS.md'
+    if (issue > 4 && !files.has(path)) continue
+    const content = text(path)
     for (const [id] of content.matchAll(new RegExp('\\bI' + issue + '-[PF]\\d{2}\\b', 'g'))) ledgerIds.add(id)
   }
   if (ledgerIds.size !== Object.keys(regressions).length) throw new Error('Incomplete failure ledger mapping')
