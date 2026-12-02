@@ -73,14 +73,16 @@ P1 재사용·schema/DB migration·lease; P2 deterministic renderer/remote port/
 ```bash
 node scripts/feedback/cli.mjs list --limit 20
 node scripts/feedback/cli.mjs plan --limit 20
-node scripts/feedback/cli.mjs register --id UUID --actor LOGIN --credential credential.json --confirm
-node scripts/feedback/cli.mjs register --batch --limit 20 --actor LOGIN --credential credential.json --confirm
+node scripts/feedback/cli.mjs register --id UUID --actor LOGIN --confirm
+node scripts/feedback/cli.mjs register --batch --limit 20 --actor LOGIN --confirm
 node scripts/feedback/cli.mjs reconcile --id UUID --actor LOGIN
 ```
 
 로컬 Codex는 Owner가 요청한 대상과 확인된 승인만 처리한다. 새 POST 전에는 두 번의 bounded 목록 검사로 동일 ID가 없는지 확인한다. 기존 Issue 연결 또는 신규 POST 뒤에는 exact GET을 거치고, append-only SQLite intent와 receipt transaction을 사용한다. 연결·인증·결과 불확실 시 reason/state를 사용한다. 원격 응답이 유실되면 `reconcile`을 실행하여 조회로만 복구한다. 실행 전 확정한 worker/DB를 단일 writer로 사용한다.
 
-등록 PC의 Owner가 대상 public repo 하나에 한정된 fine-grained PAT의 Issues 쓰기 및 Administration 읽기 권한과 기본 Metadata 읽기 권한을 확인한다. `credential.json`은 `.local/feedback/transfers/`의 0600 파일이다. `schemaVersion` 1, `repository` `planner77/bm_webeditor`, `actor` 로그인, `actorId` 정수, `tokenSha256` 소문자 hex, `permissions` 객체 `{ "issues": "write", "administration": "read", "metadata": "read" }`를 기록한다. 토큰은 인증된 별도 로컬 환경의 `GH_TOKEN`으로 전달한다. 앱·queue·Issue·파일에 토큰 원문을 넣지 않는다. 도구는 enrollment와 실제 토큰 지문·actor/ID·repo ID·Issues·Actions 비활성을 검산한다. Scope 자체는 Owner가 발급 설정에서 확인해야 한다. [GitHub Issues API](https://docs.github.com/en/rest/issues/issues#create-an-issue) · [Actions 권한 API](https://docs.github.com/en/rest/actions/permissions#get-github-actions-permissions-for-a-repository) · [GitHub CLI 인증 환경](https://cli.github.com/manual/gh_help_environment)
+2026-12-02 [Owner 결정](https://github.com/planner77/bm_webeditor/issues/7)의 `AUTH_POLICY=EXISTING_ONLY`를 적용한다. 등록 CLI는 `github.com`의 기존 `gh` 활성 인증원을 사용한다. 실행 환경에 기존 `GH_TOKEN` 또는 `GITHUB_TOKEN` 중 하나가 있으면 `gh`의 해당 인증을 사용한다. 두 환경 인증원이 동시에 활성화되거나 호스트가 다르면 차단한다. 인증원 토큰은 외부 출력 없이 로컬 프로세스 간 파이프에서 지문으로 변환해 버퍼를 비운다. 지문은 메모리에만 두고 각 API 요청 앞뒤로 일치시킨다.
+
+쓰기 권한은 인증된 `GET /user`의 실제 actor와 OAuth `repo` 또는 `public_repo` 범위, 대상 repo의 admin/push/triage와 고정 ID, 공개/Issues 활성 상태, 실제 Actions 권한 조회 성공과 비활성을 모두 검증한다. 범위 또는 권한 증거가 불완전하면 쓰기를 차단한다. 어댑터는 고정 repo 조회 및 승인 처리당 한 번의 생성 요청만 허용한다. 기존 토큰의 권한 자체는 발급 설정에 따르며 증거 및 잔여 위험은 Work Packet에 기록한다. CLI에서 신규 전용 PAT 또는 private enrollment를 요구하지 않는다. [GitHub OAuth scopes](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps) · [GitHub CLI 인증 환경](https://cli.github.com/manual/gh_help_environment)
 
 ### 폐쇄망 전송
 
@@ -88,7 +90,7 @@ node scripts/feedback/cli.mjs reconcile --id UUID --actor LOGIN
 
 ```bash
 node scripts/feedback/cli.mjs export --id UUID --key origin-private.pem --peer connected-public.pem --out transfer.json
-node scripts/feedback/cli.mjs receive --file transfer.json --key connected-private.pem --peer origin-public.pem --out receipt.json --actor LOGIN --credential credential.json --confirm
+node scripts/feedback/cli.mjs receive --file transfer.json --key connected-private.pem --peer origin-public.pem --out receipt.json --actor LOGIN --confirm
 node scripts/feedback/cli.mjs import-receipt --file receipt.json --key origin-private.pem --peer connected-public.pem
 ```
 
@@ -98,6 +100,6 @@ I7-V09는 Owner가 승인한 총 건수·합성 내용·대상·정리 범위에
 
 ### I7-V09 실행 상태
 
-[Issue #7 Owner 결정](https://github.com/planner77/bm_webeditor/issues/7)에 따라 공개 합성 Issue는 최대 1건을 등록하며 검증 성공 후 같은 Issue를 수동 종료할 수 있다. 연결하고 쓰기 전에 저장소를 하나로 한정한 fine-grained PAT와 해당 토큰의 지문을 기록한 private enrollment를 준비한다. 최초 UUID를 고정해 실제 UI와 기존 CLI로 처리하고 open/closed 조회에서 marker가 붙은 Issue 1건과 동일 UUID의 추가 POST 0건을 검산한다. 수동 종료 직전 번호·repo·marker·hash·공개 내용을 재검산하고 종료 후 exact GET에서 CLOSED를 확인한다.
+[Issue #7 Owner 결정](https://github.com/planner77/bm_webeditor/issues/7)에 따라 공개 합성 Issue는 최대 1건을 등록하며 검증 성공 후 같은 Issue를 수동 종료할 수 있다. 쓰기에 앞서 현재 활성 `gh` 인증원과 필요한 실제 권한을 검산한다. 최초 UUID를 고정해 실제 UI와 기존 CLI로 처리하고 open/closed 조회에서 marker가 붙은 Issue 1건과 동일 UUID의 추가 POST 0건을 검산한다. 수동 종료 직전 번호·repo·marker·hash·공개 내용을 재검산하고 종료 후 exact GET에서 CLOSED를 확인한다.
 
-이번 시도는 전용 `GH_TOKEN` 및 `credential.json`이 실행 환경에 없어 쓰기 전에 BLOCKED됐다. 실제 등록 건수는 0건이다. [Work Packet](../exec-plans/active/ISSUE_7.md#i7-v09-owner-승인-후-착수-확인-2026-12-01) · [I7-F01 차단 event](../ISSUE_7_FAILURE_ANALYSIS.md#i7-v09-전용-자격-증명-착수-차단).
+2026-12-01 시도에서는 당시 요구한 전용 `GH_TOKEN` 및 `credential.json` 부재로 쓰기 전에 BLOCKED됐다. 당시 실제 등록은 0건이었다. 2026-12-02 Owner가 기존 인증만 사용하도록 변경했다. [Work Packet](../exec-plans/active/ISSUE_7.md#i7-v09-owner-승인-후-착수-확인-2026-12-01) · [I7-F01 차단 event](../ISSUE_7_FAILURE_ANALYSIS.md#i7-v09-전용-자격-증명-착수-차단).

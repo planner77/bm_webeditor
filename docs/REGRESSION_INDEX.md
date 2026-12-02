@@ -98,7 +98,7 @@ D10 분리(2026-12-01): I2-P02의 FortuneSheet [#26](https://github.com/planner7
 
 ### #7 GitHub 등록 회귀
 
-최신 main 기준 [재검증](exec-plans/active/ISSUE_7.md#최신-원격-main-기준-재검증-2026-12-01)은 기존 queue·Chromium 및 합성 등록 회귀를 추적한다. Owner는 후속 LIVE에 승인했다. I7-F01은 전용 자격 증명 및 등록 파일 부재로 BLOCKED다. [#6 I6-F03 후속](ISSUE_6_FAILURE_ANALYSIS.md#i6-f03-실제-github-등록-후속-기록).
+최신 main 기준 [재검증](exec-plans/active/ISSUE_7.md#최신-원격-main-기준-재검증-2026-12-01)은 기존 queue·Chromium 및 합성 등록 회귀를 추적한다. Owner는 후속 LIVE와 `AUTH_POLICY=EXISTING_ONLY`를 승인했다. I7-F01에 전용 자격 증명 부재의 과거 차단을 보존하고 이번 증거를 별도로 연결한다. [#6 I6-F03 후속](ISSUE_6_FAILURE_ANALYSIS.md#i6-f03-실제-github-등록-후속-기록).
 
 | ID | 원장 | 실제 검사 |
 | --- | --- | --- |

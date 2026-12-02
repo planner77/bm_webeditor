@@ -119,7 +119,7 @@ Hub와 DOC-A의 페이지 피드백 또는 구성 요소 메뉴에서 작성한�
 
 `@bm/exchange`는 EXTENDED 전용 HTML/TSV 및 중립 표 계약을 제공한다. 후보별 연결과 실제 Excel 검증은 별도로 진행한다. [#12 Work Packet](docs/exec-plans/active/ISSUE_12.md)
 
-피드백 공개 미리보기에서 title/body를 승인한 뒤 로컬 Codex가 `node scripts/feedback/cli.mjs`를 명시 실행한다. 연결 PC 자격 증명, receipt 확인, 폐쇄망 인계 및 미실행 실측 범위는 [GitHub 등록 도구](docs/architecture/FEEDBACK_REGISTRATION.md#6-등록-도구와-승인-경계)에 정리한다.
+피드백 공개 미리보기에서 title/body를 승인한 뒤 로컬 Codex가 `node scripts/feedback/cli.mjs`를 명시 실행한다. 명시적으로 승인된 등록에는 `register --id UUID --actor LOGIN --confirm`과 기존 `gh` 인증을 사용한다(`AUTH_POLICY=EXISTING_ONLY`). 등록 호스트 사전 확인, receipt, 폐쇄망 인계와 실제 검증은 [GitHub 등록 도구](docs/architecture/FEEDBACK_REGISTRATION.md#6-등록-도구와-승인-경계)에 정리한다.
 
 ## 5. 진행 단계
 

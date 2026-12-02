@@ -49,3 +49,11 @@ LOCAL_ONLY/SINGLE, 위임 0. Agent 모델 세부형·effort·토큰·착수 확�
 ### dotenv 자격 증명 재확인
 
 Owner가 안내한 로컬 `.env`에 classic PAT가 있음을 형식만 확인했다. #7의 기존 [등록 자격 증명 검증](../../../scripts/feedback/credential.mjs)은 저장소 하나로 제한한 fine-grained PAT와 private enrollment를 요구한다. 발견한 토큰은 이 등록에 사용하지 않았다. [I7-F01](../../ISSUE_7_FAILURE_ANALYSIS.md#i7-v09-전용-자격-증명-착수-차단)의 쓰기 전 BLOCKED와 실제 등록 0건을 유지한다.
+
+### AUTH_POLICY=EXISTING_ONLY 적용 (2026-12-02)
+
+[Owner 결정](https://github.com/planner77/bm_webeditor/issues/7)으로 기존 인증원을 사용하는 AC 3 변경과 합성 LIVE 1건 범위를 확인했다. 최신 main `f6cf6d3881230ac2281beaaf3b7fef16264f7e19`, 로컬 원래 후보 `d4a145dcdd807e37cbd5887c82fd0937a750a751`와 후속 원장 `93ec837`을 보존했다. #5/#6 CLOSED/Owner FINAL, #26~#28 OPEN을 다시 조회하고, fixture/criteria/lock/편입 경로 drift가 없음을 확인했다.
+
+REUSE_DECISION: 브라우저 공개 미리보기, 승인 계약, Queue 및 등록 프로토콜과 Adapter의 대상 검산을 재사용했다. `scripts/feedback`의 기존 인증 결합/권한 검증만 변경한다. TEST_LIFECYCLE_REVIEW: I7-V03의 기존 저장소/actor 위조·권한·오프라인·공개 음성 검사를 보강해 기존 인증 양성, 비밀 버퍼 소거, 토큰 교체/환경 충돌 및 scope 부족의 차단을 확인한다. I7-V01~08의 등록 case와 공통 Runner/registry/cases를 유지한다. HIGH, LOCAL_ONLY/SINGLE, 단일 writer, 위임 0.
+
+실제 연결 계정은 `planner77`(ID `45478892`)의 기존 `gh` OAuth 인증이다. `X-OAuth-Scopes`에 `repo`, `gist`, `read:org`, `read:packages`, `workflow`가 있으며 대상 repo ID `1477912337`, admin/push, Issues 활성, Actions 비활성을 읽기 조회로 확인했다. `repo`의 공·사 저장소 범위와 다른 OAuth 범위가 포함되므로 자격 증명 자체는 등록보다 넓다. CLI는 고정 host/repo/API, 승인 입력, 단일 POST와 in-memory 인증원 결합을 사용한다. 같은 호스트에서 자격 증명을 동시에 변경하는 작업과 외부 writer가 없는 상태에서 등록한다.

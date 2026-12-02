@@ -3,23 +3,22 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { feedbackUuid } from '../../packages/contracts/src/feedback.mts'
 import { openQueue } from '../local-feedback/queue.mjs'
-import { enrolledCredential } from './credential.mjs'
 import { actorPattern, githubRemote } from './github.mjs'
 import { feedbackRegistrar } from './register.mjs'
 import { exportFeedback, importFeedbackReceipt, receiveFeedback, transferFiles, transferIdentity } from './transfer.mjs'
 
 const commands = {
-  list: ['limit'], plan: ['limit'], register: ['id', 'batch', 'limit', 'confirm', 'actor', 'credential'],
+  list: ['limit'], plan: ['limit'], register: ['id', 'batch', 'limit', 'confirm', 'actor'],
   reconcile: ['id', 'actor'], suggest: ['id', 'actor'],
-  export: ['id', 'key', 'peer', 'out'], receive: ['file', 'key', 'peer', 'out', 'actor', 'confirm', 'credential'],
+  export: ['id', 'key', 'peer', 'out'], receive: ['file', 'key', 'peer', 'out', 'actor', 'confirm'],
   'import-receipt': ['file', 'key', 'peer'],
 }
 const help = `Usage: node scripts/feedback/cli.mjs <command> [options]
   list|plan [--limit 20]
-  register (--id <uuid> | --batch [--limit 20]) --actor <login> --credential <credential.json> --confirm
+  register (--id <uuid> | --batch [--limit 20]) --actor <login> --confirm
   reconcile|suggest --id <uuid> --actor <login>
   export --id <uuid> --key <private.pem> --peer <worker.pem> --out <transfer.json>
-  receive --file <transfer.json> --key <private.pem> --peer <origin.pem> --out <receipt.json> --actor <login> --credential <credential.json> --confirm
+  receive --file <transfer.json> --key <private.pem> --peer <origin.pem> --out <receipt.json> --actor <login> --confirm
   import-receipt --file <receipt.json> --key <private.pem> --peer <worker.pem>
 `
 const show = item => ({ feedbackId: item.payload.feedbackId, revision: item.revision, state: item.state,
@@ -34,10 +33,7 @@ function execute(root, command, values) {
     if (command === 'list' || command === 'plan') {
       return queue.list({ limit, ...(command === 'plan' && { state: 'QUEUED' }) }).map(show)
     }
-    const credential = values.credential && enrolledCredential(
-      JSON.parse(transferFiles(root).read(values.credential).toString('utf8')), actor, process.env.GH_TOKEN,
-    )
-    const registrar = actor && feedbackRegistrar(queue, githubRemote(actor, { credential }))
+    const registrar = actor && feedbackRegistrar(queue, githubRemote(actor))
     if (command === 'register') {
       const ids = id ? [id] : queue.list({ limit, state: 'QUEUED' }).map(item => item.payload.feedbackId)
       return ids.map(feedbackId => show(registrar.register(feedbackId)))
@@ -71,13 +67,13 @@ export function feedbackArguments(args) {
     if (Boolean(values.id) === Boolean(values.batch) || values.id && values.limit) throw new Error('ARGUMENTS')
   } else if (commands[command].includes('id') && !values.id) throw new Error('ARGUMENTS')
   if (values.id && !feedbackUuid.test(values.id)) throw new Error('ARGUMENTS')
-  for (const key of ['key', 'peer', 'file', 'out', 'credential']) {
+  for (const key of ['key', 'peer', 'file', 'out']) {
     if (!commands[command].includes(key)) continue
     const ext = key === 'key' || key === 'peer' ? 'pem' : 'json'
     if (typeof values[key] !== 'string' || !/^[a-z\d][a-z\d.-]{0,100}\.(?:pem|json)$/.test(values[key]) ||
         !values[key].endsWith('.' + ext)) throw new Error('ARGUMENTS')
   }
-  if (values.out && [values.file, values.credential].includes(values.out)) throw new Error('ARGUMENTS')
+  if (values.out && values.file === values.out) throw new Error('ARGUMENTS')
   return { command, values }
 }
 

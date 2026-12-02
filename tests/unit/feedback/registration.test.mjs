@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { afterEach, expect, it } from 'vitest'
 import { feedbackApprovalMarker, feedbackMarker, feedbackRepo, publicFeedbackIssue } from '@bm/contracts/feedback'
-import { enrolledCredential } from '../../../scripts/feedback/credential.mjs'
+import { credentialFingerprint, existingGitHubProcess } from '../../../scripts/feedback/credential.mjs'
 import { feedbackArguments } from '../../../scripts/feedback/cli.mjs'
 import { githubRemote, issueUrl, remoteError } from '../../../scripts/feedback/github.mjs'
 import { feedbackRegistrar } from '../../../scripts/feedback/register.mjs'
@@ -129,31 +129,63 @@ it('I7-V03 blocks forged repository and actor, unsafe payload, disabled permissi
   expect(() => queue.preview(forged.payload.feedbackId)).toThrow('PUBLIC_REVIEW')
   const repo = { id: 1477912337, owner: { id: 45478892 }, full_name: feedbackRepo, archived: false,
     visibility: 'public', has_issues: true, html_url: 'https://github.com/' + feedbackRepo, permissions: { push: true } }
-  const token = 'github_pat_' + 's'.repeat(30)
-  const enrollment = { schemaVersion: 1, repository: feedbackRepo, actor: 'operator', actorId: 42,
-    tokenSha256: createHash('sha256').update(token).digest('hex'),
-    permissions: { issues: 'write', administration: 'read', metadata: 'read' } }
-  const credential = enrolledCredential(enrollment, 'operator', token)
-  for (const claim of [{ ...enrollment, actor: 'forged' }, { ...enrollment, tokenSha256: '0'.repeat(64) },
-    { ...enrollment, permissions: { ...enrollment.permissions, issues: 'read' } }]) {
-    expect(() => enrolledCredential(claim, 'operator', token)).toThrow('CREDENTIAL')
-  }
-  expect(() => enrolledCredential(enrollment, 'operator', 'classic-token')).toThrow('CREDENTIAL')
-  expect(() => feedbackArguments(['register', '--id', randomUUID(), '--actor', 'operator', '--confirm'])).toThrow('ARGUMENTS')
-  expect(() => githubRemote('operator').preflight({ write: true })).toThrow('REMOTE_ACCESS')
-  const candidate = ({ actor = 'operator', actorId = 42, override, enabled = false } = {}) =>
-    githubRemote('operator', { credential, call(method, endpoint, _payload, actual) {
-      expect(method).toBe('GET')
-      expect(actual).toBe(token)
-      if (endpoint.endsWith('/actions/permissions')) return { enabled }
-      if (endpoint === 'user') return { login: actor, id: actorId }
-      return { ...repo, ...override }
+  const syntheticSecret = Buffer.from('synthetic-existing-credential\n')
+  const digest = createHash('sha256').update('synthetic-existing-credential').digest('hex')
+  const seed = { GH_DEBUG: 'api', GH_FORCE_TTY: '1' }
+  const run = existingGitHubProcess(seed, (binary, args, options) => {
+    expect(binary).toBe('gh')
+    expect(args).toEqual(['auth', 'token', '--hostname', 'github.com'])
+    expect(options).toMatchObject({ shell: false, stdio: ['pipe', 'pipe', 'ignore'],
+      env: { GH_HOST: 'github.com', GH_DEBUG: '', GH_FORCE_TTY: '', GH_PROMPT_DISABLED: '1' } })
+    expect(options.env).not.toHaveProperty('GH_TOKEN')
+    return { status: 0, stdout: syntheticSecret }
+  })
+  expect(credentialFingerprint(run)).toBe(digest)
+  expect(syntheticSecret.every(byte => byte === 0)).toBe(true)
+  expect(() => credentialFingerprint(() => ({ status: 1, stdout: Buffer.alloc(0) }))).toThrow('CREDENTIAL')
+  expect(() => existingGitHubProcess({ GH_TOKEN: 'one', GITHUB_TOKEN: 'two' })).toThrow('CREDENTIAL')
+  expect(() => existingGitHubProcess({ GH_HOST: 'another.invalid' })).toThrow('CREDENTIAL')
+  expect(() => feedbackArguments(['register', '--id', randomUUID(), '--actor', 'operator', '--confirm'])).not.toThrow()
+  expect(() => feedbackArguments(['register', '--id', randomUUID(), '--actor', 'operator', '--credential', 'legacy.json', '--confirm'])).toThrow(/Unknown option/)
+  const calls = []
+  const candidate = ({ actor = 'operator', actorId = 42, override, enabled = false, scopes = 'repo',
+    fingerprint = () => digest } = {}) =>
+    githubRemote('operator', { fingerprint, run(args, { input } = {}) {
+      const [command, hostFlag, host, methodFlag, method, endpoint, include] = args
+      expect([command, hostFlag, host, methodFlag, include]).toEqual(['api', '--hostname', 'github.com', '--method', '--include'])
+      calls.push([method, endpoint])
+      const bodies = {
+        user: { login: actor, id: actorId },
+        ['repos/' + feedbackRepo]: { ...repo, ...override },
+        ['repos/' + feedbackRepo + '/actions/permissions']: { enabled },
+        ['repos/' + feedbackRepo + '/issues']: { number: 1 },
+      }
+      expect(Object.hasOwn(bodies, endpoint)).toBe(true)
+      if (method === 'POST') expect(JSON.parse(input)).toEqual({ title: 'Synthetic title', body: 'Synthetic body' })
+      const status = method === 'POST' ? '201 Created' : '200 OK'
+      return { status: 0, stdout: Buffer.from('HTTP/2.0 ' + status + '\nX-OAuth-Scopes: ' + scopes + '\n\n' + JSON.stringify(bodies[endpoint])) }
     } })
-  expect(() => candidate().preflight({ write: true })).not.toThrow()
-  for (const setup of [{ actor: 'spoof' }, { actorId: 43 }, { override: { id: 1 } }, { override: { owner: { id: 5 } } },
-    { override: { archived: true } }, { override: { has_issues: false } }, { override: { permissions: {} } }, { enabled: true }]) {
+  const publication = { title: 'Synthetic title', body: 'Synthetic body' }
+  const approved = candidate()
+  expect(() => approved.create(publication)).toThrow('REMOTE_ACCESS')
+  expect(() => approved.preflight({ write: true })).not.toThrow()
+  expect(approved.create(publication)).toEqual({ number: 1 })
+  expect(() => approved.create(publication)).toThrow('REMOTE_ACCESS')
+  for (const setup of [{ actor: 'spoof' }, { actorId: 0 }, { override: { id: 1 } }, { override: { owner: { id: 5 } } },
+    { override: { archived: true } }, { override: { has_issues: false } }, { override: { permissions: {} } },
+    { override: { permissions: { admin: 'true' } } }, { enabled: true }, { scopes: 'workflow, read:org' },
+    { scopes: '' }, { scopes: 'repo\nX-OAuth-Scopes: public_repo' }, { fingerprint: () => '' }]) {
     expect(() => candidate(setup).preflight({ write: true })).toThrow('REMOTE_ACCESS')
   }
+  for (const setup of [{ scopes: 'public_repo' }, { scopes: 'read:org, repo, workflow' }]) {
+    expect(() => candidate(setup).preflight({ write: true })).not.toThrow()
+  }
+  let current = digest
+  const changed = candidate({ fingerprint: () => current })
+  changed.preflight({ write: true })
+  current = '1'.repeat(64)
+  expect(() => changed.create(publication)).toThrow('REMOTE_ACCESS')
+  expect(calls.filter(([method]) => method === 'POST')).toEqual([['POST', 'repos/' + feedbackRepo + '/issues']])
   const { id } = queued(queue)
   const remote = mock({ preflight: () => { throw remoteError() } })
   expect(feedbackRegistrar(queue, remote).register(id)).toMatchObject({ state: 'BLOCKED', reason: 'REMOTE_ACCESS' })
