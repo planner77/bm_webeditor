@@ -103,3 +103,5 @@ I7-V09는 Owner가 승인한 총 건수·합성 내용·대상·정리 범위에
 [Issue #7 Owner 결정](https://github.com/planner77/bm_webeditor/issues/7)에 따라 공개 합성 Issue는 최대 1건을 등록하며 검증 성공 후 같은 Issue를 수동 종료할 수 있다. 쓰기에 앞서 현재 활성 `gh` 인증원과 필요한 실제 권한을 검산한다. 최초 UUID를 고정해 실제 UI와 기존 CLI로 처리하고 open/closed 조회에서 marker가 붙은 Issue 1건과 동일 UUID의 추가 POST 0건을 검산한다. 수동 종료 직전 번호·repo·marker·hash·공개 내용을 재검산하고 종료 후 exact GET에서 CLOSED를 확인한다.
 
 2026-12-01 시도에서는 당시 요구한 전용 `GH_TOKEN` 및 `credential.json` 부재로 쓰기 전에 BLOCKED됐다. 당시 실제 등록은 0건이었다. 2026-12-02 Owner가 기존 인증만 사용하도록 변경했다. [Work Packet](../exec-plans/active/ISSUE_7.md#i7-v09-owner-승인-후-착수-확인-2026-12-01) · [I7-F01 차단 event](../ISSUE_7_FAILURE_ANALYSIS.md#i7-v09-전용-자격-증명-착수-차단).
+
+2026-12-02 실제 제품 UI와 기존 `gh` 인증으로 I7-V09를 통과했다. [합성 Issue #29](https://github.com/planner77/bm_webeditor/issues/29)는 생성 1건, 동일 UUID 추가 생성 0건, 수동 종료 후 실제 GET CLOSED다. 원격 GET과 SQLite receipt, 브라우저 표시 및 scope 근거는 [Work Packet](../exec-plans/active/ISSUE_7.md#i7-v09-live-결과-및-최종-gate)에 연결한다.

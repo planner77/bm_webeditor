@@ -39,3 +39,7 @@ I7-F01 자격 증명 재확인 event (2026-12-01): Owner가 알린 로컬 `.env`
 ### I7-F03 기존 인증원 정책 재검사 (2026-12-02)
 
 I7-F01의 전용 자격 증명 부재·classic PAT 비적합 차단은 당시 정책의 결과다. Owner는 I7-V09의 기존 인증 사용을 승인했다. 인증 경계 변경 직후 I7-V03의 첫 표적 검사에서 제거된 옵션에 대해 Node `parseArgs`의 실제 `Unknown option`과 테스트의 기대 오류 문자열이 달라, `npm --silent run test:unit -- tests/unit/feedback`은 exit 1 및 15/16을 기록했다. 옵션 거부는 동작했다. 정정 재검사에서 정확 오류를 검산하고 인증원 교체·scope/권한 부족·대상 위조의 차단 검사까지 실행해 exit 0, 16/16이었다. 실제 등록 전 기존 계정으로 actor·repo·Actions의 읽기 preflight도 통과했다. [#7 Work Packet](exec-plans/active/ISSUE_7.md#auth_policyexisting_only-적용-2026-12-02).
+
+I7-V09 수집 보조 도구 사건: 최초 후속 읽기 검산 도구가 CLI의 길이 1 배열 응답을 객체로 다뤄 assert에서 exit 1이었다. 등록 CLI는 #29 생성과 revision 4 receipt 저장을 마친 상태였다. 수집 도구에서 배열을 파싱해 실제 GET, DB, marker와 이벤트를 읽기로 재검산했다(exit 0). 추가 등록으로 복구하지 않았다. 브라우저 시작 로그의 localhost favicon 404는 접수·승인·receipt 동작과 별도로 관찰했다.
+
+I7-F01 해소 event (2026-12-02): Owner의 기존 인증원 정책 적용 후 [#29](https://github.com/planner77/bm_webeditor/issues/29)를 실제 등록하고 CLOSED를 확인했다. 승인 내용·marker·hash·receipt·UI 합치, 동일 UUID의 추가 POST 및 생성 0건으로 I7-V09 PASS. I7-F01의 이전 미승인·자격 증명 차단 및 I7-F03의 합성/표적 검증 이력을 보존한다. [실제 검증 증거](exec-plans/active/ISSUE_7.md#i7-v09-live-결과-및-최종-gate).

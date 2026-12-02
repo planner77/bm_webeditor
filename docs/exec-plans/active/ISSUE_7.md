@@ -57,3 +57,19 @@ Owner가 안내한 로컬 `.env`에 classic PAT가 있음을 형식만 확인했
 REUSE_DECISION: 브라우저 공개 미리보기, 승인 계약, Queue 및 등록 프로토콜과 Adapter의 대상 검산을 재사용했다. `scripts/feedback`의 기존 인증 결합/권한 검증만 변경한다. TEST_LIFECYCLE_REVIEW: I7-V03의 기존 저장소/actor 위조·권한·오프라인·공개 음성 검사를 보강해 기존 인증 양성, 비밀 버퍼 소거, 토큰 교체/환경 충돌 및 scope 부족의 차단을 확인한다. I7-V01~08의 등록 case와 공통 Runner/registry/cases를 유지한다. HIGH, LOCAL_ONLY/SINGLE, 단일 writer, 위임 0.
 
 실제 연결 계정은 `planner77`(ID `45478892`)의 기존 `gh` OAuth 인증이다. `X-OAuth-Scopes`에 `repo`, `gist`, `read:org`, `read:packages`, `workflow`가 있으며 대상 repo ID `1477912337`, admin/push, Issues 활성, Actions 비활성을 읽기 조회로 확인했다. `repo`의 공·사 저장소 범위와 다른 OAuth 범위가 포함되므로 자격 증명 자체는 등록보다 넓다. CLI는 고정 host/repo/API, 승인 입력, 단일 POST와 in-memory 인증원 결합을 사용한다. 같은 호스트에서 자격 증명을 동시에 변경하는 작업과 외부 writer가 없는 상태에서 등록한다.
+
+### I7-V09 LIVE 결과 및 최종 gate
+
+**I7-V09 PASS.** 격리된 로컬 작업 트리에서 `efc43a1f8cb4160571c68ae09004ce8fcc5cba2e`를 Node 24.22.3/npm 11.19.1 Linux x64 WSL2에서 lock 기반으로 오프라인 설치·빌드했다. Chromium의 제품 preview에서 합성 건의 공개 title/body를 열어 검토하고 동의·등록 요청을 했다. [실제 합성 Issue #29](https://github.com/planner77/bm_webeditor/issues/29).
+
+| 확인 | 실제 결과 |
+| --- | --- |
+| 승인 | UUID `65d01ce9-0520-4a04-88d4-dcffe59b8ce1`, 승인 revision 1, QUEUED revision 2, 승인 SHA-256 `41a9226c26de70e373c7fecefa1050f0d0aa33f5ae8dcb8e54cf0d7fe3b3f4e2` |
+| CLI 및 GET | `node scripts/feedback/cli.mjs register --id UUID --actor planner77 --confirm` exit 0, 실제 POST 1회, #29 GET의 actor/repo/번호/URL/title/body/단일 UUID marker·승인 hash marker 일치. 승인 공개 title/body 지문 `252f7c1d812398210e4174cf57011fe02496f7748ef613266d163d89e76c4934` |
+| 원자 저장 및 UI | intent 1행, SQLite의 상태 전이 DRAFT → QUEUED → PROCESSING → REGISTERED 및 revision 4의 receipt/event 일치. Chromium에서 `등록됨`과 #29 링크 확인. 브라우저 요청 기록은 localhost만 관찰했다. |
+| 동일 UUID 재실행 및 수동 종료 | 동일 CLI exit 0, 동일 receipt/상태, 추가 POST 및 생성 0건. open/closed 목록에서 해당 UUID 1건. 수동 종료 전 전체 검산을 반복했고 종료 후 GET에서 CLOSED(2026-12-02 06:41:53 UTC) 및 동일 marker 1건을 확인했다. |
+| 증거 | 공개 미리보기 화면 SHA-256 `1d5d0a55e7088c8190cdb88a148fd0c6e439d627cfdf1122d346d94690e130d2`, 등록 내역 화면 `dc9a3b2d234321029422201e4fc8c61380a10e4fb7c11c8bad1bdb928503f4`, 정제 LIVE receipt 봉인 `95d765c1319cb03eb1fef0107149c1190222f581d5cc7b1972ae4c4845262e78`. 로컬 raw는 private ignored 경로다. |
+
+표적 unit 2회(첫 15/16, 정정 16/16). QUICK `20261202063744-2482c38c4a55`, `npm --silent run verify -- --mode QUICK --issue 7 --base f6cf6d3881230ac2281beaaf3b7fef16264f7e19`, exit 0, 25/25 작업, Vitest 103/103, Chromium dev/preview 각각 13/13, 재사용 0, 84.752초/요약 822B. source `0e59f0160eae34b28e2a138797c6972fd5d17246d308e2c37261f10aecb6dc91`, environment `8e4e99cce909502b7f3a248b84bad62ad016276e6fe0e6dde8085402f17f9c5f`, 봉인 `fdee6f1b744b696f9354d64bb57ac5af5ac46cee96e95bf3926af702eccded4d`. lock·fixture·criteria는 기존 고정 지문과 같다. LIVE 브라우저 열기부터 종료 GET 기준 약 213초, 등록 CLI 2회와 수동 종료 1회, Agent 세부 모델·effort·토큰 UNKNOWN, Runner LLM 0.
+
+AC 1/2는 I7-V01/V04~08의 SQLite·중복/복구·모의 브라우저 회귀와 I7-V09 LIVE를 연결한다. AC 3은 I7-V02/03/07의 결정적 처리·EXISTING_ONLY 사전 확인/음성·서명 인계 및 실제 기존 인증을 연결한다. AC 4는 I7-V03/04/08/09의 UI/쓰기 분리와 수동 검사 경계를 사용한다. AC 5/6의 I7-V10은 이 기록을 포함하는 커밋에 대해 `npm --silent run verify -- --mode FULL --issue 7 --base f6cf6d3881230ac2281beaaf3b7fef16264f7e19 --no-reuse` 및 원격 SHA로 검산한다. 최종 Runner 영수증과 실제 push는 [Issue #7](https://github.com/planner77/bm_webeditor/issues/7)에 기록한다. Runner의 수동 항목은 자동 실행 범위에서 제외되며 #29 증거를 외부 LIVE 결과로 연결한다. #26~#28, F01~F12, v1-rev1 51그룹/220단위/100점, anchor와 분모, 실제 Windows Excel·OS IME·후보 엔진·성능 미실측을 유지한다. #7 Owner FINAL 및 종료는 Owner 단계다.

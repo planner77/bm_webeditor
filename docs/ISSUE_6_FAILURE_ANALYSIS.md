@@ -36,3 +36,5 @@ I6-F03: Windows OS IME 및 #7 실제 GitHub 등록 NOT TESTED; #8~#11의 후보�
 ### I6-F03 실제 GitHub 등록 후속 기록
 
 2026-12-01 #7의 합성 LIVE 시험에 Owner 승인이 부여됐다. 전용 자격 증명과 enrollment 부재로 [I7-V09는 쓰기 전에 BLOCKED](ISSUE_7_FAILURE_ANALYSIS.md#i7-v09-전용-자격-증명-착수-차단)되어 I6-F03의 후속 실제 GitHub 등록은 NOT TESTED다.
+
+I6-F03 후속 검증 event (2026-12-02): #7 I7-V09가 기존 인증으로 [실제 합성 #29](https://github.com/planner77/bm_webeditor/issues/29) 등록·receipt·Chromium 링크와 동일 UUID 무추가 POST를 검증했다. 해당 합성 Issue는 수동 종료 후 실제 CLOSED를 확인했다. 실제 Windows OS IME와 후보 엔진 범위는 기존 후속 검증에 남는다. [#7 Work Packet](exec-plans/active/ISSUE_7.md#i7-v09-live-결과-및-최종-gate).
