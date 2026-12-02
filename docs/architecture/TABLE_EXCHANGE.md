@@ -1,5 +1,8 @@
 # Issue #17 — Neutral Table Exchange / Snapshot / Reference Revision 상세 설계
 
+> 최신 상태: OWNER_FINAL 수용(2026-12-02). 구현된 계약은 §6, 최종 수용 범위는 §7 및 [Issue #17](https://github.com/planner77/bm_webeditor/issues/17) 참조. 최초 설계는 역사 기록.
+
+
 상태: PLAN / REUSE_REVIEW 예정 (2026-12-01). 기준 main `88b8cf363d3644198e1ca6850510d301c26655e2`. [#17](https://github.com/planner77/bm_webeditor/issues/17), 선행 [#4](https://github.com/planner77/bm_webeditor/issues/4), [#5](https://github.com/planner77/bm_webeditor/issues/5), [#12](https://github.com/planner77/bm_webeditor/issues/12) CLOSED/Owner FINAL. R07/R10, F11/F12, [DESIGN](../../DESIGN.md) §4. HIGH. 이 계획은 공통 계약 구현이며 실제 조합 검증/선정/배포 승인이 아니다.
 
 ## 1. 기존 계약 / 소유 경계
@@ -74,4 +77,9 @@ P1 current validators/ports+fixtures inventory and additive contract; P2 pure se
 
 `@bm/exchange/table`은 순수 projection과 기존 ExchangePreview를 확장한 버전 계약을 제공한다. Node 호스트의 [SQLite store](../../scripts/local-exchange/store.mjs)는 별도 `.local/exchange`에 보관한다. 새 native revision은 승인된 plan의 불변 모델을 받아 순수 변환하는 소비자 codec에서 만든다. 호환 codec이 없으면 명시적으로 거부한다. 저장은 canonical JSON 의미를 보존하고 원래 파일의 공백·키 순서나 실행 엔진 상태를 저장했다는 의미는 아니다. DB 개별 레코드 32 MiB, SQLite 512 MiB, 활성 plan 100개와 유효 기간 30분을 적용한다. 확인과 undo에는 새 epoch를 할당한다. 기존 native/clipboard API와 평가 fixture의 경계는 그대로 사용한다. 실행 근거는 [Work Packet](../exec-plans/active/ISSUE_17.md)에서 추적한다.
 
-2026-12-02 #7 반영 후 I17-V01~V11의 기존 중립 계약과 합성 소비자 범위에서 FULL 회귀가 통과했다. Owner 최종 수용 대기 상태다. 실제 엔진 조합은 #18/#19의 편입 및 NATIVE/EXTENDED gate에 따른다. [최종 회귀 검증](../exec-plans/active/ISSUE_17.md#최종-회귀-검증-2026-12-02).
+2026-12-02 #7 반영 후 I17-V01~V11의 기존 중립 계약과 합성 소비자 범위에서 FULL 회귀가 통과했다. 당시 Owner 최종 수용 대기 상태였다. 최신 최종 수용 기록은 아래와 같다. 실제 엔진 조합은 #18/#19의 편입 및 NATIVE/EXTENDED gate에 따른다. [최종 회귀 검증](../exec-plans/active/ISSUE_17.md#최종-회귀-검증-2026-12-02).
+
+<!-- bm-final:EXCHANGE:2026-12-02 -->
+## 7. OWNER_FINAL 수용 (2026-12-02)
+
+[Issue #17](https://github.com/planner77/bm_webeditor/issues/17)의 중립 Table Exchange·Snapshot·Revision 구현 경계(§6), F02/F11/F12 독립 oracle, 네 논리 소비자 및 네 합성 조합, I17-V01~V11과 최신 exact FULL 증거를 최종 수용한다. [검증된 main](https://github.com/planner77/bm_webeditor/commit/3125f3dae6c9762ee1181dd0e9e252045771e23a) · [Codex 결과](https://github.com/planner77/bm_webeditor/issues/17#issuecomment-7339886454) · [Work Packet](../exec-plans/active/ISSUE_17.md). 원래 native Snapshot은 보존하며 정확 revision 및 명시적 STALE, CAS/epoch/preview/confirm/cancel/undo, 손실 보고와 SQLite 원자적 저장의 기존 계약은 변경하지 않는다. 실제 제품 UI/엔진 연결은 승인 범위 밖이다. #26 FortuneSheet 보안 FAIL/실행 BLOCKED, #27 Univer 라이선스 및 #28 CKEditor GPL 편입·실행 BLOCKED/OPEN 유지. 실제 엔진 조합 #18/#19는 NOT TESTED(해당 후보 편입·NATIVE/EXTENDED·법적 gate 유지). Windows Excel/OS IME #24 및 후보 제품 성능·채점 NOT TESTED. F01~F12 canonical fixture, v1-rev1 51그룹/220단위/100점, anchor·분모 및 NATIVE 기준 불변. GHCR/운영 배포/제품 선정 N/A(미승인). `AUTH_POLICY=EXISTING_ONLY` 유지, 새 자격 증명·GitHub LIVE 등록·자동화 없음.
