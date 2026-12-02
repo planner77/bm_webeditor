@@ -231,6 +231,7 @@ export function summary(run) {
     metrics: run.metrics,
   }
   if (run.plan.manualRequired) {
+    compact.deferred = run.plan.deferred
     compact.releaseGate = run.gate === 'ELIGIBLE' && run.plan.manualRequired.every(id => run.plan.manual[id] === 'PASS')
       ? 'ELIGIBLE' : 'BLOCKED'
   }

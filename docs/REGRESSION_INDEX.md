@@ -144,3 +144,5 @@ D10 분리(2026-12-01): I2-P02의 FortuneSheet [#26](https://github.com/planner7
 [Owner 기준선 수용](exec-plans/active/ISSUE_8.md#owner-결정--로컬-native-기준선-수용-2026-12-03) · I8-F06/I8-F08 관측 손실과 I8-F01 수동 미검증을 유지한다. 원격 반영·Issue 종료 보류.
 
 [I8-F01 실환경 재확인 및 인계](ISSUE_8_FAILURE_ANALYSIS.md#i8-f01-실환경-전제조건-재확인-2026-12-03) · [별도 Windows PC 실행 범위](exec-plans/active/ISSUE_8.md#재검증-및-별도-windows-pc-인계). V13/V14 NOT TESTED.
+
+[Owner 승인된 #8 반영 범위](exec-plans/active/ISSUE_8.md#10-owner-승인-기준선-범위로-반영-및-종료). I8-F01 실제 Excel·IME NOT TESTED → [#24](https://github.com/planner77/bm_webeditor/issues/24). I8-F06/I8-F08 및 제품 선정 Gate 유지.

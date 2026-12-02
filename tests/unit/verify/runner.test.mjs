@@ -486,10 +486,17 @@ test('I8-V01/I8-V15 binds the native extension graph and mandatory Excel and IME
   }
   const plan = planChanges([{ status: 'M', paths: ['apps/doc-tiptap/src/native.ts'] }], 'FULL', 8)
   expect(exactIssuePlan(plan)).toBe(true)
-  expect(plan.manualRequired).toEqual(['manual.windows-excel', 'manual.os-ime'])
-  expect(plan.manual['manual.windows-excel']).toBe('NOT_TESTED')
-  expect(plan.manual['manual.os-ime']).toBe('NOT_TESTED')
-  expect(exactIssuePlan({ ...plan, manualRequired: [] })).toBe(false)
+  const deferred = { 'manual.windows-excel': '#24', 'manual.os-ime': '#24' }
+  const unmeasured = { 'manual.windows-excel': 'NOT_TESTED', 'manual.os-ime': 'NOT_TESTED' }
+  expect(plan.manualRequired).toEqual([])
+  expect(plan.manual).toMatchObject(unmeasured)
+  expect(plan.deferred).toEqual(deferred)
+  expect(exactIssuePlan({ ...plan, manualRequired: Object.keys(deferred) })).toBe(false)
+  expect(exactIssuePlan({ ...plan, deferred: { ...deferred, 'manual.os-ime': '#25' } })).toBe(false)
+  expect(exactIssuePlan({ ...plan, deferred: undefined })).toBe(false)
   expect(exactIssuePlan({ ...plan, manual: { ...plan.manual, 'manual.os-ime': 'PASS' } })).toBe(false)
-  expect(plan.required).not.toContain('manual.windows-excel')
+  for (const task of Object.keys(deferred)) expect(plan.required).not.toContain(task)
+  const run = { id: fixtureId, gate: 'ELIGIBLE', exit: 0, plan, results: {}, groups: [], metrics: {} }
+  expect(summary(run)).toMatchObject({ releaseGate: 'ELIGIBLE', deferred, manual: unmeasured })
+  expect(summary({ ...run, gate: 'BLOCKED', exit: 2 }).releaseGate).toBe('BLOCKED')
 })

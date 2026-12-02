@@ -231,3 +231,16 @@ FULL `20261202211341-31dfec3c5d7e` EXACT, exit 0, 25/25, Unit 104/104, Chromium 
 - [ ] 필수 실환경 및 제품 요구의 수용 판정, `releaseGate` 및 승인 범위를 대조한다. 모든 해당 조건 충족 후 일반 fast-forward만 실행하고 원격 main exact SHA와 자동 Run 발생 여부를 조회한다. 현재 `releaseGate=BLOCKED`다. [Git 운영 규칙](../../../AGENTS.md#6-git--ghcr--배포)
 - [ ] 최종 AC, 원격 SHA, 검증 지문, 후보 손실, 게시·배포 상태를 Issue 및 Work Packet에 기록한다. 이 범위의 GHCR/운영 배포는 승인되지 않았다.
 - [ ] 종료 가능한 Gate와 Owner의 수동 종료 수용 또는 위임을 확인하고 Issue를 수동으로 종료한다. GitHub에서 CLOSED를 재조회한 뒤 관련 후속 선행 상태를 갱신한다. [계획의 선행 관계](PLAN.md#1-개발-issue-및-직접-선행-관계)
+
+## 10. Owner 승인 기준선 범위로 반영 및 종료
+
+2026-12-03 Owner가 **#8 범위 조정 승인 후 반영·종료**를 선택했다. #8의 완료 기준은 DOC-A NATIVE 기준선 구현, 자동 검증, capability·미지원·관측 손실 기록으로 확정한다. §5 및 §9의 V13/V14 필수 반영 조건은 이 결정 이전 계획이다.
+
+| 항목 | 승인된 반영·종료 판정 |
+| --- | --- |
+| NATIVE 구현 및 synthetic 검출 | F01~F06/F10/F11, 동일 fixture와 OSS 버전, I8-V01~V12/V15의 exact 자동 검증·증거·원장 |
+| I8-V13 Excel / I8-V14 OS IME | 각각 **NOT TESTED**. 실제 검증 책임은 [#24](https://github.com/planner77/bm_webeditor/issues/24)의 실환경 비교에 연결한다. 원래 절차와 증거 요구 유지 |
+| 제품 후보 및 비교 | F01/F05 값, F03 서식, F10 500×20 저장을 포함한 실제 손실, 고정 benchmark·#26~#28·#25 최종 선정 판정 유지 |
+| 운영 범위 | exact 검증이 끝난 로컬 후보의 일반 fast-forward와 [#8](https://github.com/planner77/bm_webeditor/issues/8) 수동 종료. GHCR·운영 배포 범위 외 |
+
+Runner 기존 exact 계획, manual 상태, deferred 필드, regression fixture와 case 목록을 재사용한다. #8의 승인된 실환경 후속 주소와 미측정 표시만 계획에 반영하고 이를 회귀 검사한다. 제품 UI, 코드, lockfile, frozen oracle 및 AGENTS·DESIGN·README 계약에는 변경 사유가 없다. HIGH 범위의 승인 처리로 로컬 SINGLE, 위임 0, UI_POLICY_RESULT=N/A. 전체 FULL --no-reuse 결과와 원격 SHA·CLOSED 영수증은 실제 Issue에 기록한다. 기존 영수증의 원본과 봉인은 기존 Runner 기준에서 보존한다.

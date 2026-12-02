@@ -66,3 +66,7 @@ QUICK `20261202153641-39acbe556c38`, exit 1. 25개 의무 중 PASS 21/FAIL 2/BLO
 ### 로컬 기준선 수용 (2026-12-03)
 
 Owner가 관측 손실을 포함한 #8 로컬 NATIVE 기준선을 수용했다. 원격 반영과 Issue 종료는 보류한다. Windows Excel·OS IME는 `NOT TESTED`이고, 후보 손실 기록과 `releaseGate=BLOCKED`를 유지한다. [Owner 결정](../../exec-plans/active/ISSUE_8.md#owner-결정--로컬-native-기준선-수용-2026-12-03)
+
+### Owner 반영 범위 승인 (2026-12-03)
+
+Owner가 DOC-A NATIVE 기준선 구현·자동 검증·손실 기록을 Issue #8 반영 및 종료 범위로 승인했다. 이 문서의 F01/F05 값·텍스트, F03 일부 서식, F10 대형 초안 등 관측은 유지한다. 실제 Windows Excel과 한국어 IME는 NOT TESTED이며 [#24 실환경 검증](https://github.com/planner77/bm_webeditor/issues/24)으로 추적한다. [승인 범위](../../exec-plans/active/ISSUE_8.md#10-owner-승인-기준선-범위로-반영-및-종료)

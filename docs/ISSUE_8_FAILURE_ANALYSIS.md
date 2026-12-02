@@ -49,3 +49,5 @@ Windows build 26300.9974 및 Edge 158.0.4370.45를 Windows PowerShell에서 조�
 - **I8-F01 인계 경로 점검**. 현재 Windows에서 WSL의 4173 localhost 접속은 curl exit 7이었다. Windows Node로 두 앱 빌드 후에는 4173/4174의 로컬 bind가 AccessDenied였고, Windows admission 실행은 npm 실행 파일 lookup ENOENT로 종료됐다. WSL 및 Windows 시스템 설정을 유지했다. 같은 소스와 도구 버전에서 Windows Node dev 5173/5174의 페이지와 진입 모듈 HTTP 200을 확보했다. 실제 Excel·IME가 있는 별도 PC의 검증은 NOT TESTED다.
 
 - **I8-F01 일정 결정**. Owner가 구현을 우선하고 별도 Windows PC의 I8-V13/V14를 추후 실행하기로 했다. 두 검사 `NOT TESTED` 및 기존 release gate 판정을 유지한다. [Owner 결정](exec-plans/active/ISSUE_8.md#owner-결정--구현-우선-실환경-검증-추후-2026-12-03)
+
+- **I8-F01 Owner 범위 결정 (2026-12-03)**. I8-V13/V14는 NOT TESTED다. Owner가 #8 기준선 구현·자동 검증·손실 기록을 반영 및 종료 범위로 승인했다. 실제 Excel·IME는 [#24](https://github.com/planner77/bm_webeditor/issues/24)에서 검증한다. I8-F06/I8-F08의 제품 관측과 선정 기준은 유지한다. [승인 기록](exec-plans/active/ISSUE_8.md#10-owner-승인-기준선-범위로-반영-및-종료)

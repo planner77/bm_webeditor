@@ -137,7 +137,8 @@ export const issueVerification = {
       'I8-V15': [...unit, ...browser, ...gatesAndProof, 'static.types', 'static.lint'],
     },
     manual: { 'manual.windows-excel': manual['manual.windows-excel'], 'manual.os-ime': manual['manual.os-ime'] },
-    manualRequired: ['manual.windows-excel', 'manual.os-ime'],
+    manualRequired: [],
+    deferred: { 'manual.windows-excel': '#24', 'manual.os-ime': '#24' },
   },
   7: {
     coverage: 'ISSUE_7_FEEDBACK_REGISTRATION',
@@ -206,6 +207,7 @@ export function exactIssuePlan(plan) {
   const issue = issueVerification[plan.issue]
   return plan.scope === 'EXACT' && Boolean(issue) && issue.coverage === plan.issueCoverage && !plan.unresolved.length &&
     JSON.stringify(plan.manualRequired) === JSON.stringify(issue.manualRequired) &&
+    Object.entries(issue.deferred ?? {}).every(([task, followup]) => plan.deferred?.[task] === followup) &&
     Object.values(issue.checks ?? {}).flat().every(task =>
       registry[task] ? plan.required.includes(task) : Object.hasOwn(issue.manual ?? {}, task) && plan.manual?.[task] === issue.manual[task])
 }
