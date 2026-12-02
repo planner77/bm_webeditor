@@ -173,3 +173,11 @@ I8-V01~V12/V15는 자동/관측 경로(수치·candidate actual status와 검사
 [검증 매트릭스·계측·캡처 지문](../../benchmark/doc-tiptap-native/RESULTS.md) · [원장](../../ISSUE_8_FAILURE_ANALYSIS.md) · [회귀 인덱스](../../REGRESSION_INDEX.md). 원래 필수 값·구조·저장 및 수동 AC에서 남은 손실과 미검증이 있다. V13 Windows Excel 및 V14 실제 OS IME는 각각 NOT TESTED. #26 보안 FAIL/runtime BLOCKED, #27·#28 BLOCKED/OPEN, #24·#25 후속 게이트와 고정 54.5/37.5/8 분모·100점·anchor를 보존한다.
 
 Git과 GitHub API의 main `ff60168e5c17c088b14adba1a00fea79da3e4550`가 일치했다. 기존 인증 actor의 push 권한과 Actions 비활성, active rulesets 0, classic branch protection 비활성을 확인했다. 제품 수용 손실과 수동 필수 검증 때문에 release gate BLOCKED. 원격 main은 조회 SHA를 유지하며 Issue #8은 OPEN이다. GHCR/운영 배포 N/A. 이 로컬 기준선과 후속 실제 Windows/IME 확인 범위에 대해 Owner FINAL 검토를 요청한다.
+
+### Owner 결정 — 로컬 NATIVE 기준선 수용 (2026-12-03)
+
+> 관측된 손실을 포함해 #8 로컬 NATIVE 기준선을 수용합니다. 원격 반영과 종료는 보류합니다
+
+수용 근거는 검증 커밋 `7de49732797e2541ee208119e2f83b3e88d6d105`의 FULL `20261202154933-d7d3d49dd12f`와 [최종 관측](../../benchmark/doc-tiptap-native/RESULTS.md#최종-full-관측)이다. 관측 손실 I8-F06/I8-F08과 실제 Windows Excel·OS IME의 `NOT TESTED`를 유지한다. `releaseGate=BLOCKED`, 원래 AC 미체크, 원격 main 반영 보류, Issue #8 OPEN이다. 후보 선정과 후속 편입은 기존 Gate를 따른다.
+
+이번 반영은 로컬 결정 기록만 갱신한다. 제품 코드·검사·fixture·평가 기준·README·DESIGN·AGENTS에는 변경 사유가 없다. 기존 FULL 봉인 재조회와 문서 링크·회귀 매핑 검사를 적용한다.

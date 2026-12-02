@@ -62,3 +62,7 @@ QUICK `20261202153641-39acbe556c38`, exit 1. 25개 의무 중 PASS 21/FAIL 2/BLO
 | `native-1440.png` | `ba95d03c067d47faa16743a3ea22d4b662d200883379b1a66b0da9e60ffad78a` |
 
 원시 캡처/NetLog/클립보드와 측정 샘플은 Runner의 로컬 봉인 안에만 보관한다.
+
+### 로컬 기준선 수용 (2026-12-03)
+
+Owner가 관측 손실을 포함한 #8 로컬 NATIVE 기준선을 수용했다. 원격 반영과 Issue 종료는 보류한다. Windows Excel·OS IME는 `NOT TESTED`이고, 후보 손실 기록과 `releaseGate=BLOCKED`를 유지한다. [Owner 결정](../../exec-plans/active/ISSUE_8.md#owner-결정--로컬-native-기준선-수용-2026-12-03)

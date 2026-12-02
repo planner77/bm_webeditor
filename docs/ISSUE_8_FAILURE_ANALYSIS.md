@@ -37,3 +37,7 @@
 
 - `20261202154933-d7d3d49dd12f` / `7de49732797e2541ee208119e2f83b3e88d6d105` / env `10ba5e2fa8852f3c530fdb359a43fcbe127a979db8dd2f2881cd2995a447f26b`, FULL --no-reuse exit 0, 자동 25/25. I8-F02/F04/F05/F07/F09의 개발/검증 실행 실패는 최종 회귀에서 해소했다. I8-F06 후보 clipboard/format loss와 I8-F08 대형 새 초안 제한은 최종 시험에서 다시 관측했다. F10의 이전 last-good 바이트 보존과 재열기는 확인했다.
 - I8-F01 실제 Excel/OS IME NOT TESTED. I8-F03 비교 후보 편입 차단은 기존 원본과 동일하다. [최종 근거](benchmark/doc-tiptap-native/RESULTS.md)
+
+## Owner 수용 후 판정 (2026-12-03)
+
+I8-F06/I8-F08의 관측 손실을 포함해 로컬 NATIVE 기준선을 수용했다. I8-F01은 `NOT TESTED`, `releaseGate=BLOCKED`다. 원격 반영과 Issue 종료는 보류한다. [Owner 결정](exec-plans/active/ISSUE_8.md#owner-결정--로컬-native-기준선-수용-2026-12-03)
