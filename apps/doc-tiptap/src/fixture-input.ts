@@ -1,5 +1,5 @@
 import type { JSONContent } from '@tiptap/core'
-import type { AnchorCell, CellValue } from '@bm/contracts'
+import type { AnchorCell, CellStyle, CellValue } from '@bm/contracts'
 import { sizes, coordinateCells } from '../../../packages/fixtures/src/coordinate.mjs'
 import f01 from '../../../packages/fixtures/data/v1/F01/input.json'
 import f02 from '../../../packages/fixtures/data/v1/F02/input.json'
@@ -13,8 +13,6 @@ import image from '../../../packages/fixtures/data/v1/F06/image.png?url&no-inlin
 export const fixtureImage = new URL(image, location.origin).pathname
 export const documentSizes = sizes.slice(0, 2)
 
-type SeedCell = Pick<AnchorCell, 'row' | 'col' | 'rowSpan' | 'colSpan'> & { value: CellValue }
-
 export function display(value: CellValue): string {
   if (value.displayText !== undefined) return value.displayText
   if (value.kind === 'blank') return ''
@@ -24,17 +22,32 @@ export function display(value: CellValue): string {
   return String(value.value)
 }
 
-const paragraph = (text: string): JSONContent => ({
-  type: 'paragraph', ...(text && { content: [{ type: 'text', text }] }),
-})
+function paragraph(text: string, style?: CellStyle): JSONContent {
+  const marks: NonNullable<JSONContent['marks']> = []
+  if (style?.fontFamily || style?.fontSizePt || style?.color) {
+    marks.push({ type: 'textStyle', attrs: {
+      fontFamily: style.fontFamily ?? null, fontSize: style.fontSizePt ? style.fontSizePt + 'pt' : null,
+      color: style.color ?? null,
+    } })
+  }
+  if (style?.weight === 'bold') marks.push({ type: 'bold' })
+  if (style?.italic) marks.push({ type: 'italic' })
+  if (style?.underline) marks.push({ type: 'underline' })
+  if (style?.strike) marks.push({ type: 'strike' })
+  return {
+    type: 'paragraph', ...(style?.align && { attrs: { textAlign: style.align } }),
+    ...(text && { content: [{ type: 'text', text, ...(marks.length && { marks }) }] }),
+  }
+}
 
-function seedTable(rows: number, cells: Iterable<SeedCell>, headerRows = 0): JSONContent {
+function seedTable(rows: number, cells: Iterable<AnchorCell>, headerRows = 0, columnWidths?: readonly number[]): JSONContent {
   const rowNodes: JSONContent[][] = Array.from({ length: rows }, () => [])
   for (const cell of cells) {
     rowNodes[cell.row].push({
       type: cell.row < headerRows ? 'tableHeader' : 'tableCell',
-      attrs: { rowspan: cell.rowSpan, colspan: cell.colSpan, colwidth: null },
-      content: [paragraph(display(cell.value))],
+      attrs: { rowspan: cell.rowSpan, colspan: cell.colSpan,
+        colwidth: columnWidths?.slice(cell.col, cell.col + cell.colSpan) ?? null },
+      content: [paragraph(display(cell.value), cell.style)],
     })
   }
   return { type: 'doc', content: [{ type: 'table', content: rowNodes.map(content => ({ type: 'tableRow', content })) }] }
@@ -43,11 +56,11 @@ function seedTable(rows: number, cells: Iterable<SeedCell>, headerRows = 0): JSO
 // Constructs the Web-side synthetic source. Browser paste and copy stay with ProseMirror.
 export function fixtureContent(caseId: string, size: number): string | JSONContent {
   switch (caseId) {
-    case 'F01-C01': return seedTable(f01.rows, f01.cells as SeedCell[])
-    case 'F02-C01': return seedTable(f02.rows, f02.cells as SeedCell[], 2)
-    case 'F03-C01': return seedTable(f03.rows, f03.cells as SeedCell[])
-    case 'F04-C01': return seedTable(f04.rows, f04.cells as SeedCell[])
-    case 'F05-C01': return seedTable(f05.rows, f05.cells as SeedCell[])
+    case 'F01-C01': return seedTable(f01.rows, f01.cells as AnchorCell[])
+    case 'F02-C01': return seedTable(f02.rows, f02.cells as AnchorCell[], 2)
+    case 'F03-C01': return seedTable(f03.rows, f03.cells as AnchorCell[], 0, f03.colWidths)
+    case 'F04-C01': return seedTable(f04.rows, f04.cells as AnchorCell[])
+    case 'F05-C01': return seedTable(f05.rows, f05.cells as AnchorCell[])
     case 'F06-C01':
       return f06.replaceAll(/<h([1-6]) id="([^"]+)">/g, '<h$1 id="$2" data-toc-id="$2">')
         .replace('src="image.png"', 'src="' + fixtureImage + '"')
@@ -55,7 +68,7 @@ export function fixtureContent(caseId: string, size: number): string | JSONConte
       const [rows, cols] = documentSizes[size]
       return seedTable(rows, coordinateCells(rows, cols))
     }
-    case 'F11-C01': return { type: 'doc', content: f11.literals.map(paragraph) }
+    case 'F11-C01': return { type: 'doc', content: f11.literals.map(text => paragraph(text)) }
     default: throw new TypeError('Unsupported DOC-A fixture')
   }
 }

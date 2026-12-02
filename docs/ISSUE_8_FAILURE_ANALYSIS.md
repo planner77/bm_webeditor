@@ -30,3 +30,5 @@
 - **I8-F05 후속 · V02/F05**. dev 표적 검사에서 피드백 미리보기의 두 `pre`가 매칭되어 exit 1. 출력에서 실제 NATIVE/F05-C01 대상과 fixture hash를 확인했다. 기존 공통 미리보기 검사와 같이 구조화 데이터 패널로 locator 범위를 구체화했다. 실 GitHub 등록은 범위 밖이다.
 
 - **I8-F09 · V15 · FULL 최초 재검증**. Run `20261202154401-334ba3bf7df1`, commit `1ee19ef61b706347c9000bc22f590f27d1e05063`, 봉인 `31fcb09cc87410f047056f125b578a5371fbc0ffdfb1fadb562bc47e61962aa420`의 FULL --no-reuse exit 2. Runner의 `sourceEvents` 감시만 실패했다. 검증 중 실행한 일반 `git status` 시각에 Git index가 갱신됐으며, 종료 시 source hash와 격리 작업공간의 bytes 및 의존성은 다시 일치했다. Unit 104/104, preview 24/24는 그 시도에서 실행됐고 preview NetLog 및 dev 후속 작업은 DRIFT BLOCKED. 후속 exact 재검증 동안 Git index를 읽거나 갱신하는 작업을 중단한다. 감시 규칙은 유지한다.
+
+- **I8-F06 후속 · 원본 구성 검산**. 중간 FULL `20261202154601-b21b5d5f0547`, 코드 `eb9d4cf02b1c651085d03b2c0a8c401b91ef0b8b`에서 자동 25/25가 완료됐다. 이후 F03/F10 Web 원본 구성 검토에서 fixture의 일부 지원 가능한 native 서식이 seed 입력에 빠진 것을 확인했다. F03 Web 원본에는 공식 text marks·단락 정렬·colwidth를, F10 load/paste 계측에는 canonical 생성기의 bold/color를 전달하도록 보완했다. 고정 fixture 파일·기준·타 후보 범위는 동일하다. 수정된 정확 소스에서 FULL 및 새 관측을 수행한다.

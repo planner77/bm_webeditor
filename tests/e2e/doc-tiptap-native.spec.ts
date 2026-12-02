@@ -237,7 +237,15 @@ test('I8-V05 distinguishes retained F03 text styles from unsupported cell attrib
   expect(await values(page)).toEqual([['Styled', '12.5%'], ['', 'Plain']])
   const copied = await readStyle()
   expect(copied).toEqual(actual)
-  await capture(info, 'f03-native', { pasted: actual, copied })
+  await page.goto(address)
+  page.once('dialog', dialog => void dialog.accept())
+  await load(page)
+  const webSeed = await readStyle()
+  expect(webSeed).toMatchObject({
+    font: format['font-family'], size: '11pt', bold: true, italic: true, underline: true,
+    widths: f03Input.colWidths.map(width => width + 'px'),
+  })
+  await capture(info, 'f03-native', { pasted: actual, copied, webSeed })
 })
 
 test('I8-V06 records exact F04 display text and F05 native HTML and TSV differences', async ({ page, baseURL }, info) => {
@@ -498,7 +506,15 @@ test('I8-V12 measures F10 fixture load, paste, edit, undo, save and restore', as
       const cell = input[index].value
       return cell.kind === 'number' ? String(cell.value) : ''
     }
-    const html = tabular(Array.from({ length: rows }, (_, row) => Array.from({ length: cols }, (_, col) => text(row * cols + col))))
+    const htmlRows = Array.from({ length: rows }, (_, row) => Array.from({ length: cols }, (_, col) => {
+      const index = row * cols + col
+      const value = escape(text(index))
+      const style = input[index].style
+      const styled = value && style ? '<span style="color:' + style.color + '"><strong>' + value + '</strong></span>' : value
+      return '<td>' + styled + '</td>'
+    }).join(''))
+    const html = '<table><tbody>' + htmlRows.map(row => '<tr>' + row + '</tr>').join('') + '</tbody></table>'
+    const styledIndex = input.findIndex(cell => cell.style?.weight === 'bold' && cell.value.kind === 'number')
     const samples = []
     const initialHeap = (await cdp.send('Runtime.getHeapUsage')).usedSize
     for (let n = 0; n < sampleCount + 3; n++) {
@@ -514,6 +530,7 @@ test('I8-V12 measures F10 fixture load, paste, edit, undo, save and restore', as
       })
       expect(await table(page).locator('td').count()).toBe(f10.positions[size])
       expect(await table(page).locator('td').last().textContent()).toBe(String(f10.finalValues[size]))
+      if (n === 0) await expect(table(page).locator('td').nth(styledIndex).locator('strong')).toHaveText(text(styledIndex))
       const saved = await draft(page, 'F10')
       const saveMs = await page.evaluate(() => performance.getEntriesByName('doc-a-draft-write').at(-1)?.duration ?? null)
       if (!saved) await expect(page.getByRole('alert')).toContainText('초안을 저장할 수 없습니다')
@@ -539,6 +556,7 @@ test('I8-V12 measures F10 fixture load, paste, edit, undo, save and restore', as
       await paste(page, html)
       await expect(table(page).locator('td').last()).toHaveText(String(f10.finalValues[size]))
       const pasteMs = performance.now() - pasteStart
+      if (n === 0) await expect(table(page).locator('td').nth(styledIndex).locator('strong')).toHaveText(text(styledIndex))
       const heapBytes = (await cdp.send('Runtime.getHeapUsage')).usedSize
       if (n >= 3) samples.push({ loadMs, pasteMs, editMs, undoMs, saveMs, restoreMs,
         savedBytes: saved ? new TextEncoder().encode(saved).length : null, heapBytes })
