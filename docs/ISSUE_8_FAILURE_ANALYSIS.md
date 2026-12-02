@@ -32,3 +32,8 @@
 - **I8-F09 · V15 · FULL 최초 재검증**. Run `20261202154401-334ba3bf7df1`, commit `1ee19ef61b706347c9000bc22f590f27d1e05063`, 봉인 `31fcb09cc87410f047056f125b578a5371fbc0ffdfb1fadb562bc47e61962aa420`의 FULL --no-reuse exit 2. Runner의 `sourceEvents` 감시만 실패했다. 검증 중 실행한 일반 `git status` 시각에 Git index가 갱신됐으며, 종료 시 source hash와 격리 작업공간의 bytes 및 의존성은 다시 일치했다. Unit 104/104, preview 24/24는 그 시도에서 실행됐고 preview NetLog 및 dev 후속 작업은 DRIFT BLOCKED. 후속 exact 재검증 동안 Git index를 읽거나 갱신하는 작업을 중단한다. 감시 규칙은 유지한다.
 
 - **I8-F06 후속 · 원본 구성 검산**. 중간 FULL `20261202154601-b21b5d5f0547`, 코드 `eb9d4cf02b1c651085d03b2c0a8c401b91ef0b8b`에서 자동 25/25가 완료됐다. 이후 F03/F10 Web 원본 구성 검토에서 fixture의 일부 지원 가능한 native 서식이 seed 입력에 빠진 것을 확인했다. F03 Web 원본에는 공식 text marks·단락 정렬·colwidth를, F10 load/paste 계측에는 canonical 생성기의 bold/color를 전달하도록 보완했다. 고정 fixture 파일·기준·타 후보 범위는 동일하다. 수정된 정확 소스에서 FULL 및 새 관측을 수행한다.
+
+## 최종 재검사
+
+- `20261202154933-d7d3d49dd12f` / `7de49732797e2541ee208119e2f83b3e88d6d105` / env `10ba5e2fa8852f3c530fdb359a43fcbe127a979db8dd2f2881cd2995a447f26b`, FULL --no-reuse exit 0, 자동 25/25. I8-F02/F04/F05/F07/F09의 개발/검증 실행 실패는 최종 회귀에서 해소했다. I8-F06 후보 clipboard/format loss와 I8-F08 대형 새 초안 제한은 최종 시험에서 다시 관측했다. F10의 이전 last-good 바이트 보존과 재열기는 확인했다.
+- I8-F01 실제 Excel/OS IME NOT TESTED. I8-F03 비교 후보 편입 차단은 기존 원본과 동일하다. [최종 근거](benchmark/doc-tiptap-native/RESULTS.md)

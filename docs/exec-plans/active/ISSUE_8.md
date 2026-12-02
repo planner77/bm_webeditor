@@ -157,3 +157,19 @@ I8-V01~V12/V15는 자동/관측 경로(수치·candidate actual status와 검사
 ### QUICK 관측
 
 `npm run verify -- --mode QUICK --issue 8 --base ff60168e5c17c088b14adba1a00fea79da3e4550`. Run `20261202153641-39acbe556c38`, SCOPED/FULL, exit 1, 21 PASS/2 FAIL/2 BLOCKED, 재사용 0, 166.000초, 요약 1246B. 발견·실행 Vitest 104건과 dev/preview 각 24건. Chromium preview 22/24, dev 21/24, unit 104/104. 실패/수정/재검사는 [I8-F07](../../ISSUE_8_FAILURE_ANALYSIS.md#quick-최초-회귀-및-대형-원본-저장-한도). [합성 관측](../../benchmark/doc-tiptap-native/RESULTS.md)에는 F10 1 MiB 제한 및 NATIVE 값·서식 손실을 기록했다. DESIGN 제품 계약과 AGENTS 운영 규칙은 동일하므로 해당 문서 변경은 N/A. README, Runner, Work Packet, 결과, 실패 원장 및 회귀 인덱스를 동기화했다.
+
+### 최종 FULL 및 Owner 검토
+
+`npm run verify -- --mode FULL --issue 8 --base ff60168e5c17c088b14adba1a00fea79da3e4550 --no-reuse`. Run `20261202154933-d7d3d49dd12f`, exit 0, EXACT/ELIGIBLE, 25/25 실행, Vitest 104/104, Chromium dev 24/24 및 preview 24/24, 누락·skip·재사용 0. 경과 147.679초, task 합계 145.591초, 요약 797B/로그 434168B, Runner LLM 0. 전체/운영 audit 권고 0, 양 브라우저 NetLog 외부 앱 요청 0. 정확히 이 source를 검증했으며 이 단락은 이후 문서 동기화 기록이다.
+
+| 지문 | 값 |
+| --- | --- |
+| 검증 Git commit | `7de49732797e2541ee208119e2f83b3e88d6d105` |
+| Source / 환경 | `267da27f4e7223fe3440bec6808fdab7ec8a17e68239c6bc4f331d9e9664959d` / `10ba5e2fa8852f3c530fdb359a43fcbe127a979db8dd2f2881cd2995a447f26b` |
+| Lock / fixture tree | `3fbb32614218ae963026b4b81966d657035a6c952b54374cc37eab5cd01ab019` / `f64cd1bef1dcaa4ea5b084d601f4206f3ca0672d6bff75eb3b80a7795cc700a9` |
+| Criteria / registry | `fe4f838fe83736857d8a90ec1b0e8d57a7d24e7930873526b87aad8d2d92b6b9` / `4c2fd2cd5e159a9d04d80442608ee1c577cc5de3ef31c99791b2166f7bb5cd26` |
+| 봉인 | `00857f20ccb9563c265b180c357b4a9fa2fa2460ac3b1bba7999be065a594521` |
+
+[검증 매트릭스·계측·캡처 지문](../../benchmark/doc-tiptap-native/RESULTS.md) · [원장](../../ISSUE_8_FAILURE_ANALYSIS.md) · [회귀 인덱스](../../REGRESSION_INDEX.md). 원래 필수 값·구조·저장 및 수동 AC에서 남은 손실과 미검증이 있다. V13 Windows Excel 및 V14 실제 OS IME는 각각 NOT TESTED. #26 보안 FAIL/runtime BLOCKED, #27·#28 BLOCKED/OPEN, #24·#25 후속 게이트와 고정 54.5/37.5/8 분모·100점·anchor를 보존한다.
+
+Git과 GitHub API의 main `ff60168e5c17c088b14adba1a00fea79da3e4550`가 일치했다. 기존 인증 actor의 push 권한과 Actions 비활성, active rulesets 0, classic branch protection 비활성을 확인했다. 제품 수용 손실과 수동 필수 검증 때문에 release gate BLOCKED. 원격 main은 조회 SHA를 유지하며 Issue #8은 OPEN이다. GHCR/운영 배포 N/A. 이 로컬 기준선과 후속 실제 Windows/IME 확인 범위에 대해 Owner FINAL 검토를 요청한다.
