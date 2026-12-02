@@ -79,7 +79,7 @@ test('I3-V05/V08 four tabs, gate routes, four pairs, invalid requests and zero e
   const beforeBlockedRoutes = trace.requests.length
   for (const query of ['candidate=DOC-B', 'candidate=SHEET-A&mode=NATIVE&case=F06-C01',
     'candidate=SHEET-B&mode=NATIVE&case=F06-C01', 'candidate=DOC-A&mode=EXTENDED&case=F06-C01',
-    'candidate=DOC-A&mode=NATIVE&case=F05-C01', 'candidate=DOC-A&mode=NATIVE&next=https://fixture.invalid']) {
+    'candidate=DOC-A&mode=NATIVE&case=F12-C01', 'candidate=DOC-A&mode=NATIVE&next=https://fixture.invalid']) {
     await page.goto(doc + '/?' + query)
     await expect(page.getByRole('heading', { name: heading })).toBeVisible()
     await expect(editor(page)).toHaveCount(0)
@@ -87,7 +87,7 @@ test('I3-V05/V08 four tabs, gate routes, four pairs, invalid requests and zero e
   expect(trace.requests.slice(beforeBlockedRoutes).filter(url => /(?:\/assets\/editor-[^/]+\.js$|\/src\/editor\.tsx$|\/@tiptap(?:\/|_))/.test(new URL(url).pathname))).toEqual([])
   await page.goto('/document')
   await page.getByLabel('시나리오').selectOption('F05-C01')
-  await expect(launch).toHaveCount(0)
+  await expect(launch).toHaveAttribute('href', /case=F05-C01$/)
   await page.getByLabel('시나리오').selectOption('F06-C01')
   await launch.click()
   await expect(editor(page)).toHaveText('Cold to warm 합성')
@@ -122,7 +122,7 @@ test('I3-V06 context isolation, keyboard cancel, ten explicit editor disposals a
   await reset.focus()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('dialog')).toBeVisible()
-  await expect(page.getByRole('button', { name: '취소' })).toBeFocused()
+  await expect(page.getByRole('dialog').getByRole('button', { name: '취소', exact: true })).toBeFocused()
   await page.screenshot({ path: info.outputPath('reset-confirmation.png') })
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).not.toBeVisible()

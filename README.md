@@ -163,3 +163,7 @@ Hub와 DOC-A의 페이지 피드백 또는 구성 요소 메뉴에서 작성한�
 ## #17 OWNER_FINAL 수용 (2026-12-02)
 
 [Issue #17](https://github.com/planner77/bm_webeditor/issues/17)의 R07/R10 중립 Table Exchange·Snapshot·Revision 공통 계약 및 최신 FULL 검증을 최종 수용했다. [검증된 main 3125f3d](https://github.com/planner77/bm_webeditor/commit/3125f3dae6c9762ee1181dd0e9e252045771e23a) · [Codex 최종 결과](https://github.com/planner77/bm_webeditor/issues/17#issuecomment-7339886454). I17-V01~V11 11/11, FULL 25/25, Vitest 103/103, Chromium dev/preview 각 13/13. #17의 실제 종료는 Issue 원본을 따른다. #18은 #17 및 #13과 해당 #15/#16, #19는 #17 및 #14와 해당 #15/#16의 완료·수용 및 각 후보 편입/법적 gate 이후 허용된 조합만 진행한다. #26 FortuneSheet 보안 FAIL/실행 BLOCKED, #27 Univer 라이선스 및 #28 CKEditor GPL 편입·실행 BLOCKED/OPEN 유지. 실제 엔진 조합 #18/#19는 NOT TESTED(해당 후보 편입·NATIVE/EXTENDED·법적 gate 유지). Windows Excel/OS IME #24 및 후보 제품 성능·채점 NOT TESTED. F01~F12 canonical fixture, v1-rev1 51그룹/220단위/100점, anchor·분모 및 NATIVE 기준 불변. GHCR/운영 배포/제품 선정 N/A(미승인). `AUTH_POLICY=EXISTING_ONLY` 유지, 새 자격 증명·GitHub LIVE 등록·자동화 없음. [Work Packet](docs/exec-plans/active/ISSUE_17.md) · [중립 교환 설계](docs/architecture/TABLE_EXCHANGE.md).
+
+### Issue #8 Tiptap NATIVE 로컬 검증
+
+Tiptap의 NATIVE 경로에서 F01~F06, F10, F11을 골라 **평가 원본 열기**로 합성 원본을 연다. F06 최초 화면에서는 기존 기본 문단과 같은 탭의 초안을 복원한다. 문서 표와 개요, 서식, 읽기 모드, 탭별 초안의 사용 범위와 관측 손실은 #8 Work Packet에서 확인할 수 있다. 실제 Excel 및 OS IME 증거는 별도 기록한다. [#8 Work Packet](docs/exec-plans/active/ISSUE_8.md) · [실환경 절차](tests/manual/windows-excel.md)

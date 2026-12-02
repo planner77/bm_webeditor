@@ -453,11 +453,11 @@ test('I5-V06 an actual PID namespace stops a detached browser-shaped descendant 
 }, 7_000)
 
 test('I6-V10/I7-V10/I12-V12/I17-V11 binds issues to their checks, observed case prefixes and exact mode', () => {
-  for (const number of [6, 7, 12, 17]) {
+  for (const number of [6, 7, 8, 12, 17]) {
     const issue = issueVerification[number]
     const plan = planChanges([{ status: 'M', paths: ['packages/ui/src/feedback/client.ts'] }], 'FULL', number)
     expect(exactIssuePlan(plan)).toBe(true)
-    expect(Object.keys(issue.acs)).toHaveLength(({ 6: 6, 7: 6, 12: 5, 17: 4 })[number])
+    expect(Object.keys(issue.acs)).toHaveLength(({ 6: 6, 7: 6, 8: 5, 12: 5, 17: 4 })[number])
     expect(new Set(Object.values(issue.acs).flat())).toEqual(new Set(Object.keys(issue.checks)))
     for (const [identity, tasks] of Object.entries(issue.checks)) {
       const registered = tasks.filter(id => registry[id]).flatMap(id => casesFor(registry[id]))
@@ -472,4 +472,24 @@ test('I6-V10/I7-V10/I12-V12/I17-V11 binds issues to their checks, observed case 
       expect(plan.required).not.toContain(feedbackLive)
     }
   }
+})
+
+test('I8-V01/I8-V15 binds the native extension graph and mandatory Excel and IME checks to exact evidence', () => {
+  const actual = JSON.parse(readFileSync(new URL('../../../package-lock.json', import.meta.url), 'utf8'))
+  const extensions = ['highlight', 'image', 'table', 'table-of-contents', 'text-align', 'text-style']
+  for (const extension of extensions) {
+    const name = '@tiptap/extension-' + extension
+    expect(actual.packages['apps/doc-tiptap'].dependencies[name]).toBe('3.35.1')
+    expect(actual.packages['node_modules/' + name]).toMatchObject({
+      version: '3.35.1', license: 'MIT', peerDependencies: { '@tiptap/core': '3.35.1' },
+    })
+  }
+  const plan = planChanges([{ status: 'M', paths: ['apps/doc-tiptap/src/native.ts'] }], 'FULL', 8)
+  expect(exactIssuePlan(plan)).toBe(true)
+  expect(plan.manualRequired).toEqual(['manual.windows-excel', 'manual.os-ime'])
+  expect(plan.manual['manual.windows-excel']).toBe('NOT_TESTED')
+  expect(plan.manual['manual.os-ime']).toBe('NOT_TESTED')
+  expect(exactIssuePlan({ ...plan, manualRequired: [] })).toBe(false)
+  expect(exactIssuePlan({ ...plan, manual: { ...plan.manual, 'manual.os-ime': 'PASS' } })).toBe(false)
+  expect(plan.required).not.toContain('manual.windows-excel')
 })

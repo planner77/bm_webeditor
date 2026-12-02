@@ -123,3 +123,17 @@ D10 분리(2026-12-01): I2-P02의 FortuneSheet [#26](https://github.com/planner7
 ### #8 DOC-A NATIVE 계획 회귀 연결 (2026-12-03, 실행 전)
 
 [Work Packet/I8-V01~V15](exec-plans/active/ISSUE_8.md) · [#8 미검증 원장](ISSUE_8_FAILURE_ANALYSIS.md). 기존 I3-F03/F05/F06/F07/F08/F10, I4-F01/F02/F03/F04, I5-F03/F04/F07, I6-F01~F04, I7-F01~F04, I12-F01~F04, I17-F01/F02 재사용/영향 검토. [Foundation E2E](../tests/e2e/foundation.spec.ts), [Feedback E2E](../tests/e2e/feedback.spec.ts), [Clipboard E2E](../tests/e2e/clipboard.spec.ts), [registry](../scripts/verify/registry.mjs), [cases](../scripts/verify/cases.json), [Windows 절차](../tests/manual/windows-excel.md). 신규 ID는 계획 미실행 추적이며 실제 발견 실패/테스트 경로 및 registry는 Codex 구현 시 연결한다. I8-F01→V13/V14 (실제 Excel/IME NOT TESTED), I8-F02→V01~V12/V15 (실제 후보 기능·성능 NOT TESTED), I8-F03→V01/V11/V15 (기존 #26~#28 편입 차단). 기존 실패 및 gate 그대로, fixture/criteria/anchor/분모 불변. 실제 후보·실환경·선정 PASS 주장 없음.
+
+### #8 구현 및 관측 회귀
+
+| ID | 원장 | 검사와 후속 |
+| --- | --- | --- |
+| I8-F01 | [#8 원장](ISSUE_8_FAILURE_ANALYSIS.md) | V13/V14, [Windows Excel 및 OS IME 절차](../tests/manual/windows-excel.md), #24 |
+| I8-F02 | [#8 원장](ISSUE_8_FAILURE_ANALYSIS.md) | [실제 DOC-A Chromium 검사](../tests/e2e/doc-tiptap-native.spec.ts), [Runner](../scripts/verify/registry.mjs) |
+| I8-F03 | [#8 원장](ISSUE_8_FAILURE_ANALYSIS.md) | 기존 편입 검사, 번들 검사, dev/preview NetLog, #26~#28 |
+| I8-F04 | [#8 개발 이벤트](ISSUE_8_FAILURE_ANALYSIS.md#개발-검증-이벤트) | strict 설치, 고지 inventory, typecheck 및 실제 테스트 discovery |
+| I8-F05 | [#8 개발 이벤트](ISSUE_8_FAILURE_ANALYSIS.md#개발-검증-이벤트) | 실제 선택·history 경계/V04/V07, 피드백/V02/V10, F04 경계/V06 |
+| I8-F06 | [#8 개발 이벤트](ISSUE_8_FAILURE_ANALYSIS.md#개발-검증-이벤트) | F01/F03/F04/F05, V03/V05/V06의 손실 관측, #13 및 #24 |
+
+- I8-F07 · [QUICK 최초 실패](ISSUE_8_FAILURE_ANALYSIS.md#quick-최초-회귀-및-대형-원본-저장-한도) · [Foundation cancel](../tests/e2e/foundation.spec.ts) 및 [V04/V10](../tests/e2e/doc-tiptap-native.spec.ts).
+- I8-F08 · [대형 초안 한도](ISSUE_8_FAILURE_ANALYSIS.md#quick-최초-회귀-및-대형-원본-저장-한도) · [V12 브라우저 계측·복구](../tests/e2e/doc-tiptap-native.spec.ts).

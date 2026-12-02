@@ -12,7 +12,7 @@ export const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
 export const fileHash = file => sha(readFileSync(file))
 export const criteriaPath = 'packages/fixtures/data/v1/criteria.json'
 const approved = {
-  'package-lock.json': '1f1bda757c2e930eaa733b929488820afc9855b983c72b710d4619e97ce52b50',
+  'package-lock.json': '3fbb32614218ae963026b4b81966d657035a6c952b54374cc37eab5cd01ab019',
   [criteriaPath]: 'fe4f838fe83736857d8a90ec1b0e8d57a7d24e7930873526b87aad8d2d92b6b9',
   '.npmrc': '4e2023d3d3f218f0a389b340669dc3884bd110bd2b5c1ac9350e2783ecc919a7',
   'packages/ui/src/admission.ts': '015333b78c059f28d33bb32f67ae175693756784a69fcb39413598a4f72e0b36',

@@ -9,3 +9,22 @@
 | I8-F03 | I8-V01/V11/V15, AC4/5 | #26 security FAIL / runtime BLOCKED, #27/#28 BLOCKED(기존 편입 상태); 실제 다른 후보 미실행 | 관련 gate 유지, DOC-A만 평가; 원래 실패 보존 |
 
 공개 저장소에는 합성/정제 정보만, raw clipboard/업무자료/credential/로그 금지. 위 ID는 초기 미실행/기존 편입 추적용이며 실제 새로운 발견 실패는 별도 ID/event로 추가한다.
+
+## 개발 검증 이벤트
+
+| ID | 검사·명령 및 결과 | 기대·실제·영향 | 수정 및 후속 |
+| --- | --- | --- | --- |
+| I8-F04 | V01/V09/V15 · Linux x64, Node 24.22.3/npm 11.19.1 · 로컬 개발 설치/형식 검사와 Playwright discovery 각각 exit 1 | npm CLI가 Node prefix 밖에 설치되어 기존 inventory가 pacote를 찾지 못했다. 이후 정확 패키지 7개의 NOTICE 차이를 검출했다. 초기 TypeScript의 blocked draft 반환 타입과 Playwright JSON import attribute도 누락됐다. | 정확한 도구 prefix에 npm을 연결하고 동일 tarball에서 고지를 생성한 뒤 inventory 재검사 성공. 타입 좁히기 및 import attributes 수정. FULL exact 검증과 별도 기록. |
+| I8-F05 | V02/V03/V04/V06/V07/V10 · dev Chromium · 변경 중 소스 · 표적 E2E exit 1, 4/10 및 8/10 | 피드백 메뉴에서 composer 단계가 누락됐고, TOC 초기 렌더 전 표시 판정 및 병합 셀 중앙 클릭이 다른 셀을 선택했다. 명시 fixture 로드와 후속 편집 및 분할과 병합이 엔진 history 시간 창 안에서 같은 undo에 묶였다. F04의 수식처럼 보이는 텍스트로 전체 안전 거부가 관측됐다. | 공통 메뉴 경로·텍스트 앵커로 시험을 수정했다. 명시 UI 명령별 history 경계를 ProseMirror 공개 API에 연결했다. F04는 전체 paste 차단, 안전한 부분의 paste, Web 원본의 전체 보존을 구분한다. |
+| I8-F06 | V03/V05/V06 · F01/F03/F04/F05 · DOC-A/NATIVE · Chromium 합성 클립보드 | F01 HTML에서 공백 하나가 소실되고 빈 셀·빈 문자열·원래 유형을 구분할 수 없다. F05 HTML에서 3개 제어 문자 셀 값이 달라졌으며 TSV 단독은 문단으로 들어갔다. F03에서 네이티브 서식 일부만 보존됐다. Excel 호환성과 필수 값/구조 보존 gate는 미확정 또는 실패 상태다. | 계측은 canonical source/expected를 그대로 사용한다. 안전 거부와 엔진에서 발생한 변환 차이를 각각 보존한다. #13에서 동일 fixture로 재검사한다. |
+
+위 개발 검사는 원격 base `ff60168e5c17c088b14adba1a00fea79da3e4550` 이후 변경 중 작업 트리, 동결 fixture, 고정 Chromium 1255에서 실행했다. 개발 시도별 exact source 지문은 미수집이다. 저장소에는 정제 이벤트만 보존한다.
+
+## QUICK 최초 회귀 및 대형 원본 저장 한도
+
+- **I8-F07 · V04/V09/V10/V15**. QUICK `20261202153641-39acbe556c38` exit 1. `SCOPED/FULL`, source `9ef29ebeb85ee62825e316e97582acda94b06bc8816090be2abe61d40ba93610`, lock `3fbb32614218ae963026b4b81966d657035a6c952b54374cc37eab5cd01ab019`, fixture `f64cd1bef1dcaa4ea5b084d601f4206f3ca0672d6bff75eb3b80a7795cc700a9`, env `10ba5e2fa8852f3c530fdb359a43fcbe127a979db8dd2f2881cd2995a447f26b`. Preview 22/24, dev 21/24. 공식 첫 행 머리글 토글은 기존 헤더를 제거해 5→3이었으나 최초 assertion은 증가를 기대했다. Foundation 초기화 취소 locator는 새로운 편집 명령과도 일치했다. Chromium 조합 후 저장 완료를 기다리기 전에 비교할 초안 원본을 취득한 dev race도 재현됐다. 토글 방향·dialog 안 정확 locator·저장 반영 대기를 수정했다. 표적 브라우저 재검사 4/4 exit 0. 최초 두 NetLog 작업은 선행 E2E 실패로 BLOCKED.
+- **I8-F08 · V09/V12**. 동일 QUICK의 F10-C01 500×20 dev/preview 각 5개 측정에서 편집 세션의 로드·붙여넣기·편집·undo는 관측했고 1 MiB 제한으로 각 5/5개의 새 tab draft 저장이 거부됐다. 대형 새 초안 복원 지연은 미측정이다. 이후 검사에서 소형 last-good 초안을 둔 채 대형 저장 요청이 거부됐을 때 저장 바이트와 재개 시 소형 초안을 보존하는지 검증한다. 허용 한도를 그대로 적용하며 대형 영속성 요구 미충족을 보존한다.
+
+- **I8-F06 후속 · V07/F06**. dev Chromium의 원본 앵커 전체 DOM 범위에서 네이티브 잘라내기를 수행했다. 텍스트가 클립보드로 이동하고 최종 H2 요소는 빈 상태로 남았다. 자동화는 이 관측을 그대로 검출하며, 고정 재배치의 순서·부모·앵커는 같은 native snapshot 복원 경로에서 별도로 검사한다. 해당 사용자 동작을 완전한 구조 이동 PASS로 간주하지 않는다.
+
+- **I8-F05 후속 · V02/F05**. dev 표적 검사에서 피드백 미리보기의 두 `pre`가 매칭되어 exit 1. 출력에서 실제 NATIVE/F05-C01 대상과 fixture hash를 확인했다. 기존 공통 미리보기 검사와 같이 구조화 데이터 패널로 locator 범위를 구체화했다. 실 GitHub 등록은 범위 밖이다.

@@ -230,6 +230,10 @@ export function summary(run) {
     groups: visible, overflow: run.groups.length - visible.length,
     metrics: run.metrics,
   }
+  if (run.plan.manualRequired) {
+    compact.releaseGate = run.gate === 'ELIGIBLE' && run.plan.manualRequired.every(id => run.plan.manual[id] === 'PASS')
+      ? 'ELIGIBLE' : 'BLOCKED'
+  }
   if (run.plan.issueCoverage === 'UNREGISTERED_ISSUE') compact.issueCoverage = run.plan.issueCoverage
   let bytes
   do {

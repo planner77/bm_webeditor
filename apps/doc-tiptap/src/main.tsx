@@ -2,7 +2,7 @@ import { createRoot } from 'react-dom/client'
 import { Workspace, StatusLine } from '@bm/ui'
 import '@bm/ui/styles.css'
 import { FeedbackWorkspace } from '@bm/ui/feedback'
-import { hubUrl, locationAllowed } from './draft'
+import { hubUrl, readLocation } from './route'
 
 const root = createRoot(document.getElementById('root')!)
 function Unavailable({ loadError = false }: { loadError?: boolean }) {
@@ -15,9 +15,10 @@ function Unavailable({ loadError = false }: { loadError?: boolean }) {
     </div>
   </FeedbackWorkspace>
 }
-if (locationAllowed(location.pathname, location.search)) {
+const scope = readLocation(location.pathname, location.search)
+if (scope) {
   root.render(<Workspace><StatusLine>편집기를 여는 중입니다.</StatusLine></Workspace>)
-  void import('./editor').then(({ DocumentEditor }) => root.render(<DocumentEditor />),
+  void import('./editor').then(({ DocumentEditor }) => root.render(<DocumentEditor scope={scope} />),
     () => root.render(<Unavailable loadError />))
 } else {
   root.render(<Unavailable />)

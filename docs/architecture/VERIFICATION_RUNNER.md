@@ -203,3 +203,7 @@ Owner 수용 전에 구현/검증 결과, 기존 테스트 coverage 비교, 실�
 ## #6 및 #12 고유 검증
 
 [registry](../../scripts/verify/registry.mjs)가 #6의 AC 6개/I6-V01~10 및 #12의 AC 5개/I12-V01~12를 기존 연결·격리 검사와 실제 [case 목록](../../scripts/verify/cases.json)에 연결한다. exact 영수증은 등록 Issue, 전체 적용 task, discovery 및 실행 집합을 확인한다. QUICK은 SCOPED이며 이 변경 범위에서는 공통/HIGH로 검사 범위를 확대한다. 실제 OS IME, Windows Excel, 제품 평가 및 #7 원격 접수의 후속 상태는 자동 완료 판정과 별도로 기록한다.
+
+### Issue #8 수동 필수 검사
+
+`issueVerification[8]`은 I8-V01~V15를 연결한다. V12는 dev/preview 브라우저에서 F10 실제 계측을 수행한다. V13 Windows desktop Excel과 V14 실제 OS IME는 자동 항목 목록과 독립된 필수 검사다. 자동 `EXACT/ELIGIBLE`은 Runner 작업의 수용 범위를 나타낸다. `releaseGate`는 두 수동 검사가 검증될 때까지 `BLOCKED`다. [Work Packet](../exec-plans/active/ISSUE_8.md) · [실환경 절차](../../tests/manual/windows-excel.md)

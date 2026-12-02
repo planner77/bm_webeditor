@@ -144,3 +144,16 @@ I8-V01~V12/V15는 자동/관측 경로(수치·candidate actual status와 검사
 ## 7. Codex 실행 지시
 
 최신 main에서 #8과 이 Work Packet, AGENTS/DESIGN/CRITERIA/FIXTURES/Runner, #3/#4/#5/#6/#7/#12/#17의 관련 회귀를 읽고 위 순서로 PLAN 재확인→REUSE_REVIEW→구현→QUICK→FULL→실환경→증거/문서 동기화. 공유 lock/route/fixture loader/registry 변경은 영향과 단일 writer 기록; 실제 extension license/peer 확인 전 설치하지 않는다. 정확 버전 불가·기준 변경·보안 FAIL·공통 경계 확대·실환경 미실행 종료 승인 필요 시 중단하고 Owner 판단 요청. 실제 테스트/명령/exit/결과 없이 PASS 표기 금지. NATIVE 기준선과 EXTENDED 경계를 지키고 원래 5개 AC 및 실패/미측정 유지. 정식 결과/원격 SHA/승인 필요점 보고, 자동 close/publish 금지.
+
+## 8. 로컬 구현 착수 및 재사용 확인
+
+- 실제 원격 base `ff60168e5c17c088b14adba1a00fea79da3e4550`. Issue #8 OPEN, 댓글 없음, 기존 AC 5개. #3/#4/#5/#6/#7/#12/#17 CLOSED, #26~#28 OPEN 재조회. 별도 로컬 클론에서 기존 작업 디렉터리의 초기 문서와 로컬 설정을 보존했다. `LOCAL_ONLY / SINGLE`, 위임 0, 실제 세부 모델·effort·Agent 토큰 UNKNOWN(호스트 계측 미제공), Runner LLM 0.
+- REUSE_DECISION: Foundation 독립 lazy entry·`FeedbackWorkspace`·tab draft key/수명 주기, 공통 fixture/Result/snapshot/feedback, 등록된 테스트 Runner·Oracle·기존 회귀 재사용. DOC-A NATIVE 전용 공식 엔진 설정·UI·저장 검증과 공통 경로의 허용 목록만 추가한다. 기존 #12 parser/serializer, #17 중립 교환 import, EXTENDED 진입점은 연결하지 않는다.
+- TEST_LIFECYCLE_REVIEW: Foundation의 기존 F05 불허 예시는 실제 허용 F05와 여전히 연결을 거부하는 F12로 검증한다. 기존 실패 검사와 테스트 ID를 유지하고 #8 15개 ID를 Runner 작업/브라우저 case 및 수동 검증에 연결한다. F10 실측은 브라우저 케이스 V12의 증거이며 Runner 공통 `product.performance`는 동일 조건 #24 비교의 미실측 상태다.
+- 정확 lock에 신규 MIT Tiptap 직접 확장 6개(Table, TOC, TextStyle, TextAlign, Highlight, Image) `3.35.1` 및 TOC의 MIT `uuid 14.0.3` 추가. 나머지 설치 버전 유지. npm manifest/integrity/peer, tarball `LICENSE.md`, 설치 목록 및 런타임 고지는 실제 검사한다. Hub/후보 admission, dev/preview NetLog, 고정 criteria와 fixture 검사는 기존 gate를 사용한다.
+- UI_POLICY_RESULT: §4.5 목업 형태를 공통 workspace에 구현했다. 줄바꿈 가능한 툴바와 표 내부 스크롤, 열린 개요가 좁은 화면에서 편집기 위에 배치된다. 북마크와 본문 focus는 공식 TOC 위치를 사용한다. DOC-A에서만 공식 서식의 스타일 속성을 허용하며 외부 리소스 CSP와 안전 거부를 유지한다. 읽기 모드·초기화 확인·기존 피드백 메뉴를 연결한다. 검증 결과에서 실제 화면과 차이를 기록한다.
+- GitHub 조회 결과 push 권한 보유, classic protection 비활성, active branch rules/rulesets 없음, Actions 비활성. I8-V13/V14 수동 증거가 없는 동안 release gate BLOCKED. GHCR/운영 N/A(승인 없음). Owner FINAL 별도 요청, AC 전체 미체크를 유지한다.
+
+### QUICK 관측
+
+`npm run verify -- --mode QUICK --issue 8 --base ff60168e5c17c088b14adba1a00fea79da3e4550`. Run `20261202153641-39acbe556c38`, SCOPED/FULL, exit 1, 21 PASS/2 FAIL/2 BLOCKED, 재사용 0, 166.000초, 요약 1246B. 발견·실행 Vitest 104건과 dev/preview 각 24건. Chromium preview 22/24, dev 21/24, unit 104/104. 실패/수정/재검사는 [I8-F07](../../ISSUE_8_FAILURE_ANALYSIS.md#quick-최초-회귀-및-대형-원본-저장-한도). [합성 관측](../../benchmark/doc-tiptap-native/RESULTS.md)에는 F10 1 MiB 제한 및 NATIVE 값·서식 손실을 기록했다. DESIGN 제품 계약과 AGENTS 운영 규칙은 동일하므로 해당 문서 변경은 N/A. README, Runner, Work Packet, 결과, 실패 원장 및 회귀 인덱스를 동기화했다.

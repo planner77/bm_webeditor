@@ -1,0 +1,56 @@
+.native-page { max-inline-size: none; }
+.native-mode { font-size: 0.55em; color: var(--muted); font-weight: 650; }
+.native-controls, .native-toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.native-toolbar { padding: 8px; border-block-end: 1px solid var(--line); }
+.native-toolbar [aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.native-layout { display: grid; grid-template-columns: minmax(0, 1fr); }
+.native-outline { min-inline-size: 0; padding: 8px; border-block-end: 1px solid var(--line); }
+.native-outline ol { margin-block: 6px; list-style: none; padding: 0; }
+.native-outline li { --depth: 1; padding-inline-start: calc((var(--depth) - 1) * 10px); }
+.native-outline li[data-depth="2"] { --depth: 2; }
+.native-outline li[data-depth="3"] { --depth: 3; }
+.native-outline li[data-depth="4"] { --depth: 4; }
+.native-outline li[data-depth="5"] { --depth: 5; }
+.native-outline li[data-depth="6"] { --depth: 6; }
+.native-outline li button { inline-size: 100%; text-align: start; border-color: transparent; overflow-wrap: anywhere; }
+.native-outline button[aria-current] { border-color: var(--accent); }
+.native-page .tiptap { overflow-wrap: anywhere; }
+.native-page .tiptap :is(h1,h2,h3,h4,h5,h6) { line-height: 1.35; font-weight: 650; margin: 0.85em 0 0.35em; }
+.native-page .tiptap h1 { font-size: 1.50em; }
+.native-page .tiptap h2 { font-size: 1.35em; }
+.native-page .tiptap h3 { font-size: 1.25em; }
+.native-page .tiptap h4 { font-size: 1.15em; }
+.native-page .tiptap h5 { font-size: 1.075em; }
+.native-page .tiptap h6 { font-size: 1.00em; }
+.native-page .tiptap .tableWrapper { overflow-x: auto; margin-block: 0.85em; }
+.native-page .tiptap table { border-collapse: collapse; table-layout: fixed; inline-size: 100%; }
+.native-page .tiptap :is(td,th) {
+  position: relative;
+  min-inline-size: 42px;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  vertical-align: top;
+}
+.native-page .tiptap :is(td,th) > p:last-child { margin-block-end: 0; }
+.native-page .tiptap th { background: #e8eef0; text-align: start; }
+.native-page .tiptap .selectedCell::after {
+  position: absolute;
+  inset: 0;
+  background: rgb(36 104 136 / 16%);
+  content: '';
+  pointer-events: none;
+}
+.native-page .tiptap .column-resize-handle {
+  position: absolute;
+  inset: 0 -2px 0 auto;
+  inline-size: 4px;
+  background: var(--accent);
+  pointer-events: none;
+}
+.native-page .tiptap.resize-cursor { cursor: col-resize; }
+
+@media (min-width: 900px) {
+  .native-layout { grid-template-columns: auto minmax(0, 1fr); }
+  .native-layout[data-outline="true"] { grid-template-columns: 230px minmax(0, 1fr); }
+  .native-outline { border-block-end: 0; border-inline-end: 1px solid var(--line); }
+}

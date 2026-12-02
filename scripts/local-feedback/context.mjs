@@ -6,6 +6,7 @@ import { feedbackPages, feedbackRecord } from '../../packages/contracts/src/feed
 
 const manifest = JSON.parse(readFileSync(new URL('../../packages/fixtures/data/v1/manifest.json', import.meta.url), 'utf8'))
 const cases = new Map(manifest.cases.map(entry => [entry.caseId, entry]))
+const docANativeCases = JSON.parse(readFileSync(new URL('../../packages/fixtures/src/doc-a-native-cases.json', import.meta.url), 'utf8'))
 const editorVersion = JSON.parse(readFileSync(new URL('../../apps/doc-tiptap/package.json', import.meta.url), 'utf8')).dependencies['@tiptap/core']
 
 export function verifiedBuild(root) {
@@ -49,7 +50,7 @@ export function resolveTarget(input, { app, build }) {
   if (domain) {
     const allowed = domain === 'document' ? ['DOC-A', 'DOC-B'] : ['SHEET-A', 'SHEET-B']
     if (!allowed.includes(candidateId) || !entry?.domains.includes(domain)) return null
-    if (pageKey === 'document-editor' && (candidateId !== 'DOC-A' || caseId !== 'F06-C01')) return null
+    if (pageKey === 'document-editor' && (candidateId !== 'DOC-A' || !docANativeCases.includes(caseId))) return null
   } else if (candidateId !== null || caseId !== null) return null
   return {
     pageKey, componentKey, candidateId, caseId, build,

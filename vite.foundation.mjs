@@ -17,6 +17,10 @@ export function foundationConfig(app) {
     'Referrer-Policy': 'no-referrer',
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
   }
+  const basePolicy = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"
+  const contentPolicy = hub ? basePolicy : basePolicy + "; style-src-attr 'unsafe-inline'"
+  const devPolicy = contentPolicy.replace("script-src 'self'", "script-src 'self' 'unsafe-inline'")
+    .replace("style-src 'self'", "style-src 'self' 'unsafe-inline'")
   const buildBoundary = {
     name: 'bm-foundation-boundary',
     apply: 'build',
@@ -26,7 +30,7 @@ export function foundationConfig(app) {
         return [{
           tag: 'meta', injectTo: 'head-prepend', attrs: {
             'http-equiv': 'Content-Security-Policy',
-            content: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'",
+            content: contentPolicy,
           },
         }]
       },
@@ -71,7 +75,8 @@ export function foundationConfig(app) {
     envDir: false,
     envPrefix: [],
     server: {
-      host: '127.0.0.1', port: hub ? 5173 : 5174, strictPort: true, headers: permissions,
+      host: '127.0.0.1', port: hub ? 5173 : 5174, strictPort: true,
+      headers: hub ? permissions : { ...permissions, 'Content-Security-Policy': devPolicy },
       fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', workspace + '.local/**', workspace + 'output/**'] },
     },
     preview: { host: '127.0.0.1', port: hub ? 4173 : 4174, strictPort: true, headers: permissions },

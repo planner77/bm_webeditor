@@ -96,6 +96,14 @@ const regressions = {
   'I12-F01': ['unit.all'],
   'I12-F02': ['e2e.preview', 'e2e.dev'],
   'I12-F03': ['license.inventory', 'security.audit.all', 'security.audit.prod'],
+  'I8-F01': ['manual.windows-excel', 'manual.os-ime'],
+  'I8-F02': ['e2e.dev', 'e2e.preview', 'unit.all'],
+  'I8-F03': ['admission.gates', 'admission.bundle', 'egress.dev', 'egress.preview'],
+  'I8-F04': ['license.inventory', 'static.types', 'e2e.list.dev', 'e2e.list.preview'],
+  'I8-F05': ['e2e.dev', 'e2e.preview'],
+  'I8-F06': ['e2e.dev', 'e2e.preview', 'fixtures.integrity'],
+  'I8-F07': ['e2e.dev', 'e2e.preview', 'egress.dev', 'egress.preview'],
+  'I8-F08': ['e2e.dev', 'e2e.preview'],
   'I17-F01': ['admission.gates', 'unit.all', 'manual.windows-excel', 'manual.os-ime'],
   'I17-F02': ['docs.integrity', 'egress.dev', 'unit.all'],
   'I12-F04': ['manual.windows-excel', 'product.candidate-scoring', 'product.performance', 'admission.gates'],
@@ -110,6 +118,26 @@ const clipboardDependencies = ['install.strict', 'deps.graph', 'security.audit.a
   'license.sbom.all', 'license.sbom.prod', 'license.inventory', 'offline.install', 'offline.graph']
 
 export const issueVerification = {
+  8: {
+    coverage: 'ISSUE_8_TIPTAP_NATIVE',
+    acs: {
+      1: ['I8-V01', 'I8-V02', 'I8-V03', 'I8-V04', 'I8-V05', 'I8-V06', 'I8-V07', 'I8-V08', 'I8-V09', 'I8-V11', 'I8-V12', 'I8-V13'],
+      2: ['I8-V02', 'I8-V04', 'I8-V07', 'I8-V08', 'I8-V09', 'I8-V10', 'I8-V14'],
+      3: ['I8-V13'],
+      4: ['I8-V01', 'I8-V03', 'I8-V04', 'I8-V05', 'I8-V06', 'I8-V08', 'I8-V11', 'I8-V12', 'I8-V13', 'I8-V14', 'I8-V15'],
+      5: ['I8-V01', 'I8-V15'],
+    },
+    checks: {
+      'I8-V01': [...clipboardDependencies, ...gatesAndProof, ...egress, ...unit],
+      'I8-V02': browser, 'I8-V03': browser, 'I8-V04': browser, 'I8-V05': browser,
+      'I8-V06': browser, 'I8-V07': browser, 'I8-V08': browser, 'I8-V09': browser,
+      'I8-V10': [...browser, ...unit], 'I8-V11': egress, 'I8-V12': browser,
+      'I8-V13': ['manual.windows-excel'], 'I8-V14': ['manual.os-ime'],
+      'I8-V15': [...unit, ...browser, ...gatesAndProof, 'static.types', 'static.lint'],
+    },
+    manual: { 'manual.windows-excel': manual['manual.windows-excel'], 'manual.os-ime': manual['manual.os-ime'] },
+    manualRequired: ['manual.windows-excel', 'manual.os-ime'],
+  },
   7: {
     coverage: 'ISSUE_7_FEEDBACK_REGISTRATION',
     acs: {
@@ -176,6 +204,7 @@ export const issueVerification = {
 export function exactIssuePlan(plan) {
   const issue = issueVerification[plan.issue]
   return plan.scope === 'EXACT' && Boolean(issue) && issue.coverage === plan.issueCoverage && !plan.unresolved.length &&
+    JSON.stringify(plan.manualRequired) === JSON.stringify(issue.manualRequired) &&
     Object.values(issue.checks ?? {}).flat().every(task =>
       registry[task] ? plan.required.includes(task) : Object.hasOwn(issue.manual ?? {}, task) && plan.manual?.[task] === issue.manual[task])
 }
@@ -213,6 +242,7 @@ export function planChanges(changes, mode, issue) {
     candidates: full || editor ? Object.keys(admission) : [],
     pairs: full || editor ? pairs : [], productModes: ['NATIVE', 'EXTENDED'], admission,
     manual: { ...manual, ...verification?.manual }, issue, issueCoverage: verification?.coverage ?? 'UNREGISTERED_ISSUE',
+    ...(verification?.manualRequired ? { manualRequired: verification.manualRequired } : {}),
     ...(verification?.checks ? { issueChecks: verification.checks, issueACs: verification.acs, deferred: verification.deferred } : {}),
   }
 }

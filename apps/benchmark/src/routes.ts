@@ -1,6 +1,6 @@
 import { candidateIds } from '@bm/contracts'
 import type { CandidateId } from '@bm/contracts'
-import { fixtureCases, getCase, foundationDocument } from '@bm/fixtures'
+import { fixtureCases, getCase, foundationDocument, getDocANativeCase } from '@bm/fixtures'
 import { admissionById } from '@bm/ui/admission'
 
 export const navigation = [
@@ -45,7 +45,7 @@ export function candidateUrl(tab: Tab, candidate: CandidateId, caseId: string) {
 }
 export function launchUrl(candidate: CandidateId, mode: string, caseId: string) {
   const admission = admissionById[candidate]
-  if (admission?.eligibility !== 'ALLOWED' || candidate !== 'DOC-A' || mode !== 'NATIVE' || caseId !== defaultFixture) return null
+  if (admission?.eligibility !== 'ALLOWED' || candidate !== 'DOC-A' || mode !== 'NATIVE' || !getDocANativeCase(caseId)) return null
   const port = import.meta.env.DEV ? 5174 : 4174
   return `http://127.0.0.1:${port}/?` + new URLSearchParams({ candidate, mode, case: caseId })
 }

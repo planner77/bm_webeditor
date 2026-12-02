@@ -1,5 +1,6 @@
 {
   "unit": [
+    ["tests/unit/verify/runner.test.mjs","I8-V01/I8-V15 binds the native extension graph and mandatory Excel and IME checks to exact evidence"],
     ["tests/unit/clipboard/adapter.test.ts","I12-V01 requires declared source, allowed MIME, exact bytes and EXTENDED"],
     ["tests/unit/clipboard/adapter.test.ts","I12-V02 compares all F01 cells and distinguishes explicit blank, empty text and unknown display"],
     ["tests/unit/clipboard/adapter.test.ts","I12-V03 compares F02 spanning coverage and rejects ambiguous topology"],
@@ -105,6 +106,17 @@
     ["tests/unit/verify/runner.test.mjs","I6-V10/I7-V10/I12-V12/I17-V11 binds issues to their checks, observed case prefixes and exact mode"]
   ],
   "browser": [
+    ["tests/e2e/doc-tiptap-native.spec.ts","I8-V02 opens all admitted scenarios and scopes drafts and feedback to the active case",""],
+    ["tests/e2e/doc-tiptap-native.spec.ts","I8-V03 uses native synthetic HTML paste, browser copy and re-paste for the F01 matrix",""],
+    ["tests/e2e/doc-tiptap-native.spec.ts","I8-V04 observes F02 merged topology and edits the native selection with undo and restore",""],
+    ["tests/e2e/doc-tiptap-native.spec.ts","I8-V05 distinguishes retained F03 text styles from unsupported cell attributes",""],
+    ["tests/e2e/doc-tiptap-native.spec.ts","I8-V06 records exact F04 display text and F05 native HTML and TSV differences",""],
+    ["tests/e2e/doc-tiptap-native.spec.ts","I8-V07 keeps semantic F06 headings and official outline targets through an edit and undo",""],
+    ["tests/e2e/doc-tiptap-native.spec.ts","I8-V08 renders official F06 marks, local image and safe link in reading mode",""],
+    ["tests/e2e/doc-tiptap-native.spec.ts","I8-V09 reads the legacy draft and rejects altered native schema without replacing saved bytes",""],
+    ["tests/e2e/doc-tiptap-native.spec.ts","I8-V10 keeps edit selection and drafts through responsive outline, feedback and Chromium composition",""],
+    ["tests/e2e/doc-tiptap-native.spec.ts","I8-V11 rejects frozen F11 clipboard hazards and refuses formula-like copy without mutating the draft",""],
+    ["tests/e2e/doc-tiptap-native.spec.ts","I8-V12 measures F10 fixture load, paste, edit, undo, save and restore",""],
     ["tests/e2e/clipboard.spec.ts","I12-V09 checks Chromium clipboard transport, trusted gestures and permission without mounting engines",""],
     ["tests/e2e/feedback.spec.ts","I6-V05 previews, approves, restores across origins, edits, and cancels a local queue entry",""],
     ["tests/e2e/feedback.spec.ts","I6-V05 resolves all common pages and four admitted logical shells using the real UI",""],

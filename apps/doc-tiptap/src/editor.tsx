@@ -1,78 +1,87 @@
 import { useEffect, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
-import { Editor } from '@tiptap/core'
-import StarterKit from '@tiptap/starter-kit'
+import type { Json, SnapshotScope } from '@bm/contracts'
+import { docANativeScenarios, getDocANativeCase } from '@bm/fixtures'
 import { StatusLine } from '@bm/ui'
 import { ComponentFeedbackButton, FeedbackWorkspace } from '@bm/ui/feedback'
-import { blocked, hubUrl, readDraft, scope, startContent, storageKey, storeDraft } from './draft'
+import type { TableOfContentData } from '@tiptap/extension-table-of-contents'
+import { blocked, draftKey, storeDraft } from './draft'
+import { editorUrl, hubUrl } from './route'
+import { documentSizes } from './fixture-input'
+import { NativeDocument } from './native'
+import { Toolbar } from './toolbar'
+import './native.css'
 
-const extensions = [StarterKit.configure({
-  blockquote: false, bold: false, bulletList: false, code: false, codeBlock: false, dropcursor: false,
-  gapcursor: false, hardBreak: false, heading: false, horizontalRule: false, italic: false,
-  link: false, listItem: false, listKeymap: false, orderedList: false, strike: false,
-  underline: false, trailingNode: false,
-})]
-
-export function DocumentEditor() {
+export function DocumentEditor({ scope }: { scope: SnapshotScope }) {
   const host = useRef<HTMLDivElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
-  const editor = useRef<Editor | null>(null)
+  const native = useRef<NativeDocument | null>(null)
   const reset = useRef<HTMLButtonElement>(null)
   const pending = useRef(false)
-  const revision = useRef(0)
   const leaving = useRef(false)
   const [generation, setGeneration] = useState(0)
+  const [, refresh] = useState(0)
   const [message, setMessage] = useState('편집기를 여는 중입니다.')
   const [problem, setProblem] = useState(false)
   const [canEdit, setCanEdit] = useState(false)
   const [mountFailed, setMountFailed] = useState(false)
+  const [outline, setOutline] = useState<TableOfContentData>([])
+  const [size, setSize] = useState(0)
+  const [outlineOpen, setOutlineOpen] = useState(() => matchMedia('(min-width: 900px)').matches)
+  const scenario = getDocANativeCase(scope.fixture.caseId)!
+  const title = scenario.caseId === 'F06-C01' ? '합성 기본 문단' : scenario.title
+
+  function save(doc: NativeDocument) {
+    if (!doc.editor) return
+    try {
+      storeDraft(window.sessionStorage, scope, doc.editor.state.doc, doc.revision)
+      pending.current = false
+      setProblem(false)
+      setMessage('이 탭에 초안을 저장했습니다.')
+    } catch {
+      pending.current = true
+      setProblem(true)
+      setMessage('초안을 저장할 수 없습니다. 이전 초안은 그대로 있으며, 현재 편집을 저장하려면 다시 시도하세요.')
+    }
+  }
 
   useEffect(() => {
     const element = host.current
     if (!element) return
     let disposed = false
-    let instance: Editor | undefined
+    const doc = new NativeDocument(scope, {
+      refresh: () => {
+        if (!disposed) refresh(value => value + 1)
+      },
+      update: () => { if (!disposed) save(doc) },
+      outline: items => { if (!disposed) setOutline(items) },
+      blocked: reason => {
+        setProblem(true)
+        setMessage(reason)
+      },
+    })
+
     const dispose = () => {
       if (disposed) return
       disposed = true
-      const current = instance
-      editor.current = null
-      if (current && !current.isDestroyed) {
-        current.destroy()
-        element.dispatchEvent(new CustomEvent('bm:editor-disposed', { bubbles: true }))
-      }
-    }
-    try {
-      let draft
-      try { draft = readDraft(window.sessionStorage) } catch { draft = blocked() }
-      revision.current = draft.kind === 'restored' ? draft.revision : 0
-      const editable = draft.kind !== 'blocked'
-      instance = new Editor({
-        element,
-        extensions,
-        editable,
-        content: draft.kind === 'restored' ? draft.content : startContent(),
-        injectCSS: false,
-        editorProps: { attributes: { role: 'textbox', 'aria-label': '문단 편집', 'aria-multiline': 'true', 'aria-readonly': String(!editable) } },
-        onUpdate: ({ editor: current }) => {
-          if (disposed || editor.current !== current || !editable) return
-          save(current)
-        },
-      })
-      editor.current = instance
-      setMountFailed(false)
-      setCanEdit(editable)
-      setProblem(!editable)
-      setMessage(draft.kind === 'blocked' ? draft.message : draft.kind === 'restored' ? '이 탭의 초안을 복원했습니다.' : '편집할 수 있습니다.')
-    } catch {
-      element.replaceChildren()
-      setMountFailed(true)
-      setCanEdit(false)
-      setProblem(true)
-      setMessage('편집기를 열지 못했습니다. 다시 시도하거나 비교 화면으로 돌아가세요.')
+      const mounted = Boolean(doc.editor)
+      native.current = null
+      doc.dispose()
+      if (mounted) element.dispatchEvent(new CustomEvent('bm:editor-disposed', { bubbles: true }))
     }
 
-    const onPageHide = () => dispose()
+    setOutline([])
+    void doc.mount({ host: element, fixture: scope.fixture, mode: scope.mode, readOnly: false }).then(result => {
+      if (disposed) return
+      native.current = result.ok ? doc : null
+      setMountFailed(!result.ok)
+      setCanEdit(result.ok && !doc.restoreBlocked)
+      setProblem(!result.ok || doc.restoreBlocked)
+      setMessage(!result.ok ? '편집기를 열지 못했습니다. 다시 시도하거나 비교 화면으로 돌아가세요.' :
+        doc.restoreBlocked ? blocked().message : doc.restored ? '이 탭의 초안을 복원했습니다.' : '편집할 수 있습니다.')
+      refresh(value => value + 1)
+    })
+
     const onPageShow = (event: PageTransitionEvent) => {
       if (event.persisted && disposed) {
         pending.current = false
@@ -85,45 +94,30 @@ export function DocumentEditor() {
       event.preventDefault()
       event.returnValue = true
     }
-    window.addEventListener('pagehide', onPageHide)
+    window.addEventListener('pagehide', dispose)
     window.addEventListener('pageshow', onPageShow)
     window.addEventListener('beforeunload', onBeforeUnload)
     return () => {
-      window.removeEventListener('pagehide', onPageHide)
+      window.removeEventListener('pagehide', dispose)
       window.removeEventListener('pageshow', onPageShow)
       window.removeEventListener('beforeunload', onBeforeUnload)
       dispose()
     }
-  }, [generation])
+  }, [generation, scope])
 
-  function save(current: Editor) {
-    try {
-      const next = revision.current + 1
-      storeDraft(window.sessionStorage, current.getJSON(), next)
-      revision.current = next
-      pending.current = false
-      setProblem(false)
-      setMessage('이 탭에 초안을 저장했습니다.')
-    } catch {
-      pending.current = true
-      setProblem(true)
-      setMessage('초안을 저장할 수 없습니다. 이전 초안은 그대로 있으며, 현재 편집을 저장하려면 다시 시도하세요.')
-    }
+  function allowLeave() {
+    return !pending.current || window.confirm('저장되지 않은 편집이 있습니다. 이 화면을 벗어날까요?')
   }
-
   function goBack(event: MouseEvent<HTMLAnchorElement>) {
     if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-    if (pending.current && !window.confirm('저장되지 않은 편집이 있습니다. 비교 화면으로 돌아갈까요?')) {
-      event.preventDefault()
-      return
-    }
-    leaving.current = true
+    if (!allowLeave()) event.preventDefault()
+    else leaving.current = true
   }
 
   function confirmReset() {
     dialog.current?.close()
     try {
-      window.sessionStorage.removeItem(storageKey)
+      window.sessionStorage.removeItem(draftKey(scope))
     } catch {
       setProblem(true)
       setMessage('초안을 초기화할 수 없습니다. 저장된 원본을 보존했습니다.')
@@ -133,32 +127,76 @@ export function DocumentEditor() {
     setGeneration(value => value + 1)
   }
 
+  function run(command: string, value: Json = null) {
+    if (command === 'deleteTable' && !window.confirm('현재 표를 삭제할까요?')) return
+    const result = native.current?.command(command, value)
+    if (result && !result.ok && result.error.code !== 'INVALID') {
+      setProblem(true)
+      setMessage('현재 선택에 이 명령을 적용할 수 없습니다.')
+    }
+  }
+
   return <FeedbackWorkspace target={{ pageKey: 'document-editor', componentKey: null,
-    candidateId: scope.engineId, caseId: scope.fixture.caseId }} navigation={<a className="control" href={hubUrl()} onClick={goBack}>Hub로 돌아가기</a>}>
-    <div className="doc-page">
-      <h1>Tiptap</h1>
-      <p className="lede">NATIVE 모드에서 합성 기본 문단을 편집할 수 있습니다. 초안은 현재 탭에 저장됩니다.</p>
+    candidateId: scope.engineId, caseId: scope.fixture.caseId }} navigation={<a className="control" href={hubUrl(scenario.caseId)} onClick={goBack}>Hub로 돌아가기</a>}>
+    <div className="doc-page native-page">
+      <h1>Tiptap <span className="native-mode">NATIVE</span></h1>
       <section className="panel editor-panel" data-feedback-target="editor-surface" aria-labelledby="editor-title">
         <div className="editor-head">
-          <h2 id="editor-title">합성 기본 문단</h2>
-          <div className="feedback-actions">
+          <h2 id="editor-title">{title}</h2>
+          <div className="native-controls">
+            <select aria-label="시나리오" value={scenario.caseId} onChange={event => {
+              if (!allowLeave()) return
+              leaving.current = true
+              location.assign(editorUrl(event.target.value))
+            }}>
+              {docANativeScenarios.map(item => <option key={item.caseId} value={item.caseId}>{item.title}</option>)}
+            </select>
+            {scenario.caseId === 'F10-C01' && <select aria-label="표 크기" value={size}
+              onChange={event => setSize(Number(event.target.value))}>
+              {documentSizes.map(([rows, cols], index) => <option key={rows} value={index}>{rows} × {cols}</option>)}
+            </select>}
+            <button type="button" disabled={!canEdit} onClick={() => {
+              const doc = native.current
+              if (doc && (doc.restored || doc.revision > 1) && !window.confirm('현재 초안을 평가 원본으로 바꿀까요?')) return
+              doc?.loadFixture(size)
+            }}>평가 원본 열기</button>
             <ComponentFeedbackButton component="editor-surface" />
             <button ref={reset} type="button" disabled={mountFailed} onClick={() => dialog.current?.showModal()}>초기화</button>
           </div>
         </div>
-        <div className="editor-content" ref={host} />
+        <Toolbar native={native.current} editable={canEdit} onRun={run} onReadOnly={() => {
+          const result = native.current?.setReadOnly(canEdit)
+          if (result?.ok) {
+            setCanEdit(!result.value.readOnly)
+            if (!pending.current && !problem) setMessage(result.value.readOnly ? '읽기 모드입니다.' : '편집할 수 있습니다.')
+          }
+        }} />
+        <div className="native-layout" data-outline={outlineOpen}>
+          <aside className="native-outline">
+            <button type="button" aria-controls="native-outline-items" aria-expanded={outlineOpen}
+              onClick={() => setOutlineOpen(open => !open)}>문서 개요</button>
+            <nav id="native-outline-items" aria-label="문서 개요" hidden={!outlineOpen}>
+              {outline.length ? <ol>{outline.map(item => <li key={item.id} data-depth={item.level}>
+                <button type="button" aria-current={item.isActive ? 'location' : undefined}
+                  onClick={() => native.current?.goToHeading(item.id)}>{item.textContent}</button>
+              </li>)}</ol> : <p>제목이 없습니다.</p>}
+            </nav>
+          </aside>
+          <div className="editor-content" ref={host} />
+        </div>
       </section>
       <div data-feedback-target="status-panel"><StatusLine error={problem}>{message}</StatusLine></div>
       {mountFailed && <button type="button" onClick={() => setGeneration(value => value + 1)}>편집기 다시 열기</button>}
-      {problem && canEdit && <button type="button" onClick={() => editor.current && save(editor.current)}>저장 다시 시도</button>}
+      {pending.current && <button type="button" onClick={() => native.current && save(native.current)}>저장 다시 시도</button>}
       <details>
         <summary>진단 상세</summary>
-        <p>{scope.engineId} / {scope.engineVersion} / {scope.fixture.caseId} ({scope.fixture.fixtureVersion})</p>
+        <p>{scope.engineId} / {scope.engineVersion} / {scenario.caseId} ({scope.fixture.fixtureVersion})</p>
         <p>페이지를 다시 열면 선택 영역과 실행 취소 기록이 초기화됩니다.</p>
+        <p>행 높이, 고정 머리글, 첨부 관리와 셀 데이터 유형은 이 편집기에서 지원하지 않습니다.</p>
       </details>
       <dialog ref={dialog} aria-labelledby="reset-title" onClose={() => reset.current?.focus()}>
         <h2 id="reset-title">현재 초안을 초기화할까요?</h2>
-        <p>현재 탭의 합성 기본 문단을 처음 상태로 되돌립니다.</p>
+        <p>현재 탭의 이 시나리오 초안이 삭제됩니다.</p>
         <div className="actions">
           <button type="button" autoFocus onClick={() => dialog.current?.close()}>취소</button>
           <button type="button" className="primary" onClick={confirmReset}>초안 초기화</button>
