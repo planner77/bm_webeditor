@@ -1,0 +1,44 @@
+FROM node:24.22.3-trixie-slim@sha256:6709bf854652e2d21610e952df82ff9c0b98cc7315acdce75236bbb66bd8aa06 AS build
+
+WORKDIR /opt/bm-webeditor
+COPY . .
+ARG BM_SOURCE_REVISION
+RUN test "$(node --version)" = v24.22.3 && test "$(npm --version)" = 11.19.1 \
+    && npm ci --strict-peer-deps --engine-strict --no-audit
+RUN --network=none npm run build:hub && npm run build:doc-a && npm run verify:admission
+RUN --network=none node --input-type=module <<'JS'
+import { readFileSync, writeFileSync } from 'node:fs'
+const build = process.env.BM_SOURCE_REVISION
+if (!/^[0-9a-f]{40}$/.test(build ?? '')) throw new Error('Exact source revision required')
+for (const app of ['benchmark', 'doc-tiptap']) {
+  const path = 'apps/' + app + '/dist/feedback-build.json'
+  const marker = JSON.parse(readFileSync(path, 'utf8'))
+  marker.build = build
+  writeFileSync(path, JSON.stringify(marker) + '\n')
+}
+JS
+
+FROM node:24.22.3-trixie-slim@sha256:6709bf854652e2d21610e952df82ff9c0b98cc7315acdce75236bbb66bd8aa06
+WORKDIR /opt/bm-webeditor
+ARG BM_SOURCE_REVISION
+LABEL org.opencontainers.image.source="https://github.com/planner77/bm_webeditor" \
+      org.opencontainers.image.revision="$BM_SOURCE_REVISION" \
+      org.opencontainers.image.version="0.1.0" \
+      org.opencontainers.image.description="Local Hub and Tiptap NATIVE benchmark baseline"
+ENV NODE_ENV=production
+
+COPY --from=build /opt/bm-webeditor/node_modules ./node_modules
+COPY --from=build /opt/bm-webeditor/package.json /opt/bm-webeditor/package-lock.json /opt/bm-webeditor/LICENSE /opt/bm-webeditor/THIRD_PARTY_NOTICES.txt /opt/bm-webeditor/vite.foundation.mjs ./
+COPY --from=build /opt/bm-webeditor/apps/benchmark/vite.config.mjs /opt/bm-webeditor/apps/benchmark/package.json ./apps/benchmark/
+COPY --from=build /opt/bm-webeditor/apps/benchmark/dist ./apps/benchmark/dist
+COPY --from=build /opt/bm-webeditor/apps/doc-tiptap/vite.config.mjs /opt/bm-webeditor/apps/doc-tiptap/package.json ./apps/doc-tiptap/
+COPY --from=build /opt/bm-webeditor/apps/doc-tiptap/dist ./apps/doc-tiptap/dist
+COPY --from=build /opt/bm-webeditor/packages/contracts/src/feedback.mts ./packages/contracts/src/
+COPY --from=build /opt/bm-webeditor/packages/fixtures/data/v1/manifest.json ./packages/fixtures/data/v1/
+COPY --from=build /opt/bm-webeditor/packages/fixtures/src/doc-a-native-cases.json ./packages/fixtures/src/
+COPY --from=build /opt/bm-webeditor/scripts/local-feedback ./scripts/local-feedback
+COPY --from=build /opt/bm-webeditor/scripts/admission-boundary.mjs /opt/bm-webeditor/scripts/container-preview.mjs ./scripts/
+RUN install -d -m 0700 -o node -g node /opt/bm-webeditor/.local /opt/bm-webeditor/.local/feedback
+VOLUME ["/opt/bm-webeditor/.local"]
+USER node
+CMD ["node", "scripts/container-preview.mjs"]

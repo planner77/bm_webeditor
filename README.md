@@ -76,6 +76,8 @@ npm exec -- playwright install chromium
 
 Hub와 편집기를 각 터미널에서 실행한다. 포트가 이미 사용 중이면 명시적으로 실패한다. Hub는 문서/시트/통합/결과를 탐색하며, 합성 기본 문단의 NATIVE 실행과 편입 조건 링크를 제공한다. Tiptap 초안은 해당 탭의 세션 저장소에 저장된다. 페이지 재진입 시 문단을 복원하며 선택 영역과 취소 이력은 초기화된다. 별도 탭과 브라우저 종료 이후의 초안 보존은 보장하지 않는다.
 
+Docker를 사용하는 로컬 NATIVE 기준선의 빌드·실행·게시 범위는 [#23 컨테이너 Work Packet](docs/exec-plans/active/ISSUE_23.md)을 따른다.
+
 ### 4.2 로컬 검증과 폐쇄망
 
 ```sh

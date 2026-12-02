@@ -2,6 +2,11 @@
 
 실패/차단/미실행 ID는 Issue별 append-only 원장을 원본으로 한다. 임시 호환성 probe와 제품 회귀 검사를 구분한다. 제품 회귀 검사가 생성되면 case 및 경로를 연결한다.
 
+| ID | 원본 | 현재 실행 테스트 |
+| --- | --- | --- |
+| I23-F01 | [#23 원장](ISSUE_23_FAILURE_ANALYSIS.md) | [비루트 컨테이너 Feedback 저장·재시작 smoke](../scripts/container-smoke.mjs), 기존 SQLite 및 Chromium preview 회귀 |
+| I23-F02 | [#23 원장](ISSUE_23_FAILURE_ANALYSIS.md) | [이미지 SBOM 및 취약점 검사](exec-plans/active/ISSUE_23.md), 기존 npm audit 및 SBOM |
+
 | ID | 원본 | 계층/관련 Issue | 현재 실행 테스트/fixture |
 | --- | --- | --- | --- |
 | I2-P01 | [#2 원장](ISSUE_2_FAILURE_ANALYSIS.md) | dependency/build #2/#3 | [정확 설치·타입·브라우저 probe](architecture/ISSUE_2_DEPENDENCY_VALIDATION.md), [#3 검사](architecture/FOUNDATION_VERIFICATION.md), #5 정식 runner 후속 |
