@@ -181,3 +181,11 @@ Git과 GitHub API의 main `ff60168e5c17c088b14adba1a00fea79da3e4550`가 일치�
 수용 근거는 검증 커밋 `7de49732797e2541ee208119e2f83b3e88d6d105`의 FULL `20261202154933-d7d3d49dd12f`와 [최종 관측](../../benchmark/doc-tiptap-native/RESULTS.md#최종-full-관측)이다. 관측 손실 I8-F06/I8-F08과 실제 Windows Excel·OS IME의 `NOT TESTED`를 유지한다. `releaseGate=BLOCKED`, 원래 AC 미체크, 원격 main 반영 보류, Issue #8 OPEN이다. 후보 선정과 후속 편입은 기존 Gate를 따른다.
 
 이번 반영은 로컬 결정 기록만 갱신한다. 제품 코드·검사·fixture·평가 기준·README·DESIGN·AGENTS에는 변경 사유가 없다. 기존 FULL 봉인 재조회와 문서 링크·회귀 매핑 검사를 적용한다.
+
+### 원격 반영 준비 재확인 (2026-12-03)
+
+Owner가 원격 반영에 필요한 작업의 진행을 요청했다. 기준은 이전에 수용된 DOC-A/NATIVE 범위와 기존 필수 AC다. 원격 Git과 GitHub API의 main은 `ff60168e5c17c088b14adba1a00fea79da3e4550`로 일치한다. 로컬 후보의 fast-forward ancestry, 기존 actor의 push 권한, Actions 비활성, classic protection 비활성 및 active 규칙 0개를 확인했다.
+
+Windows 호스트의 데스크톱 Excel 등록과 한국어 IME 설정을 조회했다. 사용 가능한 Excel 실행 파일과 한국어 입력 프로필을 확인하지 못했다. I8-V13/V14 수행 환경은 BLOCKED이며 검사 결과는 각각 NOT TESTED다. [환경 확인 및 인계](../../ISSUE_8_FAILURE_ANALYSIS.md#i8-f01-실환경-전제조건-재확인-2026-12-03) · [실제 검증 절차](../../../tests/manual/windows-excel.md#doc-a-native--i8-v13-및-i8-v14)
+
+검증 대상은 현재 로컬 기준선과 이 결정 기록이다. FULL --no-reuse 및 원격 조건을 재확인한다. 실제 실환경 결과가 확보되면 기준선 산출물과 제품 요구 판정을 확인한 뒤 main 반영 근거를 갱신한다. Issue는 OPEN이며 동결 fixture·기준·#26~#28 Gate를 유지한다.

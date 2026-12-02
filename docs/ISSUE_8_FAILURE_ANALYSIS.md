@@ -41,3 +41,7 @@
 ## Owner 수용 후 판정 (2026-12-03)
 
 I8-F06/I8-F08의 관측 손실을 포함해 로컬 NATIVE 기준선을 수용했다. I8-F01은 `NOT TESTED`, `releaseGate=BLOCKED`다. 원격 반영과 Issue 종료는 보류한다. [Owner 결정](exec-plans/active/ISSUE_8.md#owner-결정--로컬-native-기준선-수용-2026-12-03)
+
+### I8-F01 실환경 전제조건 재확인 (2026-12-03)
+
+Windows build 26300.9974 및 Edge 158.0.4370.45를 Windows PowerShell에서 조회했다. Excel의 기본 디렉터리, 실행 명령, App Paths, Office 설치 목록과 Excel COM 등록에서 데스크톱 Excel을 확인하지 못했다. Windows 사용자 언어 목록에 `ko-KR`와 해당 입력기가 없었다. V13/V14 실행 환경 BLOCKED, 테스트 NOT TESTED. 설정·설치를 변경하지 않았다. [실제 검증 절차](../tests/manual/windows-excel.md#doc-a-native--i8-v13-및-i8-v14)
