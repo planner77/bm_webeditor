@@ -205,3 +205,29 @@ FULL `20261202211341-31dfec3c5d7e` EXACT, exit 0, 25/25, Unit 104/104, Chromium 
 > 구현을 우선하고 추후 검증을 하겠습니다.
 
 기존 수용 범위의 로컬 NATIVE 구현 및 자동 FULL `20261202211341-31dfec3c5d7e`를 기준선으로 사용한다. 별도 Windows PC의 I8-V13 Excel 양방향 및 I8-V14 한국어 IME 실측은 추후 진행한다. 두 검사는 `NOT TESTED`이며 이전 인계 ZIP을 사용한다. 관측 손실, 원래 AC, 고정 fixture·평가 기준·편입 Gate를 유지한다. `releaseGate=BLOCKED`, 원격 반영·종료 보류, Issue #8 OPEN이다. 이번 변경은 일정 결정 기록이며 제품·검사 소스에는 변경 사유가 없다.
+
+## 9. 구현 후 검증·원격 반영·종료 체크리스트
+
+지금 확인된 범위는 Issue #8의 DOC-A/NATIVE다. 이 목록은 실행과 증거 수집을 추적한다. GitHub Issue의 기존 AC와 후보 판정은 각각 원본을 따른다.
+
+### 구현 및 검증 준비
+
+- [x] 공식 OSS Tiptap 3.35.1로 F01~F06/F10/F11의 NATIVE 경로를 구현하고 I8-V01~V15를 Runner에 연결했다. [자동 검사와 후보 관측](../../benchmark/doc-tiptap-native/RESULTS.md#최종-full-관측)
+- [x] 로컬 검증 소스 `4deb70b3767628925ca0c96179c92b3265418286`에서 자동 FULL `20261202211341-31dfec3c5d7e` 25/25, unit 104/104, dev·preview 각 24/24, 재사용 0을 확인했다. [검증 지문과 별도 Windows PC 인계](#재검증-및-별도-windows-pc-인계)
+- [x] 인계 ZIP의 SHA-256 및 압축 무결성을 확인했다. Git bundle과 fixture, 실행 안내, `session.json`과 `observations.csv`를 포함한다.
+- [ ] 실측 시작 전에 Git SHA, lock·fixture·criteria 지문을 인계본과 대조한다. Edge/Chrome·Excel·Windows의 실제 버전, locale/DPI, IME, 관찰자 opaque ID와 시간을 기록한다. 제품 소스·lock·fixture·조건이 달라지면 영향을 받는 검사를 현재 기준으로 다시 실행한다. [수동 절차](../../../tests/manual/windows-excel.md)
+
+### 구현 이후의 실환경 및 후보 판정
+
+- [ ] **I8-V13 · NOT TESTED**. 실제 Windows Excel에서 F01~F05와 F04 1904 입력을 각각 Excel→Web→Excel 및 Web→Excel→Web으로 실행한다. 고정 expected를 사용해 값·공백·표시·유형·span·서식과 각 단계의 거부 여부를 대조한다. 두 원본 유형의 방향과 결과를 개별 행으로 기록한다.
+- [ ] **I8-V14 · NOT TESTED**. 동일 Windows 브라우저에서 실제 한국어 IME의 문단·표 조합, 확정·취소, 셀 탐색, undo/redo, 읽기 전환·피드백 후 복귀 및 같은 탭 초안 복원을 확인한다. [수동 절차의 DOC-A 범위](../../../tests/manual/windows-excel.md#doc-a-native--i8-v13-및-i8-v14)
+- [ ] 정제한 `session.json`과 `observations.csv`를 검산해 정확한 소스·fixture와 연결한다. 관측값/상태/사유 및 증거 hash를 결과, 실패 원장, Work Packet과 Issue AC에 연결한다. 현재 Runner의 수동 상태는 `NOT TESTED`로 등록되어 있다. 검증된 실측 결과에 근거해 해당 판정을 갱신하고 최종 증거와 Runner 보고가 일치하는지 확인한다.
+- [ ] 관측 손실 I8-F06/I8-F08을 판정한다. 핵심 값·topology·제목·복원에는 고정 필수 기준을, F03 서식에는 기존 90% 목표와 감점을 적용한다. F10 500×20 저장 거부는 새 초안 저장 실패로 남긴다. 후보 기능의 실패와 검출 검사의 성공을 각각 기록한다. 필수 AC 미충족 범위를 조정하려면 Owner의 명시적인 범위·Gate 결정 및 영향 기록을 확보한다. [관측 원장](../../ISSUE_8_FAILURE_ANALYSIS.md) · [동결 기준](../../benchmark/CRITERIA.md)
+
+### 원격 반영 및 수동 종료
+
+- [x] 준비 시점 기준 원격 main `ff60168e5c17c088b14adba1a00fea79da3e4550`, Issue #8 OPEN, 기존 actor의 push 권한, Actions 비활성, classic protection 비활성 및 active rules 0개를 확인했다. 기존 인증 helper를 사용한 `git push --dry-run --porcelain origin HEAD:refs/heads/main`은 `ff60168..c066409` fast-forward로 성공했다. 직후 원격 main이 동일한 SHA임을 확인했다.
+- [ ] 반영 직전 최신 main, actor 권한, Actions와 보호 설정을 재조회한다. 후보 트리 및 Git ancestry가 변경된 경우 영향을 검산하고 정확한 소스에서 필수 FULL 및 관련 재검증을 완료한다. 기존 검증 지문과 최종 후보의 차이를 문서에 남긴다.
+- [ ] 필수 실환경 및 제품 요구의 수용 판정, `releaseGate` 및 승인 범위를 대조한다. 모든 해당 조건 충족 후 일반 fast-forward만 실행하고 원격 main exact SHA와 자동 Run 발생 여부를 조회한다. 현재 `releaseGate=BLOCKED`다. [Git 운영 규칙](../../../AGENTS.md#6-git--ghcr--배포)
+- [ ] 최종 AC, 원격 SHA, 검증 지문, 후보 손실, 게시·배포 상태를 Issue 및 Work Packet에 기록한다. 이 범위의 GHCR/운영 배포는 승인되지 않았다.
+- [ ] 종료 가능한 Gate와 Owner의 수동 종료 수용 또는 위임을 확인하고 Issue를 수동으로 종료한다. GitHub에서 CLOSED를 재조회한 뒤 관련 후속 선행 상태를 갱신한다. [계획의 선행 관계](PLAN.md#1-개발-issue-및-직접-선행-관계)
