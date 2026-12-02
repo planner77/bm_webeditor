@@ -199,3 +199,9 @@ FULL `20261202211341-31dfec3c5d7e` EXACT, exit 0, 25/25, Unit 104/104, Chromium 
 현재 Windows에서 해당 소스의 strict 설치 및 두 앱 빌드를 실행한 뒤 Windows Node dev 포트 5173/5174의 페이지와 실제 진입 모듈에서 HTTP 200을 확인했다. 인계는 이 실행 경로를 사용한다. 현재 Windows에서 WSL localhost 경로 및 preview 포트 4173/4174는 사용이 차단됐고, admission 스크립트의 Windows npm 프로세스 실행은 실패했다. admission과 정식 자동 검증의 근거는 Linux FULL이다. [환경 확인 및 인계](../../ISSUE_8_FAILURE_ANALYSIS.md#i8-f01-실환경-전제조건-재확인-2026-12-03)
 
 별도 PC 실제 관측값 수신 대기. V13/V14는 NOT TESTED이고 `releaseGate=BLOCKED`다. F01/F05 값과 F10 저장을 포함한 관측 손실은 기존 제품 요구 기준으로 판정한다. main 반영 및 Issue 종료는 수행하지 않았다.
+
+### Owner 결정 — 구현 우선, 실환경 검증 추후 (2026-12-03)
+
+> 구현을 우선하고 추후 검증을 하겠습니다.
+
+기존 수용 범위의 로컬 NATIVE 구현 및 자동 FULL `20261202211341-31dfec3c5d7e`를 기준선으로 사용한다. 별도 Windows PC의 I8-V13 Excel 양방향 및 I8-V14 한국어 IME 실측은 추후 진행한다. 두 검사는 `NOT TESTED`이며 이전 인계 ZIP을 사용한다. 관측 손실, 원래 AC, 고정 fixture·평가 기준·편입 Gate를 유지한다. `releaseGate=BLOCKED`, 원격 반영·종료 보류, Issue #8 OPEN이다. 이번 변경은 일정 결정 기록이며 제품·검사 소스에는 변경 사유가 없다.
