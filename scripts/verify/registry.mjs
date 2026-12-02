@@ -104,6 +104,7 @@ const regressions = {
   'I8-F06': ['e2e.dev', 'e2e.preview', 'fixtures.integrity'],
   'I8-F07': ['e2e.dev', 'e2e.preview', 'egress.dev', 'egress.preview'],
   'I8-F08': ['e2e.dev', 'e2e.preview'],
+  'I8-F09': ['unit.all', 'docs.integrity', 'e2e.dev', 'e2e.preview'],
   'I17-F01': ['admission.gates', 'unit.all', 'manual.windows-excel', 'manual.os-ime'],
   'I17-F02': ['docs.integrity', 'egress.dev', 'unit.all'],
   'I12-F04': ['manual.windows-excel', 'product.candidate-scoring', 'product.performance', 'admission.gates'],

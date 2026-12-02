@@ -28,3 +28,5 @@
 - **I8-F06 후속 · V07/F06**. dev Chromium의 원본 앵커 전체 DOM 범위에서 네이티브 잘라내기를 수행했다. 텍스트가 클립보드로 이동하고 최종 H2 요소는 빈 상태로 남았다. 자동화는 이 관측을 그대로 검출하며, 고정 재배치의 순서·부모·앵커는 같은 native snapshot 복원 경로에서 별도로 검사한다. 해당 사용자 동작을 완전한 구조 이동 PASS로 간주하지 않는다.
 
 - **I8-F05 후속 · V02/F05**. dev 표적 검사에서 피드백 미리보기의 두 `pre`가 매칭되어 exit 1. 출력에서 실제 NATIVE/F05-C01 대상과 fixture hash를 확인했다. 기존 공통 미리보기 검사와 같이 구조화 데이터 패널로 locator 범위를 구체화했다. 실 GitHub 등록은 범위 밖이다.
+
+- **I8-F09 · V15 · FULL 최초 재검증**. Run `20261202154401-334ba3bf7df1`, commit `1ee19ef61b706347c9000bc22f590f27d1e05063`, 봉인 `31fcb09cc87410f047056f125b578a5371fbc0ffdfb1fadb562bc47e61962aa420`의 FULL --no-reuse exit 2. Runner의 `sourceEvents` 감시만 실패했다. 검증 중 실행한 일반 `git status` 시각에 Git index가 갱신됐으며, 종료 시 source hash와 격리 작업공간의 bytes 및 의존성은 다시 일치했다. Unit 104/104, preview 24/24는 그 시도에서 실행됐고 preview NetLog 및 dev 후속 작업은 DRIFT BLOCKED. 후속 exact 재검증 동안 Git index를 읽거나 갱신하는 작업을 중단한다. 감시 규칙은 유지한다.

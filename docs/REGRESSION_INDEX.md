@@ -137,3 +137,4 @@ D10 분리(2026-12-01): I2-P02의 FortuneSheet [#26](https://github.com/planner7
 
 - I8-F07 · [QUICK 최초 실패](ISSUE_8_FAILURE_ANALYSIS.md#quick-최초-회귀-및-대형-원본-저장-한도) · [Foundation cancel](../tests/e2e/foundation.spec.ts) 및 [V04/V10](../tests/e2e/doc-tiptap-native.spec.ts).
 - I8-F08 · [대형 초안 한도](ISSUE_8_FAILURE_ANALYSIS.md#quick-최초-회귀-및-대형-원본-저장-한도) · [V12 브라우저 계측·복구](../tests/e2e/doc-tiptap-native.spec.ts).
+- I8-F09 · [FULL 중 Git index 감시 이벤트](ISSUE_8_FAILURE_ANALYSIS.md) · [Runner source/index 감시 회귀](../tests/unit/verify/runner.test.mjs).
