@@ -474,3 +474,8 @@ R16의 로컬 접수·초안·공개 승인 경계는 [Feedback Queue](docs/arch
 ### #17 중립 표 교환 계약
 
 확장 경로의 양방향 projection, 정확 revision 참조, 미리보기와 확인, 취소 및 undo는 [Table Exchange 계약](docs/architecture/TABLE_EXCHANGE.md)에서 정의한다. 지원 범위는 네 논리 소비자의 합성 Harness다. 실제 조합 및 UI 연결은 #18/#19의 각 편입 및 조합 gate에 따른다.
+
+<!-- bm-final:F06:2026-12-02 -->
+## #7 OWNER_FINAL 수용 (2026-12-02)
+
+[Issue #7](https://github.com/planner77/bm_webeditor/issues/7)의 R16 공통 피드백 등록·중복 방지·receipt/UI 및 EXISTING_ONLY 정책 최종 수용. 검증된 main [ec0c57a](https://github.com/planner77/bm_webeditor/commit/ec0c57afb82883545b49ab66bff9958a859b08b0), [Codex LIVE 및 FULL 증거](https://github.com/planner77/bm_webeditor/issues/7#issuecomment-7337370845), [합성 테스트 #29](https://github.com/planner77/bm_webeditor/issues/29) CLOSED, 실제 등록 1건·추가 POST/생성 0건. #7의 실제 수동 종료는 Issue 원본을 따르며, #8 DOC-A(Tiptap) NATIVE 착수 전 기존 선행 CLOSED를 확인한다. #9/#10/#11은 각각 #28/#27/#26 편입 Gate 및 Owner 수용 전 차단. #26 FortuneSheet 보안 FAIL/실행 BLOCKED, #27 Univer 라이선스 및 #28 CKEditor GPL 편입·실행 BLOCKED/OPEN 유지. F01~F12 canonical fixture, v1-rev1 51그룹/220단위/100점 및 anchor·분모·NATIVE 기준 불변. 실제 Windows Excel·OS IME·후보 제품 기능/조합·성능·점수 NOT TESTED; 합성 shell/계약 및 #29의 성공은 해당 실측의 PASS가 아니다. GHCR/운영 배포/제품 선정 N/A(미승인). [등록 설계](docs/architecture/FEEDBACK_REGISTRATION.md#6-등록-도구와-승인-경계) · [Work Packet](docs/exec-plans/active/ISSUE_7.md). AGENTS의 기존 인증 정책/권한 검산 및 제품/보안/평가 계약은 변경하지 않는다.

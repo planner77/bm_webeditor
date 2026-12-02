@@ -43,3 +43,12 @@ I7-F01의 전용 자격 증명 부재·classic PAT 비적합 차단은 당시 �
 I7-V09 수집 보조 도구 사건: 최초 후속 읽기 검산 도구가 CLI의 길이 1 배열 응답을 객체로 다뤄 assert에서 exit 1이었다. 등록 CLI는 #29 생성과 revision 4 receipt 저장을 마친 상태였다. 수집 도구에서 배열을 파싱해 실제 GET, DB, marker와 이벤트를 읽기로 재검산했다(exit 0). 추가 등록으로 복구하지 않았다. 브라우저 시작 로그의 localhost favicon 404는 접수·승인·receipt 동작과 별도로 관찰했다.
 
 I7-F01 해소 event (2026-12-02): Owner의 기존 인증원 정책 적용 후 [#29](https://github.com/planner77/bm_webeditor/issues/29)를 실제 등록하고 CLOSED를 확인했다. 승인 내용·marker·hash·receipt·UI 합치, 동일 UUID의 추가 POST 및 생성 0건으로 I7-V09 PASS. I7-F01의 이전 미승인·자격 증명 차단 및 I7-F03의 합성/표적 검증 이력을 보존한다. [실제 검증 증거](exec-plans/active/ISSUE_7.md#i7-v09-live-결과-및-최종-gate).
+
+<!-- bm-final:F06:2026-12-02 -->
+## OWNER_FINAL 수용 및 재검증 연결 (2026-12-02; append-only)
+
+I7-F01은 기존 인증원 정책으로 실제 LIVE가 성공하여 해소되었다. [#29](https://github.com/planner77/bm_webeditor/issues/29)를 원격 GET으로 CLOSED 및 단일 UUID/hash marker 확인, 전체 원격 Issue 목록에서 해당 UUID 1건. 기존 LIVE의 등록 1건·추가 POST/생성 0건·receipt/상태/UI 검증을 수용한다. I7-F02 초기 Queue 회귀, I7-F03 승인/인증/서명/보안 회귀 및 첫 15/16 표적 검사, I7-F04 locator 회귀, LIVE 보조 수집 도구의 exit 1/읽기 전용 정정과 favicon 404 관찰은 원래 기록 그대로 보존한다. 과거 BLOCKED/NOT TESTED/FAIL을 소급 PASS로 바꾸지 않으며 수용은 정정 검증 범위에 한정한다.
+
+[Codex MAIN_PUSHED](https://github.com/planner77/bm_webeditor/issues/7#issuecomment-7337370845) · [검증된 main](https://github.com/planner77/bm_webeditor/commit/ec0c57afb82883545b49ab66bff9958a859b08b0). `npm --silent run verify -- --mode FULL --issue 7 --base f6cf6d3881230ac2281beaaf3b7fef16264f7e19 --no-reuse`, run `20261202064301-37e95626d3cb`, EXACT/ELIGIBLE, exit 0, 25/25 task, Vitest 103/103, Chromium dev/preview 각 13/13, 재사용 0, 전체/운영 audit 권고 0, 양쪽 NetLog 외부 앱 요청 0, 51.853초/요약 822B. 표적 인증 검사 16/16 및 QUICK `20261202063744-2482c38c4a55` exit 0/25개 작업 통과.
+[Work Packet](exec-plans/active/ISSUE_7.md#최종-owner_final-수용-및-종료-근거-2026-12-02) · [Regression Index](REGRESSION_INDEX.md) · [#6 I6-F03 후속](ISSUE_6_FAILURE_ANALYSIS.md#i6-f03-실제-github-등록-후속-기록).
+#26 FortuneSheet 보안 FAIL/실행 BLOCKED, #27 Univer 라이선스 및 #28 CKEditor GPL 편입·실행 BLOCKED/OPEN 유지. F01~F12 canonical fixture, v1-rev1 51그룹/220단위/100점 및 anchor·분모·NATIVE 기준 불변. 실제 Windows Excel·OS IME·후보 제품 기능/조합·성능·점수 NOT TESTED; 합성 shell/계약 및 #29의 성공은 해당 실측의 PASS가 아니다. GHCR/운영 배포/제품 선정 N/A(미승인). 기존 OAuth 권한 초과 위험과 private 증거/미수집 비용 기록 유지. 새 제품 검사나 LIVE 재등록 없음. 실제 종료 receipt는 [Issue #7](https://github.com/planner77/bm_webeditor/issues/7) 원본을 따른다.

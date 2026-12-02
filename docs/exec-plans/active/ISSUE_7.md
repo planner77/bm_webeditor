@@ -1,5 +1,8 @@
 # ISSUE_7 Work Packet — Codex Feedback Registration / Receipt
 
+> 현재 상태: OWNER_FINAL 수용(2026-12-02). 기존 구현/실행/실패 이력은 보존하며, 최종 AC·검증 범위는 [최종 OWNER_FINAL 수용 및 종료 근거](#최종-owner_final-수용-및-종료-근거-2026-12-02), 실제 CLOSED 영수증은 [Issue #7](https://github.com/planner77/bm_webeditor/issues/7) 참조.
+
+
 - 초기 PLAN 이력, 2026-12-01. [Issue #7](https://github.com/planner77/bm_webeditor/issues/7), base `88b8cf363d3644198e1ca6850510d301c26655e2`. #6 및 #5 CLOSED/Owner FINAL 확인. 실제 착수 직전 최신 main/Issue/댓글/Owner/환경/admission 재확인 및 drift 검토.
 - 상세 원본: [설계 및 AC/검증 매트릭스](../../architecture/FEEDBACK_REGISTRATION.md); 기존 Issue AC 유지, 미체크. HIGH, UI_POLICY_RESULT=REQUIRED. 실제 GitHub 쓰기는 별도 Owner 승인된 합성 live만; mock/실제 분리. live 미승인 시 NOT TESTED/BLOCKED 및 Owner 범위 판단. 신규 명령/lease/서명 프로토콜/제한값은 제안. 기존 browser에는 receipt write route 없음.
 - workflow_mode=LOCAL_ONLY (기본), execution_mode=SINGLE/high 제안, 실제 모델/effort는 런타임 가용 목록. 독립 보안/동시성/데이터 무결성 read-only QA가 필요할 경우 최소 MULTI; 역할/근거/파일 소유권 기록. 공유 registry/cases/contracts exports/docs 단일 writer. #7과 #17 기능 파일 분리; main 직렬 push/재검증.
@@ -73,3 +76,28 @@ REUSE_DECISION: 브라우저 공개 미리보기, 승인 계약, Queue 및 등�
 표적 unit 2회(첫 15/16, 정정 16/16). QUICK `20261202063744-2482c38c4a55`, `npm --silent run verify -- --mode QUICK --issue 7 --base f6cf6d3881230ac2281beaaf3b7fef16264f7e19`, exit 0, 25/25 작업, Vitest 103/103, Chromium dev/preview 각각 13/13, 재사용 0, 84.752초/요약 822B. source `0e59f0160eae34b28e2a138797c6972fd5d17246d308e2c37261f10aecb6dc91`, environment `8e4e99cce909502b7f3a248b84bad62ad016276e6fe0e6dde8085402f17f9c5f`, 봉인 `fdee6f1b744b696f9354d64bb57ac5af5ac46cee96e95bf3926af702eccded4d`. lock·fixture·criteria는 기존 고정 지문과 같다. LIVE 브라우저 열기부터 종료 GET 기준 약 213초, 등록 CLI 2회와 수동 종료 1회, Agent 세부 모델·effort·토큰 UNKNOWN, Runner LLM 0.
 
 AC 1/2는 I7-V01/V04~08의 SQLite·중복/복구·모의 브라우저 회귀와 I7-V09 LIVE를 연결한다. AC 3은 I7-V02/03/07의 결정적 처리·EXISTING_ONLY 사전 확인/음성·서명 인계 및 실제 기존 인증을 연결한다. AC 4는 I7-V03/04/08/09의 UI/쓰기 분리와 수동 검사 경계를 사용한다. AC 5/6의 I7-V10은 이 기록을 포함하는 커밋에 대해 `npm --silent run verify -- --mode FULL --issue 7 --base f6cf6d3881230ac2281beaaf3b7fef16264f7e19 --no-reuse` 및 원격 SHA로 검산한다. 최종 Runner 영수증과 실제 push는 [Issue #7](https://github.com/planner77/bm_webeditor/issues/7)에 기록한다. Runner의 수동 항목은 자동 실행 범위에서 제외되며 #29 증거를 외부 LIVE 결과로 연결한다. #26~#28, F01~F12, v1-rev1 51그룹/220단위/100점, anchor와 분모, 실제 Windows Excel·OS IME·후보 엔진·성능 미실측을 유지한다. #7 Owner FINAL 및 종료는 Owner 단계다.
+
+<!-- bm-final:F06:2026-12-02 -->
+## 최종 OWNER_FINAL 수용 및 종료 근거 (2026-12-02)
+
+Owner는 AUTH_POLICY=EXISTING_ONLY 구현, I7-V09 실제 등록/중복 방지, #29 수동 종료, FULL 및 main 반영을 명시적으로 최종 수용하고 #7 종료를 위임했다. 기존 AC 6개와 2026-12-02 승인 AC3를 유지한다. [Codex MAIN_PUSHED 결과](https://github.com/planner77/bm_webeditor/issues/7#issuecomment-7337370845) · [검증된 구현 및 증거 커밋](https://github.com/planner77/bm_webeditor/commit/ec0c57afb82883545b49ab66bff9958a859b08b0) · [실제 합성 Issue #29](https://github.com/planner77/bm_webeditor/issues/29).
+
+`npm --silent run verify -- --mode FULL --issue 7 --base f6cf6d3881230ac2281beaaf3b7fef16264f7e19 --no-reuse`, run `20261202064301-37e95626d3cb`, EXACT/ELIGIBLE, exit 0, 25/25 task, Vitest 103/103, Chromium dev/preview 각 13/13, 재사용 0, 전체/운영 audit 권고 0, 양쪽 NetLog 외부 앱 요청 0, 51.853초/요약 822B. 표적 인증 검사 16/16 및 QUICK `20261202063744-2482c38c4a55` exit 0/25개 작업 통과.
+Node 24.22.3/npm 11.19.1, Linux x64 WSL2/Chromium. source SHA-256 `034588403821ba90492d17bc71258421ee61815d83d01e455feeed8158b974dd`, lock `1f1bda757c2e930eaa733b929488820afc9855b983c72b710d4619e97ce52b50`, fixture `f64cd1bef1dcaa4ea5b084d601f4206f3ca0672d6bff75eb3b80a7795cc700a9`, criteria `fe4f838fe83736857d8a90ec1b0e8d57a7d24e7930873526b87aad8d2d92b6b9`, environment `8e4e99cce909502b7f3a248b84bad62ad016276e6fe0e6dde8085402f17f9c5f`, seal `451b165143f6c6428fed5e751004a336cee73ccf9bc951ff8d98167a274c2a82`. LOCAL_ONLY/SINGLE, 위임 0, Runner LLM 0, Agent 세부 모델·effort·토큰 UNKNOWN(미수집).
+
+| AC | 수용한 실제 증거 | 최종 판정 |
+| --- | --- | --- |
+| 1 | I7-V01/02/04~09, 실제 UI→승인→CLI→GET→receipt/UI, #29 | 충족 |
+| 2 | I7-V01/03/05~09, SQLite 경쟁·복구·보안 음성, 동일 UUID 추가 POST/생성 0 | 충족 |
+| 3 | I7-V02/03/07/09, 기존 인증원과 actor/repo/권한 결합, 고정 대상/승인·결정적 실행 | 충족(승인된 EXISTING_ONLY) |
+| 4 | I7-V03/04/08/09, 접수/등록 분리, LIVE 수동·정상 종료, 자동 구현/PR/CI/배포 없음 | 충족 |
+| 5 | I7-V10, exact FULL 및 구현 main, 문서 정합화와 Owner FINAL | 충족 |
+| 6 | I7-V10, Work Packet·원장·회귀/case·실행 지문 및 비용/UNKNOWN 기록 | 충족 |
+
+종료 직전 원격 재검산: repo ID 1477912337, actor planner77/45478892, push=true, main HEAD `ec0c57afb82883545b49ab66bff9958a859b08b0`, protected=false, rulesets=[], workflow 파일 0, Actions runs=0, #5/#6/#12 CLOSED/completed. #29의 실제 GET은 CLOSED(2026-12-02 06:41:53 UTC), UUID `65d01ce9-0520-4a04-88d4-dcffe59b8ce1` 및 승인 SHA-256 `41a9226c26de70e373c7fecefa1050f0d0aa33f5ae8dcb8e54cf0d7fe3b3f4e2` 각각 1개, 원격 전체 open/closed 목록 29개에서 동일 marker의 일반 Issue 정확히 1건이었다. 새 POST/등록/테스트 Issue는 생성하지 않았다. 기존 CLI의 실제 POST 1건·추가 0건과 private SQLite/Chromium 증거는 이전 LIVE 보고/영수증으로 수용한다.
+
+직접 재조회 가능한 브랜치 상태·ruleset·workflow·run 및 직전 동일 구현 SHA의 Codex 설정 확인을 대조했다. classic protection 상세는 연결 권한 403, branch rules/Actions 관리자 설정 조회는 연결 제한으로 미수행; 기존 관리자 설정 변경 없음. 기존 OAuth `repo`, `gist`, `read:org`, `read:packages`, `workflow` scope는 실제 등록보다 넓다. 기존 자격 증명만 사용하며 토큰 자체 최소권한을 주장하지 않는다. CLI의 대상/승인/단일 POST 제한, 인증원 검산과 비밀 비노출 유지.
+
+[실패 원장](../../ISSUE_7_FAILURE_ANALYSIS.md) · [Regression Index](../../REGRESSION_INDEX.md) · [고유 registry](../../../scripts/verify/registry.mjs) · [case 목록](../../../scripts/verify/cases.json). I7-F01~04의 최초 실패/차단/미실행 및 수정/재검증 기록과 #6 I6-F03 후속 근거를 보존. #26 FortuneSheet 보안 FAIL/실행 BLOCKED, #27 Univer 라이선스 및 #28 CKEditor GPL 편입·실행 BLOCKED/OPEN 유지. F01~F12 canonical fixture, v1-rev1 51그룹/220단위/100점 및 anchor·분모·NATIVE 기준 불변. 실제 Windows Excel·OS IME·후보 제품 기능/조합·성능·점수 NOT TESTED; 합성 shell/계약 및 #29의 성공은 해당 실측의 PASS가 아니다. GHCR/운영 배포/제품 선정 N/A(미승인).
+
+종료 작업은 기존 exact 증거를 대조하고 Owner 수용을 Markdown에 정합화하는 작업이다. 제품 코드, registry, case, lock, fixture, 평가 계약, AGENTS의 승인된 인증 정책은 변경하지 않는다. private raw DB/로그/스크린샷·Runner를 독립 열람/재실행하지 않았으며 새 문서-only 커밋의 exact FULL PASS를 주장하지 않는다. 문서-only 변경의 범위/링크/내용 정합성 확인과 일반 non-force fast-forward 원격 ref 반영·원격 SHA/수동 CLOSED 영수증은 [Issue #7](https://github.com/planner77/bm_webeditor/issues/7) 원본을 따른다. 종료 세션 SINGLE/위임 0; 토큰/effort/시간 미수집 UNKNOWN. 이전 계획·실행·차단 상태는 역사 기록이다.

@@ -1,5 +1,8 @@
 # Issue #7 — Feedback Registration / Receipt 상세 설계
 
+> 현재 상태: OWNER_FINAL 수용(2026-12-02). 현재 구현된 인증/등록 계약은 §6과 [#7 OWNER_FINAL 수용](#7-owner_final-수용-2026-12-02), 실제 종료 상태는 [Issue #7](https://github.com/planner77/bm_webeditor/issues/7) 참조. 초기 계획은 역사 기록.
+
+
 초기 PLAN 이력 (2026-12-01). 구현된 계약은 §6을 따른다. 기준 main `88b8cf363d3644198e1ca6850510d301c26655e2`. [#7](https://github.com/planner77/bm_webeditor/issues/7), [#6 종료](https://github.com/planner77/bm_webeditor/issues/6), [#5 Runner](VERIFICATION_RUNNER.md), [AGENTS](../../AGENTS.md), [DESIGN](../../DESIGN.md) §5.3. HIGH, R16/UX-09. 이 문서는 구현 계획이며 라이브 쓰기 승인/검증 결과가 아니다.
 
 ## 1. 현행 재사용과 범위
@@ -105,3 +108,8 @@ I7-V09는 Owner가 승인한 총 건수·합성 내용·대상·정리 범위에
 2026-12-01 시도에서는 당시 요구한 전용 `GH_TOKEN` 및 `credential.json` 부재로 쓰기 전에 BLOCKED됐다. 당시 실제 등록은 0건이었다. 2026-12-02 Owner가 기존 인증만 사용하도록 변경했다. [Work Packet](../exec-plans/active/ISSUE_7.md#i7-v09-owner-승인-후-착수-확인-2026-12-01) · [I7-F01 차단 event](../ISSUE_7_FAILURE_ANALYSIS.md#i7-v09-전용-자격-증명-착수-차단).
 
 2026-12-02 실제 제품 UI와 기존 `gh` 인증으로 I7-V09를 통과했다. [합성 Issue #29](https://github.com/planner77/bm_webeditor/issues/29)는 생성 1건, 동일 UUID 추가 생성 0건, 수동 종료 후 실제 GET CLOSED다. 원격 GET과 SQLite receipt, 브라우저 표시 및 scope 근거는 [Work Packet](../exec-plans/active/ISSUE_7.md#i7-v09-live-결과-및-최종-gate)에 연결한다.
+
+<!-- bm-final:F06:2026-12-02 -->
+## #7 OWNER_FINAL 수용 (2026-12-02)
+
+[Issue #7 Owner 수용](https://github.com/planner77/bm_webeditor/issues/7)은 현재 구현된 EXISTING_ONLY 계약과 I7-V09 합성 LIVE 1건(정리 완료), 정형 처리, 원격 GET 검산 및 receipt/UI, 동일 UUID 재처리 무추가 POST, 최종 exact FULL 증거를 대상으로 한다. [구현 검증 커밋](https://github.com/planner77/bm_webeditor/commit/ec0c57afb82883545b49ab66bff9958a859b08b0) · [Codex 결과](https://github.com/planner77/bm_webeditor/issues/7#issuecomment-7337370845) · [Work Packet](../exec-plans/active/ISSUE_7.md#최종-owner_final-수용-및-종료-근거-2026-12-02). 기존 자격 증명 외 신규 전용 토큰 요구 없음; 실제 권한/인증원/대상·승인 경계 및 넓은 OAuth scope의 잔여 위험 유지. 최초 §1~5 계획 및 과거 전용 자격 증명 차단은 당시 기록이고 현재 계약은 §6과 최신 Owner 결정이 우선한다. 기존 검증 범위 이상의 제품/운영 수용은 아니다. #26 FortuneSheet 보안 FAIL/실행 BLOCKED, #27 Univer 라이선스 및 #28 CKEditor GPL 편입·실행 BLOCKED/OPEN 유지. F01~F12 canonical fixture, v1-rev1 51그룹/220단위/100점 및 anchor·분모·NATIVE 기준 불변. 실제 Windows Excel·OS IME·후보 제품 기능/조합·성능·점수 NOT TESTED; 합성 shell/계약 및 #29의 성공은 해당 실측의 PASS가 아니다. GHCR/운영 배포/제품 선정 N/A(미승인).

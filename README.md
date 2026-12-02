@@ -153,3 +153,8 @@ Hub와 DOC-A의 페이지 피드백 또는 구성 요소 메뉴에서 작성한�
 ### 중립 표 교환 계약
 
 합성 소비자용 `@bm/exchange/table` API, 정확 revision·손실 보고와 Node SQLite 저장소 사용 범위는 [Table Exchange](docs/architecture/TABLE_EXCHANGE.md)에 있다. [#17 검증 Work Packet](docs/exec-plans/active/ISSUE_17.md).
+
+<!-- bm-final:F06:2026-12-02 -->
+## #7 OWNER_FINAL 수용 (2026-12-02)
+
+[Issue #7](https://github.com/planner77/bm_webeditor/issues/7)의 R16 공통 피드백 등록·중복 방지·receipt/UI 및 EXISTING_ONLY 정책 최종 수용. 검증된 main [ec0c57a](https://github.com/planner77/bm_webeditor/commit/ec0c57afb82883545b49ab66bff9958a859b08b0), [Codex LIVE 및 FULL 증거](https://github.com/planner77/bm_webeditor/issues/7#issuecomment-7337370845), [합성 테스트 #29](https://github.com/planner77/bm_webeditor/issues/29) CLOSED, 실제 등록 1건·추가 POST/생성 0건. #7의 실제 수동 종료는 Issue 원본을 따르며, #8 DOC-A(Tiptap) NATIVE 착수 전 기존 선행 CLOSED를 확인한다. #9/#10/#11은 각각 #28/#27/#26 편입 Gate 및 Owner 수용 전 차단. #26 FortuneSheet 보안 FAIL/실행 BLOCKED, #27 Univer 라이선스 및 #28 CKEditor GPL 편입·실행 BLOCKED/OPEN 유지. F01~F12 canonical fixture, v1-rev1 51그룹/220단위/100점 및 anchor·분모·NATIVE 기준 불변. 실제 Windows Excel·OS IME·후보 제품 기능/조합·성능·점수 NOT TESTED; 합성 shell/계약 및 #29의 성공은 해당 실측의 PASS가 아니다. GHCR/운영 배포/제품 선정 N/A(미승인). [Work Packet](docs/exec-plans/active/ISSUE_7.md) · [등록 도구](docs/architecture/FEEDBACK_REGISTRATION.md).

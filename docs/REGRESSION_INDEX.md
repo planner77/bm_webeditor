@@ -102,7 +102,12 @@ D10 분리(2026-12-01): I2-P02의 FortuneSheet [#26](https://github.com/planner7
 
 | ID | 원장 | 실제 검사 |
 | --- | --- | --- |
-| I7-F01 | [#7 실패 원장](ISSUE_7_FAILURE_ANALYSIS.md) | [I7-V09 수동 등록 gate](architecture/FEEDBACK_REGISTRATION.md#i7-v09-실행-상태) · [최신 차단 event](ISSUE_7_FAILURE_ANALYSIS.md#i7-v09-전용-자격-증명-착수-차단) |
+| I7-F01 | [#7 실패 원장](ISSUE_7_FAILURE_ANALYSIS.md) | [I7-V09 수동 등록 gate](architecture/FEEDBACK_REGISTRATION.md#i7-v09-실행-상태) · [과거 차단 event](ISSUE_7_FAILURE_ANALYSIS.md#i7-v09-전용-자격-증명-착수-차단) · [해소/Owner 수용](ISSUE_7_FAILURE_ANALYSIS.md#owner_final-수용-및-재검증-연결-2026-12-02-append-only) |
 | I7-F02 | [#7 실패 원장](ISSUE_7_FAILURE_ANALYSIS.md) | [기존 Queue 검사](../tests/unit/feedback/queue.test.mjs) · [실제 Chromium](../tests/e2e/feedback.spec.ts) |
 | I7-F03 | [#7 실패 원장](ISSUE_7_FAILURE_ANALYSIS.md) | [정확 승인·권한·오프라인 회귀](../tests/unit/feedback/registration.test.mjs) · I7-V09 후속 |
 | I7-F04 | [#7 실패 원장](ISSUE_7_FAILURE_ANALYSIS.md) | [기존 #6 privacy/receipt 및 #7 Browser 회귀](../tests/e2e/feedback.spec.ts) |
+
+<!-- bm-final:F06:2026-12-02 -->
+### #7 OWNER_FINAL 및 실패 이력 연결 (2026-12-02)
+
+[Owner 수용 및 종료 기록](https://github.com/planner77/bm_webeditor/issues/7) · [#7 검증 결과](https://github.com/planner77/bm_webeditor/issues/7#issuecomment-7337370845) · [Work Packet](exec-plans/active/ISSUE_7.md#최종-owner_final-수용-및-종료-근거-2026-12-02). 검증된 main `ec0c57afb82883545b49ab66bff9958a859b08b0`, FULL `20261202064301-37e95626d3cb` 25/25, unit 103/103, dev/preview 각 13/13, exit 0, reuse 0. I7-F01: 과거 전용 인증 차단 이후 [실제 합성 #29](https://github.com/planner77/bm_webeditor/issues/29) CLOSED·동일 UUID 추가 생성 0으로 해소. I7-F02/F03/F04: 기존 회귀 매핑·실패 이력 유지, 최종 exact FULL 및 인증 표적 검사 16/16 연결. I6-F03의 #7 실제 합성 등록 후속은 해소되었으나 OS IME·Excel·후보별 제품 검증은 미실행 유지. [#7 원장](ISSUE_7_FAILURE_ANALYSIS.md) · [#6 후속](ISSUE_6_FAILURE_ANALYSIS.md#i6-f03-실제-github-등록-후속-기록) · [registry](../scripts/verify/registry.mjs) · [cases](../scripts/verify/cases.json). #26 FortuneSheet 보안 FAIL/실행 BLOCKED, #27 Univer 라이선스 및 #28 CKEditor GPL 편입·실행 BLOCKED/OPEN 유지. F01~F12 canonical fixture, v1-rev1 51그룹/220단위/100점 및 anchor·분모·NATIVE 기준 불변. 실제 Windows Excel·OS IME·후보 제품 기능/조합·성능·점수 NOT TESTED; 합성 shell/계약 및 #29의 성공은 해당 실측의 PASS가 아니다. GHCR/운영 배포/제품 선정 N/A(미승인).
