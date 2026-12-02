@@ -91,6 +91,8 @@ D10 분리(2026-12-01): I2-P02의 FortuneSheet [#26](https://github.com/planner7
 
 원격 구현 SHA `a0a8938`의 [QUICK 및 exact FULL 재검증](exec-plans/active/ISSUE_17.md#원격-main-재검증-2026-12-01)에서 기존 회귀가 통과했다. 실제 조합과 실환경은 기존 후속 Issue에서 추적한다.
 
+#7 반영 후 `af15711`의 [#17 최종 회귀](exec-plans/active/ISSUE_17.md#최종-회귀-검증-2026-12-02)에서 FULL `--no-reuse` 25/25 통과, I17-V01~V11 발견·실행 11/11. [등록 case](../scripts/verify/cases.json)와 [공통 Runner 회귀](../tests/unit/verify/runner.test.mjs)를 대조했다. I17-F02는 source drift 없이 두 egress 검사 PASS를 추가했고 I17-F01의 실환경·실제 조합 미실행과 #26~#28 편입 Gate를 유지한다.
+
 | ID | 원장 | 실제 검사 |
 | --- | --- | --- |
 | I17-F01 | [#17 실패 원장](ISSUE_17_FAILURE_ANALYSIS.md) | [합성 계약](../tests/unit/exchange/revision.test.mjs) · [Runner 및 편입 확인](../scripts/verify/registry.mjs) · 실제 조합은 #18/#19 |

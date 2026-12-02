@@ -152,7 +152,7 @@ Hub와 DOC-A의 페이지 피드백 또는 구성 요소 메뉴에서 작성한�
 
 ### 중립 표 교환 계약
 
-합성 소비자용 `@bm/exchange/table` API, 정확 revision·손실 보고와 Node SQLite 저장소 사용 범위는 [Table Exchange](docs/architecture/TABLE_EXCHANGE.md)에 있다. [#17 검증 Work Packet](docs/exec-plans/active/ISSUE_17.md).
+합성 소비자용 `@bm/exchange/table` API, 정확 revision·손실 보고와 Node SQLite 저장소 사용 범위는 [Table Exchange](docs/architecture/TABLE_EXCHANGE.md)에 있다. #7 반영 후 #17의 중립 계약 FULL 회귀를 통과했고 Owner 최종 수용을 기다린다. 실제 조합은 #18/#19와 해당 편입 Gate에서 확인한다. [#17 검증 Work Packet](docs/exec-plans/active/ISSUE_17.md#최종-회귀-검증-2026-12-02).
 
 <!-- bm-final:F06:2026-12-02 -->
 ## #7 OWNER_FINAL 수용 (2026-12-02)

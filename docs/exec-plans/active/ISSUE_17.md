@@ -32,3 +32,37 @@ LOCAL_IMPLEMENTED. [I17-V01~10](../../../tests/unit/exchange/revision.test.mjs) 
 두 실행 모두 25/25 작업, Vitest 96/96, Chromium dev 및 preview 각각 12/12, 결과 재사용 0, npm 전체/운영 권고 0, Chromium NetLog 외부 앱 요청 0, 요약 각각 769B, Runner LLM 0. Node 24.22.3/npm 11.19.1, Linux x64 WSL2, Playwright Chromium. source `d8ef77ce42147198d17717f48ac90eedb1fcb927d2d1ac76141915ccb3e48f`, environment `293c204b8baae125c99f2b655e1c405b7b709649961a002c267a5bbd664596ef`, FULL 봉인 `fc1e856204dd2245b61a587cfa06520118801a307454682649629214f3276c22`. lock·fixture·criteria 지문은 위 기록과 같다.
 
 AC 1~3의 중립 변환·리비전·저장 복구·네 논리 소비자와 네 합성 조합을 재검증했다. AC 4의 main 반영 근거는 [기존 검증과 반영 댓글](https://github.com/planner77/bm_webeditor/issues/17#issuecomment-7307389034), 검증 문서 커밋의 별도 exact 영수증은 [Issue #17](https://github.com/planner77/bm_webeditor/issues/17)을 참조한다. 기존 [실패 원장](../../ISSUE_17_FAILURE_ANALYSIS.md)과 [회귀 매핑](../../REGRESSION_INDEX.md)을 유지한다. 실제 조합은 #18/#19, Windows Excel/OS IME 및 제품 성능은 후속 실측 범위다. Owner FINAL 대기, Issue OPEN. GHCR 및 운영 배포 N/A.
+
+## 최종 회귀 검증 (2026-12-02)
+
+기존 #17 재검증 기록 `f6cf6d3881230ac2281beaaf3b7fef16264f7e19` 이후 [#7 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/7#issuecomment-7338297098)까지 반영된 원격 main `af15711e16d9c29fb725638188f0c0a7e8afaa0a`를 base/검증 대상으로 고정했다. #4/#5/#12 CLOSED(completed) 및 기존 Owner FINAL 기록, #17 OPEN, #26~#28 OPEN을 확인했다. HIGH(공통 계약·Runner 회귀), `workflow_mode=LOCAL_ONLY`, `execution_mode=SINGLE`, 위임 0. 단일 작업자가 격리 worktree에서 #17 검증 문서만 작성했다. `UI_POLICY_RESULT=N/A`(제품 UI 변경 없음). AGENTS 정책과 DESIGN 제품 계약은 변경 대상이 아니다.
+
+- **REUSE_DECISION** — 기존 중립 Table Exchange, 원본 Snapshot, revision/SQLite 저장소, F02/F11/F12 oracle 및 I17-V01~V11을 그대로 사용했다. 이전 증거는 비교 기준으로 사용했고 이번 실행에서 재사용한 작업은 0개다.
+- **TEST_LIFECYCLE_REVIEW** — #7은 [registry](../../../scripts/verify/registry.mjs)의 Issue별 수동 항목 및 exact plan 판정, [원장 링크 검사](../../../scripts/verify/docs.mjs)를 확장했다. [cases](../../../scripts/verify/cases.json)에 등록 단위 7건과 receipt 브라우저 1건을 추가하고 I17-V11 공유 검사를 I7-V10과 함께 등록했다. #17의 AC 4개, 검사 ID 11개, 기존 필수 작업 및 후보/실환경 경계는 유지됐다. #7의 수동 GitHub 등록은 #17 계획에 포함되지 않는다. #17 기능·검사 코드, lockfile, canonical fixture, NATIVE 기준 및 v1-rev1 51그룹/220단위/100점·anchor·분모의 변경은 없었다.
+
+`npm --silent run verify -- --mode FULL --issue 17 --base af15711e16d9c29fb725638188f0c0a7e8afaa0a --no-reuse` → run `20261202084036-56d53a603fef`, `ISSUE_17_TABLE_EXCHANGE`, EXACT/ELIGIBLE, exit 0. 25/25 작업 실행, 24개 명령, 재사용 0, 55.941초, 요약 771B. 발견 목록과 실행 목록을 registry와 대조했고 누락·skip·TODO는 0건이다.
+
+| 검사 | 실제 발견 | 실행 PASS |
+| --- | ---: | ---: |
+| Vitest 전체 | 103/103 | 103/103 |
+| 그중 I17-V01~V10 및 공통 I17-V11 | 11/11 | 11/11 |
+| Playwright Chromium dev | 13/13 | 13/13 |
+| Playwright Chromium preview | 13/13 | 13/13 |
+
+Strict 설치, typecheck/lint, fixture 검사, 양 앱 빌드, 편입 Gate·번들, 라이선스·SBOM과 loopback 격리 설치를 통과했다. 전체 및 운영 npm audit 권고 각각 0건, 두 Chromium NetLog 외부 앱 요청 각각 0건. 문서 검사는 상대 링크 541개와 회귀 매핑 33개를 확인했다. Ubuntu 24.04.4 LTS/Linux x64 WSL2, Node 24.22.3, npm 11.19.1, Playwright Chromium revision 1255 (159.0.8154.6).
+
+| SHA-256 | 검증한 원격 main의 지문 |
+| --- | --- |
+| source | `f19f6e81c2122a7f0dda3534a5918bae0e7e3879c2a3352e6608ba454e18d70c` |
+| lock | `1f1bda757c2e930eaa733b929488820afc9855b983c72b710d4619e97ce52b50` |
+| fixture | `f64cd1bef1dcaa4ea5b084d601f4206f3ca0672d6bff75eb3b80a7795cc700a9` |
+| criteria | `fe4f838fe83736857d8a90ec1b0e8d57a7d24e7930873526b87aad8d2d92b6b9` |
+| registry | `cf16b0b53a94b8026edccc717b499ad34ac35e6958252d5ce471ca8af74d83f8` |
+| environment | `7fab22f2c7f96733e50056f12e054c02f91f457b6e88cbd838725568b0ceaded` |
+| seal | `0071dd809ce5a1c6daf136e45bbf6119a35470653a28d405767ca43b7e3930f1` |
+
+`npm --silent run verify -- --summary 20261202084036-56d53a603fef` exit 0으로 봉인·artifact·발견/실행 증거를 다시 확인했다. 원본 269개는 로컬 ignored/private에 보관한다. Runner LLM 호출 0, Agent 세부 모델·effort·토큰 UNKNOWN(런타임 실측 미제공).
+
+AC 1은 I17-V01~V05/V10의 독립 oracle·손실·범위/버전 거부, AC 2는 I17-V01/V03~V08의 정확 revision·불변 원본·preview/confirm/cancel/undo와 SQLite 복구, AC 3은 I17-V04/V07/V09/V10의 의존성 경계 및 네 논리 소비자·네 합성 조합, AC 4는 I17-V11과 작업·문서·원격 증거로 추적한다. 이 문서가 포함된 커밋의 별도 exact FULL 영수증과 원격 반영 결과는 [Issue #17](https://github.com/planner77/bm_webeditor/issues/17)에 연결한다. 승인 종료점은 `MAIN_PUSHED / OWNER_FINAL_PENDING`, Issue OPEN이다.
+
+#26 FortuneSheet 보안 FAIL/실행 BLOCKED, #27 Univer 및 #28 CKEditor GPL 편입·실행 BLOCKED/OPEN. 실제 엔진 조합은 #18/#19의 해당 NATIVE/EXTENDED·편입·법적 gate 이후 검증하며 Windows Excel/OS IME는 #24, 제품 성능·채점은 NOT TESTED다. GHCR/운영 배포 N/A(문서 커밋 및 미승인).
