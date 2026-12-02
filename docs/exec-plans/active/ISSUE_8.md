@@ -189,3 +189,13 @@ Owner가 원격 반영에 필요한 작업의 진행을 요청했다. 기준은 
 Windows 호스트의 데스크톱 Excel 등록과 한국어 IME 설정을 조회했다. 사용 가능한 Excel 실행 파일과 한국어 입력 프로필을 확인하지 못했다. I8-V13/V14 수행 환경은 BLOCKED이며 검사 결과는 각각 NOT TESTED다. [환경 확인 및 인계](../../ISSUE_8_FAILURE_ANALYSIS.md#i8-f01-실환경-전제조건-재확인-2026-12-03) · [실제 검증 절차](../../../tests/manual/windows-excel.md#doc-a-native--i8-v13-및-i8-v14)
 
 검증 대상은 현재 로컬 기준선과 이 결정 기록이다. FULL --no-reuse 및 원격 조건을 재확인한다. 실제 실환경 결과가 확보되면 기준선 산출물과 제품 요구 판정을 확인한 뒤 main 반영 근거를 갱신한다. Issue는 OPEN이며 동결 fixture·기준·#26~#28 Gate를 유지한다.
+
+#### 재검증 및 별도 Windows PC 인계
+
+Owner가 데스크톱 Excel·한국어 IME가 준비된 별도 Windows PC를 검증 환경으로 선택했다. 소스 `4deb70b3767628925ca0c96179c92b3265418286`를 포함한 Git bundle을 실제 복원했고 합성 Excel 두 파일의 SHA-256을 고정 manifest와 대조했다. 로컬 인계 ZIP `issue-8-windows-verification.zip`의 SHA-256은 `5169a64bfd160d261b52314de541838e4511eded1f25262afae23e530c621420`다. PowerShell 실행 안내, `provenance.json`, 실환경 메타데이터 양식 `session.json`, 실행 결과 양식 `observations.csv`를 포함한다.
+
+FULL `20261202211341-31dfec3c5d7e` EXACT, exit 0, 25/25, Unit 104/104, Chromium dev/preview 각 24/24, 재사용 0. Source `c95be28780f551aa161de3c9fedd32d0dffb6ba57c5ec980462440d29f13673f`, 환경 `10ba5e2fa8852f3c530fdb359a43fcbe127a979db8dd2f2881cd2995a447f26b`, 봉인 `ed801fa0d0bd0408ef93209fea609c807ce0a45b9352a73d99367ce48418d4c4`. 기존 lock·fixture·criteria의 지문은 위 최종 FULL과 동일하다. 이 단락은 검증 이후의 문서 동기화 기록이다.
+
+현재 Windows에서 해당 소스의 strict 설치 및 두 앱 빌드를 실행한 뒤 Windows Node dev 포트 5173/5174의 페이지와 실제 진입 모듈에서 HTTP 200을 확인했다. 인계는 이 실행 경로를 사용한다. 현재 Windows에서 WSL localhost 경로 및 preview 포트 4173/4174는 사용이 차단됐고, admission 스크립트의 Windows npm 프로세스 실행은 실패했다. admission과 정식 자동 검증의 근거는 Linux FULL이다. [환경 확인 및 인계](../../ISSUE_8_FAILURE_ANALYSIS.md#i8-f01-실환경-전제조건-재확인-2026-12-03)
+
+별도 PC 실제 관측값 수신 대기. V13/V14는 NOT TESTED이고 `releaseGate=BLOCKED`다. F01/F05 값과 F10 저장을 포함한 관측 손실은 기존 제품 요구 기준으로 판정한다. main 반영 및 Issue 종료는 수행하지 않았다.

@@ -142,3 +142,5 @@ D10 분리(2026-12-01): I2-P02의 FortuneSheet [#26](https://github.com/planner7
 [최종 #8 결과](benchmark/doc-tiptap-native/RESULTS.md) · FULL `20261202154933-d7d3d49dd12f` EXACT 25/25. I8-F06 및 I8-F08 후보 손실과 I8-F01 수동 미검증을 유지한다. 자동 결과의 근거와 fixture 지문은 [Work Packet](exec-plans/active/ISSUE_8.md#최종-full-및-owner-검토)에 연결한다.
 
 [Owner 기준선 수용](exec-plans/active/ISSUE_8.md#owner-결정--로컬-native-기준선-수용-2026-12-03) · I8-F06/I8-F08 관측 손실과 I8-F01 수동 미검증을 유지한다. 원격 반영·Issue 종료 보류.
+
+[I8-F01 실환경 재확인 및 인계](ISSUE_8_FAILURE_ANALYSIS.md#i8-f01-실환경-전제조건-재확인-2026-12-03) · [별도 Windows PC 실행 범위](exec-plans/active/ISSUE_8.md#재검증-및-별도-windows-pc-인계). V13/V14 NOT TESTED.
