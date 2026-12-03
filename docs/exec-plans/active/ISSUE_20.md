@@ -106,3 +106,5 @@ Runner의 생산 수용 `releaseGate=BLOCKED`는 실제 OS IME 미측정을 그�
 - lock `79f7153d463cfea64cc8905f5e59227d84c90382cfb7f8aa7bd544be1368e079`, fixture `f64cd1bef1dcaa4ea5b084d601f4206f3ca0672d6bff75eb3b80a7795cc700a9`, criteria `fe4f838fe83736857d8a90ec1b0e8d57a7d24e7930873526b87aad8d2d92b6b9`
 - 환경 `4fbd13171bf13b4618ad1204b4fdf734739c3d3c813aeafc943d8251aae7a682`, 봉인 `5de41e0948f8aafdeb904d8f63fb37ceccadef295799ccda5169b21c20a69569`
 - 실제 IME는 [#24 인계 기록](https://github.com/planner77/bm_webeditor/issues/24#issuecomment-7393868072), DOC-B는 [#30](https://github.com/planner77/bm_webeditor/issues/30). 기준 검증에서 `releaseGate=BLOCKED`를 유지한다. 이번 Owner 수용의 main 반영 및 수동 종료 영수증은 [Issue #20](https://github.com/planner77/bm_webeditor/issues/20)의 FINAL을 따른다.
+
+#20 종료 이후 Owner가 정식 GHCR 게시와 로컬 실행을 별도로 승인했다. 후속 실제 태그·digest·로컬 Compose·정리와 복귀 근거는 [#23 DOC-A 게시 및 로컬 실행 영수증](ISSUE_23.md#doc-a-게시-및-로컬-실행-영수증)을 따른다.

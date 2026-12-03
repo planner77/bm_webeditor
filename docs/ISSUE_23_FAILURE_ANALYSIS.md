@@ -27,3 +27,7 @@
 ### I23-F05 런타임 SBOM에서 빌드 전용 MPL 구성품 확인
 
 - 소스 `f49b87bd5ccbd7651270408c7cd84cc06f857643`, Linux/amd64. 최종 runtime SBOM의 목적은 실제 제공 구성품의 확인이다. Syft exit 0이어도 Lightning CSS와 linux-x64 바인딩 1.33.0(MPL-2.0)이 발견되어 배포 전용 범위 확인이 필요했다. 빌드와 lockfile의 기존 도구는 유지한다. 두 패키지를 최종 runtime 스테이지에 보내기 전에 제외하고 SBOM, 실행 및 Chromium으로 재검사한다.
+
+### DOC-A 갱신 시 합성 볼륨 정리 재확인
+
+I23-F01 후속 실행 관측. exact source `1fc9718d79e36df54efc281d3ee23309afad7c45`, Linux/amd64의 GHCR digest pull 이후 격리 smoke 두 회에서 SQLite 저장/복원과 Origin 검사 PASS. 종료 시 해당 합성 컨테이너의 자동 제거보다 볼륨 삭제 요청이 앞서 정리 명령이 exit 1이었다. 컨테이너 연결 0건 및 합성 볼륨 label을 재확인한 뒤 해당 볼륨만 삭제해 exit 0. 로컬 실제 `bm-webeditor-feedback`와는 별도였다. [DOC-A 게시 및 로컬 실행 영수증](exec-plans/active/ISSUE_23.md#doc-a-게시-및-로컬-실행-영수증).

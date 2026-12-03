@@ -76,12 +76,12 @@ npm exec -- playwright install chromium
 
 Hub와 편집기를 각 터미널에서 실행한다. 포트가 이미 사용 중이면 명시적으로 실패한다. Hub에서 문서/시트/통합/결과를 탐색하고, Tiptap의 허용 시나리오에서 NATIVE 또는 EXTENDED를 연다. NATIVE 초안은 탭 세션 저장소에, EXTENDED 초안은 해당 탭에 귀속된 IndexedDB에 저장된다. 페이지 재진입 시 문단을 복원하며 선택 영역과 취소 이력은 초기화된다. 별도 탭과 브라우저 종료 이후의 초안 보존은 보장하지 않는다.
 
-Hub와 Tiptap NATIVE 로컬 기준선의 Linux/amd64 컨테이너는 비공개 GHCR의 `ghcr.io/planner77/bm_webeditor:latest`로 제공한다. 패키지 접근 권한이 필요하다. 고정 digest, 실행 명령 및 검증 근거는 [#23 컨테이너 Work Packet](docs/exec-plans/active/ISSUE_23.md#게시-영수증)을 따른다.
+Hub와 Tiptap NATIVE/EXTENDED의 Linux/amd64 컨테이너는 비공개 GHCR의 `ghcr.io/planner77/bm_webeditor:latest`로 제공한다. 패키지 접근 권한이 필요하다. 고정 digest, 실행 명령 및 검증 근거는 [#23 DOC-A 게시 및 로컬 실행 영수증](docs/exec-plans/active/ISSUE_23.md#doc-a-게시-및-로컬-실행-영수증)을 따른다.
 
 
 ### 4.1.1 Docker Compose로 게시된 이미지 실행
 
-[Docker Compose 예제](docker-compose.yml)는 #23에서 게시한 Linux/amd64 Hub·Tiptap **NATIVE 기준선** 이미지의 검증된 digest를 기본으로 사용한다. 최신 main의 EXTENDED 기능 또는 미편입 후보가 해당 이미지에 들어 있다고 가정하지 않는다. Docker Compose v2와 신뢰된 로컬 Linux/WSL2 Docker Engine이 필요하며, 비공개 GHCR의 기존 승인 인증으로 이미지를 가져온다.
+[Docker Compose 설정](docker-compose.yml)은 Hub·Tiptap **NATIVE/EXTENDED**의 검증된 불변 digest를 기본으로 사용한다. Docker Compose v2와 신뢰된 로컬 Linux/WSL2 Docker Engine이 필요하며, 기존 승인 인증으로 비공개 GHCR에서 가져온다. 패키지는 DOC-A와 이미 허용된 비교 앱 범위를 제공한다.
 
 ```bash
 # 저장소 루트에서 실행
@@ -97,7 +97,7 @@ docker compose -f docker-compose.yml down
 - Hub: http://127.0.0.1:4173 / Tiptap: http://127.0.0.1:4174. WSL2에서 Windows 브라우저로 접속할 때는 호스트의 localhost 전달 환경을 확인한다. `network_mode: host`는 기존 loopback·Origin 계약을 유지하기 위한 것이며 임의의 호스트 포트 매핑, LAN 공개 또는 운영 리버스 프록시 구성은 지원 범위 밖이다. host 모드는 네트워크 격리 수단이 아니므로 폐쇄망 통제는 별도로 유지한다.
 - Compose 프로젝트와 컨테이너의 이름은 `bm-webeditor`, 실제 named volume은 `bm-webeditor-feedback`이다. 기존 `docker run` 컨테이너/다른 인스턴스가 같은 두 포트를 사용 중이면 중지 후 실행한다. 기존 볼륨은 재사용 전 백업 및 소유권(UID/GID 65532)을 확인한다. `down -v`는 데이터를 삭제하므로 사용하지 않는다.
 - 다른 승인 이미지가 필요한 경우 환경변수 `BM_WEBEDITOR_IMAGE`로 명시한다(예: 승인된 `latest` 또는 정확 digest). 폐쇄망에서는 승인된 이미지의 무결성을 반입 전에 확인하고 로컬에 적재한 실제 이미지 참조를 `BM_WEBEDITOR_IMAGE`로 지정한 후 `docker compose -f docker-compose.yml up -d --pull never`를 실행한다. 자격 증명은 YAML이나 저장소에 저장하지 않는다.
-- 이 예제는 기존 Docker 실행 계약을 재사용한다. YAML 정적 검사는 수행했으나 이 Compose 파일 자체의 Docker CLI 및 실제 기동/복원 검증은 미실행이며 #23에서 별도로 확인한다. 운영 배포나 GHCR 재게시는 이 변경에 포함하지 않는다.
+- 승인된 로컬 Compose에서 두 loopback 주소, Hub, DOC-A 모드, Markdown 출력과 초안 복원을 확인했다. 이전 이미지 복귀 및 검증 근거는 [#23 영수증](docs/exec-plans/active/ISSUE_23.md#doc-a-게시-및-로컬-실행-영수증)을 따른다.
 
 
 ### 4.2 로컬 검증과 폐쇄망
