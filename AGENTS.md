@@ -54,8 +54,9 @@ P1에서 실제 존재하는 검사 명령과 위험별 gate를 문서화한다.
 
 - LOW: 공통 정적/테스트 및 실제 변경 계약 검증, UI 영향 시 실제 browser/keyboard.
 - MEDIUM: LOW + 직접·인접 Adapter/fixture/저장/복원 회귀 및 관련 E2E.
-- HIGH: 공통 모델, clipboard security, 라이선스/배포, persistence/schema, 전체 공통 UI, benchmark scoring, 실행 정책 변경 등. 영향 후보 전체의 관련 unit/integration/E2E, 음성/실패 케이스, 필요 시 실제 Excel/오프라인/Docker/복원 및 독립 검토.
-- 실제 Windows Excel이 필요한 검사와 synthetic clipboard 회귀를 별도 관리한다. 자동 검사가 불가능한 환경은 BLOCKED/NOT TESTED이며, 명시된 테스트 절차/다음 담당자와 함께 인계한다.
+- HIGH: 공통 모델, clipboard security, 라이선스/배포, persistence/schema, 전체 공통 UI, benchmark scoring, 실행 정책 변경 등. 영향 후보 전체의 관련 unit/integration/E2E, 음성/실패 케이스, 필요 시 실제 OS IME/오프라인/Docker/복원 및 독립 검토.
+- **실제 Excel 검증:** Agent는 [Owner 테스트 목록](tests/manual/windows-excel.md)에 해당 시나리오, 기대 결과, 기록 항목을 작성한다. Owner는 최종 구현 후 #24에서 실행하고 피드백한다. 관측 전에는 NOT TESTED로 기록한다. 기존 synthetic clipboard 회귀와 Excel 실측의 최종 후보 선정 Gate는 각각 적용한다.
+- 실제 OS IME 등 다른 실환경 검사는 해당 Issue의 요구를 적용한다. 환경 제약으로 미실행이면 BLOCKED/NOT TESTED를 기록하고 절차와 담당자를 연결한다.
 - 정확한 source 및 fixture/lockfile/env 지문, 명령/exit/케이스 수/제외 사유/실제 환경을 남긴다. 코드 변경과 최종 검증을 동시에 진행하지 않는다. 결과가 바뀔 수 있는 source/fixture/environment 변경 시 재검증한다. 동일 검사는 결정적 runner로 실행하고 Agent가 전체 stdout을 반복 읽지 않도록 요약과 필요한 실패 로그만 수집한다.
 
 ### 4.1 토큰 및 실행 시간 절감 강제 규칙

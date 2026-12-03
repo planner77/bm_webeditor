@@ -1,6 +1,6 @@
 # 실제 Windows Excel 양방향 재현
 
-상태 **NOT TESTED**. #8~#16의 후보별 검증과 #24의 동일 환경 실측에 사용한다. 합성 원본은 [fixture manifest](../../packages/fixtures/data/v1/manifest.json) 및 [평가 계약](../../docs/benchmark/CRITERIA.md)에 고정한다.
+상태 **NOT TESTED**. Owner는 최종 구현 후 [#24](https://github.com/planner77/bm_webeditor/issues/24)에서 아래 목록을 실행하고 결과를 공유한다. 후보별 이슈는 적용되는 항목을 연결한다. 합성 원본은 [fixture manifest](../../packages/fixtures/data/v1/manifest.json) 및 [평가 계약](../../docs/benchmark/CRITERIA.md)에 고정한다.
 
 ## 실행 전 기록
 
@@ -20,6 +20,24 @@
 3. **Web → Excel → Web** 방향에서 중립 합성 기준으로 만든 Web 원본을 복사한다. Excel에서 붙여넣기, 유형·표시·서식·수식과 상대/절대 참조 확인, Excel에서 복사, Web의 새 표/시트에 붙여넣기 순서로 관측한다.
 4. 한국어 IME에서 조합 중 입력과 확정, 취소, Enter·Space·화살표, 표 및 셀 내 편집, 전환 뒤 초안과 undo를 확인한다. 기본 컨텍스트 메뉴 및 데이터 불변 여부를 기록한다.
 5. Excel/브라우저의 권한·DRM 제약이나 미지원은 실제 절차와 오류를 기록하고 원본을 보존한다. 운영 문서, 원시 clipboard, 고객 데이터, 원시 화면 또는 내부 주소는 공개하지 않는다.
+
+## Owner 실행 목록
+
+[1900 합성 Excel 원본](../../packages/fixtures/data/v1/excel.xlsx)과 [F04 1904 원본](../../packages/fixtures/data/v1/F04/dates-1904.xlsx)을 사용한다. 각 해당 후보의 NATIVE 및 EXTENDED에서 두 방향을 각각 실행하고 [독립 기대값](../../docs/benchmark/FIXTURES.md)과 비교한다. 후보가 편입 Gate를 통과한 뒤 해당 행을 실행한다.
+
+| 확인 | Fixture | 실행 후 비교할 항목 |
+| --- | --- | --- |
+| ☐ | F01 | 5×5 원본의 셀 위치, 값, 빈 셀과 빈 문자열, 앞뒤 공백 |
+| ☐ | F02 | 가로·세로·복합 병합, 머리글, 값 및 span 좌표. 중간 셀만 선택할 때 거부 또는 손실 표시와 원본 보존 |
+| ☐ | F03 | 글꼴·크기·색·굵기, 채우기·테두리·정렬·줄바꿈, 열 너비와 행 높이 |
+| ☐ | F04 | 선행 0과 긴 숫자 텍스트, 날짜 1900/1904, 소수·퍼센트·오류 표시와 실제 셀 유형 |
+| ☐ | F05 | 한글·영어·베트남어·한자, CRLF/LF·탭·따옴표·특수문자 |
+| ☐ | F07~F09 | 시트 후보에서 승인된 수식과 재계산, 상대·절대 참조, 교차 시트 값·오류 및 정렬·검증 등 지원 범위 |
+| ☐ | F10 | 후보별 동결 크기의 시작/종료 시간, 대기와 실행, 반복 수, 실패 |
+| ☐ | F11 | 합성 보호 텍스트 및 허용된 음성 fixture의 거부·손실 표시, 원본과 새 문서의 내용 |
+| ☐ | F12 | 허용된 문서·시트 조합에서 캐시 표시값, 병합, revision 고정, 취소·되돌리기·재열기 및 손실 보고 |
+
+두 방향의 전체 동작뿐 아니라 각 중간 단계의 관측을 함께 기록한다. 차이가 발생한 첫 위치와 속성, 예상·실제값, 후보와 모드, 정확 source 및 fixture hash를 기록해 [#24](https://github.com/planner77/bm_webeditor/issues/24)에 정제된 피드백을 남긴다.
 
 ## 관측행
 
