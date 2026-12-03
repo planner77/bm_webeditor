@@ -18,3 +18,12 @@
 ### I23-F03 최초 exact FULL 검증 중단
 
 - 소스 `eae426bafd1a35dba4f1b7c4030c52a229c5967e`, Linux/amd64, Runner `20261202234604-cb73b27bdbea`. FULL --no-reuse가 preview E2E 단계에서 중단됐고 프로세스 exit 및 봉인 영수증이 없다. 이 실행은 NOT TESTED인 검사와 미완료 근거를 그대로 유지한다. 보안 보완으로 변경한 새 exact source에서 전체 검사를 다시 실행한다.
+- 동일한 환경에서 소스 `f49b87bd5ccbd7651270408c7cd84cc06f857643`의 첫 FULL `20261203030302-619d50f83e63`도 검증 완료 전에 프로세스가 사라졌다. 다음 실행은 지속되는 로컬 사용자 서비스에서 실행해 종료 코드와 봉인 영수증을 수집한다.
+
+### I23-F04 I17-V10 단위 검사 시간 초과
+
+- 소스 `f49b87bd5ccbd7651270408c7cd84cc06f857643`, Linux/amd64, FULL --no-reuse `20261203115050-f407ced8c908` exit 1. `unit.all`의 기존 I17-V10에서 5,000ms 테스트 시간 초과가 관측됐다. 단위 103/104, Chromium preview/dev 각 24/24. 기존 계약과 테스트 제한으로 전체 회귀를 재검사한다.
+
+### I23-F05 런타임 SBOM에서 빌드 전용 MPL 구성품 확인
+
+- 소스 `f49b87bd5ccbd7651270408c7cd84cc06f857643`, Linux/amd64. 최종 runtime SBOM의 목적은 실제 제공 구성품의 확인이다. Syft exit 0이어도 Lightning CSS와 linux-x64 바인딩 1.33.0(MPL-2.0)이 발견되어 배포 전용 범위 확인이 필요했다. 빌드와 lockfile의 기존 도구는 유지한다. 두 패키지를 최종 runtime 스테이지에 보내기 전에 제외하고 SBOM, 실행 및 Chromium으로 재검사한다.

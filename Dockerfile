@@ -19,6 +19,7 @@ for (const app of ['benchmark', 'doc-tiptap']) {
 JS
 RUN --network=none rm -rf node_modules/@typescript node_modules/typescript node_modules/@playwright \
     node_modules/playwright node_modules/playwright-core node_modules/@vitest node_modules/vitest \
+    node_modules/lightningcss node_modules/lightningcss-linux-x64-gnu \
     && install -d -m 0700 -o 65532 -g 65532 /release-local /release-local/feedback
 
 FROM cgr.dev/chainguard/glibc-dynamic@sha256:741ce12840cf24c4ac157cb678b6ef8c32b5828d16cd3bd36afdfe28b0038174
