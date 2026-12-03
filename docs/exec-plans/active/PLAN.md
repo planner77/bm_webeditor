@@ -189,3 +189,8 @@ flowchart TD
 ## #8 DOC-A NATIVE 상세 설계 및 검증 계획 (2026-12-03)
 
 [#8](https://github.com/planner77/bm_webeditor/issues/8) PLAN; [Work Packet/상세 설계 및 I8-V01~V15](ISSUE_8.md), [미검증 원장](../../ISSUE_8_FAILURE_ANALYSIS.md). 조사 base `eaebdb18359c989d16e8f683ba906193bdbccdbf`; #3/#4/#5/#7 CLOSED, #6/#12/#17 CLOSED 확인. 기존 DOC-A 3.35.1 앱 기반 공식 OSS extension 활성화(정확 설치/라이선스/보안 검증 전), NATIVE clipboard와 #12/#17 EXTENDED/중립 변환 경계, F01~F06/F10/F11 동결 fixture 및 v1-rev1 기준 유지. HIGH, SINGLE 기본, QUICK → exact FULL --no-reuse 및 실제 Windows Excel/OS IME 필수 별도 검증. #8 registry/cases는 구현 시 등록. #26~#28 OPEN/편입 차단, #13은 #8 완료 후, #20/#22/#24/#25 gate 유지. 구현/실측/Owner FINAL 전이며 AC 미체크. 미실측 종료는 별도 Owner 명시 승인 필요. GHCR/운영 배포/선정 미승인. `AUTH_POLICY=EXISTING_ONLY` 유지.
+
+
+## #13 DOC-A EXTENDED 상세 설계 및 검증 계획 (2026-12-04)
+
+[#13](https://github.com/planner77/bm_webeditor/issues/13) PLAN, [Work Packet I13-V01~V17](ISSUE_13.md), [비교 계획](../../benchmark/doc-tiptap-extended/PLAN.md), [미검증 원장](../../ISSUE_13_FAILURE_ANALYSIS.md). 조사 base `322d99c6d086112040dc24eae9bf134eb87017c2`; #8/#12/#17 CLOSED. #8 Owner 승인 NATIVE baseline/실제 손실 보존, 공식 공개 API와 #12 Clipboard Adapter·#17 계약 재사용. 별도 EXTENDED lazy entry/graph, typed cell/selection/atomic import/export/안전/별도 대형 draft, 8h 후보 특화 active effort/360분 점검/480분 중단. v1-rev1 동결·#26~#28 차단 및 #18/#19/#20/#22/#24/#25 gate 유지. HIGH/SINGLE 기본/QUICK→exact FULL --no-reuse, 실제 Excel/IME I13-V15/V16 필수, #8 이관 승인 자동 적용 금지. #23 게시 baseline은 기존 별도 승인 범위; 새 게시/운영 미승인. 원래 5개 AC 미체크, 구현/검증 전. AUTH_POLICY=EXISTING_ONLY.

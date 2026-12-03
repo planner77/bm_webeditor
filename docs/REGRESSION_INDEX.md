@@ -154,3 +154,8 @@ D10 분리(2026-12-01): I2-P02의 FortuneSheet [#26](https://github.com/planner7
 [I8-F01 실환경 재확인 및 인계](ISSUE_8_FAILURE_ANALYSIS.md#i8-f01-실환경-전제조건-재확인-2026-12-03) · [별도 Windows PC 실행 범위](exec-plans/active/ISSUE_8.md#재검증-및-별도-windows-pc-인계). V13/V14 NOT TESTED.
 
 [Owner 승인된 #8 반영 범위](exec-plans/active/ISSUE_8.md#10-owner-승인-기준선-범위로-반영-및-종료). I8-F01 실제 Excel·IME NOT TESTED → [#24](https://github.com/planner77/bm_webeditor/issues/24). I8-F06/I8-F08 및 제품 선정 Gate 유지.
+
+
+### #13 DOC-A EXTENDED 상세 계획 회귀 연결 (2026-12-04, 실행 전)
+
+[Work Packet/I13-V01~V17](exec-plans/active/ISSUE_13.md) · [미검증 원장](ISSUE_13_FAILURE_ANALYSIS.md) · [비교 계획](benchmark/doc-tiptap-extended/PLAN.md). #8 I8-F01~F09 원래 손실/실패·기준선, #12 I12-F01~F04, #17 I17-F01/F02, #6/#7·#3/#4/#5·#23 기존 회귀 보존. [NATIVE E2E](../tests/e2e/doc-tiptap-native.spec.ts) · [Clipboard E2E](../tests/e2e/clipboard.spec.ts) · [Feedback E2E](../tests/e2e/feedback.spec.ts) · [Runner](../scripts/verify/registry.mjs) · [cases](../scripts/verify/cases.json) · [수동 절차](../tests/manual/windows-excel.md). I13-F01→V03~09/V13, I13-F02→V11/V14, I13-F03→V15/V16, I13-F04→V01/V02/V12/V13/V17, I13-F05→V10/V17. 신규 registry/cases/docs checker 및 실제 test/발견 실패 매핑은 구현 시 등록; 지금은 NOT TESTED. #8 승인과 #13 manualRequired 분리; #26~#28 기존 상태, fixture/criteria/분모/8h 한도 유지. 후보 실측·선정·게시 성공 주장 없음.

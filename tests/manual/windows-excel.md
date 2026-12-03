@@ -34,3 +34,10 @@
 - I8-V13 담당은 실제 Windows/Excel 환경을 보유한 Owner 또는 지정 관찰자다. 정확하게 검증할 로컬 commit을 확인하고 Hub의 문서 비교에서 Tiptap NATIVE의 F01~F05를 차례대로 연다. Web 원본 방향은 **평가 원본 열기**에서 시작한다. 붙여넣기 거부가 관측되면 메타데이터와 보이는 상태만 기록하고 안전 경계를 우회하지 않는다. 후보 관측별 합성 원본 hash와 수동 run ID를 #8 원장에 연결한다.
 - I8-V14는 같은 브라우저에서 Windows 한국어 IME를 실제로 사용한다. 입력, 조합 중 Enter/Space/화살표, 확정과 취소, 표 셀 사이 Tab/Shift+Tab, 일반 문단과 표 셀에서 undo/redo, 피드백 열기/취소, 읽기 전환, 새로 열어 탭 초안 복원을 확인한다. 한/영/베트남어 문자열을 보존하고 composition 이벤트와 결과의 정제된 관측만 남긴다.
 - V13과 V14를 각각 `NOT TESTED`로 유지한다. Linux Chromium의 CDP 조합 이벤트나 브라우저 클립보드 관측은 각각의 수동 증거에 합산하지 않는다.
+
+
+## DOC-A EXTENDED — I13-V15 및 I13-V16 (계획, NOT TESTED)
+
+- #13 구현·자동 검증 후 같은 exact source/lock/fixture/criteria에서 DOC-A NATIVE와 EXTENDED를 각각 실행. 같은 Windows desktop Excel/Edge 또는 Chrome build·locale·font·DPI·profile·CPU/RAM, 동일 synthetic workbook의 F01~F05 및 F04 1900/1904. 매 실행 전 모드별 초기 원본/범위/저장 상태와 run ID 확인. 다른 clipboard 사용 금지. NATIVE는 #8 수동 절차 그대로. EXTENDED는 사용자가 Excel 출처를 명시한 표 paste/copy 경로 및 실제 Ctrl+C/V/기본 메뉴 사용; 일반 문단 경로와 구분.
+- Excel→Web→Excel 및 Web→Excel→Web 각각 원본/중간/최종 표시·값·타입·anchor/span·style·보호 리터럴·cached formula의 실제 상태를 고정 oracle과 대조한다. raw clipboard/실데이터 업로드 금지. 원문 hash, MIME/byte/permission/provenance, 손실/좌표 및 observer/procedure를 정제 기록. 보호 접두사/수식 실행 여부·선행0/20자리 ID/CRLF-LF-Tab 실제 확인; 실제 위험식은 합성 비활성 입력만, 안전 가드 우회 금지. 권한 부재·DRM 제약·미지원·미측정 별도.
+- I13-V16 같은 PC의 실제 한국어 OS IME 일반 문단·표 셀 조합/확정/취소, 키보드·focus/undo·feedback·읽기·저장 완료/복원. 신규 대용량 저장 상태와 명시 mode switch/dirty/async write 처리도 확인. #13 I13-V15/V16 현재 NOT TESTED. #8의 종료 승인으로 #13의 필수 실환경 gate를 해제하지 않는다. 환경 부재 시 #24 후속 절차와 담당자 연결, #13 별도 Owner 승인 전 종료 금지.
