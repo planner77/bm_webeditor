@@ -1,5 +1,8 @@
+import { useRef } from 'react'
 import type { SnapshotScope } from '@bm/contracts'
 import { StatusLine } from '@bm/ui'
+import { FormatControls } from '../export/format-controls'
+import { markdownFormat } from './markdown'
 import { EditorView } from '../editor-view'
 import type { Events, TiptapDocument } from '../native'
 import { ExtendedDocument } from './document'
@@ -18,7 +21,25 @@ const lossLabels: Record<string, string> = {
   RELATIVE_RANGE: '원본 위치를 알 수 없어 붙여넣은 표를 기준으로 좌표를 매겼습니다.',
 }
 
-function actions(adapter: TiptapDocument | null, editable: boolean) {
+function LocalAssetPicker({ doc, disabled, mime, label }: {
+  doc: ExtendedDocument | null
+  disabled: boolean
+  mime: 'image/png' | 'text/plain'
+  label: string
+}) {
+  const input = useRef<HTMLInputElement>(null)
+  return <>
+    <button type="button" disabled={disabled} onClick={() => input.current?.click()}>{label}</button>
+    <input ref={input} type="file" hidden aria-label={label + ' 파일'} accept={mime}
+      onChange={event => {
+        const file = event.currentTarget.files?.[0]
+        event.currentTarget.value = ''
+        if (file && !disabled) void doc?.insertAsset(file, mime)
+      }} />
+  </>
+}
+
+function actions(adapter: TiptapDocument | null, editable: boolean, composing: boolean) {
   const doc = adapter instanceof ExtendedDocument ? adapter : null
   const { message, losses, error } = doc?.notice ?? { message: '', losses: [] }
   const busy = doc?.editor?.view.composing
@@ -28,7 +49,14 @@ function actions(adapter: TiptapDocument | null, editable: boolean) {
     if (entry) entry.count++
     else counts.set(loss.code, { label: lossLabels[loss.code] ?? loss.action, count: 1 })
   }
-  return <div className="native-toolbar extended-tools" role="group" aria-label="Excel 표 교환">
+  return <>
+  <FormatControls doc={doc} editable={editable} composing={composing}
+    markdown={doc?.editor ? () => markdownFormat(doc.editor!) : undefined}>
+    <LocalAssetPicker doc={doc} disabled={!editable || composing || !!busy} mime="image/png" label="이미지 삽입" />
+    <LocalAssetPicker doc={doc} disabled={!editable || composing || !!busy} mime="text/plain" label="첨부 삽입" />
+    {doc?.assetNotice.message && <StatusLine error={doc.assetNotice.error}>{doc.assetNotice.message}</StatusLine>}
+  </FormatControls>
+  <div className="native-toolbar extended-tools" role="group" aria-label="Excel 표 교환">
     <button type="button" disabled={!editable || busy || doc?.hasTable} onClick={event => doc?.pasteExcel(event.nativeEvent)}>Excel 표 붙여넣기</button>
     <button type="button" disabled={!editable || busy || !doc?.hasCells} onClick={event => doc?.pasteExcel(event.nativeEvent, true)}>Excel 표로 선택 셀 바꾸기</button>
     <button type="button" disabled={!doc?.hasTable || busy} onClick={event => doc?.copyExcel(event.nativeEvent)}>선택 표 복사</button>
@@ -66,7 +94,7 @@ function actions(adapter: TiptapDocument | null, editable: boolean) {
     {counts.size > 0 && <details><summary>손실 및 주의 ({losses.length}건)</summary>
       <ul>{[...counts].map(([code, { label, count }]) => <li key={code}>{label} ({count})</li>)}</ul>
     </details>}
-  </div>
+  </div></>
 }
 
 export function DocumentEditor({ scope }: { scope: SnapshotScope }) {

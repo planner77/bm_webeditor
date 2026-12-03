@@ -9,13 +9,14 @@ import { blocked } from './draft'
 import { editorUrl, hubUrl } from './route'
 import { documentSizes } from './fixture-input'
 import type { Events, TiptapDocument } from './native'
+import { FormatControls } from './export/format-controls'
 import { Toolbar } from './toolbar'
 import './native.css'
 
 export function EditorView({ scope, create, actions }: {
   scope: SnapshotScope
   create: (scope: SnapshotScope, events: Events) => TiptapDocument
-  actions?: (document: TiptapDocument | null, editable: boolean) => ReactNode
+  actions?: (document: TiptapDocument | null, editable: boolean, composing: boolean) => ReactNode
 }) {
   const host = useRef<HTMLDivElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -76,8 +77,8 @@ export function EditorView({ scope, create, actions }: {
       update: () => { if (!disposed) save(doc) },
       outline: items => { if (!disposed) setOutline(items) },
       composition: active => {
-        if (disposed || scope.mode !== 'EXTENDED') return
-        composing.current = active
+        if (disposed) return
+        if (scope.mode === 'EXTENDED') composing.current = active
         setCompositionActive(active)
       },
       blocked: reason => {
@@ -220,7 +221,8 @@ export function EditorView({ scope, create, actions }: {
             if (!pending.current && !problem) setMessage(result.value.readOnly ? '읽기 모드입니다.' : '편집할 수 있습니다.')
           }
         }} />
-        {actions?.(native.current, canEdit)}
+        {actions ? actions(native.current, canEdit, compositionActive) :
+          <FormatControls doc={native.current} editable={canEdit} composing={compositionActive} />}
         <div className="native-layout" data-outline={outlineOpen}>
           <aside className="native-outline">
             <button type="button" aria-controls="native-outline-items" aria-expanded={outlineOpen}
@@ -235,7 +237,7 @@ export function EditorView({ scope, create, actions }: {
           <div className="editor-content" ref={host} />
         </div>
       </section>
-      <div data-feedback-target="status-panel"><StatusLine error={problem}>{compositionActive ? '입력 조합 중입니다.' : message}</StatusLine></div>
+      <div data-feedback-target="status-panel"><StatusLine error={problem}>{scope.mode === 'EXTENDED' && compositionActive ? '입력 조합 중입니다.' : message}</StatusLine></div>
       {mountFailed && <button type="button" onClick={() => setGeneration(value => value + 1)}>편집기 다시 열기</button>}
       {pending.current && <button type="button" onClick={() => native.current && save(native.current)}>저장 다시 시도</button>}
       <details>
@@ -243,7 +245,7 @@ export function EditorView({ scope, create, actions }: {
         <p>{scope.engineId} / {scope.engineVersion} / {scenario.caseId} ({scope.fixture.fixtureVersion})</p>
         <p>페이지를 다시 열면 선택 영역과 실행 취소 기록이 초기화됩니다.</p>
         <p>{scope.mode === 'NATIVE' ? '행 높이, 고정 머리글, 첨부 관리와 셀 데이터 유형은 이 편집기에서 지원하지 않습니다.' :
-          '첨부 관리와 고정 머리글은 지원하지 않습니다. 여러 줄이 있는 셀은 지정한 행 높이보다 커질 수 있습니다.'}</p>
+          '고정 머리글은 지원하지 않습니다. 여러 줄이 있는 셀은 지정한 행 높이보다 커질 수 있습니다.'}</p>
       </details>
       <dialog ref={dialog} aria-labelledby="reset-title" onCancel={event => { if (resetBusy) event.preventDefault() }} onClose={() => reset.current?.focus()}>
         <h2 id="reset-title">현재 초안을 초기화할까요?</h2>

@@ -4,6 +4,7 @@ import { closeHistory } from '@tiptap/pm/history'
 import type { Node } from '@tiptap/pm/model'
 import { TextSelection } from '@tiptap/pm/state'
 import { CellSelection, findTable, selectionCell, TableMap } from '@tiptap/pm/tables'
+import { assetReferences, localAssetExtension, prepareAsset } from '../export/local-asset'
 import { fixtureContent, fixtureNeutralTable } from '../fixture-input'
 import type { Events } from '../native'
 import { TiptapDocument } from '../native'
@@ -14,6 +15,7 @@ import { decodeExtendedDraft, ExtendedDraft } from './draft'
 import { cellRange, materialize, observeTable, TableMetadata } from './table'
 
 export class ExtendedDocument extends TiptapDocument {
+  #assetNotice: ClipboardNotice = { message: '', losses: [] }
   #notice: ClipboardNotice = { message: '', losses: [] }
   #draft: ExtendedDraft
   #clipboard: ExcelClipboard
@@ -25,10 +27,24 @@ export class ExtendedDocument extends TiptapDocument {
       copy: () => this.#observe(),
     }, notice => this.#report(notice))
     super(scope, events, {
-      engine: docAExtendedEngine, extensions: [TableMetadata],
+      engine: docAExtendedEngine, extensions: [TableMetadata, localAssetExtension(ref => draft.getAsset(ref))],
       readDraft: (scope, schema) => draft.read(scope, schema),
       decodeDraft: decodeExtendedDraft,
-      clipboard: report => clipboard.handlers(report),
+      referencesReady: content => [...assetReferences(content).values()].every(ref => !!draft.getAsset(ref)),
+      clipboard: report => {
+        const handlers = clipboard.handlers(report)
+        return {
+          ...handlers,
+          paste: (view, event) => {
+            const files = event.clipboardData?.files
+            if (!files?.length) return handlers.paste(view, event)
+            event.preventDefault()
+            if (files.length === 1 && view.editable && !view.composing) void this.insertAsset(files[0], 'image/png')
+            else this.#reportAsset('PNG 이미지 한 장을 편집 모드에서 붙여넣으세요.', true)
+            return true
+          },
+        }
+      },
       copyGuard: guardedDocumentCopy,
       fixtureContent: (caseId, size, schema) => {
         const table = fixtureNeutralTable(caseId, size)
@@ -45,6 +61,11 @@ export class ExtendedDocument extends TiptapDocument {
   }
 
   get notice() { return this.#notice }
+  get assetNotice() { return this.#assetNotice }
+  #reportAsset(message: string, error = false) {
+    this.#assetNotice = { message, error, losses: [] }
+    this.events.refresh()
+  }
   #report(notice: ClipboardNotice) {
     this.#notice = notice
     this.events.refresh()
@@ -52,7 +73,7 @@ export class ExtendedDocument extends TiptapDocument {
 
   override getCapabilities() {
     return { ...super.getCapabilities(), headings: 'EXTENDED', table: 'EXTENDED', clipboard: 'EXTENDED', snapshot: 'EXTENDED',
-      typedCells: 'EXTENDED', neutralImport: 'EXTENDED', rowHeight: 'EXTENDED' } as const
+      typedCells: 'EXTENDED', neutralImport: 'EXTENDED', rowHeight: 'EXTENDED', attachment: 'EXTENDED' } as const
   }
 
   override dispose() {
@@ -65,6 +86,45 @@ export class ExtendedDocument extends TiptapDocument {
   }
 
   resetDraft() { return this.#draft.reset() }
+
+  override checkSnapshotReferences(content: Node) { return this.#draft.checkAssets(content) }
+
+  async insertAsset(file: File, mime: 'image/png' | 'text/plain') {
+    const editor = this.editor
+    if (!editor?.isEditable || editor.view.composing || !editor.state.selection.empty) {
+      this.#reportAsset('편집 모드에서 삽입 위치에 커서를 놓으세요.', true)
+      return
+    }
+    const { doc, selection } = editor.state
+    const revision = this.revision
+    const current = () => this.editor === editor && editor.isEditable && !editor.view.composing &&
+      editor.state.doc === doc && editor.state.selection.eq(selection) && this.revision === revision
+    try {
+      const asset = await prepareAsset(file, mime)
+      if (!current()) throw new Error('STALE')
+      const node = editor.schema.nodes.localAsset.create({ reference: asset.ref })
+      const insert = () => closeHistory(editor.state.tr).replaceSelectionWith(node, false)
+      const validate = (tr: ReturnType<typeof insert>) => {
+        if (!tr.docChanged || !assetReferences(tr.doc).has(asset.ref.id)) throw new Error('ASSET_POSITION')
+        tr.doc.check()
+      }
+      validate(insert())
+      await this.#draft.stageAsset(asset)
+      if (!current()) {
+        await this.#draft.discardStagedAsset(asset.ref)
+        throw new Error('STALE')
+      }
+      const transaction = insert()
+      validate(transaction)
+      editor.view.dispatch(transaction)
+      editor.view.dispatch(closeHistory(editor.state.tr))
+      this.#reportAsset('로컬 파일을 삽입했습니다.')
+    } catch {
+      if (this.editor === editor) this.#reportAsset(
+        '로컬 파일을 삽입할 수 없습니다. 파일 형식, 크기, 저장 공간과 현재 편집 위치를 확인하세요.', true,
+      )
+    }
+  }
 
   override loadFixture(size: number) {
     try { return super.loadFixture(size) }

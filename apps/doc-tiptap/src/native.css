@@ -54,3 +54,7 @@
   .native-layout[data-outline="true"] { grid-template-columns: 230px minmax(0, 1fr); }
   .native-outline { border-block-end: 0; border-inline-end: 1px solid var(--line); }
 }
+
+.document-file-tools [role="status"], .document-file-tools [role="alert"] { flex-basis: 100%; }
+.document-file-tools dialog { max-inline-size: min(34rem, calc(100vw - 2rem)); }
+.document-file-preview { white-space: pre-wrap; overflow-wrap: anywhere; }

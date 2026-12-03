@@ -198,4 +198,8 @@ Hub의 문서 비교에서 Tiptap과 지원 시나리오를 선택한 뒤 **EXTE
 
 EXTENDED 초안은 현재 탭과 시나리오에 귀속되며 IndexedDB 트랜잭션 완료 후 저장으로 표시된다. 초안 한도는 32MiB다. 모드 링크에서 독립된 NATIVE 초안을 열 수 있다. 브라우저 사이트 데이터 삭제 시 로컬 초안이 삭제된다. 적용/복사의 손실과 Windows Excel·OS IME의 수동 검증 상태는 #13 결과에 기록한다. [#13 Work Packet](docs/exec-plans/active/ISSUE_13.md) · [비교 관측](docs/benchmark/doc-tiptap-extended/RESULTS.md) · [수동 절차](tests/manual/windows-excel.md)
 
+### Tiptap 문서 파일 비교 (#20)
+
+DOC-A에서 현재 문서의 JSON snapshot과 HTML fragment를 내보내고, 파일을 미리 본 뒤 다시 불러올 수 있습니다. EXTENDED는 Markdown의 안전한 HTML 보완과 PNG 이미지·UTF-8 TXT 첨부의 로컬 저장을 제공합니다. 첨부 바이트는 탭과 시나리오의 IndexedDB 보관소에 저장됩니다. 다른 탭으로 파일을 옮길 때 JSON은 이 바이트를 포함하지 않으며, HTML과 Markdown은 파일이 필요한 위치를 표시합니다. [검증 범위와 형식별 결과](docs/benchmark/export/RESULTS.md) · [Issue #20](https://github.com/planner77/bm_webeditor/issues/20).
+
 실제 Windows Excel 검증은 최종 구현 후 Owner가 [테스트 목록](tests/manual/windows-excel.md#owner-실행-목록)에 따라 진행하고 결과를 #24에 기록합니다.

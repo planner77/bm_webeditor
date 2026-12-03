@@ -511,7 +511,11 @@ test('I13-V17 maps every extended check and keeps synthetic results and manual r
   const lock = readFileSync(new URL('../../../package-lock.json', import.meta.url), 'utf8')
   const prefix = '        "@bm/contracts": "1.0.0",\n'
   const edge = '        "@bm/exchange": "1.0.0",\n'
-  const baseline = lock.replace(prefix + edge, prefix)
+  const issue13 = JSON.parse(lock)
+  delete issue13.packages['apps/doc-tiptap'].dependencies['@tiptap/markdown']
+  delete issue13.packages['node_modules/@tiptap/markdown']
+  delete issue13.packages['node_modules/marked']
+  const baseline = (JSON.stringify(issue13, null, 2) + '\n').replace(prefix + edge, prefix)
   expect(baseline).not.toBe(lock)
   expect(createHash('sha256').update(baseline).digest('hex'))
     .toBe('3fbb32614218ae963026b4b81966d657035a6c952b54374cc37eab5cd01ab019')
@@ -531,4 +535,24 @@ test('I13-V17 maps every extended check and keeps synthetic results and manual r
   expect(exactIssuePlan({ ...plan, manual: { ...plan.manual, 'manual.windows-excel': 'PASS' } })).toBe(false)
   expect(summary({ id: fixtureId, gate: 'ELIGIBLE', exit: 0, plan, results: {}, groups: [], metrics: {} }))
     .toMatchObject({ gate: 'ELIGIBLE', releaseGate: 'BLOCKED' })
+})
+
+test('I20-V01/I20-V11/I20-V12 binds the DOC-A export scope and leaves actual IME and admission gates pending', () => {
+  const changes = [{ status: 'A', paths: ['apps/doc-tiptap/src/export/local-asset.ts', 'tests/unit/document-export-asset-probe.test.ts'] }]
+  const plan = planChanges(changes, 'FULL', 20)
+  expect(plan.unresolved).toEqual([])
+  expect(exactIssuePlan(plan)).toBe(true)
+  expect(exactIssuePlan(planChanges(changes, 'QUICK', 20))).toBe(false)
+  expect(plan.issueCoverage).toBe('ISSUE_20_DOC_A_EXPORT')
+  expect(Object.keys(plan.issueACs)).toHaveLength(4)
+  expect(Object.keys(plan.issueChecks)).toHaveLength(12)
+  expect(new Set(Object.values(plan.issueACs).flat())).toEqual(new Set(Object.keys(plan.issueChecks)))
+  expect(exactIssuePlan({ ...plan, manualRequired: [] })).toBe(false)
+  expect(exactIssuePlan({ ...plan, required: plan.required.filter(id => id !== 'e2e.dev') })).toBe(false)
+  expect(plan.admission['DOC-B']).toMatchObject({ eligibility: 'BLOCKED', product: 'NOT_TESTED', issue: 28 })
+  expect(summary({ id: fixtureId, gate: 'ELIGIBLE', exit: 0, plan, results: {}, groups: [], metrics: {} }))
+    .toMatchObject({ gate: 'ELIGIBLE', releaseGate: 'BLOCKED' })
+  const lock = JSON.parse(readFileSync(new URL('../../../package-lock.json', import.meta.url), 'utf8'))
+  expect(lock.packages['node_modules/@tiptap/markdown']).toMatchObject({ version: '3.35.1', license: 'MIT' })
+  expect(lock.packages['node_modules/marked']).toMatchObject({ version: '17.0.6', license: 'MIT' })
 })

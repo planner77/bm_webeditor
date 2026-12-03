@@ -199,6 +199,13 @@ flowchart TD
 
 코드 `8f3ef0921f76cda5ab87fe183e09f243d998bba0`, FULL `20261203155733-fd49338cbc59`, 자동 EXACT 25/25. [Work Packet](ISSUE_13.md) · [쌍대 관측 결과](../../benchmark/doc-tiptap-extended/RESULTS.md). Owner는 #13의 로컬 합성 검증·손실 기록 범위로 main 반영과 수동 종료를 승인했다. 실제 Windows Excel·OS IME는 NOT TESTED 및 #24 추적이며 제품 release gate는 BLOCKED다. #18/#19/#20/#22/#24/#25의 선행 조건, #26~#28 편입 상태와 #23 기존 게시 범위를 유지한다.
 
+
+### #20 DOC-A 우선 착수 (2026-12-04)
+[#20](https://github.com/planner77/bm_webeditor/issues/20) DRAFT_NOT_VERIFIED; [Work Packet](ISSUE_20.md) · [미검증 원장](../../ISSUE_20_FAILURE_ANALYSIS.md). #13/#17 CLOSED, DOC-B #14/#28 BLOCKED. DOC-A NATIVE baseline와 EXTENDED JSON/HTML/Markdown/asset 검증 분리, 8h 누적 한도 및 #24/#25 유지. 후보 probe만 작성, exact runner/브라우저 미실행; 원래 전체 AC 및 편입/종료 Gate 불변.
+
+#20 handoff base rechecked: d1942b9668677d37b62b2090333aea79ef052e1e; #23 Docker Compose example preserved; no main merge.
+
+- #20 DOC-A 로컬 인수 및 구현 기록은 [Work Packet](ISSUE_20.md) 및 [비교 결과](../../benchmark/export/RESULTS.md). DOC-B와 전체 #20 수용은 #14/#28 및 기존 AC에 따라 차단한다.
 ### 실제 Windows Excel 검증 인계
 
 Owner는 최종 구현 후 [테스트 목록](../../../tests/manual/windows-excel.md#owner-실행-목록)을 실행하고 [#24](https://github.com/planner77/bm_webeditor/issues/24)에 피드백한다. Agent는 기존 합성 회귀를 적용하고 실제 Excel에 대해서는 목록을 작성한다. [#20](https://github.com/planner77/bm_webeditor/issues/20)의 이 문서 변경은 검증 담당과 인계 시점을 기록한다. OS IME·후보 편입·최종 선정 Gate의 적용 범위는 각 Issue와 DESIGN을 따른다.

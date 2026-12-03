@@ -13,6 +13,8 @@ export const fileHash = file => sha(readFileSync(file))
 export const criteriaPath = 'packages/fixtures/data/v1/criteria.json'
 // Issue #13 adds only the existing @bm/exchange workspace edge to DOC-A.
 const docAExtendedLock = '6722878df0fcba0d607bd7c3377dcaad5d02b5ea42b4bbae253ab50c3a9ce531'
+// Issue #20 adds the DOC-A-only OSS Markdown package and its Marked dependency.
+const docAExportLock = '79f7153d463cfea64cc8905f5e59227d84c90382cfb7f8aa7bd544be1368e079'
 const approved = {
   'package-lock.json': '3fbb32614218ae963026b4b81966d657035a6c952b54374cc37eab5cd01ab019',
   [criteriaPath]: 'fe4f838fe83736857d8a90ec1b0e8d57a7d24e7930873526b87aad8d2d92b6b9',
@@ -156,7 +158,7 @@ export function treeRecords(root, ignore = () => false, dir = root) {
 export function validateAdmission(root, source) {
   for (const [path, expected] of Object.entries(approved)) {
     const actual = source.hashes[path]
-    if (actual !== expected && !(path === 'package-lock.json' && actual === docAExtendedLock)) {
+    if (actual !== expected && !(path === 'package-lock.json' && [docAExtendedLock, docAExportLock].includes(actual))) {
       throw new Error('Foundation approval drift: ' + path)
     }
   }

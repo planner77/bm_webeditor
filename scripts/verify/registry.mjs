@@ -112,6 +112,16 @@ const regressions = {
   'I13-F05': ['e2e.dev', 'e2e.preview', 'docs.integrity', 'unit.all'],
   'I17-F01': ['admission.gates', 'unit.all', 'manual.windows-excel', 'manual.os-ime'],
   'I17-F02': ['docs.integrity', 'egress.dev', 'unit.all'],
+  'I20-F01': ['install.strict', 'admission.gates', 'static.types'],
+  'I20-F02': ['unit.all', 'e2e.dev', 'e2e.preview'],
+  'I20-F03': ['admission.gates', 'admission.bundle'],
+  'I20-F04': ['manual.os-ime', 'manual.windows-excel', 'e2e.dev'],
+  'I20-F05': ['docs.integrity'],
+  'I20-F06': ['docs.integrity', 'admission.gates'],
+  'I20-F07': ['license.inventory', 'static.types', 'unit.all', 'e2e.dev', 'e2e.preview'],
+  'I20-F08': ['unit.all', 'e2e.dev', 'e2e.preview'],
+  'I20-F09': ['docs.integrity', 'unit.all', 'e2e.dev', 'e2e.preview'],
+  'I20-F10': ['e2e.list.dev', 'e2e.list.preview', 'e2e.dev', 'e2e.preview'],
   'I23-F01': ['unit.all', 'e2e.preview'],
   'I23-F02': ['security.audit.all', 'security.audit.prod', 'license.sbom.all'],
   'I23-F03': ['docs.integrity', 'e2e.preview', 'e2e.dev'],
@@ -152,6 +162,27 @@ export const issueVerification = {
     },
     manual: { 'manual.windows-excel': manual['manual.windows-excel'], 'manual.os-ime': manual['manual.os-ime'] },
     manualRequired: ['manual.windows-excel', 'manual.os-ime'],
+  },
+  20: {
+    coverage: 'ISSUE_20_DOC_A_EXPORT',
+    acs: {
+      1: ['I20-V01', 'I20-V02', 'I20-V03', 'I20-V04', 'I20-V05', 'I20-V09', 'I20-V10'],
+      2: ['I20-V06', 'I20-V07', 'I20-V08', 'I20-V09', 'I20-V10'],
+      3: ['I20-V01', 'I20-V02', 'I20-V05', 'I20-V08', 'I20-V11'],
+      4: ['I20-V10', 'I20-V11', 'I20-V12'],
+    },
+    checks: {
+      'I20-V01': [...clipboardDependencies, ...gatesAndProof, ...egress, ...unit],
+      'I20-V02': browser, 'I20-V03': browser, 'I20-V04': browser,
+      'I20-V05': [...browser, ...unit], 'I20-V06': egress,
+      'I20-V07': [...browser, ...unit], 'I20-V08': browser,
+      'I20-V09': [...egress, ...unit], 'I20-V10': [...browser, 'manual.os-ime'],
+      'I20-V11': [...gatesAndProof, ...unit],
+      'I20-V12': [...clipboardDependencies, ...gatesAndProof, ...egress, ...unit, 'static.types', 'static.lint', 'manual.os-ime'],
+    },
+    manual: { 'manual.os-ime': manual['manual.os-ime'] },
+    manualRequired: ['manual.os-ime'],
+    deferred: { 'manual.windows-excel': '#24', 'exchange.live-engine-combinations': '#18 and #19' },
   },
   23: { coverage: 'ISSUE_23_ADMITTED_CONTAINER_BASELINE' },
   8: {
@@ -249,7 +280,7 @@ export function exactIssuePlan(plan) {
 
 const docOnly = /^(?:README\.md|docs\/[^/]+\.md|docs\/exec-plans\/active\/[^/]+\.md)$/
 const policyDoc = /(?:FAILURE_ANALYSIS|REGRESSION_INDEX|ISSUE_5|CANDIDATE|SECURITY|LICENSE|NOTICE)/i
-const mapped = /^(?:[.](?:dockerignore|gitattributes|gitignore|npmrc|nvmrc)|Dockerfile|AGENTS[.]md|DESIGN[.]md|README[.]md|LICENSE|THIRD_PARTY_NOTICES[.]txt|package(?:-lock)?[.]json|tsconfig[.]json|vitest[.]config[.]ts|playwright[.]config[.]mjs|vite[.]foundation[.]mjs|apps\/(?:doc-tiptap|benchmark)\/.+|packages\/(?:contracts|fixtures|ui|exchange)\/.+|scripts\/(?:(?:verify|feedback|local-feedback|local-exchange)\/.+|[^/]+[.](?:mjs|py))|tests\/(?:unit\/(?:contracts|fixtures|verify|clipboard|feedback|exchange)\/.+|e2e\/.+|manual\/.+)|docs\/.+[.]md)$/
+const mapped = /^(?:[.](?:dockerignore|gitattributes|gitignore|npmrc|nvmrc)|Dockerfile|AGENTS[.]md|DESIGN[.]md|README[.]md|LICENSE|THIRD_PARTY_NOTICES[.]txt|package(?:-lock)?[.]json|tsconfig[.]json|vitest[.]config[.]ts|playwright[.]config[.]mjs|vite[.]foundation[.]mjs|apps\/(?:doc-tiptap|benchmark)\/.+|packages\/(?:contracts|fixtures|ui|exchange)\/.+|scripts\/(?:(?:verify|feedback|local-feedback|local-exchange)\/.+|[^/]+[.](?:mjs|py))|tests\/(?:unit\/document-export-[^/]+\.test\.ts|unit\/(?:contracts|fixtures|verify|clipboard|feedback|exchange)\/.+|e2e\/.+|manual\/.+)|docs\/.+[.]md)$/
 const docAExtendedResults = 'docs/benchmark/doc-tiptap-extended/RESULTS.json'
 const app = /^apps\/doc-tiptap\/(?:src\/(?:extended\/)?[^/]+\.(?:[cm]?[jt]sx?|css)|index\.html)$/
 const direct = ['docs.integrity', 'admission.gates', 'static.lint', 'static.types', 'unit.all', 'fixtures.integrity',

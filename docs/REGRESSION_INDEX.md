@@ -171,3 +171,18 @@ D10 분리(2026-12-01): I2-P02의 FortuneSheet [#26](https://github.com/planner7
 | I13-F05 | [#13 원장](ISSUE_13_FAILURE_ANALYSIS.md) | V10/V17 문서 구조·개요, [Runner 계약](../tests/unit/verify/runner.test.mjs), [검증 등록](../scripts/verify/registry.mjs) |
 
 [#13 FULL 실제 검증](exec-plans/active/ISSUE_13.md#10-full-검증-개발-노력-및-owner-결정) `20261203155733-fd49338cbc59` EXACT 25/25. 권한 및 합성 조합 저장 경합의 최초 실패와 재검증 근거를 원장에 보존한다. V15/V16은 별도 NOT TESTED로 추적한다. [모드별 결과](benchmark/doc-tiptap-extended/RESULTS.md)
+
+
+### #20 DOC-A 부분 착수 DRAFT (2026-12-04)
+[Work Packet](exec-plans/active/ISSUE_20.md) · [미검증 원장](ISSUE_20_FAILURE_ANALYSIS.md). I20-F01/F02→V01~V12; I20-F03→#14/#28 admission; I20-F04→V10/V12/#24; I20-F05→V11 cumulative effort. [초기 파일 byte probe 테스트](../tests/unit/document-export-asset-probe.test.ts) V07 제안, Vitest/actual discovery/registry 미실행. 기존 회귀 유지, 구현 시 mapping 등록. DRAFT_NOT_VERIFIED; 전체 AC 및 main/close gate 미충족.
+
+I20-F06 → base drift check, exact runner/source integrity (V12); #23 documentation-only non-overlap reconciliation, no actual project PASS.
+
+- [I20-F01](ISSUE_20_FAILURE_ANALYSIS.md), [I20-F02](ISSUE_20_FAILURE_ANALYSIS.md), [I20-F06](ISSUE_20_FAILURE_ANALYSIS.md) → [정확 실행 및 등록](exec-plans/active/ISSUE_20.md) · [Runner 계약 테스트](../tests/unit/verify/runner.test.mjs).
+- [I20-F03](ISSUE_20_FAILURE_ANALYSIS.md) → #14/#28 편입 차단, [bundle과 원격 Gate](../scripts/verify/registry.mjs).
+- [I20-F04](ISSUE_20_FAILURE_ANALYSIS.md) → [파일 작업의 합성 IME 검사](../tests/e2e/document-export.spec.ts)와 [#24 실환경 절차](../tests/manual/windows-excel.md).
+- [I20-F05](ISSUE_20_FAILURE_ANALYSIS.md) → [DOC-A 누적 노력 기록](exec-plans/active/ISSUE_20.md).
+- [I20-F07](ISSUE_20_FAILURE_ANALYSIS.md), [I20-F08](ISSUE_20_FAILURE_ANALYSIS.md) → [PNG 헤더 검사](../tests/unit/document-export-asset-probe.test.ts), [F02/F06/F12 및 파일 UX 브라우저 회귀](../tests/e2e/document-export.spec.ts), [#20 비교 결과](benchmark/export/RESULTS.md).
+- [I20-F09](ISSUE_20_FAILURE_ANALYSIS.md#i20-f09--첫-quick에서-source-이벤트-검출) → [runner source watch·seal 회귀](../tests/unit/verify/runner.test.mjs), [#20 후속 실행](exec-plans/active/ISSUE_20.md).
+- [I20-F10](ISSUE_20_FAILURE_ANALYSIS.md) → [브라우저 등록 목록](../scripts/verify/cases.json), [등록·discovery 오류 회귀](../tests/unit/verify/runner.test.mjs).
+- [#20 최종 자동 검증](exec-plans/active/ISSUE_20.md#최종-로컬-검증-및-반영-판정)에서 등록된 기존 및 신규 회귀를 모두 실행했다. I20-F03/F04/F05와 실제 OS 디스크 quota 결과는 [원장](ISSUE_20_FAILURE_ANALYSIS.md#재검사-및-미검증-상태)에 남긴다.

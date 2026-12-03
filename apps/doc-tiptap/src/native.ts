@@ -1,6 +1,6 @@
 import { Editor, getSchema } from '@tiptap/core'
 import type { Extensions, JSONContent } from '@tiptap/core'
-import type { Schema } from '@tiptap/pm/model'
+import type { Node, Schema } from '@tiptap/pm/model'
 import type { EditorProps, EditorView } from '@tiptap/pm/view'
 import StarterKit from '@tiptap/starter-kit'
 import { TableKit } from '@tiptap/extension-table'
@@ -80,6 +80,7 @@ export interface DocumentPolicy {
   extensions?: Extensions
   readDraft: (scope: SnapshotScope, schema: Schema) => Draft | Promise<Draft>
   decodeDraft: typeof decodeDraft
+  referencesReady?: (content: Node) => boolean
   clipboard: (report: Events['blocked']) => NonNullable<EditorProps['handleDOMEvents']>
   copyGuard: (view: EditorView, report: Events['blocked']) => () => void
   fixtureContent: (caseId: string, size: number, schema: Schema) => string | JSONContent
@@ -205,16 +206,37 @@ export abstract class TiptapDocument implements DocumentAdapter<HTMLElement> {
       ? success(snapshotOf(this.scope, this.editor.state.doc, this.revision)) : failure('BLOCKED')
   }
 
+  decodeSnapshot(snapshot: unknown) {
+    return this.editor ? this.policy.decodeDraft(snapshot, this.scope, this.editor.schema) : failure('BLOCKED')
+  }
+
+  async checkSnapshotReferences(_content: Node) {}
+
+  applyImportedSnapshot(snapshot: NativeSnapshot, expectedRevision: number) {
+    const editor = this.editor
+    if (!editor?.isEditable || editor.view.composing) return failure('BLOCKED')
+    if (this.revision !== expectedRevision) return failure('STALE')
+    return this.replaceSnapshot({ ...snapshot, revision: 'r' + (expectedRevision + 1) }, true)
+  }
+
   setNativeSnapshot(snapshot: NativeSnapshot) {
+    return this.replaceSnapshot(snapshot, false)
+  }
+
+  private replaceSnapshot(snapshot: NativeSnapshot, isolateHistory: boolean) {
     const editor = this.editor
     if (!editor?.isEditable) return failure('BLOCKED')
     const draft = this.policy.decodeDraft(snapshot, this.scope, editor.schema)
     if (!draft.ok) return draft
+    if (this.policy.referencesReady?.(draft.value.content) === false) return failure('INVALID')
     if (draft.value.revision <= this.revision) return failure('STALE')
     if (editor.state.doc.eq(draft.value.content)) return failure('INVALID')
     this.#restoring = draft.value.revision
     try {
-      if (!editor.commands.setContent(draft.value.content, { errorOnInvalidContent: true })) return failure('INVALID')
+      const command = editor.chain()
+      if (isolateHistory) command.command(({ tr }) => { closeHistory(tr); return true })
+      if (!command.setContent(draft.value.content, { errorOnInvalidContent: true }).run()) return failure('INVALID')
+      if (isolateHistory) editor.view.dispatch(closeHistory(editor.state.tr))
       return success({ revision: 'r' + this.revision })
     } finally { this.#restoring = undefined }
   }

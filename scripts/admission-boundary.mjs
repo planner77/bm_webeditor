@@ -1,4 +1,4 @@
-export const extendedModule = /(?:^|\/)(?:src\/extended|packages\/exchange|node_modules\/(?:parse5|entities))\//
+export const extendedModule = /(?:^|\/)src\/export\/(?:local-asset|asset-probe)\.ts$|(?:^|\/)(?:src\/extended|packages\/exchange|node_modules\/(?:parse5|entities|marked|@tiptap\/markdown))\//
 export const blockedPackage = /(?:@(?:ckeditor(?:5)?|univer(?:js)?|fortune-sheet|tiptap-pro|tiptap-cloud)\/|\b(?:ckeditor5|luckysheet|universheet|fortunesheet|tiptap-pro|tiptap-cloud)(?:[/@.-]|$)|@tiptap\/[^/]*(?:premium|extension-pages|collaboration|ai-toolkit))/i
 
 const feedbackClient = 'packages/ui/src/feedback/client.ts'
@@ -39,6 +39,7 @@ export function checkRuntimeSource(text, area, path, parseSync) {
   for (const [, specifier] of text.matchAll(staticModule)) {
     if (blockedPackage.test(specifier) || area !== 'doc-a' && specifier.startsWith('@tiptap/') || area !== 'exchange' && /(?:@bm\/exchange|packages\/exchange|local-feedback|^parse5$|^entities$)/.test(specifier) &&
         !(extended && exchangeExport.test(specifier)) ||
+        !extended && specifier === '@tiptap/markdown' ||
         !extended && /(?:^|\/)extended\//.test(specifier) || /^(?:[a-z]+:|\/\/)/i.test(specifier)) {
       problems.push('module outside admission scope: ' + specifier)
     }

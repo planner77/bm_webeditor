@@ -18,7 +18,7 @@ export function foundationConfig(app) {
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
   }
   const basePolicy = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"
-  const contentPolicy = hub ? basePolicy : basePolicy + "; style-src-attr 'unsafe-inline'"
+  const contentPolicy = hub ? basePolicy : basePolicy.replace("img-src 'self'", "img-src 'self' blob:") + "; style-src-attr 'unsafe-inline'"
   const devPolicy = contentPolicy.replace("script-src 'self'", "script-src 'self' 'unsafe-inline'")
     .replace("style-src 'self'", "style-src 'self' 'unsafe-inline'")
   const buildBoundary = {

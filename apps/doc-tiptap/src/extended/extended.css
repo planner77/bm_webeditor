@@ -6,3 +6,7 @@
   padding-block: 0;
   line-height: 1.12;
 }
+
+.document-local-asset { margin-block: 0.75em; }
+.document-local-asset img { display: block; max-inline-size: 100%; block-size: auto; }
+.document-local-asset button { max-inline-size: 100%; overflow-wrap: anywhere; }

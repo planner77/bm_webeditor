@@ -488,3 +488,7 @@ R16의 로컬 접수·초안·공개 승인 경계는 [Feedback Queue](docs/arch
 ## DOC-A EXTENDED 로컬 연결 — #13
 
 DOC-A의 명시적 EXTENDED 진입은 승인된 문서 시나리오에서만 허용한다. 공통 Clipboard Adapter와 중립 표·Snapshot 계약을 사용하며, NATIVE 및 Hub의 로드 경로는 별도 정적 closure와 Chromium 요청 로그로 검사한다. 셀 범위 교체는 같은 범위 구조를 검증하고 취소할 수 있으며, UTF-8 크기·정확 scope·revision을 확인한 EXTENDED 초안을 트랜잭션으로 저장한다. R16 접수 대상은 서버에서 후보·모드·시나리오·경로 조합을 확인한다. 이 연결에서 비교 기준이나 편입 조건에 대한 변경은 없다. [Work Packet](docs/exec-plans/active/ISSUE_13.md) · [비교 관측](docs/benchmark/doc-tiptap-extended/RESULTS.md)
+
+### #20 DOC-A 문서 파일 경계
+
+R12/R07 구현과 형식별 비교는 [#20 Work Packet](docs/exec-plans/active/ISSUE_20.md)과 [결과](docs/benchmark/export/RESULTS.md)를 따른다. Tiptap 원본 snapshot을 유지하면서 HTML/Markdown 파생물을 검증·재입력하고, 파일 byte와 검증된 로컬 참조를 분리한다. 실제 OS IME와 Windows Excel은 별도 검증이며 DOC-B의 #14/#28 및 나머지 후보의 #26/#27 편입은 기존 Gate를 따른다.

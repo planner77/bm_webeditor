@@ -59,7 +59,7 @@ function key(id: string, mode: Mode) {
 type DraftRecord = { revision: number; raw: string }
 async function draft(page: Page, id: string, write?: DraftRecord) {
   return page.evaluate(({ suffix, write }) => new Promise<{ key: string; record?: DraftRecord }>((resolve, reject) => {
-    const request = indexedDB.open('bm-doc-a-extended-v1', 1)
+    const request = indexedDB.open('bm-doc-a-extended-v1')
     request.onerror = () => reject(request.error)
     request.onsuccess = () => {
       const db = request.result
