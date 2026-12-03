@@ -171,3 +171,9 @@ D10 분리(2026-12-01): I2-P02의 FortuneSheet [#26](https://github.com/planner7
 | I13-F05 | [#13 원장](ISSUE_13_FAILURE_ANALYSIS.md) | V10/V17 문서 구조·개요, [Runner 계약](../tests/unit/verify/runner.test.mjs), [검증 등록](../scripts/verify/registry.mjs) |
 
 [#13 FULL 실제 검증](exec-plans/active/ISSUE_13.md#10-full-검증-개발-노력-및-owner-결정) `20261203155733-fd49338cbc59` EXACT 25/25. 권한 및 합성 조합 저장 경합의 최초 실패와 재검증 근거를 원장에 보존한다. V15/V16은 별도 NOT TESTED로 추적한다. [모드별 결과](benchmark/doc-tiptap-extended/RESULTS.md)
+
+
+### #20 DOC-A 부분 착수 DRAFT (2026-12-04)
+[Work Packet](exec-plans/active/ISSUE_20.md) · [미검증 원장](ISSUE_20_FAILURE_ANALYSIS.md). I20-F01/F02→V01~V12; I20-F03→#14/#28 admission; I20-F04→V10/V12/#24; I20-F05→V11 cumulative effort. [초기 파일 byte probe 테스트](../tests/unit/document-export-asset-probe.test.ts) V07 제안, Vitest/actual discovery/registry 미실행. 기존 회귀 유지, 구현 시 mapping 등록. DRAFT_NOT_VERIFIED; 전체 AC 및 main/close gate 미충족.
+
+I20-F06 → base drift check, exact runner/source integrity (V12); #23 documentation-only non-overlap reconciliation, no actual project PASS.
