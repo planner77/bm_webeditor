@@ -244,3 +244,7 @@ FULL `20261202211341-31dfec3c5d7e` EXACT, exit 0, 25/25, Unit 104/104, Chromium 
 | 운영 범위 | exact 검증이 끝난 로컬 후보의 일반 fast-forward와 [#8](https://github.com/planner77/bm_webeditor/issues/8) 수동 종료. GHCR·운영 배포 범위 외 |
 
 Runner 기존 exact 계획, manual 상태, deferred 필드, regression fixture와 case 목록을 재사용한다. #8의 승인된 실환경 후속 주소와 미측정 표시만 계획에 반영하고 이를 회귀 검사한다. 제품 UI, 코드, lockfile, frozen oracle 및 AGENTS·DESIGN·README 계약에는 변경 사유가 없다. HIGH 범위의 승인 처리로 로컬 SINGLE, 위임 0, UI_POLICY_RESULT=N/A. 전체 FULL --no-reuse 결과와 원격 SHA·CLOSED 영수증은 실제 Issue에 기록한다. 기존 영수증의 원본과 봉인은 기존 Runner 기준에서 보존한다.
+
+### 로컬 검증용 컨테이너 후속 게시
+
+Owner의 별도 승인으로 Hub와 #8에서 수용한 DOC-A NATIVE의 Linux/amd64 이미지를 게시했다. GHCR SHA 태그와 `latest`의 공통 digest 및 pull·smoke 결과는 [#23 게시 영수증](ISSUE_23.md#게시-영수증)에 기록했다. 실제 Windows Excel 및 OS IME는 [#24](https://github.com/planner77/bm_webeditor/issues/24)에서 NOT TESTED 상태로 추적한다.
