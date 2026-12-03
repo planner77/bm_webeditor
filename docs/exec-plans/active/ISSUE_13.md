@@ -1,4 +1,6 @@
-# ISSUE_13 Work Packet — DOC-A Tiptap EXTENDED / 상세 설계 및 검증 계획
+# ISSUE_13 Work Packet — DOC-A Tiptap EXTENDED
+
+**현재 상태** 로컬 FULL 자동 검증 완료, 수동 V15/V16 및 Owner FINAL 대기. 최초 PLAN과 원장 이력은 아래에 보존한다.
 
 **PLAN / REUSE_REVIEW 설계 단계**, 2026-12-04. [Issue #13](https://github.com/planner77/bm_webeditor/issues/13) OPEN, 원래 AC 5개 유지 및 미체크. 조사 main `322d99c6d086112040dc24eae9bf134eb87017c2`. #8/#12 CLOSED(직접 선행), #17 CLOSED(계약 참조). #8 Owner FINAL 수용 commit `3bf0af46b3a6d2f0b90989e763027fa8e85e8e45`; #23 후속 허용 로컬 컨테이너는 게시 기록이 있으나 #23 전체 OPEN, 신규 게시 승인 아님. 착수 시 최신 main/Issue/Owner/권한/편입/변경 영향 재확인. 구현·테스트·실환경·시간 실측 전.
 
@@ -182,3 +184,45 @@ npm run verify -- --mode FULL --issue 13 --base <actual-base> --no-reuse
 - TEST_LIFECYCLE_REVIEW. 기존 test 및 실패 원장·점수·fixture 보존. Foundation의 구 EXTENDED 거부 assertion은 DOC-A와 명시된 허용 case의 positive, 다른 후보·F12·중복/위조 query 차단으로 갱신. V01~V17 → AC/Registry/실제 case 및 수동 절차 연결. 비교 전후는 [합성 관측](../../benchmark/doc-tiptap-extended/RESULTS.md), 이력은 [실패 원장](../../ISSUE_13_FAILURE_ANALYSIS.md)과 [회귀 인덱스](../../REGRESSION_INDEX.md).
 - UI_POLICY_RESULT. 기존 작업면에서 모드 선택·전환, 독립 초안, 명시 Excel 붙여넣기 및 선택 영역 복사/실제 clip 쓰기 성공 후 잘라내기, 교체 확인, 셀 서식·행 높이·개요 명령 및 상태를 연결했다. 손실은 표준 LossReport에서 합산하며 Escape로 대기 중 붙여넣기를 취소한다. ID는 진단 상세에만 표시한다. 브라우저·키보드 및 합성 Chromium IME는 실제 브라우저 증거로, OS IME는 별도 수동 항목으로 기록한다.
 - DESIGN는 모드 경계 구현 및 R16 검증 연결만 갱신한다. AGENTS 변경 N/A(운영 규칙 적용), NOTICE 내용 변경 N/A(이미 등재된 동일 정확 제3자 패키지), GHCR/운영 배포 N/A(별도 승인 없음). V15/V16 및 원래 AC가 미충족인 상태에서 #13 Owner FINAL 및 범위 결정이 필요하다.
+
+## 10. FULL 검증, 개발 노력 및 Owner 결정
+
+### 검증 영수증
+
+| 단계 | 명령 및 결과 |
+| --- | --- |
+| 최초 QUICK | `20261203153758-ff2c0886593a`, exit 130, staged 공백 지적 이후 자동으로 시작한 실행을 취소했다. |
+| 개발 QUICK | `npm run verify -- --mode QUICK --issue 13 --base d237c3fc96ff7bd910121bc5801f8c308aae3b44`. `20261203153827-1e4eb76dd2c1`, exit 1, PASS 20/FAIL 3/BLOCKED 2. 권한 준비 및 라이선스 도구 경로를 수정했다. |
+| 개발 QUICK 재실행 | 동일 명령 및 보정된 정확 Node/npm 경로. `20261203154607-d10812c263fe`, exit 1, PASS 23/FAIL 1/BLOCKED 1. F10 두 환경 paired 측정이 통과했다. Preview의 합성 조합 후 저장 상태 경합은 별도 수정했다. |
+| 대상 재검사 | `npm run test:e2e -- tests/e2e/doc-tiptap-extended.spec.ts --grep 'I13-V04\|I13-V11\|I13-V12'` 및 `BM_E2E_DEV=1` 동일 명령. Preview 3/3, dev 3/3, exit 0. |
+| 최종 자동 검증 | `npm run verify -- --mode FULL --issue 13 --base d237c3fc96ff7bd910121bc5801f8c308aae3b44 --no-reuse`, `20261203155733-fd49338cbc59`. EXACT, 자동 ELIGIBLE 및 25/25, exit 0, reuse 0. Vitest 106/106, preview 36/36, dev 36/36. |
+| 로컬 컨테이너 | 코드 `8f3ef0921f76cda5ab87fe183e09f243d998bba0`에서 Linux/amd64 `sha256:f4a26a4518fc6083e63c207c2ed40bd4bd320adba90288b992385248908209c9` 빌드 및 `--network none` smoke exit 0. 두 모드 URL/closure asset, CSP, non-root queue·Origin/세션 검증. |
+
+코드 `8f3ef0921f76cda5ab87fe183e09f243d998bba0` · source/lock/fixture/criteria/environment 및 봉인은 [결과](../../benchmark/doc-tiptap-extended/RESULTS.md)에 있다. FULL 총 elapsed 595.18초, task 합 588.95초, 명령 24개. raw 산출물 626,803,396B, stdout/stderr 528,876B, summary 797B, excerpt 0B. 러너 LLM 호출 0, 작업 세션의 실제 토큰 UNKNOWN. 결과 문서 커밋에서는 위 코드와 자동 테스트, lock 및 동결 기준이 동일함을 회귀 검사했다.
+
+| AC | 검증 범위 및 현재 판정 |
+| --- | --- |
+| AC1 | V01~V07, V10·V11·V14·V17의 실제 자동 case와 [쌍대 관측](../../benchmark/doc-tiptap-extended/RESULTS.md) 확보. V15 Windows 전후 비교 NOT TESTED. |
+| AC2 | V03~V11, V13·V14의 값·구조·손실 및 저장 회귀 검출 PASS. Windows에서의 동등 손실·서식 결과는 수동 판정 대기. |
+| AC3 | V02·V04·V06·V08~V13 Chromium clipboard/보안/피드백/합성 IME PASS. V15/V16 NOT TESTED. |
+| AC4 | V01·V13·V14·V17 자동 검출 PASS, NATIVE F01/F05 및 F10 손실 보존. 제품 release gate BLOCKED. |
+| AC5 | V01·V17의 Runner/fixture/문서 정합성 및 effort 기록. Owner FINAL 대기. |
+
+V01~V14 및 V17의 자동 검출 상태가 PASS다. V15의 #24 Windows Excel 두 방향과 V16 실제 OS IME는 `manualRequired`, 모두 NOT TESTED. 앱 사용자 흐름에서 수식 캐시·부분 병합·stale/abort·권한 차단을 확인했으며, 브라우저 quota와 BFCache lifecycle은 합성 절차로 검증했다. 제품 채택이나 Windows 호환 판정에는 실제 환경 및 보존 증거가 필요하다.
+
+### 실제 개발 시간 기록
+
+KST에서 도구에 기록된 시작·소스 고정 시각을 기준으로, 조사·설계·코드·디버깅·테스트 작성이 있었던 짧은 작업 구간을 분 단위 올림해 전부 후보 예산에 산입했다. 짧은 대기와 공유 연결 시간까지 포함한 보수적 상계다. 세부 패킷별 초 단위 active 시간은 따로 계측하지 않았다. 이 작업 이전의 PLAN에는 실제 경과 시간이나 후보 특화 노력의 계량값이 없으므로 이전 PLAN 노력은 UNKNOWN이다.
+
+| KST 작업 구간 | 산입 | 실제 범위 |
+| --- | ---: | --- |
+| 00:13~00:38:27 | 26분 | E1~E6 및 신규 브라우저/회귀 작성, 최초 코드 고정 |
+| 00:41:45~00:46:07 | 5분 | E2/E3 권한 경합 수정, E1 정확 Node/npm 경로 복구 및 재고정 |
+| 00:47~00:56:58 | 10분 | E5/E6 복원·IME 상태 및 공통 viewer 수정, E4 범위 회귀 작성, 대상 재실행과 소스 고정 |
+| 총 산입 상계 | 41분 | 후보 전용 실행 소스 +964 LOC, 새 브라우저 테스트 +689 LOC. 신규 직접 third-party 0, 기존 workspace edge +1. |
+
+이번 실행에서 480분 기준 41분을 산입했으며 360분 재평가 시점에는 도달하지 않았다. 이전 PLAN 시간을 추가 산입할 근거는 Owner가 확인한다. 대기 및 별도 Docker/FULL 측정은 위 러너 실행 지표로 기록한다. 결과 문서 정리와 현황 보고는 후보 구현 시간에서 구분한다. W07 계산식과 동결 51그룹/220단위, 6 anchor, 9 mandatory gates와 분모를 유지한다. 이 비교에서 제품 점수는 산정하지 않았다.
+
+### 게이트 및 인계
+
+#26 FortuneSheet 보안 FAIL/runtime BLOCKED, #27/#28 BLOCKED/OPEN을 유지한다. V15/V16 미실행으로 main/release/close는 BLOCKED다. 원격 main과 #23 게시 태그의 로컬 작업에 의한 변경은 없다. Owner가 실환경 실행 후 수용 여부를 판단하거나, #13에 한해 로컬 합성 검증·손실 기록의 반영/종료 범위를 별도로 승인해야 한다. 실제 조합·첨부·선정은 #18/#19/#20/#24/#25에서 기존 조건을 따른다.

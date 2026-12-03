@@ -169,3 +169,5 @@ D10 분리(2026-12-01): I2-P02의 FortuneSheet [#26](https://github.com/planner7
 | I13-F03 | [#13 원장](ISSUE_13_FAILURE_ANALYSIS.md) | V15/V16 [Windows 수동 절차](../tests/manual/windows-excel.md), #24 |
 | I13-F04 | [#13 원장](ISSUE_13_FAILURE_ANALYSIS.md) | V01/V02/V12/V13/V17 [모드 격리](../scripts/check-foundation.mjs), [피드백](../tests/unit/feedback/queue.test.mjs), egress dev/preview |
 | I13-F05 | [#13 원장](ISSUE_13_FAILURE_ANALYSIS.md) | V10/V17 문서 구조·개요, [Runner 계약](../tests/unit/verify/runner.test.mjs), [검증 등록](../scripts/verify/registry.mjs) |
+
+[#13 FULL 실제 검증](exec-plans/active/ISSUE_13.md#10-full-검증-개발-노력-및-owner-결정) `20261203155733-fd49338cbc59` EXACT 25/25. 권한 및 합성 조합 저장 경합의 최초 실패와 재검증 근거를 원장에 보존한다. V15/V16은 별도 NOT TESTED로 추적한다. [모드별 결과](benchmark/doc-tiptap-extended/RESULTS.md)

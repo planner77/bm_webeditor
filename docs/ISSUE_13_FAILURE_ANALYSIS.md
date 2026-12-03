@@ -32,3 +32,10 @@
 | I13-F04 | 같은 QUICK license.inventory exit 1. 외부에서 재사용한 Node 바이너리 경로 옆에 npm 라이선스 도구의 pacote/tar가 없었다. egress 두 검사는 브라우저 선행 실패로 BLOCKED. | 정확 Node/npm을 표준 bin/lib 경로에 로컬로 배치하고 resolver를 검산했다. 기존 감사·inventory·격리 검사에 환경 교체 후 재실행을 적용한다. |
 | I13-F05 | QUICK `20261203154607-d10812c263fe`, I13-V12. Preview에서 DOM 조합 문자열을 확인했지만 이전 저장 안내가 남아 즉시 reload 후 마지막 저장 문단만 복원됐다. dev 36/36, preview 35/36, 전체 23 PASS/1 FAIL/1 BLOCKED, exit 1. | 조합 중 상태 및 이동 보호를 분리하고 종료 후 확정 문자열의 실제 초안 commit을 검증한다. synthetic Chromium 증거와 V16 실제 OS IME는 별도다. |
 | I13-F01 | V04 보충 preview 검사에서 병합 셀의 상자 중앙을 클릭해 이웃 편집 위치가 선택됐고, 기대 21개 대신 C1 분할 결과 20개 anchor가 감지됐다. | 기준선과 같은 실제 셀 문단을 클릭해 선택을 고정하고 A1 분할 및 행 추가/undo를 재검증한다. |
+
+## 최종 자동 재검증 — 2026-12-04
+
+- I13-F01/F02/F04/F05의 재검사. 대상 Preview/dev 각각 3/3 및 코드 `8f3ef0921f76cda5ab87fe183e09f243d998bba0` FULL `20261203155733-fd49338cbc59`, exit 0, 25/25, reuse 0. F01~F06/F10/F11 fixture 및 Chromium/Node/lock/명령/봉인은 [비교 결과](benchmark/doc-tiptap-extended/RESULTS.md)에 있다. F10 대형 저장은 두 환경에서 NATIVE 0/5와 EXTENDED 5/5가 각각 관측됐으며, NATIVE의 이전 손실 이력을 유지한다.
+- I13-F03 V15/V16은 NOT TESTED다. DOM·합성 CDP·권한 확인으로 Windows Excel 및 실제 OS IME 경험을 판정할 수 없으므로 release/main/close는 BLOCKED다. [수동 절차](../tests/manual/windows-excel.md)와 [Owner 결정](exec-plans/active/ISSUE_13.md#게이트-및-인계)을 따른다.
+
+- I13-F05 정제 레코드 작성 중 최초 로컬 검사 exit 1. 추출 도구에서 동일 run의 F01 NATIVE attachment 본문을 제외해 비교 레코드 작성을 차단했다. F01 NATIVE 관측을 원래 첨부에서 포함하도록 수정했고, 재검사에서 12개 모드별 레코드 및 중복·모드·환경 불일치 판정이 통과했다. FULL 영수증과 제품 source는 동일하다.

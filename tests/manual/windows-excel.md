@@ -41,3 +41,11 @@
 - #13 구현·자동 검증 후 같은 exact source/lock/fixture/criteria에서 DOC-A NATIVE와 EXTENDED를 각각 실행. 같은 Windows desktop Excel/Edge 또는 Chrome build·locale·font·DPI·profile·CPU/RAM, 동일 synthetic workbook의 F01~F05 및 F04 1900/1904. 매 실행 전 모드별 초기 원본/범위/저장 상태와 run ID 확인. 다른 clipboard 사용 금지. NATIVE는 #8 수동 절차 그대로. EXTENDED는 사용자가 Excel 출처를 명시한 표 paste/copy 경로 및 실제 Ctrl+C/V/기본 메뉴 사용; 일반 문단 경로와 구분.
 - Excel→Web→Excel 및 Web→Excel→Web 각각 원본/중간/최종 표시·값·타입·anchor/span·style·보호 리터럴·cached formula의 실제 상태를 고정 oracle과 대조한다. raw clipboard/실데이터 업로드 금지. 원문 hash, MIME/byte/permission/provenance, 손실/좌표 및 observer/procedure를 정제 기록. 보호 접두사/수식 실행 여부·선행0/20자리 ID/CRLF-LF-Tab 실제 확인; 실제 위험식은 합성 비활성 입력만, 안전 가드 우회 금지. 권한 부재·DRM 제약·미지원·미측정 별도.
 - I13-V16 같은 PC의 실제 한국어 OS IME 일반 문단·표 셀 조합/확정/취소, 키보드·focus/undo·feedback·읽기·저장 완료/복원. 신규 대용량 저장 상태와 명시 mode switch/dirty/async write 처리도 확인. #13 I13-V15/V16 현재 NOT TESTED. #8의 종료 승인으로 #13의 필수 실환경 gate를 해제하지 않는다. 환경 부재 시 #24 후속 절차와 담당자 연결, #13 별도 Owner 승인 전 종료 금지.
+
+### #13 구현된 EXTENDED 화면에서의 실행
+
+1. Excel에서 범위를 복사하고 Web의 본문 빈 위치에서 **Excel 표 붙여넣기**를 선택한다. 필요하면 브라우저의 사이트 클립보드 읽기를 승인한다. 준비 상태가 표시된 뒤 Ctrl+V 또는 브라우저 붙여넣기 메뉴를 사용한다. 기존 셀은 **Excel 표로 선택 셀 바꾸기**로 교체한다.
+2. Web에서 셀 범위를 선택한 뒤 **선택 표 복사** 또는 Ctrl+C로 복사한다. 읽기 권한, HTML과 일반 텍스트 선택 결과, 보호 접두사와 Excel의 표시를 각각 기록한다. 범위가 병합 셀 중간을 가르면 안전 차단과 원본 보존을 확인한다.
+3. 한국어 OS IME 시험에서 **입력 조합 중입니다**와 **이 탭에 초안을 저장했습니다**의 시점을 관측한다. 저장 완료 후 같은 탭과 실측 시나리오를 다시 열고 확정한 문자열과 표 구조를 확인한다.
+
+실행 기록은 V15/V16에 각각 추가한다. 위 절차의 Windows 실행 결과는 현재 NOT TESTED다.

@@ -1,0 +1,1444 @@
+[
+  {
+    "schemaVersion": 1,
+    "candidate": "DOC-A",
+    "admission": [
+      {
+        "candidateId": "DOC-A",
+        "eligibility": "ALLOWED",
+        "gateState": "VALIDATION_REQUIRED",
+        "evidenceScope": "FOUNDATION",
+        "reason": "합성 문단으로 독립 편집기를 실행할 수 있습니다."
+      }
+    ],
+    "evidenceKind": "SYNTHETIC_ENGINE",
+    "productEvaluation": false,
+    "source": {
+      "gitSha": "8f3ef0921f76cda5ab87fe183e09f243d998bba0",
+      "dirty": false,
+      "fingerprint": "fbae3ac6647ede6b98ce6a695ad11ef5ba173f45d5fad5c50a5f68e4b25b4a60",
+      "lockHash": "6722878df0fcba0d607bd7c3377dcaad5d02b5ea42b4bbae253ab50c3a9ce531"
+    },
+    "criteria": {
+      "criteriaVersion": "v1-rev1",
+      "hash": "fe4f838fe83736857d8a90ec1b0e8d57a7d24e7930873526b87aad8d2d92b6b9"
+    },
+    "environment": {
+      "fingerprint": "b6e5ae3f6a21baa1c0ecf7d085da92bb03d49e4186e435d55590b75ddc5ea6f2",
+      "os": "Ubuntu 24.04 LTS / Linux 6.6.87.2-microsoft-standard-WSL2",
+      "arch": "x64",
+      "locale": "C.UTF-8",
+      "node": "24.22.3",
+      "npm": "11.19.1",
+      "cpu": "Intel(R) Core(TM) Ultra 7 255H",
+      "ramMiB": 15694,
+      "browser": "Google Chrome for Testing 159.0.8154.6",
+      "font": "DejaVu Sans",
+      "dpi": 96,
+      "zoom": 1,
+      "engineVersions": {
+        "DOC-A": "3.35.1"
+      }
+    },
+    "fixture": {
+      "caseId": "F01-C01",
+      "fixtureVersion": "v1",
+      "hash": "f020fa1d7310ee170846afc532b517c8f62ed97647baf65d87a9de28e1c8e34c"
+    },
+    "caseId": "F01-C01",
+    "mode": "NATIVE",
+    "expected": {
+      "cells": 25
+    },
+    "actual": {
+      "cells": 24
+    },
+    "status": "FAIL",
+    "metrics": [],
+    "losses": [
+      {
+        "code": "DISPLAY_LOST",
+        "field": "cell.display",
+        "range": {
+          "startRow": 1,
+          "startCol": 3,
+          "endRow": 1,
+          "endCol": 3
+        },
+        "severity": "critical",
+        "action": "report-mismatch"
+      }
+    ],
+    "reason": "D2 collapsed to empty",
+    "failureId": "I8-F06",
+    "runId": "20261203155733-fd49338cbc59-preview-NATIVE",
+    "resultId": "20261203155733-fd49338cbc59-preview-NATIVE-F01",
+    "requirementIds": [
+      "R01",
+      "R02"
+    ],
+    "evidence": {
+      "timestamp": "2026-12-03T15:57:33Z",
+      "command": {
+        "id": "e2e.preview",
+        "exit": 0
+      },
+      "artifact": {
+        "id": "f01-native",
+        "hash": "31ece38c1a4679dfd5905468c37970f681fe31a93084772a8c5f7282a6739ca2"
+      }
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "candidate": "DOC-A",
+    "admission": [
+      {
+        "candidateId": "DOC-A",
+        "eligibility": "ALLOWED",
+        "gateState": "VALIDATION_REQUIRED",
+        "evidenceScope": "FOUNDATION",
+        "reason": "합성 문단으로 독립 편집기를 실행할 수 있습니다."
+      }
+    ],
+    "evidenceKind": "SYNTHETIC_ENGINE",
+    "productEvaluation": false,
+    "source": {
+      "gitSha": "8f3ef0921f76cda5ab87fe183e09f243d998bba0",
+      "dirty": false,
+      "fingerprint": "fbae3ac6647ede6b98ce6a695ad11ef5ba173f45d5fad5c50a5f68e4b25b4a60",
+      "lockHash": "6722878df0fcba0d607bd7c3377dcaad5d02b5ea42b4bbae253ab50c3a9ce531"
+    },
+    "criteria": {
+      "criteriaVersion": "v1-rev1",
+      "hash": "fe4f838fe83736857d8a90ec1b0e8d57a7d24e7930873526b87aad8d2d92b6b9"
+    },
+    "environment": {
+      "fingerprint": "b6e5ae3f6a21baa1c0ecf7d085da92bb03d49e4186e435d55590b75ddc5ea6f2",
+      "os": "Ubuntu 24.04 LTS / Linux 6.6.87.2-microsoft-standard-WSL2",
+      "arch": "x64",
+      "locale": "C.UTF-8",
+      "node": "24.22.3",
+      "npm": "11.19.1",
+      "cpu": "Intel(R) Core(TM) Ultra 7 255H",
+      "ramMiB": 15694,
+      "browser": "Google Chrome for Testing 159.0.8154.6",
+      "font": "DejaVu Sans",
+      "dpi": 96,
+      "zoom": 1,
+      "engineVersions": {
+        "DOC-A": "3.35.1"
+      }
+    },
+    "fixture": {
+      "caseId": "F01-C01",
+      "fixtureVersion": "v1",
+      "hash": "f020fa1d7310ee170846afc532b517c8f62ed97647baf65d87a9de28e1c8e34c"
+    },
+    "caseId": "F01-C01",
+    "mode": "EXTENDED",
+    "expected": {
+      "cells": 25
+    },
+    "actual": {
+      "cells": 25
+    },
+    "status": "PASS",
+    "metrics": [],
+    "losses": [],
+    "runId": "20261203155733-fd49338cbc59-preview-EXTENDED",
+    "resultId": "20261203155733-fd49338cbc59-preview-EXTENDED-F01",
+    "requirementIds": [
+      "R01",
+      "R02"
+    ],
+    "evidence": {
+      "timestamp": "2026-12-03T15:57:33Z",
+      "command": {
+        "id": "e2e.preview",
+        "exit": 0
+      },
+      "artifact": {
+        "id": "i13-f01",
+        "hash": "ecc0bcea5f9bbf35c39e4ab16de6c8b83c122edaa8e94eb802a5c5bc29446186"
+      }
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "candidate": "DOC-A",
+    "admission": [
+      {
+        "candidateId": "DOC-A",
+        "eligibility": "ALLOWED",
+        "gateState": "VALIDATION_REQUIRED",
+        "evidenceScope": "FOUNDATION",
+        "reason": "합성 문단으로 독립 편집기를 실행할 수 있습니다."
+      }
+    ],
+    "evidenceKind": "SYNTHETIC_ENGINE",
+    "productEvaluation": false,
+    "source": {
+      "gitSha": "8f3ef0921f76cda5ab87fe183e09f243d998bba0",
+      "dirty": false,
+      "fingerprint": "fbae3ac6647ede6b98ce6a695ad11ef5ba173f45d5fad5c50a5f68e4b25b4a60",
+      "lockHash": "6722878df0fcba0d607bd7c3377dcaad5d02b5ea42b4bbae253ab50c3a9ce531"
+    },
+    "criteria": {
+      "criteriaVersion": "v1-rev1",
+      "hash": "fe4f838fe83736857d8a90ec1b0e8d57a7d24e7930873526b87aad8d2d92b6b9"
+    },
+    "environment": {
+      "fingerprint": "b6e5ae3f6a21baa1c0ecf7d085da92bb03d49e4186e435d55590b75ddc5ea6f2",
+      "os": "Ubuntu 24.04 LTS / Linux 6.6.87.2-microsoft-standard-WSL2",
+      "arch": "x64",
+      "locale": "C.UTF-8",
+      "node": "24.22.3",
+      "npm": "11.19.1",
+      "cpu": "Intel(R) Core(TM) Ultra 7 255H",
+      "ramMiB": 15694,
+      "browser": "Google Chrome for Testing 159.0.8154.6",
+      "font": "DejaVu Sans",
+      "dpi": 96,
+      "zoom": 1,
+      "engineVersions": {
+        "DOC-A": "3.35.1"
+      }
+    },
+    "fixture": {
+      "caseId": "F10-C01",
+      "fixtureVersion": "v1",
+      "hash": "1b51fd830f4295bbb30327222d286ab45436caa6ff760a57393bde598d65e6a5"
+    },
+    "caseId": "F10-C01",
+    "mode": "NATIVE",
+    "expected": {
+      "rows": 50,
+      "columns": 20,
+      "snapshots": 30
+    },
+    "actual": {
+      "loadSamples": 30,
+      "committed": 30,
+      "restored": 30,
+      "pastedThenSaved": 30
+    },
+    "status": "PASS",
+    "metrics": [
+      {
+        "name": "loadMs",
+        "unit": "ms",
+        "sampleCount": 30,
+        "median": 81.13,
+        "max": 162.75,
+        "p95": 111.2
+      },
+      {
+        "name": "pasteMs",
+        "unit": "ms",
+        "sampleCount": 30,
+        "median": 103.61,
+        "max": 188.24,
+        "p95": 168.13
+      },
+      {
+        "name": "editMs",
+        "unit": "ms",
+        "sampleCount": 30,
+        "median": 25.16,
+        "max": 40.57,
+        "p95": 37.19
+      },
+      {
+        "name": "undoMs",
+        "unit": "ms",
+        "sampleCount": 30,
+        "median": 29.12,
+        "max": 47.68,
+        "p95": 46.54
+      },
+      {
+        "name": "saveMs",
+        "unit": "ms",
+        "sampleCount": 30,
+        "median": 88.51,
+        "max": 174.64,
+        "p95": 120.56
+      },
+      {
+        "name": "restoreMs",
+        "unit": "ms",
+        "sampleCount": 30,
+        "median": 220.05,
+        "max": 453.75,
+        "p95": 344.19
+      },
+      {
+        "name": "bytes",
+        "unit": "bytes",
+        "sampleCount": 30,
+        "median": 200287,
+        "max": 200287,
+        "p95": 200287
+      },
+      {
+        "name": "heapBytes",
+        "unit": "bytes",
+        "sampleCount": 30,
+        "median": 49486414,
+        "max": 89517524,
+        "p95": 86730552
+      }
+    ],
+    "losses": [],
+    "runId": "20261203155733-fd49338cbc59-preview-NATIVE",
+    "resultId": "20261203155733-fd49338cbc59-preview-NATIVE-F10-50",
+    "requirementIds": [
+      "R01",
+      "R03",
+      "R07"
+    ],
+    "evidence": {
+      "timestamp": "2026-12-03T15:57:33Z",
+      "command": {
+        "id": "e2e.preview",
+        "exit": 0
+      },
+      "artifact": {
+        "id": "i13-f10-paired",
+        "hash": "42bc264bc27468d347c8266c2c6b38bc6dd2771014dd2c224c88d756874d3286"
+      }
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "candidate": "DOC-A",
+    "admission": [
+      {
+        "candidateId": "DOC-A",
+        "eligibility": "ALLOWED",
+        "gateState": "VALIDATION_REQUIRED",
+        "evidenceScope": "FOUNDATION",
+        "reason": "합성 문단으로 독립 편집기를 실행할 수 있습니다."
+      }
+    ],
+    "evidenceKind": "SYNTHETIC_ENGINE",
+    "productEvaluation": false,
+    "source": {
+      "gitSha": "8f3ef0921f76cda5ab87fe183e09f243d998bba0",
+      "dirty": false,
+      "fingerprint": "fbae3ac6647ede6b98ce6a695ad11ef5ba173f45d5fad5c50a5f68e4b25b4a60",
+      "lockHash": "6722878df0fcba0d607bd7c3377dcaad5d02b5ea42b4bbae253ab50c3a9ce531"
+    },
+    "criteria": {
+      "criteriaVersion": "v1-rev1",
+      "hash": "fe4f838fe83736857d8a90ec1b0e8d57a7d24e7930873526b87aad8d2d92b6b9"
+    },
+    "environment": {
+      "fingerprint": "b6e5ae3f6a21baa1c0ecf7d085da92bb03d49e4186e435d55590b75ddc5ea6f2",
+      "os": "Ubuntu 24.04 LTS / Linux 6.6.87.2-microsoft-standard-WSL2",
+      "arch": "x64",
+      "locale": "C.UTF-8",
+      "node": "24.22.3",
+      "npm": "11.19.1",
+      "cpu": "Intel(R) Core(TM) Ultra 7 255H",
+      "ramMiB": 15694,
+      "browser": "Google Chrome for Testing 159.0.8154.6",
+      "font": "DejaVu Sans",
+      "dpi": 96,
+      "zoom": 1,
+      "engineVersions": {
+        "DOC-A": "3.35.1"
+      }
+    },
+    "fixture": {
+      "caseId": "F10-C01",
+      "fixtureVersion": "v1",
+      "hash": "1b51fd830f4295bbb30327222d286ab45436caa6ff760a57393bde598d65e6a5"
+    },
+    "caseId": "F10-C01",
+    "mode": "NATIVE",
+    "expected": {
+      "rows": 500,
+      "columns": 20,
+      "snapshots": 5
+    },
+    "actual": {
+      "loadSamples": 5,
+      "committed": 0,
+      "restored": 0,
+      "pastedThenSaved": 0
+    },
+    "status": "FAIL",
+    "metrics": [
+      {
+        "name": "loadMs",
+        "unit": "ms",
+        "sampleCount": 5,
+        "median": 347.52,
+        "max": 430.08
+      },
+      {
+        "name": "pasteMs",
+        "unit": "ms",
+        "sampleCount": 5,
+        "median": 1387.35,
+        "max": 1738.47
+      },
+      {
+        "name": "editMs",
+        "unit": "ms",
+        "sampleCount": 5,
+        "median": 101.91,
+        "max": 116
+      },
+      {
+        "name": "undoMs",
+        "unit": "ms",
+        "sampleCount": 5,
+        "median": 101.15,
+        "max": 122.06
+      },
+      {
+        "name": "heapBytes",
+        "unit": "bytes",
+        "sampleCount": 5,
+        "median": 100562996,
+        "max": 115426440
+      }
+    ],
+    "losses": [
+      {
+        "code": "DRAFT_LIMIT",
+        "field": "snapshot",
+        "severity": "critical",
+        "action": "retain-last-good"
+      }
+    ],
+    "reason": "NATIVE candidate 1 MiB storage cap",
+    "failureId": "I8-F08",
+    "runId": "20261203155733-fd49338cbc59-preview-NATIVE",
+    "resultId": "20261203155733-fd49338cbc59-preview-NATIVE-F10-500",
+    "requirementIds": [
+      "R01",
+      "R03",
+      "R07"
+    ],
+    "evidence": {
+      "timestamp": "2026-12-03T15:57:33Z",
+      "command": {
+        "id": "e2e.preview",
+        "exit": 0
+      },
+      "artifact": {
+        "id": "i13-f10-paired",
+        "hash": "42bc264bc27468d347c8266c2c6b38bc6dd2771014dd2c224c88d756874d3286"
+      }
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "candidate": "DOC-A",
+    "admission": [
+      {
+        "candidateId": "DOC-A",
+        "eligibility": "ALLOWED",
+        "gateState": "VALIDATION_REQUIRED",
+        "evidenceScope": "FOUNDATION",
+        "reason": "합성 문단으로 독립 편집기를 실행할 수 있습니다."
+      }
+    ],
+    "evidenceKind": "SYNTHETIC_ENGINE",
+    "productEvaluation": false,
+    "source": {
+      "gitSha": "8f3ef0921f76cda5ab87fe183e09f243d998bba0",
+      "dirty": false,
+      "fingerprint": "fbae3ac6647ede6b98ce6a695ad11ef5ba173f45d5fad5c50a5f68e4b25b4a60",
+      "lockHash": "6722878df0fcba0d607bd7c3377dcaad5d02b5ea42b4bbae253ab50c3a9ce531"
+    },
+    "criteria": {
+      "criteriaVersion": "v1-rev1",
+      "hash": "fe4f838fe83736857d8a90ec1b0e8d57a7d24e7930873526b87aad8d2d92b6b9"
+    },
+    "environment": {
+      "fingerprint": "b6e5ae3f6a21baa1c0ecf7d085da92bb03d49e4186e435d55590b75ddc5ea6f2",
+      "os": "Ubuntu 24.04 LTS / Linux 6.6.87.2-microsoft-standard-WSL2",
+      "arch": "x64",
+      "locale": "C.UTF-8",
+      "node": "24.22.3",
+      "npm": "11.19.1",
+      "cpu": "Intel(R) Core(TM) Ultra 7 255H",
+      "ramMiB": 15694,
+      "browser": "Google Chrome for Testing 159.0.8154.6",
+      "font": "DejaVu Sans",
+      "dpi": 96,
+      "zoom": 1,
+      "engineVersions": {
+        "DOC-A": "3.35.1"
+      }
+    },
+    "fixture": {
+      "caseId": "F10-C01",
+      "fixtureVersion": "v1",
+      "hash": "1b51fd830f4295bbb30327222d286ab45436caa6ff760a57393bde598d65e6a5"
+    },
+    "caseId": "F10-C01",
+    "mode": "EXTENDED",
+    "expected": {
+      "rows": 50,
+      "columns": 20,
+      "snapshots": 30
+    },
+    "actual": {
+      "loadSamples": 30,
+      "committed": 30,
+      "restored": 30,
+      "pastedThenSaved": 30
+    },
+    "status": "PASS",
+    "metrics": [
+      {
+        "name": "loadMs",
+        "unit": "ms",
+        "sampleCount": 30,
+        "median": 114.24,
+        "max": 149.13,
+        "p95": 146.57
+      },
+      {
+        "name": "pasteMs",
+        "unit": "ms",
+        "sampleCount": 30,
+        "median": 102.74,
+        "max": 169.6,
+        "p95": 169.27
+      },
+      {
+        "name": "editMs",
+        "unit": "ms",
+        "sampleCount": 30,
+        "median": 35.14,
+        "max": 44.76,
+        "p95": 44.04
+      },
+      {
+        "name": "undoMs",
+        "unit": "ms",
+        "sampleCount": 30,
+        "median": 48.28,
+        "max": 61.27,
+        "p95": 59.12
+      },
+      {
+        "name": "saveMs",
+        "unit": "ms",
+        "sampleCount": 30,
+        "median": 124.97,
+        "max": 170.05,
+        "p95": 165.66
+      },
+      {
+        "name": "restoreMs",
+        "unit": "ms",
+        "sampleCount": 30,
+        "median": 213.88,
+        "max": 530.13,
+        "p95": 292.96
+      },
+      {
+        "name": "bytes",
+        "unit": "bytes",
+        "sampleCount": 30,
+        "median": 320012,
+        "max": 320012,
+        "p95": 320012
+      },
+      {
+        "name": "heapBytes",
+        "unit": "bytes",
+        "sampleCount": 30,
+        "median": 54673526,
+        "max": 107067712,
+        "p95": 97244684
+      }
+    ],
+    "losses": [],
+    "runId": "20261203155733-fd49338cbc59-preview-EXTENDED",
+    "resultId": "20261203155733-fd49338cbc59-preview-EXTENDED-F10-50",
+    "requirementIds": [
+      "R01",
+      "R03",
+      "R07"
+    ],
+    "evidence": {
+      "timestamp": "2026-12-03T15:57:33Z",
+      "command": {
+        "id": "e2e.preview",
+        "exit": 0
+      },
+      "artifact": {
+        "id": "i13-f10-paired",
+        "hash": "42bc264bc27468d347c8266c2c6b38bc6dd2771014dd2c224c88d756874d3286"
+      }
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "candidate": "DOC-A",
+    "admission": [
+      {
+        "candidateId": "DOC-A",
+        "eligibility": "ALLOWED",
+        "gateState": "VALIDATION_REQUIRED",
+        "evidenceScope": "FOUNDATION",
+        "reason": "합성 문단으로 독립 편집기를 실행할 수 있습니다."
+      }
+    ],
+    "evidenceKind": "SYNTHETIC_ENGINE",
+    "productEvaluation": false,
+    "source": {
+      "gitSha": "8f3ef0921f76cda5ab87fe183e09f243d998bba0",
+      "dirty": false,
+      "fingerprint": "fbae3ac6647ede6b98ce6a695ad11ef5ba173f45d5fad5c50a5f68e4b25b4a60",
+      "lockHash": "6722878df0fcba0d607bd7c3377dcaad5d02b5ea42b4bbae253ab50c3a9ce531"
+    },
+    "criteria": {
+      "criteriaVersion": "v1-rev1",
+      "hash": "fe4f838fe83736857d8a90ec1b0e8d57a7d24e7930873526b87aad8d2d92b6b9"
+    },
+    "environment": {
+      "fingerprint": "b6e5ae3f6a21baa1c0ecf7d085da92bb03d49e4186e435d55590b75ddc5ea6f2",
+      "os": "Ubuntu 24.04 LTS / Linux 6.6.87.2-microsoft-standard-WSL2",
+      "arch": "x64",
+      "locale": "C.UTF-8",
+      "node": "24.22.3",
+      "npm": "11.19.1",
+      "cpu": "Intel(R) Core(TM) Ultra 7 255H",
+      "ramMiB": 15694,
+      "browser": "Google Chrome for Testing 159.0.8154.6",
+      "font": "DejaVu Sans",
+      "dpi": 96,
+      "zoom": 1,
+      "engineVersions": {
+        "DOC-A": "3.35.1"
+      }
+    },
+    "fixture": {
+      "caseId": "F10-C01",
+      "fixtureVersion": "v1",
+      "hash": "1b51fd830f4295bbb30327222d286ab45436caa6ff760a57393bde598d65e6a5"
+    },
+    "caseId": "F10-C01",
+    "mode": "EXTENDED",
+    "expected": {
+      "rows": 500,
+      "columns": 20,
+      "snapshots": 5
+    },
+    "actual": {
+      "loadSamples": 5,
+      "committed": 5,
+      "restored": 5,
+      "pastedThenSaved": 5
+    },
+    "status": "PASS",
+    "metrics": [
+      {
+        "name": "loadMs",
+        "unit": "ms",
+        "sampleCount": 5,
+        "median": 495.97,
+        "max": 818.02
+      },
+      {
+        "name": "pasteMs",
+        "unit": "ms",
+        "sampleCount": 5,
+        "median": 677.5,
+        "max": 887.23
+      },
+      {
+        "name": "editMs",
+        "unit": "ms",
+        "sampleCount": 5,
+        "median": 235.07,
+        "max": 291.29
+      },
+      {
+        "name": "undoMs",
+        "unit": "ms",
+        "sampleCount": 5,
+        "median": 269.67,
+        "max": 305.38
+      },
+      {
+        "name": "saveMs",
+        "unit": "ms",
+        "sampleCount": 5,
+        "median": 537.5,
+        "max": 859.33
+      },
+      {
+        "name": "restoreMs",
+        "unit": "ms",
+        "sampleCount": 5,
+        "median": 2007.81,
+        "max": 2449.13
+      },
+      {
+        "name": "bytes",
+        "unit": "bytes",
+        "sampleCount": 5,
+        "median": 3203201,
+        "max": 3203201
+      },
+      {
+        "name": "heapBytes",
+        "unit": "bytes",
+        "sampleCount": 5,
+        "median": 134471200,
+        "max": 167659096
+      }
+    ],
+    "losses": [],
+    "runId": "20261203155733-fd49338cbc59-preview-EXTENDED",
+    "resultId": "20261203155733-fd49338cbc59-preview-EXTENDED-F10-500",
+    "requirementIds": [
+      "R01",
+      "R03",
+      "R07"
+    ],
+    "evidence": {
+      "timestamp": "2026-12-03T15:57:33Z",
+      "command": {
+        "id": "e2e.preview",
+        "exit": 0
+      },
+      "artifact": {
+        "id": "i13-f10-paired",
+        "hash": "42bc264bc27468d347c8266c2c6b38bc6dd2771014dd2c224c88d756874d3286"
+      }
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "candidate": "DOC-A",
+    "admission": [
+      {
+        "candidateId": "DOC-A",
+        "eligibility": "ALLOWED",
+        "gateState": "VALIDATION_REQUIRED",
+        "evidenceScope": "FOUNDATION",
+        "reason": "합성 문단으로 독립 편집기를 실행할 수 있습니다."
+      }
+    ],
+    "evidenceKind": "SYNTHETIC_ENGINE",
+    "productEvaluation": false,
+    "source": {
+      "gitSha": "8f3ef0921f76cda5ab87fe183e09f243d998bba0",
+      "dirty": false,
+      "fingerprint": "fbae3ac6647ede6b98ce6a695ad11ef5ba173f45d5fad5c50a5f68e4b25b4a60",
+      "lockHash": "6722878df0fcba0d607bd7c3377dcaad5d02b5ea42b4bbae253ab50c3a9ce531"
+    },
+    "criteria": {
+      "criteriaVersion": "v1-rev1",
+      "hash": "fe4f838fe83736857d8a90ec1b0e8d57a7d24e7930873526b87aad8d2d92b6b9"
+    },
+    "environment": {
+      "fingerprint": "b6e5ae3f6a21baa1c0ecf7d085da92bb03d49e4186e435d55590b75ddc5ea6f2",
+      "os": "Ubuntu 24.04 LTS / Linux 6.6.87.2-microsoft-standard-WSL2",
+      "arch": "x64",
+      "locale": "C.UTF-8",
+      "node": "24.22.3",
+      "npm": "11.19.1",
+      "cpu": "Intel(R) Core(TM) Ultra 7 255H",
+      "ramMiB": 15694,
+      "browser": "Google Chrome for Testing 159.0.8154.6",
+      "font": "DejaVu Sans",
+      "dpi": 96,
+      "zoom": 1,
+      "engineVersions": {
+        "DOC-A": "3.35.1"
+      }
+    },
+    "fixture": {
+      "caseId": "F01-C01",
+      "fixtureVersion": "v1",
+      "hash": "f020fa1d7310ee170846afc532b517c8f62ed97647baf65d87a9de28e1c8e34c"
+    },
+    "caseId": "F01-C01",
+    "mode": "NATIVE",
+    "expected": {
+      "cells": 25
+    },
+    "actual": {
+      "cells": 24
+    },
+    "status": "FAIL",
+    "metrics": [],
+    "losses": [
+      {
+        "code": "DISPLAY_LOST",
+        "field": "cell.display",
+        "range": {
+          "startRow": 1,
+          "startCol": 3,
+          "endRow": 1,
+          "endCol": 3
+        },
+        "severity": "critical",
+        "action": "report-mismatch"
+      }
+    ],
+    "reason": "D2 collapsed to empty",
+    "failureId": "I8-F06",
+    "runId": "20261203155733-fd49338cbc59-dev-NATIVE",
+    "resultId": "20261203155733-fd49338cbc59-dev-NATIVE-F01",
+    "requirementIds": [
+      "R01",
+      "R02"
+    ],
+    "evidence": {
+      "timestamp": "2026-12-03T15:57:33Z",
+      "command": {
+        "id": "e2e.dev",
+        "exit": 0
+      },
+      "artifact": {
+        "id": "f01-native",
+        "hash": "31ece38c1a4679dfd5905468c37970f681fe31a93084772a8c5f7282a6739ca2"
+      }
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "candidate": "DOC-A",
+    "admission": [
+      {
+        "candidateId": "DOC-A",
+        "eligibility": "ALLOWED",
+        "gateState": "VALIDATION_REQUIRED",
+        "evidenceScope": "FOUNDATION",
+        "reason": "합성 문단으로 독립 편집기를 실행할 수 있습니다."
+      }
+    ],
+    "evidenceKind": "SYNTHETIC_ENGINE",
+    "productEvaluation": false,
+    "source": {
+      "gitSha": "8f3ef0921f76cda5ab87fe183e09f243d998bba0",
+      "dirty": false,
+      "fingerprint": "fbae3ac6647ede6b98ce6a695ad11ef5ba173f45d5fad5c50a5f68e4b25b4a60",
+      "lockHash": "6722878df0fcba0d607bd7c3377dcaad5d02b5ea42b4bbae253ab50c3a9ce531"
+    },
+    "criteria": {
+      "criteriaVersion": "v1-rev1",
+      "hash": "fe4f838fe83736857d8a90ec1b0e8d57a7d24e7930873526b87aad8d2d92b6b9"
+    },
+    "environment": {
+      "fingerprint": "b6e5ae3f6a21baa1c0ecf7d085da92bb03d49e4186e435d55590b75ddc5ea6f2",
+      "os": "Ubuntu 24.04 LTS / Linux 6.6.87.2-microsoft-standard-WSL2",
+      "arch": "x64",
+      "locale": "C.UTF-8",
+      "node": "24.22.3",
+      "npm": "11.19.1",
+      "cpu": "Intel(R) Core(TM) Ultra 7 255H",
+      "ramMiB": 15694,
+      "browser": "Google Chrome for Testing 159.0.8154.6",
+      "font": "DejaVu Sans",
+      "dpi": 96,
+      "zoom": 1,
+      "engineVersions": {
+        "DOC-A": "3.35.1"
+      }
+    },
+    "fixture": {
+      "caseId": "F01-C01",
+      "fixtureVersion": "v1",
+      "hash": "f020fa1d7310ee170846afc532b517c8f62ed97647baf65d87a9de28e1c8e34c"
+    },
+    "caseId": "F01-C01",
+    "mode": "EXTENDED",
+    "expected": {
+      "cells": 25
+    },
+    "actual": {
+      "cells": 25
+    },
+    "status": "PASS",
+    "metrics": [],
+    "losses": [],
+    "runId": "20261203155733-fd49338cbc59-dev-EXTENDED",
+    "resultId": "20261203155733-fd49338cbc59-dev-EXTENDED-F01",
+    "requirementIds": [
+      "R01",
+      "R02"
+    ],
+    "evidence": {
+      "timestamp": "2026-12-03T15:57:33Z",
+      "command": {
+        "id": "e2e.dev",
+        "exit": 0
+      },
+      "artifact": {
+        "id": "i13-f01",
+        "hash": "ecc0bcea5f9bbf35c39e4ab16de6c8b83c122edaa8e94eb802a5c5bc29446186"
+      }
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "candidate": "DOC-A",
+    "admission": [
+      {
+        "candidateId": "DOC-A",
+        "eligibility": "ALLOWED",
+        "gateState": "VALIDATION_REQUIRED",
+        "evidenceScope": "FOUNDATION",
+        "reason": "합성 문단으로 독립 편집기를 실행할 수 있습니다."
+      }
+    ],
+    "evidenceKind": "SYNTHETIC_ENGINE",
+    "productEvaluation": false,
+    "source": {
+      "gitSha": "8f3ef0921f76cda5ab87fe183e09f243d998bba0",
+      "dirty": false,
+      "fingerprint": "fbae3ac6647ede6b98ce6a695ad11ef5ba173f45d5fad5c50a5f68e4b25b4a60",
+      "lockHash": "6722878df0fcba0d607bd7c3377dcaad5d02b5ea42b4bbae253ab50c3a9ce531"
+    },
+    "criteria": {
+      "criteriaVersion": "v1-rev1",
+      "hash": "fe4f838fe83736857d8a90ec1b0e8d57a7d24e7930873526b87aad8d2d92b6b9"
+    },
+    "environment": {
+      "fingerprint": "b6e5ae3f6a21baa1c0ecf7d085da92bb03d49e4186e435d55590b75ddc5ea6f2",
+      "os": "Ubuntu 24.04 LTS / Linux 6.6.87.2-microsoft-standard-WSL2",
+      "arch": "x64",
+      "locale": "C.UTF-8",
+      "node": "24.22.3",
+      "npm": "11.19.1",
+      "cpu": "Intel(R) Core(TM) Ultra 7 255H",
+      "ramMiB": 15694,
+      "browser": "Google Chrome for Testing 159.0.8154.6",
+      "font": "DejaVu Sans",
+      "dpi": 96,
+      "zoom": 1,
+      "engineVersions": {
+        "DOC-A": "3.35.1"
+      }
+    },
+    "fixture": {
+      "caseId": "F10-C01",
+      "fixtureVersion": "v1",
+      "hash": "1b51fd830f4295bbb30327222d286ab45436caa6ff760a57393bde598d65e6a5"
+    },
+    "caseId": "F10-C01",
+    "mode": "NATIVE",
+    "expected": {
+      "rows": 50,
+      "columns": 20,
+      "snapshots": 30
+    },
+    "actual": {
+      "loadSamples": 30,
+      "committed": 30,
+      "restored": 30,
+      "pastedThenSaved": 30
+    },
+    "status": "PASS",
+    "metrics": [
+      {
+        "name": "loadMs",
+        "unit": "ms",
+        "sampleCount": 30,
+        "median": 86.31,
+        "max": 185.65,
+        "p95": 163.41
+      },
+      {
+        "name": "pasteMs",
+        "unit": "ms",
+        "sampleCount": 30,
+        "median": 102.44,
+        "max": 235.19,
+        "p95": 204.82
+      },
+      {
+        "name": "editMs",
+        "unit": "ms",
+        "sampleCount": 30,
+        "median": 28.15,
+        "max": 76.28,
+        "p95": 52.23
+      },
+      {
+        "name": "undoMs",
+        "unit": "ms",
+        "sampleCount": 30,
+        "median": 33.3,
+        "max": 87.25,
+        "p95": 78.62
+      },
+      {
+        "name": "saveMs",
+        "unit": "ms",
+        "sampleCount": 30,
+        "median": 93.19,
+        "max": 194.8,
+        "p95": 174.96
+      },
+      {
+        "name": "restoreMs",
+        "unit": "ms",
+        "sampleCount": 30,
+        "median": 206.7,
+        "max": 629.24,
+        "p95": 385.96
+      },
+      {
+        "name": "bytes",
+        "unit": "bytes",
+        "sampleCount": 30,
+        "median": 200287,
+        "max": 200287,
+        "p95": 200287
+      },
+      {
+        "name": "heapBytes",
+        "unit": "bytes",
+        "sampleCount": 30,
+        "median": 52186238,
+        "max": 94670964,
+        "p95": 94077076
+      }
+    ],
+    "losses": [],
+    "runId": "20261203155733-fd49338cbc59-dev-NATIVE",
+    "resultId": "20261203155733-fd49338cbc59-dev-NATIVE-F10-50",
+    "requirementIds": [
+      "R01",
+      "R03",
+      "R07"
+    ],
+    "evidence": {
+      "timestamp": "2026-12-03T15:57:33Z",
+      "command": {
+        "id": "e2e.dev",
+        "exit": 0
+      },
+      "artifact": {
+        "id": "i13-f10-paired",
+        "hash": "1d3d8ef66c17663fc683a747e5b1acdd095fb9e163cff34266b762067739d351"
+      }
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "candidate": "DOC-A",
+    "admission": [
+      {
+        "candidateId": "DOC-A",
+        "eligibility": "ALLOWED",
+        "gateState": "VALIDATION_REQUIRED",
+        "evidenceScope": "FOUNDATION",
+        "reason": "합성 문단으로 독립 편집기를 실행할 수 있습니다."
+      }
+    ],
+    "evidenceKind": "SYNTHETIC_ENGINE",
+    "productEvaluation": false,
+    "source": {
+      "gitSha": "8f3ef0921f76cda5ab87fe183e09f243d998bba0",
+      "dirty": false,
+      "fingerprint": "fbae3ac6647ede6b98ce6a695ad11ef5ba173f45d5fad5c50a5f68e4b25b4a60",
+      "lockHash": "6722878df0fcba0d607bd7c3377dcaad5d02b5ea42b4bbae253ab50c3a9ce531"
+    },
+    "criteria": {
+      "criteriaVersion": "v1-rev1",
+      "hash": "fe4f838fe83736857d8a90ec1b0e8d57a7d24e7930873526b87aad8d2d92b6b9"
+    },
+    "environment": {
+      "fingerprint": "b6e5ae3f6a21baa1c0ecf7d085da92bb03d49e4186e435d55590b75ddc5ea6f2",
+      "os": "Ubuntu 24.04 LTS / Linux 6.6.87.2-microsoft-standard-WSL2",
+      "arch": "x64",
+      "locale": "C.UTF-8",
+      "node": "24.22.3",
+      "npm": "11.19.1",
+      "cpu": "Intel(R) Core(TM) Ultra 7 255H",
+      "ramMiB": 15694,
+      "browser": "Google Chrome for Testing 159.0.8154.6",
+      "font": "DejaVu Sans",
+      "dpi": 96,
+      "zoom": 1,
+      "engineVersions": {
+        "DOC-A": "3.35.1"
+      }
+    },
+    "fixture": {
+      "caseId": "F10-C01",
+      "fixtureVersion": "v1",
+      "hash": "1b51fd830f4295bbb30327222d286ab45436caa6ff760a57393bde598d65e6a5"
+    },
+    "caseId": "F10-C01",
+    "mode": "NATIVE",
+    "expected": {
+      "rows": 500,
+      "columns": 20,
+      "snapshots": 5
+    },
+    "actual": {
+      "loadSamples": 5,
+      "committed": 0,
+      "restored": 0,
+      "pastedThenSaved": 0
+    },
+    "status": "FAIL",
+    "metrics": [
+      {
+        "name": "loadMs",
+        "unit": "ms",
+        "sampleCount": 5,
+        "median": 362.98,
+        "max": 449.5
+      },
+      {
+        "name": "pasteMs",
+        "unit": "ms",
+        "sampleCount": 5,
+        "median": 1376.09,
+        "max": 1960.99
+      },
+      {
+        "name": "editMs",
+        "unit": "ms",
+        "sampleCount": 5,
+        "median": 106.86,
+        "max": 134.06
+      },
+      {
+        "name": "undoMs",
+        "unit": "ms",
+        "sampleCount": 5,
+        "median": 113.14,
+        "max": 161.48
+      },
+      {
+        "name": "heapBytes",
+        "unit": "bytes",
+        "sampleCount": 5,
+        "median": 103116212,
+        "max": 117870656
+      }
+    ],
+    "losses": [
+      {
+        "code": "DRAFT_LIMIT",
+        "field": "snapshot",
+        "severity": "critical",
+        "action": "retain-last-good"
+      }
+    ],
+    "reason": "NATIVE candidate 1 MiB storage cap",
+    "failureId": "I8-F08",
+    "runId": "20261203155733-fd49338cbc59-dev-NATIVE",
+    "resultId": "20261203155733-fd49338cbc59-dev-NATIVE-F10-500",
+    "requirementIds": [
+      "R01",
+      "R03",
+      "R07"
+    ],
+    "evidence": {
+      "timestamp": "2026-12-03T15:57:33Z",
+      "command": {
+        "id": "e2e.dev",
+        "exit": 0
+      },
+      "artifact": {
+        "id": "i13-f10-paired",
+        "hash": "1d3d8ef66c17663fc683a747e5b1acdd095fb9e163cff34266b762067739d351"
+      }
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "candidate": "DOC-A",
+    "admission": [
+      {
+        "candidateId": "DOC-A",
+        "eligibility": "ALLOWED",
+        "gateState": "VALIDATION_REQUIRED",
+        "evidenceScope": "FOUNDATION",
+        "reason": "합성 문단으로 독립 편집기를 실행할 수 있습니다."
+      }
+    ],
+    "evidenceKind": "SYNTHETIC_ENGINE",
+    "productEvaluation": false,
+    "source": {
+      "gitSha": "8f3ef0921f76cda5ab87fe183e09f243d998bba0",
+      "dirty": false,
+      "fingerprint": "fbae3ac6647ede6b98ce6a695ad11ef5ba173f45d5fad5c50a5f68e4b25b4a60",
+      "lockHash": "6722878df0fcba0d607bd7c3377dcaad5d02b5ea42b4bbae253ab50c3a9ce531"
+    },
+    "criteria": {
+      "criteriaVersion": "v1-rev1",
+      "hash": "fe4f838fe83736857d8a90ec1b0e8d57a7d24e7930873526b87aad8d2d92b6b9"
+    },
+    "environment": {
+      "fingerprint": "b6e5ae3f6a21baa1c0ecf7d085da92bb03d49e4186e435d55590b75ddc5ea6f2",
+      "os": "Ubuntu 24.04 LTS / Linux 6.6.87.2-microsoft-standard-WSL2",
+      "arch": "x64",
+      "locale": "C.UTF-8",
+      "node": "24.22.3",
+      "npm": "11.19.1",
+      "cpu": "Intel(R) Core(TM) Ultra 7 255H",
+      "ramMiB": 15694,
+      "browser": "Google Chrome for Testing 159.0.8154.6",
+      "font": "DejaVu Sans",
+      "dpi": 96,
+      "zoom": 1,
+      "engineVersions": {
+        "DOC-A": "3.35.1"
+      }
+    },
+    "fixture": {
+      "caseId": "F10-C01",
+      "fixtureVersion": "v1",
+      "hash": "1b51fd830f4295bbb30327222d286ab45436caa6ff760a57393bde598d65e6a5"
+    },
+    "caseId": "F10-C01",
+    "mode": "EXTENDED",
+    "expected": {
+      "rows": 50,
+      "columns": 20,
+      "snapshots": 30
+    },
+    "actual": {
+      "loadSamples": 30,
+      "committed": 30,
+      "restored": 30,
+      "pastedThenSaved": 30
+    },
+    "status": "PASS",
+    "metrics": [
+      {
+        "name": "loadMs",
+        "unit": "ms",
+        "sampleCount": 30,
+        "median": 132.19,
+        "max": 202.33,
+        "p95": 198.56
+      },
+      {
+        "name": "pasteMs",
+        "unit": "ms",
+        "sampleCount": 30,
+        "median": 94.02,
+        "max": 215.67,
+        "p95": 152.07
+      },
+      {
+        "name": "editMs",
+        "unit": "ms",
+        "sampleCount": 30,
+        "median": 37.33,
+        "max": 89.89,
+        "p95": 71.25
+      },
+      {
+        "name": "undoMs",
+        "unit": "ms",
+        "sampleCount": 30,
+        "median": 58.02,
+        "max": 133.64,
+        "p95": 95.32
+      },
+      {
+        "name": "saveMs",
+        "unit": "ms",
+        "sampleCount": 30,
+        "median": 141.11,
+        "max": 232.42,
+        "p95": 220.27
+      },
+      {
+        "name": "restoreMs",
+        "unit": "ms",
+        "sampleCount": 30,
+        "median": 247.84,
+        "max": 688.5,
+        "p95": 418.71
+      },
+      {
+        "name": "bytes",
+        "unit": "bytes",
+        "sampleCount": 30,
+        "median": 320012,
+        "max": 320012,
+        "p95": 320012
+      },
+      {
+        "name": "heapBytes",
+        "unit": "bytes",
+        "sampleCount": 30,
+        "median": 70552726,
+        "max": 126273808,
+        "p95": 104298920
+      }
+    ],
+    "losses": [],
+    "runId": "20261203155733-fd49338cbc59-dev-EXTENDED",
+    "resultId": "20261203155733-fd49338cbc59-dev-EXTENDED-F10-50",
+    "requirementIds": [
+      "R01",
+      "R03",
+      "R07"
+    ],
+    "evidence": {
+      "timestamp": "2026-12-03T15:57:33Z",
+      "command": {
+        "id": "e2e.dev",
+        "exit": 0
+      },
+      "artifact": {
+        "id": "i13-f10-paired",
+        "hash": "1d3d8ef66c17663fc683a747e5b1acdd095fb9e163cff34266b762067739d351"
+      }
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "candidate": "DOC-A",
+    "admission": [
+      {
+        "candidateId": "DOC-A",
+        "eligibility": "ALLOWED",
+        "gateState": "VALIDATION_REQUIRED",
+        "evidenceScope": "FOUNDATION",
+        "reason": "합성 문단으로 독립 편집기를 실행할 수 있습니다."
+      }
+    ],
+    "evidenceKind": "SYNTHETIC_ENGINE",
+    "productEvaluation": false,
+    "source": {
+      "gitSha": "8f3ef0921f76cda5ab87fe183e09f243d998bba0",
+      "dirty": false,
+      "fingerprint": "fbae3ac6647ede6b98ce6a695ad11ef5ba173f45d5fad5c50a5f68e4b25b4a60",
+      "lockHash": "6722878df0fcba0d607bd7c3377dcaad5d02b5ea42b4bbae253ab50c3a9ce531"
+    },
+    "criteria": {
+      "criteriaVersion": "v1-rev1",
+      "hash": "fe4f838fe83736857d8a90ec1b0e8d57a7d24e7930873526b87aad8d2d92b6b9"
+    },
+    "environment": {
+      "fingerprint": "b6e5ae3f6a21baa1c0ecf7d085da92bb03d49e4186e435d55590b75ddc5ea6f2",
+      "os": "Ubuntu 24.04 LTS / Linux 6.6.87.2-microsoft-standard-WSL2",
+      "arch": "x64",
+      "locale": "C.UTF-8",
+      "node": "24.22.3",
+      "npm": "11.19.1",
+      "cpu": "Intel(R) Core(TM) Ultra 7 255H",
+      "ramMiB": 15694,
+      "browser": "Google Chrome for Testing 159.0.8154.6",
+      "font": "DejaVu Sans",
+      "dpi": 96,
+      "zoom": 1,
+      "engineVersions": {
+        "DOC-A": "3.35.1"
+      }
+    },
+    "fixture": {
+      "caseId": "F10-C01",
+      "fixtureVersion": "v1",
+      "hash": "1b51fd830f4295bbb30327222d286ab45436caa6ff760a57393bde598d65e6a5"
+    },
+    "caseId": "F10-C01",
+    "mode": "EXTENDED",
+    "expected": {
+      "rows": 500,
+      "columns": 20,
+      "snapshots": 5
+    },
+    "actual": {
+      "loadSamples": 5,
+      "committed": 5,
+      "restored": 5,
+      "pastedThenSaved": 5
+    },
+    "status": "PASS",
+    "metrics": [
+      {
+        "name": "loadMs",
+        "unit": "ms",
+        "sampleCount": 5,
+        "median": 464.73,
+        "max": 563.03
+      },
+      {
+        "name": "pasteMs",
+        "unit": "ms",
+        "sampleCount": 5,
+        "median": 579.07,
+        "max": 661.6
+      },
+      {
+        "name": "editMs",
+        "unit": "ms",
+        "sampleCount": 5,
+        "median": 220.65,
+        "max": 274.59
+      },
+      {
+        "name": "undoMs",
+        "unit": "ms",
+        "sampleCount": 5,
+        "median": 246.56,
+        "max": 293.83
+      },
+      {
+        "name": "saveMs",
+        "unit": "ms",
+        "sampleCount": 5,
+        "median": 511.42,
+        "max": 615.66
+      },
+      {
+        "name": "restoreMs",
+        "unit": "ms",
+        "sampleCount": 5,
+        "median": 2149.94,
+        "max": 2804.18
+      },
+      {
+        "name": "bytes",
+        "unit": "bytes",
+        "sampleCount": 5,
+        "median": 3203201,
+        "max": 3203201
+      },
+      {
+        "name": "heapBytes",
+        "unit": "bytes",
+        "sampleCount": 5,
+        "median": 148479272,
+        "max": 187259964
+      }
+    ],
+    "losses": [],
+    "runId": "20261203155733-fd49338cbc59-dev-EXTENDED",
+    "resultId": "20261203155733-fd49338cbc59-dev-EXTENDED-F10-500",
+    "requirementIds": [
+      "R01",
+      "R03",
+      "R07"
+    ],
+    "evidence": {
+      "timestamp": "2026-12-03T15:57:33Z",
+      "command": {
+        "id": "e2e.dev",
+        "exit": 0
+      },
+      "artifact": {
+        "id": "i13-f10-paired",
+        "hash": "1d3d8ef66c17663fc683a747e5b1acdd095fb9e163cff34266b762067739d351"
+      }
+    }
+  }
+]

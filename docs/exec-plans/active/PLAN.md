@@ -194,3 +194,7 @@ flowchart TD
 ## #13 DOC-A EXTENDED 상세 설계 및 검증 계획 (2026-12-04)
 
 [#13](https://github.com/planner77/bm_webeditor/issues/13) PLAN, [Work Packet I13-V01~V17](ISSUE_13.md), [비교 계획](../../benchmark/doc-tiptap-extended/PLAN.md), [미검증 원장](../../ISSUE_13_FAILURE_ANALYSIS.md). 조사 base `322d99c6d086112040dc24eae9bf134eb87017c2`; #8/#12/#17 CLOSED. #8 Owner 승인 NATIVE baseline/실제 손실 보존, 공식 공개 API와 #12 Clipboard Adapter·#17 계약 재사용. 별도 EXTENDED lazy entry/graph, typed cell/selection/atomic import/export/안전/별도 대형 draft, 8h 후보 특화 active effort/360분 점검/480분 중단. v1-rev1 동결·#26~#28 차단 및 #18/#19/#20/#22/#24/#25 gate 유지. HIGH/SINGLE 기본/QUICK→exact FULL --no-reuse, 실제 Excel/IME I13-V15/V16 필수, #8 이관 승인 자동 적용 금지. #23 게시 baseline은 기존 별도 승인 범위; 새 게시/운영 미승인. 원래 5개 AC 미체크, 구현/검증 전. AUTH_POLICY=EXISTING_ONLY.
+
+### #13 로컬 검증 상태
+
+코드 `8f3ef0921f76cda5ab87fe183e09f243d998bba0`, FULL `20261203155733-fd49338cbc59`, 자동 EXACT 25/25. [Work Packet](ISSUE_13.md) · [쌍대 관측 결과](../../benchmark/doc-tiptap-extended/RESULTS.md). 실제 Windows Excel과 OS IME는 NOT TESTED, #13 release 및 종료는 Owner 범위 판단 대기다. #18/#19/#20/#22/#24/#25의 선행 조건, #26~#28 편입 상태와 #23 기존 게시 범위를 유지한다.

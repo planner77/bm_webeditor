@@ -34,3 +34,7 @@ validateBenchmarkResult/createResultLedger/scoreRubric 기존 계약 사용. SYN
 | 실행 전 | PLAN 배분은 Work Packet 참조 | UNKNOWN | UNKNOWN | 착수시 확인 | UNKNOWN | UNKNOWN |
 
 480분 상한, 360분 경고, 추가 구현 별도 Owner 승인. 공통 작업/runner 실행·대기/user/elapsed 분리. 테스트 작성 및 버그 수정 후보 비용 포함, 필수 검증 축소 금지. 기존 W07 effort 식 유지. 원시 evidence/clipboard/업무 자료/credential 비공개. 실제 결과는 이 디렉터리 RESULTS.md 및 schema-valid 정제 결과로 추가; 이 계획을 실측으로 변경하지 않는다.
+
+### 실제 실행 기록
+
+[모드별 정제 결과](RESULTS.md) 및 [검증된 결과 레코드](RESULTS.json)에 실제 FULL 합성 관측을 보관한다. 이 계획의 동결 기준, fixture, anchor 및 분모를 적용했다.

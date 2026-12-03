@@ -1,6 +1,6 @@
 # BM Web Editor
 
-> P1 Foundation 및 결정적 로컬 검증 Runner 구현·검증 수용 완료. [#3](https://github.com/planner77/bm_webeditor/issues/3), [#4](https://github.com/planner77/bm_webeditor/issues/4) CLOSED; [#5 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/5#issuecomment-7303310411) 수용(2026-12-01). [#5 검증 결과](docs/architecture/VERIFICATION_RUNNER_VALIDATION.md) · [Work Packet](docs/exec-plans/active/ISSUE_5.md). #5 CLOSED. #6 로컬 피드백 큐와 #12 중립 Clipboard Adapter의 공통 기능 OWNER_FINAL 수용 완료(2026-12-01). [#6 Work Packet](docs/exec-plans/active/ISSUE_6.md) · [#12 Work Packet](docs/exec-plans/active/ISSUE_12.md). 실제 종료 상태는 [#6](https://github.com/planner77/bm_webeditor/issues/6) 및 [#12](https://github.com/planner77/bm_webeditor/issues/12) 원본을 따른다. #26~#28 OPEN/편입 Gate 유지, 실제 후보 제품/Windows Excel/IME/성능 미검증.
+> P1 Foundation 및 결정적 로컬 검증 Runner 구현·검증 수용 완료. [#3](https://github.com/planner77/bm_webeditor/issues/3), [#4](https://github.com/planner77/bm_webeditor/issues/4) CLOSED; [#5 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/5#issuecomment-7303310411) 수용(2026-12-01). [#5 검증 결과](docs/architecture/VERIFICATION_RUNNER_VALIDATION.md) · [Work Packet](docs/exec-plans/active/ISSUE_5.md). #5 CLOSED. #6 로컬 피드백 큐와 #12 중립 Clipboard Adapter의 공통 기능 OWNER_FINAL 수용 완료(2026-12-01). [#6 Work Packet](docs/exec-plans/active/ISSUE_6.md) · [#12 Work Packet](docs/exec-plans/active/ISSUE_12.md). 실제 종료 상태는 [#6](https://github.com/planner77/bm_webeditor/issues/6) 및 [#12](https://github.com/planner77/bm_webeditor/issues/12) 원본을 따른다. #26~#28 OPEN/편입 Gate 유지. DOC-A의 NATIVE 및 EXTENDED 합성 동작·성능을 로컬에서 관측했다. 실제 Windows Excel·OS IME 및 제품 선정은 대기 중이다.
 
 사내 업무 시스템에서 재사용할 오픈소스 웹 문서 편집기와 스프레드시트 엔진을 **동일한 조건으로 실제 구현하여 비교 평가**하는 프로젝트다. 기본 제공 기능, 추가 개발 용이성, Office 호환성, 품질, 유지보수 및 폐쇄망 운영성을 검증한 후 사내 공통 SDK로 발전시킬 후보를 선정한다.
 
@@ -74,7 +74,7 @@ npm exec -- playwright install chromium
 | Benchmark Hub | `npm run dev:hub` → `http://127.0.0.1:5173` | `npm run build:hub` | `npm run preview:hub` → `http://127.0.0.1:4173` |
 | Tiptap | `npm run dev:doc-a` → `http://127.0.0.1:5174` | `npm run build:doc-a` | `npm run preview:doc-a` → `http://127.0.0.1:4174` |
 
-Hub와 편집기를 각 터미널에서 실행한다. 포트가 이미 사용 중이면 명시적으로 실패한다. Hub는 문서/시트/통합/결과를 탐색하며, 합성 기본 문단의 NATIVE 실행과 편입 조건 링크를 제공한다. Tiptap 초안은 해당 탭의 세션 저장소에 저장된다. 페이지 재진입 시 문단을 복원하며 선택 영역과 취소 이력은 초기화된다. 별도 탭과 브라우저 종료 이후의 초안 보존은 보장하지 않는다.
+Hub와 편집기를 각 터미널에서 실행한다. 포트가 이미 사용 중이면 명시적으로 실패한다. Hub에서 문서/시트/통합/결과를 탐색하고, Tiptap의 허용 시나리오에서 NATIVE 또는 EXTENDED를 연다. NATIVE 초안은 탭 세션 저장소에, EXTENDED 초안은 해당 탭에 귀속된 IndexedDB에 저장된다. 페이지 재진입 시 문단을 복원하며 선택 영역과 취소 이력은 초기화된다. 별도 탭과 브라우저 종료 이후의 초안 보존은 보장하지 않는다.
 
 Hub와 Tiptap NATIVE 로컬 기준선의 Linux/amd64 컨테이너는 비공개 GHCR의 `ghcr.io/planner77/bm_webeditor:latest`로 제공한다. 패키지 접근 권한이 필요하다. 고정 digest, 실행 명령 및 검증 근거는 [#23 컨테이너 Work Packet](docs/exec-plans/active/ISSUE_23.md#게시-영수증)을 따른다.
 
@@ -119,7 +119,7 @@ npm --silent run verify -- --summary <run-id> --failure <signature> --offset 0 -
 
 Hub와 DOC-A의 페이지 피드백 또는 구성 요소 메뉴에서 작성한다. 공개 미리보기와 동의를 거친 등록 요청은 로컬 큐에 저장되며, 피드백 내역에서 초안을 수정하거나 요청을 취소할 수 있다. 두 앱은 `.local/feedback/queue.sqlite`를 사용한다. 디스크 경로는 Linux owner 전용이며 HTTP 접수의 경계는 신뢰된 로컬 머신이다. 실제 GitHub 등록은 #7 범위다. [#6 Work Packet](docs/exec-plans/active/ISSUE_6.md)
 
-`@bm/exchange`는 EXTENDED 전용 HTML/TSV 및 중립 표 계약을 제공한다. 후보별 연결과 실제 Excel 검증은 별도로 진행한다. [#12 Work Packet](docs/exec-plans/active/ISSUE_12.md)
+`@bm/exchange`는 EXTENDED 전용 HTML/TSV 및 중립 표 계약을 제공한다. DOC-A의 EXTENDED 연결은 #13에 기록했다. 다른 후보의 연결과 실제 Excel 검증은 해당 Issue에서 진행한다. [#12 Work Packet](docs/exec-plans/active/ISSUE_12.md)
 
 피드백 공개 미리보기에서 title/body를 승인한 뒤 로컬 Codex가 `node scripts/feedback/cli.mjs`를 명시 실행한다. 명시적으로 승인된 등록에는 `register --id UUID --actor LOGIN --confirm`과 기존 `gh` 인증을 사용한다(`AUTH_POLICY=EXISTING_ONLY`). 등록 호스트 사전 확인, receipt, 폐쇄망 인계와 실제 검증은 [GitHub 등록 도구](docs/architecture/FEEDBACK_REGISTRATION.md#6-등록-도구와-승인-경계)에 정리한다.
 
