@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import type { SnapshotScope } from '@bm/contracts'
 import { StatusLine } from '@bm/ui'
 import { FormatControls } from '../export/format-controls'
+import { OutputControls } from '../output/output-controls'
 import { markdownFormat } from './markdown'
 import { EditorView } from '../editor-view'
 import type { Events, TiptapDocument } from '../native'
@@ -56,6 +57,7 @@ function actions(adapter: TiptapDocument | null, editable: boolean, composing: b
     <LocalAssetPicker doc={doc} disabled={!editable || composing || !!busy} mime="text/plain" label="첨부 삽입" />
     {doc?.assetNotice.message && <StatusLine error={doc.assetNotice.error}>{doc.assetNotice.message}</StatusLine>}
   </FormatControls>
+  <OutputControls doc={doc} composing={composing} />
   <div className="native-toolbar extended-tools" role="group" aria-label="Excel 표 교환">
     <button type="button" disabled={!editable || busy || doc?.hasTable} onClick={event => doc?.pasteExcel(event.nativeEvent)}>Excel 표 붙여넣기</button>
     <button type="button" disabled={!editable || busy || !doc?.hasCells} onClick={event => doc?.pasteExcel(event.nativeEvent, true)}>Excel 표로 선택 셀 바꾸기</button>

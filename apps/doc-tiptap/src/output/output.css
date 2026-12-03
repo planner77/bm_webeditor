@@ -1,0 +1,5 @@
+.output-dialog { inline-size: min(68rem, calc(100vw - 2rem)); max-inline-size: calc(100vw - 2rem); max-block-size: calc(100dvh - 2rem); overflow: auto; }
+.output-dialog iframe { display: block; inline-size: 100%; block-size: min(55dvh, 36rem); border: 1px solid var(--line); background: white; }
+.output-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-block: 8px; }
+.output-actions :is(button, select) { max-inline-size: 100%; }
+.output-dialog p { overflow-wrap: anywhere; }
