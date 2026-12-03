@@ -63,15 +63,39 @@ export class ExcelClipboard {
       permission => { this.#writePermission = permission }, () => {})
   }
 
-  arm(view: EditorView, replace: boolean) {
+  arm(view: EditorView, replace: boolean, event: MouseEvent) {
     if (!view.editable || view.composing) return
+    if (!event.isTrusted || !isSecureContext || !navigator.permissions) {
+      this.#problem('브라우저에서 클립보드 읽기 권한을 확인할 수 없습니다.')
+      return
+    }
     const target = { view, replace, focus: document.activeElement instanceof HTMLElement ? document.activeElement : null,
       permission: undefined as PermissionStatus | undefined }
     this.#target = target
     view.focus()
-    this.report({ message: 'Ctrl+V 또는 브라우저 메뉴로 Excel 표를 붙여넣으세요. Esc로 취소합니다.', losses: [] })
-    void navigator.permissions?.query({ name: 'clipboard-read' as PermissionName }).then(
-      permission => { target.permission = permission }, () => {})
+    this.report({ message: '클립보드 읽기 권한을 확인하는 중입니다.', losses: [] })
+    const query = () => navigator.permissions.query({ name: 'clipboard-read' as PermissionName })
+    const denied = () => {
+      if (this.#target !== target) return
+      this.#target = undefined
+      this.#problem('브라우저에서 사이트의 클립보드 읽기를 허용한 뒤 다시 시도하세요.')
+    }
+    const prepare = async () => {
+      let permission = await query()
+      if (this.#target !== target) return
+      if (permission.state === 'prompt' && navigator.userActivation.isActive && navigator.clipboard?.read) {
+        this.report({ message: '브라우저의 클립보드 읽기 요청을 확인하세요.', losses: [] })
+        // This explicit user action requests permission. Only the next paste event supplies data to the editor.
+        await navigator.clipboard.read()
+        permission = await query()
+      }
+      if (this.#target !== target) return
+      if (permission.state !== 'granted') { denied(); return }
+      target.permission = permission
+      view.focus()
+      this.report({ message: 'Ctrl+V 또는 브라우저 메뉴로 Excel 표를 붙여넣으세요. Esc로 취소합니다.', losses: [] })
+    }
+    void prepare().catch(denied)
   }
 
   cancel() {

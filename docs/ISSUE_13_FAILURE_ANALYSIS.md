@@ -28,3 +28,5 @@
 | I13-F03 | V15/V16 실행 없음. 신뢰 가능한 Windows Excel 양방향 관측·OS IME 관측 영수증 없음. | 원본 수동 절차와 #24 연결 유지. Owner의 #13 범위 결정 전 main/release/close BLOCKED. |
 | I13-F01 | #17 캐시 projection 연결 직후 Chromium V06, exit 1. 편집기에서 F04 안전 캐시 입력을 INVALID로 거부했다. | revision-port의 model-scoped 선택과 public `projectTable`의 Range 인자를 구분해 수정했다. #17 공개 인터페이스와 원래 위험 수식 차단을 보존한다. |
 | I13-F04 | 첫 QUICK 시도 exit 130. staged whitespace 검사에 걸려 커밋이 생성되지 않았지만 다음 셸 줄의 Runner가 시작돼 해당 프로세스에 SIGINT로 취소했다. | EOF 공백을 제거하고 커밋 이후에만 명령을 계속하는 셸에서 동일 QUICK을 재실행한다. 중단된 영수증은 완료 증거로 사용하지 않는다. |
+| I13-F01 | QUICK `20261203153827-1e4eb76dd2c1`, V14 dev/preview에서 grant 적용 전 Ctrl+V가 브라우저 permission gate에 먼저 도달했다. 두 브라우저 검사 각각 35/36, 붙여넣기 BLOCKED, 기존 원본 불변. | 권한을 실제 조회하고 승인된 상태에서만 준비 안내를 표시한다. Chromium 사용자 동작으로 권한 요청을 처리하며 실제 붙여넣기 이벤트가 도착하기 전 표를 적용하지 않는다. QUICK 재검증. |
+| I13-F04 | 같은 QUICK license.inventory exit 1. 외부에서 재사용한 Node 바이너리 경로 옆에 npm 라이선스 도구의 pacote/tar가 없었다. egress 두 검사는 브라우저 선행 실패로 BLOCKED. | 정확 Node/npm을 표준 bin/lib 경로에 로컬로 배치하고 resolver를 검산했다. 기존 감사·inventory·격리 검사에 환경 교체 후 재실행을 적용한다. |

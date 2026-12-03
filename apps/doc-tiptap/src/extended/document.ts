@@ -169,8 +169,8 @@ export class ExtendedDocument extends TiptapDocument {
         error: !result.error.path.includes('cancelled'), losses: [] })
   }
 
-  pasteExcel(replace = false) {
-    if (this.editor) this.#clipboard.arm(this.editor.view, replace)
+  pasteExcel(event: MouseEvent, replace = false) {
+    if (this.editor) this.#clipboard.arm(this.editor.view, replace, event)
   }
 
   copyExcel(event: MouseEvent, cut = false) {

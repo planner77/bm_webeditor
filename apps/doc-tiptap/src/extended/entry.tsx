@@ -29,8 +29,8 @@ function actions(adapter: TiptapDocument | null, editable: boolean) {
     else counts.set(loss.code, { label: lossLabels[loss.code] ?? loss.action, count: 1 })
   }
   return <div className="native-toolbar extended-tools" role="group" aria-label="Excel 표 교환">
-    <button type="button" disabled={!editable || busy || doc?.hasTable} onClick={() => doc?.pasteExcel()}>Excel 표 붙여넣기</button>
-    <button type="button" disabled={!editable || busy || !doc?.hasCells} onClick={() => doc?.pasteExcel(true)}>Excel 표로 선택 셀 바꾸기</button>
+    <button type="button" disabled={!editable || busy || doc?.hasTable} onClick={event => doc?.pasteExcel(event.nativeEvent)}>Excel 표 붙여넣기</button>
+    <button type="button" disabled={!editable || busy || !doc?.hasCells} onClick={event => doc?.pasteExcel(event.nativeEvent, true)}>Excel 표로 선택 셀 바꾸기</button>
     <button type="button" disabled={!doc?.hasTable || busy} onClick={event => doc?.copyExcel(event.nativeEvent)}>선택 표 복사</button>
     <button type="button" disabled={!editable || busy || !doc?.hasCells}
       onClick={event => doc?.copyExcel(event.nativeEvent, true)}>선택 표 잘라내기</button>

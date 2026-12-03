@@ -390,6 +390,7 @@ test('I13-V08 rejects untrusted paste and mismatched replacement and preserves o
   await expect(tools(page).getByRole('alert')).toContainText('ORDER')
   expect((await draft(page, 'F01')).record).toEqual(original)
   await tools(page).getByRole('button', { name: 'Excel 표 붙여넣기' }).click()
+  await expect(tools(page)).toContainText('Ctrl+V')
   await page.keyboard.press('Escape')
   await expect(tools(page)).toContainText('취소했습니다')
   await excelPaste(page, undefined, 'A\tB\r\nC\tD\r\n')
@@ -507,6 +508,7 @@ test('I13-V11 fences duplicated tabs, stale writers, corrupt snapshots and reset
 
 test('I13-V12 exercises five EXTENDED viewports, keyboard and Chromium composition', async ({ page, baseURL, context }, info) => {
   await page.setViewportSize({ width: 390, height: 850 })
+  await grant(page, address(baseURL, 'F06'))
   await page.goto(address(baseURL, 'F06'))
   await load(page)
   for (const width of [390, 768, 1024, 1440, 1920]) {
