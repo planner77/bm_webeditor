@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | I23-F01 | [#23 원장](ISSUE_23_FAILURE_ANALYSIS.md) | [비루트 컨테이너 Feedback 저장·재시작 smoke](../scripts/container-smoke.mjs), 기존 SQLite 및 Chromium preview 회귀 |
 | I23-F02 | [#23 원장](ISSUE_23_FAILURE_ANALYSIS.md) | [이미지 SBOM 및 취약점 검사](exec-plans/active/ISSUE_23.md), 기존 npm audit 및 SBOM |
+| I23-F03 | [#23 원장](ISSUE_23_FAILURE_ANALYSIS.md) | [실제 FULL --no-reuse 결과 봉인](architecture/VERIFICATION_RUNNER.md) |
 
 | ID | 원본 | 계층/관련 Issue | 현재 실행 테스트/fixture |
 | --- | --- | --- | --- |

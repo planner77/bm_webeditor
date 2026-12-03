@@ -109,6 +109,7 @@ const regressions = {
   'I17-F02': ['docs.integrity', 'egress.dev', 'unit.all'],
   'I23-F01': ['unit.all', 'e2e.preview'],
   'I23-F02': ['security.audit.all', 'security.audit.prod', 'license.sbom.all'],
+  'I23-F03': ['docs.integrity', 'e2e.preview', 'e2e.dev'],
   'I12-F04': ['manual.windows-excel', 'product.candidate-scoring', 'product.performance', 'admission.gates'],
 }
 export { regressions }

@@ -12,3 +12,9 @@
 
 - D10 이미지 probe, Linux/amd64, Syft 1.57.2, Grype 0.122.1, base `3bf0af46b3a6d2f0b90989e763027fa8e85e8e45`.
 - Syft SBOM 생성 후 `grype sbom:...`가 exit 1을 반환했다. DB 다운로드 임시 디렉터리가 존재했으나 Grype에 설치된 DB가 없었다. 이 시점에 이미지 취약점 판정은 BLOCKED였다. DB 설치 이후 동일 릴리스 이미지의 SBOM으로 재검사한다.
+
+- 재검사 event. Grype DB v6.1.10(2026-12-02 UTC) 설치 후 소스 `eae426bafd1a35dba4f1b7c4030c52a229c5967e` 이미지 전체를 검사했다. Critical 2건 및 High 97건이 검출되어 게시를 보류했다. Critical은 런타임에 필요 없는 TypeScript 컴파일러 바이너리의 Go 표준 라이브러리에서 검출됐다. High는 해당 컴파일러, 시스템 패키지 및 npm CLI 전이 의존성에서 발견했다. Node 버전과 앱 lockfile을 유지하며 npm/테스트 도구를 런타임에서 제외하고 별도 고정 런타임 이미지를 사용한다. 최종 이미지로 다시 검사한다.
+
+### I23-F03 최초 exact FULL 검증 중단
+
+- 소스 `eae426bafd1a35dba4f1b7c4030c52a229c5967e`, Linux/amd64, Runner `20261202234604-cb73b27bdbea`. FULL --no-reuse가 preview E2E 단계에서 중단됐고 프로세스 exit 및 봉인 영수증이 없다. 이 실행은 NOT TESTED인 검사와 미완료 근거를 그대로 유지한다. 보안 보완으로 변경한 새 exact source에서 전체 검사를 다시 실행한다.

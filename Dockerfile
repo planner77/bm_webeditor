@@ -17,8 +17,11 @@ for (const app of ['benchmark', 'doc-tiptap']) {
   writeFileSync(path, JSON.stringify(marker) + '\n')
 }
 JS
+RUN --network=none rm -rf node_modules/@typescript node_modules/typescript node_modules/@playwright \
+    node_modules/playwright node_modules/playwright-core node_modules/@vitest node_modules/vitest \
+    && install -d -m 0700 -o 65532 -g 65532 /release-local /release-local/feedback
 
-FROM node:24.22.3-trixie-slim@sha256:6709bf854652e2d21610e952df82ff9c0b98cc7315acdce75236bbb66bd8aa06
+FROM cgr.dev/chainguard/glibc-dynamic@sha256:741ce12840cf24c4ac157cb678b6ef8c32b5828d16cd3bd36afdfe28b0038174
 WORKDIR /opt/bm-webeditor
 ARG BM_SOURCE_REVISION
 LABEL org.opencontainers.image.source="https://github.com/planner77/bm_webeditor" \
@@ -27,6 +30,8 @@ LABEL org.opencontainers.image.source="https://github.com/planner77/bm_webeditor
       org.opencontainers.image.description="Local Hub and Tiptap NATIVE benchmark baseline"
 ENV NODE_ENV=production
 
+COPY --from=build /usr/local/bin/node /usr/local/bin/node
+COPY --from=build /usr/local/LICENSE /usr/local/share/doc/node/LICENSE
 COPY --from=build /opt/bm-webeditor/node_modules ./node_modules
 COPY --from=build /opt/bm-webeditor/package.json /opt/bm-webeditor/package-lock.json /opt/bm-webeditor/LICENSE /opt/bm-webeditor/THIRD_PARTY_NOTICES.txt /opt/bm-webeditor/vite.foundation.mjs ./
 COPY --from=build /opt/bm-webeditor/apps/benchmark/vite.config.mjs /opt/bm-webeditor/apps/benchmark/package.json ./apps/benchmark/
@@ -38,7 +43,7 @@ COPY --from=build /opt/bm-webeditor/packages/fixtures/data/v1/manifest.json ./pa
 COPY --from=build /opt/bm-webeditor/packages/fixtures/src/doc-a-native-cases.json ./packages/fixtures/src/
 COPY --from=build /opt/bm-webeditor/scripts/local-feedback ./scripts/local-feedback
 COPY --from=build /opt/bm-webeditor/scripts/admission-boundary.mjs /opt/bm-webeditor/scripts/container-preview.mjs ./scripts/
-RUN install -d -m 0700 -o node -g node /opt/bm-webeditor/.local /opt/bm-webeditor/.local/feedback
+COPY --from=build --chown=65532:65532 /release-local ./.local
 VOLUME ["/opt/bm-webeditor/.local"]
-USER node
+USER 65532:65532
 CMD ["node", "scripts/container-preview.mjs"]
