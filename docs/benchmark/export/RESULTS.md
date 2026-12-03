@@ -22,3 +22,5 @@ fixture, #4 v1-rev1 분모·점수·anchor 및 #8/#13 원본 관측은 그대로
 - F02 NATIVE JSON/HTML 및 EXTENDED Markdown 재입력에서 25개 논리 위치, 18개 anchor, 병합 형태와 셀 표시값을 확인했다. EXTENDED HTML 보완은 혼합 Markdown에서 `rowspan`/`colspan`을 보존한다. F12의 캐시값 2·4와 A2:B2 병합은 합성 문서에서 확인했고, r2 3·6 및 STALE·loss는 #17 계약 회귀 결과다.
 - F06 PNG는 Chromium에서 실제로 16×16 픽셀로 디코딩됐다. TXT를 재시작 뒤 다운로드하고 합성 원래 바이트와 비교했다. v1 초안 이전, abort, 사람의 명시적 초기화, undo/redo, 다른 탭 가져오기 차단, 로컬 파일 누락·digest 불일치, 개수·용량 한도를 각각 확인했다. 브라우저가 강제 종료되는 타이밍에 참조 없이 저장된 파일은 해당 탭·fixture 초기화 때 제거된다.
 - 자동 FULL 25/25, Vitest 111/111, Chromium dev/preview 각 45/45. 실제 한국어 OS IME는 NOT TESTED로 release gate BLOCKED. [정확 소스·환경·fixture 및 영수증](../../exec-plans/active/ISSUE_20.md#최종-로컬-검증-및-반영-판정).
+
+Owner는 위 자동 검증 범위의 DOC-A 수용을 승인했다. DOC-B 비교는 [#30](https://github.com/planner77/bm_webeditor/issues/30), 실제 한국어 OS IME와 Excel 실측은 [#24](https://github.com/planner77/bm_webeditor/issues/24)에서 추적한다.

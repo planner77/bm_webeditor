@@ -209,3 +209,5 @@ flowchart TD
 ### 실제 Windows Excel 검증 인계
 
 Owner는 최종 구현 후 [테스트 목록](../../../tests/manual/windows-excel.md#owner-실행-목록)을 실행하고 [#24](https://github.com/planner77/bm_webeditor/issues/24)에 피드백한다. Agent는 기존 합성 회귀를 적용하고 실제 Excel에 대해서는 목록을 작성한다. [#20](https://github.com/planner77/bm_webeditor/issues/20)의 이 문서 변경은 검증 담당과 인계 시점을 기록한다. OS IME·후보 편입·최종 선정 Gate의 적용 범위는 각 Issue와 DESIGN을 따른다.
+
+[#20](https://github.com/planner77/bm_webeditor/issues/20)의 승인된 완료 범위는 DOC-A 자동 검증과 관측 손실 기록이다. DOC-B 문서 파일 비교는 [#30](https://github.com/planner77/bm_webeditor/issues/30)에서 #14/#28 편입 이후 착수한다. 실제 Excel 및 한국어 OS IME 실측은 #24에서 추적한다. [#20 Owner 승인 범위](ISSUE_20.md#owner-승인-범위).

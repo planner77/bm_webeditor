@@ -84,3 +84,16 @@ Owner는 환경 제약에 따라 최종 구현 후 [Excel 테스트 목록](../.
 Excel 체크리스트와 Agent 실행 규칙은 문서 전용 [main 570a752](https://github.com/planner77/bm_webeditor/commit/570a752b46805139f513fc3641d01f79e7ea5515)에 별도 fast-forward했다. 링크/정책/문서 검산 exit 0, 상대 링크 749개·회귀 연결 52개. 제품 source, runner, lock 및 fixture 비교에서 문서 전용임을 확인했다. 이후 local integration은 이 SHA를 기준으로 한다. 기존 FULL 증거의 exact base와 SHA는 위 원본값을 유지한다.
 
 Windows 설정 조회에서 한국어 입력 언어가 등록되어 있지 않았다. V10 실제 OS IME는 NOT TESTED다. #14/#28이 OPEN이므로 DOC-B는 BLOCKED다. DOC-A 코드의 반영 및 #20 종료 범위는 Owner 결정 대기다.
+
+## Owner 승인 범위
+
+Owner가 채팅에서 DOC-A의 자동 검증 범위로 main 반영 및 #20 수동 종료를 승인했다(2026-12-04). 실제 한국어 OS IME는 V10의 미검증 상태를 유지하여 [#24](https://github.com/planner77/bm_webeditor/issues/24)로 인계한다. CKEditor의 원래 범위는 [#30](https://github.com/planner77/bm_webeditor/issues/30)에서 BLOCKED/NOT TESTED로 추적하며 #14/#28 완료 및 편입 수용 이후 착수한다. 이전 이슈의 4개 AC는 두 후보의 원래 검증 기준으로 보존한다.
+
+| 승인된 DOC-A 수용 범위 | 증거 |
+| --- | --- |
+| AC1 형식 및 구조 | V02~V05의 F06 JSON/HTML/Markdown 재입력 및 F02/F12 병합·값/손실 관측 |
+| AC2 파일 저장 및 안전 | V06~V09의 Chromium 실제 PNG 디코딩, TXT 재시작 복원, 형식/용량/URL 거부, 중단·누락·digest 불일치와 원본 보존, 외부 앱 요청 0 |
+| AC3 원본 보존 및 경계 | V01/V02/V05/V08/V11과 형식별 결과, exact OSS/NOTICE, JSON snapshot 및 파생 형식의 범위, 누적 비용 기록 |
+| AC4 정합성 및 운영 기록 | V10~V12의 합성 브라우저 검증, registry/discovery, exact FULL 및 원장. 실제 OS IME는 #24 인계 |
+
+Runner의 생산 수용 `releaseGate=BLOCKED`는 실제 OS IME 미측정을 그대로 반영한다. Owner 결정은 본 Issue의 문서화한 DOC-A 구현을 main에 반영하고 수동 종료하는 범위에 적용한다. 기존 480분, 동결 fixture/평가 기준 및 NATIVE 기준선, #24/#25와 #26~#28 Gate, GHCR/운영 승인은 각각 기존 계약을 적용한다. `LOCAL_ONLY/SINGLE`, 위임 0. AGENTS 추가 변경 N/A(이 반영·종료 결정은 #20에 한정). [이전 검토 및 인계 영수증](https://github.com/planner77/bm_webeditor/issues/20#issuecomment-7393760048).

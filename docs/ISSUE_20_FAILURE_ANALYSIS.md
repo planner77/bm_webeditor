@@ -38,3 +38,5 @@ Initial base 838087be0f806589886d362e9b3d01e98bdbd9d2, current d1942b9668677d37b
 - I20-F03/F04/F05: DOC-B는 #14/#28 미편입으로 BLOCKED, 실제 한국어 OS IME 및 Windows Excel은 NOT TESTED. 합성 검사는 제품 적합성·실환경 검사를 대체하지 않는다. 이전 PLAN/handoff effort 실측 부재, 확정 누적/잔여 UNKNOWN. Owner 검토 대기, main 반영 BLOCKED.
 
 - I20-F04 후속 인계: Owner가 환경 제약과 최종 구현 후 피드백 계획을 확인했다. [#24 테스트 목록](../tests/manual/windows-excel.md#owner-실행-목록)을 보강했다. Excel NOT TESTED와 실제 OS IME NOT TESTED를 별도로 기록한다.
+
+- I20-F03/I20-F04 후속 Owner 승인: DOC-A의 자동 검증 범위로 #20을 반영·종료한다. CKEditor는 [#30](https://github.com/planner77/bm_webeditor/issues/30)으로 이관하고 #14/#28 편입 전 BLOCKED/NOT TESTED를 유지한다. 실제 한국어 OS IME와 실제 Excel은 [#24](https://github.com/planner77/bm_webeditor/issues/24)의 별도 실환경 항목이며 각각 NOT TESTED다. 이번 결정으로 이전 실패 또는 미실행 상태를 PASS로 바꾸지 않는다.
