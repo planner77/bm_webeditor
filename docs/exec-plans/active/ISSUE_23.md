@@ -57,3 +57,11 @@ docker run --rm --network host --read-only --cap-drop ALL --security-opt no-new-
   --mount type=volume,source=bm-webeditor-feedback,target=/opt/bm-webeditor/.local \
   "$bmeditor_image"
 ```
+
+## Docker Compose 실행 예제 (2026-12-04 Owner 직접 요청)
+
+- 범위: [루트 docker-compose.yml](../../../docker-compose.yml) 및 [README 실행 안내](../../../README.md#411-docker-compose로-게시된-이미지-실행) 추가. 기존 #23의 실제 게시 digest를 기본값으로 사용하고 명시적 프로젝트/서비스/컨테이너/영속 볼륨 이름과 한글 주석을 적용한다. 새 이미지 빌드, 게시, 제품 코드/UI, 후보 편입, 평가 기준, 운영 배포·#23 전체 AC/종료 상태는 변경하지 않는다.
+- 실행 계약: Linux/amd64, host 네트워크 및 기존 4173/4174 loopback, UID/GID 65532, read-only root, cap-drop ALL, no-new-privileges, 기존 bm-webeditor-feedback 볼륨 및 mount 경로 재사용. host 네트워크에 별도 networks/name 및 ports를 넣지 않는다. 자동 재시작은 로컬 평가 범위에 맞춰 비활성. 기본 pull은 missing, 폐쇄망은 승인된 로컬 이미지 참조와 --pull never.
+- REUSE_DECISION: 기존 게시 영수증의 Docker 실행 계약과 실제 digest 재사용; 별도 제품 변경 없음. UI_POLICY_RESULT=N/A, TEST_LIFECYCLE_REVIEW=기존 #23 runtime/보안 회귀 유지. SINGLE, 위임 0. 토큰 실측 UNKNOWN. 예제/가이드 변경에 한정하며 신규 제품/운영 검증을 대체하지 않는다.
+- 기준 source: `838087be0f806589886d362e9b3d01e98bdbd9d2`. YAML 중복 키 검사 및 파싱 PASS, 기존 이미지/네트워크/권한/볼륨/명명 등 정적 계약 검산 11/11 PASS (Python PyYAML, exit 0). 예제 파일 SHA-256 `5370eb577b36fa94979e888a2e73a5bed11e0e2c9b26e33662ec29b89d28f5f2`. 현재 실행 환경 Docker CLI 부재: Compose config 및 실제 pull/up/HTTP/SQLite 재시작 검증 NOT TESTED. 이전 docker run 게시 검증을 Compose 실행 PASS로 승격하지 않는다. 후속 #23 로컬 검증에서 `docker compose -f docker-compose.yml config --quiet`, 승인 digest pull, up, Hub/DOC-A HTTP·비루트/읽기 전용·SQLite 재시작·down 후 보존을 실제 확인하고 원장을 갱신한다.
+- 원격 설정 확인: Owner의 2026-11-30 Actions 비활성/Branches 설정 없음 확인과 2026-12-03 #23 게시 영수증을 유지하며 현재 API main protected=false, rulesets=[], workflow 경로 없음, Actions runs=0 확인. 관리자 Actions 설정 API는 이 연결에서 조회 불가, 기존 Owner 확인에 근거. GHCR 재게시/운영 배포/Owner FINAL/Issue 종료 N/A(이번 요청 범위 외).

@@ -1,0 +1,60 @@
+# BM Web Editor — 로컬 벤치마크 실행 예제 (Issue #23)
+# 검증 대상: Linux/amd64 Docker Engine 또는 WSL2 내부 Docker Engine.
+# 사내 운영 배포용이 아니며, 미편입 후보와 GitHub 등록 자격 증명은 포함하지 않는다.
+# Compose v2 사용: docker compose up -d / docker compose logs -f / docker compose down
+
+# Compose 프로젝트 이름: docker compose ls 등에서 다른 프로젝트와 구분한다.
+name: bm-webeditor
+
+services:
+  # 서비스 이름: Benchmark Hub와 DOC-A(Tiptap)를 같은 컨테이너에서 실행한다.
+  bm-webeditor:
+    # 컨테이너 이름: docker ps, docker logs에서 식별하기 위한 고정 기본 이름.
+    # 동일 호스트에서 다른 인스턴스를 만들 때는 이름·볼륨·포트 충돌을 먼저 검토한다.
+    container_name: bm-webeditor
+
+    # #23에서 실제 게시·검증한 NATIVE 기준선의 불변 이미지 digest를 기본 사용한다.
+    # 비공개 GHCR 접근에는 기존에 승인된 Docker 인증이 필요하다.
+    # 다른 승인 이미지/반입한 로컬 태그를 사용할 때는 BM_WEBEDITOR_IMAGE를 지정한다.
+    image: "${BM_WEBEDITOR_IMAGE:-ghcr.io/planner77/bm_webeditor@sha256:9e845edf9d678e57b5b434e729566f8bd7cdd752cd4e42185afa038c50c414c3}"
+    # 검증된 이미지 플랫폼. ARM64 등 다른 아키텍처는 이 예제의 검증 범위 밖이다.
+    platform: linux/amd64
+    # 로컬에 해당 이미지가 없을 때만 가져온다. 폐쇄망에서는 --pull never를 사용한다.
+    pull_policy: missing
+
+    # 기존 Dockerfile의 비루트 실행 사용자/그룹을 명시한다.
+    user: "65532:65532"
+    # 기존 docker run 검증과 동일한 호스트 네트워크를 사용한다.
+    # Hub: http://127.0.0.1:4173 / Tiptap: http://127.0.0.1:4174
+    # 앱은 loopback에 바인딩하므로 bridge + ports 방식으로 바꾸지 않는다.
+    # host 모드에서는 ports 및 별도 networks/name을 정의하지 않는다.
+    # 호스트 네트워크 공유는 외부 통신 차단 자체를 보장하지 않는다.
+    network_mode: host
+
+    # 컨테이너 루트 파일시스템은 읽기 전용. 쓰기는 아래 영속 볼륨에 한정한다.
+    read_only: true
+    # 불필요한 Linux capability를 모두 제거한다.
+    cap_drop:
+      - ALL
+    # 프로세스의 추가 권한 획득을 방지한다.
+    security_opt:
+      - no-new-privileges:true
+    # 로컬 평가용이므로 호스트 재부팅 시 자동 기동하지 않는다.
+    restart: "no"
+
+    volumes:
+      # Docker 관리 named volume: Feedback Queue SQLite 및 .local 데이터를 유지한다.
+      # 최초에는 이미지의 .local 초기 구조/소유권을 복사하며, 기존 볼륨은 재사용한다.
+      - type: volume
+        source: feedback
+        target: /opt/bm-webeditor/.local
+        read_only: false
+
+# 영속 저장소 정의: 서비스 내부 논리 키와 실제 Docker 볼륨 이름을 분리한다.
+volumes:
+  feedback:
+    # #23의 docker run 예제와 같은 실제 볼륨 이름을 사용한다.
+    # docker compose down은 데이터를 보존한다. down -v는 삭제하므로 주의한다.
+    # 기존 볼륨 사용 전 백업 및 UID 65532의 쓰기 권한을 확인한다.
+    name: bm-webeditor-feedback
+    driver: local
