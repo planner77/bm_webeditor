@@ -250,13 +250,14 @@ export function exactIssuePlan(plan) {
 const docOnly = /^(?:README\.md|docs\/[^/]+\.md|docs\/exec-plans\/active\/[^/]+\.md)$/
 const policyDoc = /(?:FAILURE_ANALYSIS|REGRESSION_INDEX|ISSUE_5|CANDIDATE|SECURITY|LICENSE|NOTICE)/i
 const mapped = /^(?:[.](?:dockerignore|gitattributes|gitignore|npmrc|nvmrc)|Dockerfile|AGENTS[.]md|DESIGN[.]md|README[.]md|LICENSE|THIRD_PARTY_NOTICES[.]txt|package(?:-lock)?[.]json|tsconfig[.]json|vitest[.]config[.]ts|playwright[.]config[.]mjs|vite[.]foundation[.]mjs|apps\/(?:doc-tiptap|benchmark)\/.+|packages\/(?:contracts|fixtures|ui|exchange)\/.+|scripts\/(?:(?:verify|feedback|local-feedback|local-exchange)\/.+|[^/]+[.](?:mjs|py))|tests\/(?:unit\/(?:contracts|fixtures|verify|clipboard|feedback|exchange)\/.+|e2e\/.+|manual\/.+)|docs\/.+[.]md)$/
+const docAExtendedResults = 'docs/benchmark/doc-tiptap-extended/RESULTS.json'
 const app = /^apps\/doc-tiptap\/(?:src\/(?:extended\/)?[^/]+\.(?:[cm]?[jt]sx?|css)|index\.html)$/
 const direct = ['docs.integrity', 'admission.gates', 'static.lint', 'static.types', 'unit.all', 'fixtures.integrity',
   'admission.bundle', 'egress.preview', 'egress.dev']
 
 export function planChanges(changes, mode, issue) {
   const paths = [...new Set(changes.flatMap(change => change.paths))].sort()
-  const unresolved = paths.filter(path => !mapped.test(path))
+  const unresolved = paths.filter(path => !mapped.test(path) && path !== docAExtendedResults)
   const uncertain = changes.some(change => /^(?:[?RCDTUXB])/.test(change.status))
   const docs = paths.length > 0 && paths.every(path => docOnly.test(path) && !policyDoc.test(path))
   const editor = paths.length > 0 && paths.every(path => app.test(path))

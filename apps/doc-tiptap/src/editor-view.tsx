@@ -22,6 +22,8 @@ export function EditorView({ scope, create, actions }: {
   const native = useRef<TiptapDocument | null>(null)
   const reset = useRef<HTMLButtonElement>(null)
   const pending = useRef(false)
+  const composing = useRef(false)
+  const [compositionActive, setCompositionActive] = useState(false)
   const leaving = useRef(false)
   const saving = useRef(0)
   const resetting = useRef(false)
@@ -73,6 +75,11 @@ export function EditorView({ scope, create, actions }: {
       },
       update: () => { if (!disposed) save(doc) },
       outline: items => { if (!disposed) setOutline(items) },
+      composition: active => {
+        if (disposed || scope.mode !== 'EXTENDED') return
+        composing.current = active
+        setCompositionActive(active)
+      },
       blocked: reason => {
         setProblem(true)
         setMessage(reason)
@@ -103,12 +110,17 @@ export function EditorView({ scope, create, actions }: {
     const onPageShow = (event: PageTransitionEvent) => {
       if (event.persisted && disposed) {
         pending.current = false
+        composing.current = false
+        setCompositionActive(false)
         leaving.current = false
+        resetting.current = false
+        setResetBusy(false)
+        dialog.current?.close()
         setGeneration(value => value + 1)
       }
     }
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
-      if (!pending.current || leaving.current) return
+      if ((!pending.current && !composing.current) || leaving.current) return
       event.preventDefault()
       event.returnValue = true
     }
@@ -124,7 +136,7 @@ export function EditorView({ scope, create, actions }: {
   }, [create, generation, scope])
 
   function allowLeave() {
-    return !pending.current || window.confirm('저장되지 않은 편집이 있습니다. 이 화면을 벗어날까요?')
+    return (!pending.current && !composing.current) || window.confirm('저장되지 않은 편집이 있습니다. 이 화면을 벗어날까요?')
   }
   function goBack(event: MouseEvent<HTMLAnchorElement>) {
     if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
@@ -134,7 +146,7 @@ export function EditorView({ scope, create, actions }: {
 
   async function confirmReset() {
     const doc = native.current
-    if (!doc || resetting.current || doc.editor?.view.composing) return
+    if (!doc || resetting.current || composing.current || doc.editor?.view.composing) return
     resetting.current = true
     setResetBusy(true)
     const wasEditable = canEdit
@@ -223,7 +235,7 @@ export function EditorView({ scope, create, actions }: {
           <div className="editor-content" ref={host} />
         </div>
       </section>
-      <div data-feedback-target="status-panel"><StatusLine error={problem}>{message}</StatusLine></div>
+      <div data-feedback-target="status-panel"><StatusLine error={problem}>{compositionActive ? '입력 조합 중입니다.' : message}</StatusLine></div>
       {mountFailed && <button type="button" onClick={() => setGeneration(value => value + 1)}>편집기 다시 열기</button>}
       {pending.current && <button type="button" onClick={() => native.current && save(native.current)}>저장 다시 시도</button>}
       <details>

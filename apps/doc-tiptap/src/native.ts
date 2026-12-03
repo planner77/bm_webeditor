@@ -72,6 +72,7 @@ export type Events = {
   refresh: () => void
   outline: (items: TableOfContentData) => void
   blocked: (message: string) => void
+  composition?: (active: boolean) => void
 }
 
 export interface DocumentPolicy {
@@ -143,15 +144,21 @@ export abstract class TiptapDocument implements DocumentAdapter<HTMLElement> {
           attributes: { role: 'textbox', 'aria-label': '문단 편집', 'aria-multiline': 'true', 'aria-readonly': String(!editable) },
           handleDOMEvents: {
             ...this.policy.clipboard(this.events.blocked),
+            compositionstart: () => {
+              this.events.composition?.(true)
+              return false
+            },
             compositionend: () => {
               requestAnimationFrame(() => {
                 const editor = this.editor
                 if (!editor || editor.isDestroyed) return
                 this.events.refresh()
-                if (compositionPending && !editor.view.composing && editor.isEditable) {
+                if (editor.view.composing) return
+                if (compositionPending && editor.isEditable) {
                   compositionPending = false
                   this.events.update(editor, this.revision)
                 }
+                this.events.composition?.(false)
               })
               return false
             },

@@ -9,6 +9,7 @@ import { projectTable } from '@bm/exchange/table'
 import { display, paragraph } from '../fixture-input'
 
 const sides = ['top', 'right', 'bottom', 'left'] as const
+const exportableMarks = new Set(['textStyle', 'bold', 'italic', 'underline', 'strike'])
 const color = /^#[\da-f]{6}$/i
 const font = /^[\p{L}\p{N} ._-]{1,80}$/u
 const dimension = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n > 0 && n <= 4096
@@ -194,7 +195,8 @@ export function observeTable(table: Node, version: string, selection?: Range): R
       code: 'HEADER_NOT_EXPORTED', field: 'cell.header', severity: 'warning', action: 'export-as-cell', range: point(top, left, bottom - top, right - left),
     })
     if (cell.childCount !== 1 || cell.firstChild?.type.name !== 'paragraph' ||
-        cell.firstChild.children.some(node => !node.isText || !node.sameMarkup(cell.firstChild!.firstChild!))) losses.push({
+        cell.firstChild.children.some(node => !node.isText || !node.sameMarkup(cell.firstChild!.firstChild!) ||
+          node.marks.some(mark => !exportableMarks.has(mark.type.name)))) losses.push({
       code: 'RICH_CELL_FLATTENED', field: 'cell.content', severity: 'warning', action: 'export-display-text', range: point(top, left, bottom - top, right - left),
     })
     cells.push({ row, col, rowSpan: bottom - top, colSpan: right - left, value, ...(style && { style }) })

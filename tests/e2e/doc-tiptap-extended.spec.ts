@@ -262,8 +262,19 @@ test('I13-V04/I13-V09 preserves F02 topology, rejects a partial merge and keeps 
   await saved(page)
   await page.reload()
   expect(await geometry(page)).toEqual(original)
+  await table(page).locator('td,th').first().locator('p').click()
+  const command = page.getByRole('combobox', { name: '표', exact: true })
+  await command.selectOption({ label: '셀 분할' })
+  await expect(table(page).locator('td,th')).toHaveCount(f02.anchors + 3)
+  await page.getByRole('button', { name: '실행 취소', exact: true }).click()
+  expect(await geometry(page)).toEqual(original)
+  await table(page).locator('td,th').last().locator('p').click()
+  await command.selectOption({ label: '아래에 행 추가' })
+  await expect(table(page).locator('tr')).toHaveCount(6)
+  await page.getByRole('button', { name: '실행 취소', exact: true }).click()
+  expect(await geometry(page)).toEqual(original)
   await attach(info, 'i13-f02', { anchorCount: f02.anchors, coveredPositions: f02.positions, rejectedPartialMerge: true,
-    copiedMerges: copiedSpans.length, cutUndoRedoRestore: true })
+    copiedMerges: copiedSpans.length, cutUndoRedoRestore: true, splitAndRowUndo: true })
 })
 
 test('I13-V05 renders and exports F03 cell formatting and records actual dimensions', async ({ page, baseURL }, info) => {
@@ -490,9 +501,12 @@ test('I13-V11 fences duplicated tabs, stale writers, corrupt snapshots and reset
   await editor(page).fill('stale revision')
   await expect(status(page).getByRole('alert')).toContainText('초안을 저장할 수 없습니다.')
   expect((await draft(page, 'F06')).record).toEqual(external)
-  page.once('dialog', dialog => void dialog.accept())
-  await page.reload()
+  await page.evaluate(() => {
+    window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }))
+    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))
+  })
   await expect(editor(page)).toHaveText('합성 last-good 초안')
+  expect((await draft(page, 'F06')).record).toEqual(external)
   const wrongMode = { revision, raw: JSON.stringify({ ...newer, mode: 'NATIVE' }) }
   await draft(page, 'F06', wrongMode)
   await page.reload()
@@ -503,7 +517,7 @@ test('I13-V11 fences duplicated tabs, stale writers, corrupt snapshots and reset
   await expect(editor(page)).toBeEditable()
   await expect(editor(page)).toHaveText(f06.paragraph)
   expect((await draft(page, 'F06')).record).toBeUndefined()
-  await attach(info, 'i13-v11', { cloneSeparated: true, staleAndCorruptPreserved: true, scopedReset: true, transactionAbort: 'observed', quota: 'simulated' })
+  await attach(info, 'i13-v11', { cloneSeparated: true, staleAndCorruptPreserved: true, scopedReset: true, bfCacheLifecycle: 'simulated', transactionAbort: 'observed', quota: 'simulated' })
 })
 
 test('I13-V12 exercises five EXTENDED viewports, keyboard and Chromium composition', async ({ page, baseURL, context }, info) => {
@@ -527,10 +541,12 @@ test('I13-V12 exercises five EXTENDED viewports, keyboard and Chromium compositi
   await page.keyboard.press('End')
   const cdp = await context.newCDPSession(page)
   await cdp.send('Input.imeSetComposition', { text: 'ㅎ', selectionStart: 1, selectionEnd: 1 })
+  await expect(status(page)).toContainText('입력 조합 중입니다.')
   await cdp.send('Input.imeSetComposition', { text: '한', selectionStart: 1, selectionEnd: 1 })
   await cdp.send('Input.insertText', { text: '한' })
   await cdp.detach()
   await expect(editor(page)).toContainText(f06.paragraph + '한')
+  await expect.poll(async () => (await draft(page, 'F06')).record?.raw).toContain(f06.paragraph + '한')
   await saved(page)
   await page.reload()
   await expect(editor(page)).toContainText(f06.paragraph + '한')
@@ -583,6 +599,7 @@ test('I13-V14 measures paired F10 load, paste, edit, undo, commit and restore', 
       const input = [...coordinateCells(rows, cols)]
       const displays = input.map(cell => cell.value.kind === 'number' ? String(cell.value.value) : '')
       const marked = input.findIndex((cell, index) => cell.style?.weight === 'bold' && displays[index])
+      const boldCount = input.filter((cell, index) => cell.style?.weight === 'bold' && displays[index]).length
       const generated = Array.from({ length: rows }, (_, row) => '<tr>' + Array.from({ length: cols }, (_, col) => {
         const i = row * cols + col
         const { style } = input[i]
@@ -630,6 +647,7 @@ test('I13-V14 measures paired F10 load, paste, edit, undo, commit and restore', 
         if (lastGood) {
           const actual = await cells.evaluateAll(nodes => nodes.map(node => node.textContent))
           expect(actual).toEqual(displays)
+          expect(await cells.locator('strong').count()).toBe(boldCount)
           await expect(cells.nth(marked).locator('strong')).toHaveText(displays[marked])
         }
         const bytes = committed ? mode === 'NATIVE'

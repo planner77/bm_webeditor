@@ -154,10 +154,8 @@ export class ExtendedDraft {
 
   close() {
     this.#closed = true
-    // Let the in-flight transaction settle before another tab can acquire the namespace.
-    void this.#tail.finally(() => {
-      this.#database?.close()
-      this.#release?.()
-    })
+    // IndexedDB orders a new read behind any pending write when a page releases its lease.
+    this.#database?.close()
+    this.#release?.()
   }
 }

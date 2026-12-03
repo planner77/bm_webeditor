@@ -30,3 +30,5 @@
 | I13-F04 | 첫 QUICK 시도 exit 130. staged whitespace 검사에 걸려 커밋이 생성되지 않았지만 다음 셸 줄의 Runner가 시작돼 해당 프로세스에 SIGINT로 취소했다. | EOF 공백을 제거하고 커밋 이후에만 명령을 계속하는 셸에서 동일 QUICK을 재실행한다. 중단된 영수증은 완료 증거로 사용하지 않는다. |
 | I13-F01 | QUICK `20261203153827-1e4eb76dd2c1`, V14 dev/preview에서 grant 적용 전 Ctrl+V가 브라우저 permission gate에 먼저 도달했다. 두 브라우저 검사 각각 35/36, 붙여넣기 BLOCKED, 기존 원본 불변. | 권한을 실제 조회하고 승인된 상태에서만 준비 안내를 표시한다. Chromium 사용자 동작으로 권한 요청을 처리하며 실제 붙여넣기 이벤트가 도착하기 전 표를 적용하지 않는다. QUICK 재검증. |
 | I13-F04 | 같은 QUICK license.inventory exit 1. 외부에서 재사용한 Node 바이너리 경로 옆에 npm 라이선스 도구의 pacote/tar가 없었다. egress 두 검사는 브라우저 선행 실패로 BLOCKED. | 정확 Node/npm을 표준 bin/lib 경로에 로컬로 배치하고 resolver를 검산했다. 기존 감사·inventory·격리 검사에 환경 교체 후 재실행을 적용한다. |
+| I13-F05 | QUICK `20261203154607-d10812c263fe`, I13-V12. Preview에서 DOM 조합 문자열을 확인했지만 이전 저장 안내가 남아 즉시 reload 후 마지막 저장 문단만 복원됐다. dev 36/36, preview 35/36, 전체 23 PASS/1 FAIL/1 BLOCKED, exit 1. | 조합 중 상태 및 이동 보호를 분리하고 종료 후 확정 문자열의 실제 초안 commit을 검증한다. synthetic Chromium 증거와 V16 실제 OS IME는 별도다. |
+| I13-F01 | V04 보충 preview 검사에서 병합 셀의 상자 중앙을 클릭해 이웃 편집 위치가 선택됐고, 기대 21개 대신 C1 분할 결과 20개 anchor가 감지됐다. | 기준선과 같은 실제 셀 문단을 클릭해 선택을 고정하고 A1 분할 및 행 추가/undo를 재검증한다. |
