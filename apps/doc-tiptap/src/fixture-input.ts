@@ -1,5 +1,5 @@
 import type { JSONContent } from '@tiptap/core'
-import type { AnchorCell, CellStyle, CellValue } from '@bm/contracts'
+import type { AnchorCell, CellStyle, CellValue, NeutralTable } from '@bm/contracts'
 import { sizes, coordinateCells } from '../../../packages/fixtures/src/coordinate.mjs'
 import f01 from '../../../packages/fixtures/data/v1/F01/input.json'
 import f02 from '../../../packages/fixtures/data/v1/F02/input.json'
@@ -22,7 +22,7 @@ export function display(value: CellValue): string {
   return String(value.value)
 }
 
-function paragraph(text: string, style?: CellStyle): JSONContent {
+export function paragraph(text: string, style?: CellStyle): JSONContent {
   const marks: NonNullable<JSONContent['marks']> = []
   if (style?.fontFamily || style?.fontSizePt || style?.color) {
     marks.push({ type: 'textStyle', attrs: {
@@ -70,5 +70,25 @@ export function fixtureContent(caseId: string, size: number): string | JSONConte
     }
     case 'F11-C01': return { type: 'doc', content: f11.literals.map(text => paragraph(text)) }
     default: throw new TypeError('Unsupported DOC-A fixture')
+  }
+}
+
+export function fixtureNeutralTable(caseId: string, size: number): NeutralTable | undefined {
+  const make = (data: Pick<NeutralTable, 'rows' | 'cols' | 'cells' | 'rowHeights' | 'colWidths'>): NeutralTable => ({
+    ...data, schemaVersion: 1,
+    source: { kind: 'EXCEL', version: 'fixture-v1', provenance: 'SYNTHETIC',
+      range: { startRow: 0, startCol: 0, endRow: data.rows - 1, endCol: data.cols - 1 } },
+  })
+  switch (caseId) {
+    case 'F01-C01': return make({ rows: f01.rows, cols: f01.cols, cells: f01.cells as AnchorCell[] })
+    case 'F02-C01': return make({ rows: f02.rows, cols: f02.cols, cells: f02.cells as AnchorCell[] })
+    case 'F03-C01': return make({ rows: f03.rows, cols: f03.cols, cells: f03.cells as AnchorCell[],
+      rowHeights: f03.rowHeights, colWidths: f03.colWidths })
+    case 'F04-C01': return make({ rows: f04.rows, cols: f04.cols, cells: f04.cells as AnchorCell[] })
+    case 'F05-C01': return make({ rows: f05.rows, cols: f05.cols, cells: f05.cells as AnchorCell[] })
+    case 'F10-C01': {
+      const [rows, cols] = documentSizes[size]
+      return make({ rows, cols, cells: [...coordinateCells(rows, cols)] })
+    }
   }
 }

@@ -6,7 +6,7 @@ import { defineConfig } from 'vite'
 
 import { artifactHash, previewBuild, verifiedBuild } from './scripts/local-feedback/context.mjs'
 import { feedbackMiddleware } from './scripts/local-feedback/http.mjs'
-import { blockedPackage } from './scripts/admission-boundary.mjs'
+import { blockedPackage, extendedModule } from './scripts/admission-boundary.mjs'
 
 export function foundationConfig(app) {
   const hub = app === 'hub'
@@ -36,17 +36,43 @@ export function foundationConfig(app) {
       },
     },
     generateBundle(_opts, bundle) {
-      const graph = Object.values(bundle).flatMap(chunk => chunk.type === 'chunk'
-        ? Object.keys(chunk.modules).map(path => relative(process.cwd(), path.replace(/^\0/, '')).replaceAll('\\', '/'))
-        : [])
-      const denied = graph.find(path => /(?:packages\/exchange|scripts\/local-feedback|node_modules\/(?:parse5|entities))\//.test(path) || blockedPackage.test(path) || hub && /(?:^|\/)@tiptap\//.test(path))
+      const chunks = Object.values(bundle).filter(chunk => chunk.type === 'chunk')
+      const normalize = path => relative(process.cwd(), path.replace(/^\0/, '')).replaceAll('\\', '/')
+      const modules = chunk => Object.keys(chunk.modules).map(normalize)
+      const graph = [...new Set(chunks.flatMap(modules))].sort()
+      const denied = graph.find(path => /(?:scripts\/local-feedback|scripts\/local-exchange|node:sqlite)\b/.test(path) ||
+        blockedPackage.test(path) || hub && (extendedModule.test(path) || /(?:^|\/)@tiptap\//.test(path)))
       if (denied) this.error('Module outside admission scope: ' + denied)
-      for (const chunk of Object.values(bundle)) {
-        if (chunk.type !== 'chunk') continue
+      for (const chunk of chunks) {
         const external = [...chunk.imports, ...chunk.dynamicImports].find(path => !Object.hasOwn(bundle, path))
         if (external) this.error('External build dependency: ' + external)
       }
-      this.emitFile({ type: 'asset', fileName: 'module-graph.json', source: JSON.stringify([...new Set(graph)].sort(), null, 2) + '\n' })
+      const shell = chunks.find(chunk => chunk.isEntry)
+      const native = chunks.find(chunk => chunk.facadeModuleId?.endsWith('/src/editor.tsx'))
+      const extended = chunks.find(chunk => chunk.facadeModuleId?.endsWith('/src/extended/entry.tsx'))
+      if (!shell || !hub && (!native || !extended || shell.dynamicImports.length !== 2 ||
+          ![native.fileName, extended.fileName].every(file => shell.dynamicImports.includes(file)))) {
+        this.error('Missing or unexpected mode entry')
+      }
+      function closure(...roots) {
+        const seen = new Set()
+        function visit(chunk) {
+          if (seen.has(chunk.fileName)) return
+          seen.add(chunk.fileName)
+          chunk.imports.forEach(file => visit(bundle[file]))
+        }
+        roots.forEach(visit)
+        const files = [...seen].sort()
+        return { chunks: files, modules: [...new Set(files.flatMap(file => modules(bundle[file])))].sort() }
+      }
+      const modes = hub ? { HUB: closure(shell) } : { NATIVE: closure(shell, native), EXTENDED: closure(shell, extended) }
+      if (modes.NATIVE?.modules.some(path => extendedModule.test(path)) ||
+          !hub && !modes.EXTENDED.modules.some(path => /node_modules\/parse5\//.test(path))) {
+        this.error('Clipboard converter crossed the mode boundary')
+      }
+      for (const [fileName, value] of [['module-graph.json', graph], ['mode-graphs.json', modes]]) {
+        this.emitFile({ type: 'asset', fileName, source: JSON.stringify(value, null, 2) + '\n' })
+      }
       for (const fileName of ['LICENSE', 'THIRD_PARTY_NOTICES.txt']) {
         this.emitFile({ type: 'asset', fileName, source: readFileSync(new URL('./' + fileName, import.meta.url)) })
       }

@@ -42,21 +42,24 @@ function Hub() {
 
   const { tab, candidate, fixture, mode } = route
   const entry = admissionById[candidate]
+  const extended = launchUrl(candidate, 'EXTENDED', fixture.caseId) !== null
   const launch = launchUrl(candidate, mode, fixture.caseId)
   return <FeedbackWorkspace navigation={nav} target={{ ...page(tab === '/document' ? 'document-compare' : 'sheet-compare'),
-    candidateId: candidate, caseId: fixture.caseId }}>
+    candidateId: candidate, caseId: fixture.caseId, ...(mode === 'EXTENDED' && { mode, route: location.pathname + location.search }) }}>
     <h1>{tab === '/document' ? '문서 비교' : '시트 비교'}</h1>
     <div className="toolbar" data-feedback-target="toolbar">
       <label>시나리오
-        <select value={fixture.caseId} onChange={event => location.assign(candidateUrl(tab, candidate, event.target.value))}>
+        <select value={fixture.caseId} onChange={event => location.assign(candidateUrl(tab, candidate, event.target.value, launchUrl(candidate, mode, event.target.value) ? mode : 'NATIVE'))}>
           {scenarios(tab).map(item => <option key={item.caseId} value={item.caseId}>
             {item.caseId === defaultFixture ? '합성 기본 문단' : item.title}
           </option>)}
         </select>
       </label>
       <div className="mode" role="group" aria-label="실행 모드">
-        <button type="button" aria-pressed="true">NATIVE</button>
-        <button type="button" disabled aria-describedby="extended">EXTENDED</button>
+        <button type="button" aria-pressed={mode === 'NATIVE'} onClick={() => mode !== 'NATIVE' &&
+          location.assign(candidateUrl(tab, candidate, fixture.caseId))}>NATIVE</button>
+        <button type="button" aria-pressed={mode === 'EXTENDED'} disabled={!extended}
+          onClick={() => mode !== 'EXTENDED' && location.assign(candidateUrl(tab, candidate, fixture.caseId, 'EXTENDED'))}>EXTENDED</button>
       </div>
     </div>
     <section className="workbench" aria-labelledby="candidate-title">
@@ -77,7 +80,6 @@ function Hub() {
           </> : <>
             {launch ? <a className="control primary" href={launch}>편집기 열기</a> :
               <StatusLine>이 실행에서는 합성 기본 문단을 사용할 수 있습니다.</StatusLine>}
-            <p className="status" id="extended">확장 모드는 후보별 구현 후 사용할 수 있습니다.</p>
           </>}
         {entry.eligibility === 'BLOCKED' && <p className="status" id="extended">확장 모드는 후보별 구현 후 사용할 수 있습니다.</p>}
       </div>

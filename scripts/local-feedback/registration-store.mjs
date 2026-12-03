@@ -7,8 +7,12 @@ export function validatePublicationPayload(payload) {
   const { schemaVersion, repository, feedbackId, target, ...text } = payload ?? {}
   if (schemaVersion !== 1 || repository !== feedbackRepo || typeof feedbackId !== 'string' ||
       !feedbackUuid.test(feedbackId) || !validateFeedbackText(text) || !target) return false
-  const { pageKey, componentKey, candidateId, caseId, build } = target
-  const expected = resolveTarget({ pageKey, componentKey, candidateId, caseId }, { app: pageKey === 'document-editor' ? 'doc-a' : 'hub', build })
+  const { pageKey, componentKey, candidateId, caseId, build, mode } = target
+  const app = pageKey === 'document-editor' ? 'doc-a' : 'hub'
+  const expected = resolveTarget({ pageKey, componentKey, candidateId, caseId,
+    ...(mode === 'EXTENDED' && { mode, route: (app === 'doc-a' ? '/' : '/document') + '?' +
+      new URLSearchParams({ candidate: candidateId, mode, case: caseId }) }),
+  }, { app, build })
   return Boolean(expected) && feedbackRecord(target, Object.keys(expected)) &&
     canonicalFeedback({ ...payload, target: expected }) === canonicalFeedback(payload)
 }

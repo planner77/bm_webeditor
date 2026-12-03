@@ -173,3 +173,12 @@ npm run verify -- --mode FULL --issue 13 --base <actual-base> --no-reuse
 ## 8. Codex 인계
 
 최신 main 및 Issue #13에서 본 문서, [비교 계획](../../benchmark/doc-tiptap-extended/PLAN.md), #8 원본 결과/실패, #12/#17 실제 공개 API, AGENTS/DESIGN/CRITERIA/FIXTURES/Runner를 확인. 이전 작업 누적 active effort부터 시작, 480분 한도 추적 및 360분 점검. P0 우선, NATIVE 무변형, 공유 lock/feedback/route/admission/runner writer 직렬. 확정된 요구 반복 질문 금지. 계약/라이선스/보안 변경·8h 초과·실환경 미실행 release 승인 필요 시 차단 기록 및 Owner 판단 요청. 구현/검증 실제 source·효과·제약 보고 및 Owner FINAL 요청, 자동 종료하지 않는다.
+
+## 9. 로컬 구현 및 검증 기록 — 2026-12-04
+
+- 출발 원격 main `d237c3fc96ff7bd910121bc5801f8c308aae3b44`. Issue #13 OPEN 및 추가 댓글 없음, #8/#12/#17 CLOSED. 원본 폴더는 초기 문서만 있던 상태로 별도 `bm_webeditor-issue-13` Git 체크아웃을 사용했다. GitHub 조회에서 actor ADMIN, Actions 비활성, main branch rules 0, classic protection 없음. V15/V16 및 Owner 승인 전 원격 반영 gate는 BLOCKED다.
+- HIGH, `LOCAL_ONLY`, `SINGLE`. 로컬 Codex GPT-6, 가용 모델 세부 variant/effort 및 실제 토큰 수 UNKNOWN(이 세션에서 계량값 미제공). 위임 0. 후보 코드·공통 연결·검사 등록 writer를 한 명으로 유지했다.
+- REUSE_DECISION. #8 편집·TOC·공통 편집 화면, NATIVE clipboard 경계/1MiB 초안 및 동결 fixture 재사용. #12 공개 extract/serialize 및 브라우저 이벤트 포트 연결. #17 NeutralTable/Range 및 NativeSnapshot 검증, Excel formula `SHEET_TO_DOC`의 캐시 projection, IndexedDB strict transaction과 원본 raw/revision CAS를 채택. 실제 시트·참조·SQLite 통합은 후속 범위다. 신규 third-party 0. lock은 기존 `@bm/exchange@1.0.0` workspace edge만 추가했다.
+- TEST_LIFECYCLE_REVIEW. 기존 test 및 실패 원장·점수·fixture 보존. Foundation의 구 EXTENDED 거부 assertion은 DOC-A와 명시된 허용 case의 positive, 다른 후보·F12·중복/위조 query 차단으로 갱신. V01~V17 → AC/Registry/실제 case 및 수동 절차 연결. 비교 전후는 [합성 관측](../../benchmark/doc-tiptap-extended/RESULTS.md), 이력은 [실패 원장](../../ISSUE_13_FAILURE_ANALYSIS.md)과 [회귀 인덱스](../../REGRESSION_INDEX.md).
+- UI_POLICY_RESULT. 기존 작업면에서 모드 선택·전환, 독립 초안, 명시 Excel 붙여넣기 및 선택 영역 복사/실제 clip 쓰기 성공 후 잘라내기, 교체 확인, 셀 서식·행 높이·개요 명령 및 상태를 연결했다. 손실은 표준 LossReport에서 합산하며 Escape로 대기 중 붙여넣기를 취소한다. ID는 진단 상세에만 표시한다. 브라우저·키보드 및 합성 Chromium IME는 실제 브라우저 증거로, OS IME는 별도 수동 항목으로 기록한다.
+- DESIGN는 모드 경계 구현 및 R16 검증 연결만 갱신한다. AGENTS 변경 N/A(운영 규칙 적용), NOTICE 내용 변경 N/A(이미 등재된 동일 정확 제3자 패키지), GHCR/운영 배포 N/A(별도 승인 없음). V15/V16 및 원래 AC가 미충족인 상태에서 #13 Owner FINAL 및 범위 결정이 필요하다.

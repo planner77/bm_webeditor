@@ -1,4 +1,7 @@
 import { Editor, getSchema } from '@tiptap/core'
+import type { Extensions, JSONContent } from '@tiptap/core'
+import type { Schema } from '@tiptap/pm/model'
+import type { EditorProps, EditorView } from '@tiptap/pm/view'
 import StarterKit from '@tiptap/starter-kit'
 import { TableKit } from '@tiptap/extension-table'
 import { TableOfContents } from '@tiptap/extension-table-of-contents'
@@ -11,15 +14,16 @@ import { closeHistory } from '@tiptap/pm/history'
 import { findTable, TableMap } from '@tiptap/pm/tables'
 import { getDocANativeCase } from '@bm/fixtures'
 import { canonicalJson, failure, success, validateTable } from '@bm/contracts'
-import type { AnchorCell, DocumentAdapter, Json, MountRequest, NativeSnapshot, Range, SnapshotScope } from '@bm/contracts'
+import type { AnchorCell, DocumentAdapter, Json, LossReport, MountRequest, NativeSnapshot, NeutralTable, Range, SnapshotScope } from '@bm/contracts'
 import { clipboardBoundary, preventUnsafeNativeCopy, safeLink } from './clipboard-boundary'
-import { blocked, decodeDraft, readDraft, snapshotOf, startContent } from './draft'
+import type { Draft } from './draft'
+import { blocked, decodeDraft, draftKey, readDraft, snapshotOf, startContent, storeDraft } from './draft'
 import { fixtureContent } from './fixture-input'
 import { docANativeEngine } from './route'
 
 const levels = [1, 2, 3, 4, 5, 6] as const
 
-function nativeExtensions(outline: (items: TableOfContentData) => void) {
+function nativeExtensions(outline: (items: TableOfContentData) => void): Extensions {
   return [
     StarterKit.configure({
       heading: { levels: [...levels] },
@@ -63,38 +67,69 @@ function runCommand(chain: Commands, name: string, value: Json) {
   return false
 }
 
-type Events = {
+export type Events = {
   update: (editor: Editor, revision: number) => void
   refresh: () => void
   outline: (items: TableOfContentData) => void
   blocked: (message: string) => void
 }
 
-export class NativeDocument implements DocumentAdapter<HTMLElement> {
+export interface DocumentPolicy {
+  engine: Pick<SnapshotScope, 'engineId' | 'engineVersion' | 'mode'>
+  extensions?: Extensions
+  readDraft: (scope: SnapshotScope, schema: Schema) => Draft | Promise<Draft>
+  decodeDraft: typeof decodeDraft
+  clipboard: (report: Events['blocked']) => NonNullable<EditorProps['handleDOMEvents']>
+  copyGuard: (view: EditorView, report: Events['blocked']) => () => void
+  fixtureContent: (caseId: string, size: number, schema: Schema) => string | JSONContent
+}
+
+const nativePolicy: DocumentPolicy = {
+  engine: docANativeEngine,
+  readDraft: (scope, schema) => readDraft(window.sessionStorage, scope, schema),
+  decodeDraft,
+  clipboard: clipboardBoundary,
+  copyGuard: preventUnsafeNativeCopy,
+  fixtureContent,
+}
+
+export abstract class TiptapDocument implements DocumentAdapter<HTMLElement> {
   editor: Editor | null = null
   revision = 1
   restoreBlocked = false
   restored = false
+  #mounting = false
+  #disposed = false
   #outline: TableOfContentData = []
   #restoring: number | undefined
   #removeCopyGuard: (() => void) | undefined
 
-  constructor(readonly scope: SnapshotScope, readonly events: Events) {}
+  constructor(readonly scope: SnapshotScope, readonly events: Events, private readonly policy: DocumentPolicy) {}
+
+  abstract saveDraft(): void | Promise<void>
+  abstract resetDraft(): void | Promise<void>
 
   async mount({ host, mode, fixture, readOnly }: MountRequest<HTMLElement>) {
     const expected = getDocANativeCase(this.scope.fixture.caseId)
-    if (this.editor || !expected || mode !== docANativeEngine.mode || this.scope.mode !== mode ||
-        this.scope.engineId !== docANativeEngine.engineId || this.scope.engineVersion !== docANativeEngine.engineVersion ||
+    const engine = this.policy.engine
+    if (this.editor || this.#mounting || this.#disposed || !expected || mode !== engine.mode || this.scope.mode !== mode ||
+        this.scope.engineId !== engine.engineId || this.scope.engineVersion !== engine.engineVersion ||
         [this.scope.fixture, fixture].some(ref => ref.caseId !== expected.caseId || ref.hash !== expected.hash ||
           ref.fixtureVersion !== expected.fixtureVersion)) return failure('BLOCKED')
+    this.#mounting = true
     try {
       let compositionPending = false
       const extensions = nativeExtensions(items => {
         this.#outline = items
         this.events.outline(items)
       })
+      extensions.push(...(this.policy.extensions ?? []))
       let draft
-      try { draft = readDraft(window.sessionStorage, this.scope, getSchema(extensions)) } catch { draft = blocked() }
+      try {
+        const read = this.policy.readDraft(this.scope, getSchema(extensions))
+        draft = read instanceof Promise ? await read : read
+      } catch { draft = blocked() }
+      if (this.#disposed) return failure('BLOCKED')
       this.restoreBlocked = draft.kind === 'blocked'
       this.restored = draft.kind === 'restored'
       this.revision = draft.kind === 'restored' ? draft.revision : 1
@@ -107,7 +142,7 @@ export class NativeDocument implements DocumentAdapter<HTMLElement> {
         editorProps: {
           attributes: { role: 'textbox', 'aria-label': '문단 편집', 'aria-multiline': 'true', 'aria-readonly': String(!editable) },
           handleDOMEvents: {
-            ...clipboardBoundary(this.events.blocked),
+            ...this.policy.clipboard(this.events.blocked),
             compositionend: () => {
               requestAnimationFrame(() => {
                 const editor = this.editor
@@ -130,16 +165,17 @@ export class NativeDocument implements DocumentAdapter<HTMLElement> {
           if (!compositionPending) this.events.update(editor, this.revision)
         },
       })
-      this.#removeCopyGuard = preventUnsafeNativeCopy(this.editor.view, this.events.blocked)
+      this.#removeCopyGuard = this.policy.copyGuard(this.editor.view, this.events.blocked)
       return success({ state: 'mounted' as const })
     } catch {
       this.dispose()
       host.replaceChildren()
       return failure('INVALID')
-    }
+    } finally { this.#mounting = false }
   }
 
   dispose() {
+    this.#disposed = true
     const editor = this.editor
     this.editor = null
     this.#outline = []
@@ -149,12 +185,12 @@ export class NativeDocument implements DocumentAdapter<HTMLElement> {
     return success({ state: 'disposed' as const })
   }
 
-  getCapabilities() {
+  getCapabilities(): ReturnType<DocumentAdapter['getCapabilities']> {
     return {
       headings: 'NATIVE', outline: 'NATIVE', table: 'NATIVE', clipboard: 'NATIVE', snapshot: 'NATIVE',
       richText: 'NATIVE', neutralImport: 'UNSUPPORTED', typedCells: 'UNSUPPORTED', stickyHeader: 'UNSUPPORTED',
       rowHeight: 'UNSUPPORTED', attachment: 'UNSUPPORTED',
-    } as const
+    } as const satisfies ReturnType<DocumentAdapter['getCapabilities']>
   }
 
   getNativeSnapshot() {
@@ -165,7 +201,7 @@ export class NativeDocument implements DocumentAdapter<HTMLElement> {
   setNativeSnapshot(snapshot: NativeSnapshot) {
     const editor = this.editor
     if (!editor?.isEditable) return failure('BLOCKED')
-    const draft = decodeDraft(snapshot, this.scope, editor.schema)
+    const draft = this.policy.decodeDraft(snapshot, this.scope, editor.schema)
     if (!draft.ok) return draft
     if (draft.value.revision <= this.revision) return failure('STALE')
     if (editor.state.doc.eq(draft.value.content)) return failure('INVALID')
@@ -197,7 +233,7 @@ export class NativeDocument implements DocumentAdapter<HTMLElement> {
   loadFixture(size: number) {
     const editor = this.editor
     if (!editor?.isEditable || editor.view.composing) return false
-    const content = fixtureContent(this.scope.fixture.caseId, size)
+    const content = this.policy.fixtureContent(this.scope.fixture.caseId, size, editor.schema)
     const loaded = editor.chain().focus().command(({ tr }) => { closeHistory(tr); return true }).setContent(content).run()
     if (loaded) editor.commands.command(({ tr }) => { closeHistory(tr); return true })
     return loaded
@@ -224,7 +260,11 @@ export class NativeDocument implements DocumentAdapter<HTMLElement> {
     return this.observeTable()
   }
 
-  importTable() { return failure('UNSUPPORTED') }
+  importTable(_table: NeutralTable): ReturnType<DocumentAdapter['importTable']> { return failure('UNSUPPORTED') }
+
+  protected applied(losses: LossReport) {
+    return success({ revision: 'r' + this.revision, losses })
+  }
 
   exportTable(range: Range) {
     return this.observeTable(range)
@@ -272,4 +312,10 @@ export class NativeDocument implements DocumentAdapter<HTMLElement> {
     const result = this.command(command, null)
     return result.ok ? success({ revision: 'r' + this.revision }) : result
   }
+}
+
+export class NativeDocument extends TiptapDocument {
+  constructor(scope: SnapshotScope, events: Events) { super(scope, events, nativePolicy) }
+  saveDraft() { if (this.editor) storeDraft(window.sessionStorage, this.scope, this.editor.state.doc, this.revision) }
+  resetDraft() { window.sessionStorage.removeItem(draftKey(this.scope)) }
 }

@@ -11,3 +11,20 @@
 | I13-F05 | V10,V17; I8-F06 | NOT TESTED — TOC/일반 서식·실제 비용/예산·paired 결과 미측정. #8 제약 및 #20/#22/#24/#25 조건 유지. |
 
 실행 후 source/fixture/env/command/exit/case/expected/actual/cause/impact/fix/retest/remaining risk를 append. 실패를 지우거나 원래 값을 덮어쓰지 않는다. actual candidate FAIL과 검출 성공 구분. 신규 ID와 registry/docs checker/Regression Index 연결. raw 업무 자료/clipboard/credentials/로그 공개 금지.
+
+## 개발 검사 이력 — 2026-12-04
+
+출발 main `d237c3fc96ff7bd910121bc5801f8c308aae3b44`, 동결 F01~F06/F10/F11, WSL2/Linux Chromium dev, Node 24.22.3/npm 11.19.1. 아래 개발 검사 소스는 최종 봉인 전 변경 중이었으며 최종 영수증과 구분한다.
+
+| Failure ID | 최초 절차 및 실제 결과 | 수정·재검증 및 잔여 위험 |
+| --- | --- | --- |
+| I13-F04 | 기본 셸 Node 22.14.0/npm 11.10.0에서 `npm ci --ignore-scripts --strict-peer-deps`, exit 1(EBADENGINE). | 기존 로컬 24.22.3/11.19.1 도구 사용, 동일 저장소 strict 도구 버전으로 설치 성공. |
+| I13-F04 | `npm run lint`, exit 1. 신규 lazy entry의 source 검사 정규식에 잘못된 역참조가 들어가 정상 두 경로도 거부했다. | literal 두 entry로 다시 제한하고 적법·금지 예시 검산. source 및 production closure 검사 exit 0. |
+| I13-F04 | Chromium 개발 검사 6개 중 V01/V02 timeout. EXTENDED 로컬 접수는 저장됐으나 공개 미리보기의 저장 대상 재검증은 legacy NATIVE만 재구성해 PUBLIC_REVIEW를 반환했다. | 저장된 mode를 동일 server resolver로 검증하고 route는 출력에서 제외. 이후 Chromium 미리보기 및 합성 승인 회귀 실행. 실제 GitHub 등록은 별도 미실행. |
+| I13-F01 | 같은 개발 검사 V05의 글꼴 계산을 외부 span에서 읽어 굵기/기울임을 잘못 판정했다. 다음 검사에서 출력 CSS 따옴표 및 동결 border 폭을 테스트가 잘못 기대했다. | 실제 텍스트 노드의 computed style과 동결 속성/브라우저 CSS를 대조. targeted V05 통과. 실제 Excel 서식 적용은 V15에서 확인. |
+| I13-F05 | 초기 V10 검사에서 `f06.headings`의 레벨을 heading ID로 해석해 고정 oracle 대조가 실패했다. | 고정 레벨·본문 및 `parents`의 실제 anchor ID를 각각 대조. V10 이동/빈 제목 정리/undo targeted 통과. |
+| I13-F04 | Vitest 최초 전체 105/106, exit 1. `validateAdmission`이 #13의 기존 `@bm/exchange` workspace edge까지 lock 변경으로 차단했다. | #8 정확 지문을 유지하고 기존 workspace edge 한 줄만 추가된 #13 정확 지문을 검증 범위에 포함. 기존 pin 변조 입력과 #26~#28 상태는 같은 규칙으로 차단하며, unit에서 한 줄 제거 후 #8 SHA를 검산한다. |
+| I13-F02 | V14 최초 paired 개발 실행에서 50×20 및 500×20 각 warm-up 3, n=30/5. NATIVE 500×20 새 저장 0/5, EXTENDED 새 저장/복원 5/5. | #8 한도와 과거 0/5 증거 보존. 수치 확정은 FULL의 모드별 합성 영수증을 사용한다. |
+| I13-F03 | V15/V16 실행 없음. 신뢰 가능한 Windows Excel 양방향 관측·OS IME 관측 영수증 없음. | 원본 수동 절차와 #24 연결 유지. Owner의 #13 범위 결정 전 main/release/close BLOCKED. |
+| I13-F01 | #17 캐시 projection 연결 직후 Chromium V06, exit 1. 편집기에서 F04 안전 캐시 입력을 INVALID로 거부했다. | revision-port의 model-scoped 선택과 public `projectTable`의 Range 인자를 구분해 수정했다. #17 공개 인터페이스와 원래 위험 수식 차단을 보존한다. |
+| I13-F04 | 첫 QUICK 시도 exit 130. staged whitespace 검사에 걸려 커밋이 생성되지 않았지만 다음 셸 줄의 Runner가 시작돼 해당 프로세스에 SIGINT로 취소했다. | EOF 공백을 제거하고 커밋 이후에만 명령을 계속하는 셸에서 동일 QUICK을 재실행한다. 중단된 영수증은 완료 증거로 사용하지 않는다. |

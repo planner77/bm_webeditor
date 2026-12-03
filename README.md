@@ -169,3 +169,9 @@ Hub와 DOC-A의 페이지 피드백 또는 구성 요소 메뉴에서 작성한�
 ### Issue #8 Tiptap NATIVE 로컬 검증
 
 Tiptap의 NATIVE 경로에서 F01~F06, F10, F11을 골라 **평가 원본 열기**로 합성 원본을 연다. F06 최초 화면에서는 기존 기본 문단과 같은 탭의 초안을 복원한다. 문서 표와 개요, 서식, 읽기 모드, 탭별 초안의 사용 범위와 관측 손실은 #8 Work Packet에서 확인할 수 있다. 실제 Excel 및 OS IME 증거는 별도 기록한다. [#8 Work Packet](docs/exec-plans/active/ISSUE_8.md) · [실환경 절차](tests/manual/windows-excel.md)
+
+### Issue #13 Tiptap EXTENDED 로컬 평가
+
+Hub의 문서 비교에서 Tiptap과 지원 시나리오를 선택한 뒤 **EXTENDED**로 전환한다. 붙여넣을 본문 위치에서 **Excel 표 붙여넣기**를 누르고 브라우저의 Ctrl+V를 사용한다. 로컬 보안 컨텍스트와 브라우저의 클립보드 읽기 권한이 필요하다. 기존 셀 교체는 셀 범위를 선택한 뒤 **Excel 표로 선택 셀 바꾸기**에서 확인한다. 표 안에 커서를 두면 표 전체를, 셀 범위를 드래그하거나 Shift로 선택하면 해당 범위를 복사할 수 있다.
+
+EXTENDED 초안은 현재 탭과 시나리오에 귀속되며 IndexedDB 트랜잭션 완료 후 저장으로 표시된다. 초안 한도는 32MiB다. 모드 링크에서 독립된 NATIVE 초안을 열 수 있다. 브라우저 사이트 데이터 삭제 시 로컬 초안이 삭제된다. 적용/복사의 손실과 Windows Excel·OS IME의 수동 검증 상태는 #13 결과에 기록한다. [#13 Work Packet](docs/exec-plans/active/ISSUE_13.md) · [비교 관측](docs/benchmark/doc-tiptap-extended/RESULTS.md) · [수동 절차](tests/manual/windows-excel.md)

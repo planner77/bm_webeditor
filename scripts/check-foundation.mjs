@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseSync } from 'vite'
-import { blockedPackage, checkRuntimeSource } from './admission-boundary.mjs'
+import { blockedPackage, checkRuntimeSource, extendedModule } from './admission-boundary.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const sourceOnly = process.argv.includes('--source')
@@ -68,11 +68,16 @@ const classified = [
   ["import { createClipboardAdapter } from '@bm/exchange'", 'doc-a'],
   ["fetch('/api/feedback/v1/session')", 'common'],
   ["const endpoint = '/api/feedback/v1/'; fetch(endpoint + other)", 'common', 'packages/ui/src/feedback/client.ts'],
+  ["import './extended/entry'", 'doc-a', 'apps/doc-tiptap/src/main.tsx'],
+  ["import 'parse5'", 'doc-a', 'apps/doc-tiptap/src/extended/entry.tsx'],
+  ["import '@bm/exchange/private'", 'doc-a', 'apps/doc-tiptap/src/extended/entry.tsx'],
   ["import(location.search)", 'doc-a'], ["import('./editor')", 'hub'],
   ["import('https://fixture.invalid/example.js')", 'doc-a'], ["import.meta.glob('./engine/*.ts')", 'doc-a'],
 ]
 for (const [sample, area, file] of classified) assert(checkRuntimeSource(sample, area, file, parseSync).length > 0, 'Missed policy negative')
-assert.deepEqual(checkRuntimeSource("void import('./editor')", 'doc-a'), [])
+const docEntry = 'apps/doc-tiptap/src/main.tsx'
+assert.deepEqual(checkRuntimeSource("void import('./editor'); void import('./extended/entry')", 'doc-a', docEntry), [])
+assert.deepEqual(checkRuntimeSource("import { readPaste } from '@bm/exchange/browser'", 'doc-a', 'apps/doc-tiptap/src/extended/entry.tsx'), [])
 if (!sourceOnly) {
   for (const [folder, area] of policy.slice(0, 2)) {
     for (const notice of ['LICENSE', 'THIRD_PARTY_NOTICES.txt']) {
@@ -82,7 +87,16 @@ if (!sourceOnly) {
     assert(graph.length && graph.some(path => /react-dom\//.test(path)))
     const tiptap = graph.some(path => /\/node_modules\/@tiptap\/core\//.test(path))
     assert.equal(tiptap, area === 'doc-a')
-    for (const path of graph) assert(!/(?:packages\/exchange|scripts\/local-feedback|node_modules\/(?:parse5|entities))\//.test(path) && !blockedPackage.test(path) && (area === 'doc-a' || !path.includes('@tiptap/')), 'Forbidden bundled module: ' + path)
+    for (const path of graph) assert(!/scripts\/(?:local-feedback|local-exchange)\//.test(path) &&
+      !blockedPackage.test(path) && (area === 'doc-a' || !extendedModule.test(path) && !path.includes('@tiptap/')), 'Forbidden bundled module: ' + path)
+    const modes = json(join(folder, 'dist/mode-graphs.json'))
+    assert.deepEqual(Object.keys(modes), area === 'doc-a' ? ['NATIVE', 'EXTENDED'] : ['HUB'])
+    for (const mode of Object.values(modes)) {
+      assert(mode.modules.length && mode.modules.every(path => graph.includes(path)))
+      assert(mode.chunks.length && mode.chunks.every(path => /^assets\/[a-zA-Z0-9_.-]+\.js$/.test(path) && existsSync(join(folder, 'dist', path))))
+    }
+    assert(!(modes.NATIVE ?? modes.HUB).modules.some(path => extendedModule.test(path)))
+    if (modes.EXTENDED) assert(modes.EXTENDED.modules.some(path => /node_modules\/parse5\//.test(path)))
     for (const path of files(join(folder, 'dist'))) {
       const text = read(path)
       assert(!/\b(?:https?:)?\/\/[^ '"<>]+\/(?:assets|scripts)\//i.test(text), 'Unexpected external asset prefix: ' + path)

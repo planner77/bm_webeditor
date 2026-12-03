@@ -500,3 +500,35 @@ test('I8-V01/I8-V15 binds the native extension graph and mandatory Excel and IME
   expect(summary(run)).toMatchObject({ releaseGate: 'ELIGIBLE', deferred, manual: unmeasured })
   expect(summary({ ...run, gate: 'BLOCKED', exit: 2 }).releaseGate).toBe('BLOCKED')
 })
+
+test('I13-V17 maps every extended check and keeps synthetic results and manual release evidence separate', () => {
+  const path = 'apps/doc-tiptap/src/extended/table.ts'
+  const plan = planChanges([{ status: 'M', paths: [path] }], 'FULL', 13)
+  const development = planChanges([{ status: 'M', paths: [path] }], 'QUICK', 13)
+  expect(exactIssuePlan(development)).toBe(false)
+  expect(exactIssuePlan(plan)).toBe(true)
+  expect(plan.issueCoverage).toBe('ISSUE_13_TIPTAP_EXTENDED')
+  const lock = readFileSync(new URL('../../../package-lock.json', import.meta.url), 'utf8')
+  const prefix = '        "@bm/contracts": "1.0.0",\n'
+  const edge = '        "@bm/exchange": "1.0.0",\n'
+  const baseline = lock.replace(prefix + edge, prefix)
+  expect(baseline).not.toBe(lock)
+  expect(createHash('sha256').update(baseline).digest('hex'))
+    .toBe('3fbb32614218ae963026b4b81966d657035a6c952b54374cc37eab5cd01ab019')
+  expect(Object.keys(plan.issueACs)).toHaveLength(5)
+  expect(new Set(Object.values(plan.issueACs).flat())).toEqual(new Set(Object.keys(plan.issueChecks)))
+  expect(Object.keys(plan.issueChecks)).toHaveLength(17)
+  for (const [id, taskIds] of Object.entries(plan.issueChecks)) {
+    const knownCases = taskIds.filter(task => registry[task]).flatMap(task => casesFor(registry[task]))
+    if (knownCases.length) expect(knownCases.some(([, name]) => name.split(' ')[0].split('/').includes(id))).toBe(true)
+    else expect(taskIds.every(task => plan.manualRequired.includes(task))).toBe(true)
+  }
+  const pending = ['manual.windows-excel', 'manual.os-ime']
+  expect(plan.manualRequired).toEqual(pending)
+  expect(pending.map(task => plan.manual[task])).toEqual(['NOT_TESTED', 'NOT_TESTED'])
+  expect(exactIssuePlan({ ...plan, manualRequired: [] })).toBe(false)
+  expect(exactIssuePlan({ ...plan, required: plan.required.filter(id => id !== 'egress.preview') })).toBe(false)
+  expect(exactIssuePlan({ ...plan, manual: { ...plan.manual, 'manual.windows-excel': 'PASS' } })).toBe(false)
+  expect(summary({ id: fixtureId, gate: 'ELIGIBLE', exit: 0, plan, results: {}, groups: [], metrics: {} }))
+    .toMatchObject({ gate: 'ELIGIBLE', releaseGate: 'BLOCKED' })
+})

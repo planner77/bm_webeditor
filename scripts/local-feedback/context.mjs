@@ -37,7 +37,9 @@ export function previewBuild(dist) {
 }
 
 export function resolveTarget(input, { app, build }) {
-  if (!feedbackRecord(input, ['pageKey', 'componentKey', 'candidateId', 'caseId'])) return null
+  const keys = ['pageKey', 'componentKey', 'candidateId', 'caseId']
+  const extended = feedbackRecord(input, [...keys, 'mode', 'route'])
+  if (!extended && !feedbackRecord(input, keys)) return null
   const { pageKey, componentKey, candidateId, caseId } = input
   if (typeof pageKey !== 'string' || !Object.hasOwn(feedbackPages, pageKey)) return null
   if (typeof build !== 'string' || !/^(?:UNKNOWN|[a-f0-9]{40})$/.test(build)) return null
@@ -52,10 +54,20 @@ export function resolveTarget(input, { app, build }) {
     if (!allowed.includes(candidateId) || !entry?.domains.includes(domain)) return null
     if (pageKey === 'document-editor' && (candidateId !== 'DOC-A' || !docANativeCases.includes(caseId))) return null
   } else if (candidateId !== null || caseId !== null) return null
+  if (extended) {
+    const path = app === 'doc-a' ? '/' : '/document'
+    if (input.mode !== 'EXTENDED' || candidateId !== 'DOC-A' || !docANativeCases.includes(caseId) ||
+        pageKey !== (app === 'doc-a' ? 'document-editor' : 'document-compare') ||
+        typeof input.route !== 'string' || input.route.length > 150) return null
+    const [pathname, search, extra] = input.route.split('?')
+    const params = new URLSearchParams(search)
+    if (pathname !== path || extra !== undefined || params.size !== 3 || params.get('candidate') !== candidateId ||
+        params.get('case') !== caseId || params.get('mode') !== 'EXTENDED') return null
+  }
   return {
     pageKey, componentKey, candidateId, caseId, build,
     targetScope: componentKey === null ? 'PAGE' : 'COMPONENT',
-    mode: domain ? 'NATIVE' : 'N/A',
+    mode: extended ? 'EXTENDED' : domain ? 'NATIVE' : 'N/A',
     engineVersion: pageKey === 'document-editor' ? editorVersion : domain ? 'UNKNOWN' : 'N/A',
     fixture: entry ? {
       caseId: entry.caseId, fixtureVersion: entry.fixtureVersion, hash: entry.hash,

@@ -159,3 +159,13 @@ D10 분리(2026-12-01): I2-P02의 FortuneSheet [#26](https://github.com/planner7
 ### #13 DOC-A EXTENDED 상세 계획 회귀 연결 (2026-12-04, 실행 전)
 
 [Work Packet/I13-V01~V17](exec-plans/active/ISSUE_13.md) · [미검증 원장](ISSUE_13_FAILURE_ANALYSIS.md) · [비교 계획](benchmark/doc-tiptap-extended/PLAN.md). #8 I8-F01~F09 원래 손실/실패·기준선, #12 I12-F01~F04, #17 I17-F01/F02, #6/#7·#3/#4/#5·#23 기존 회귀 보존. [NATIVE E2E](../tests/e2e/doc-tiptap-native.spec.ts) · [Clipboard E2E](../tests/e2e/clipboard.spec.ts) · [Feedback E2E](../tests/e2e/feedback.spec.ts) · [Runner](../scripts/verify/registry.mjs) · [cases](../scripts/verify/cases.json) · [수동 절차](../tests/manual/windows-excel.md). I13-F01→V03~09/V13, I13-F02→V11/V14, I13-F03→V15/V16, I13-F04→V01/V02/V12/V13/V17, I13-F05→V10/V17. 신규 registry/cases/docs checker 및 실제 test/발견 실패 매핑은 구현 시 등록; 지금은 NOT TESTED. #8 승인과 #13 manualRequired 분리; #26~#28 기존 상태, fixture/criteria/분모/8h 한도 유지. 후보 실측·선정·게시 성공 주장 없음.
+
+### #13 DOC-A EXTENDED 구현 회귀
+
+| ID | 원장 | 실제 연결 |
+| --- | --- | --- |
+| I13-F01 | [#13 원장](ISSUE_13_FAILURE_ANALYSIS.md) | V03~V09/V13 [EXTENDED Chromium](../tests/e2e/doc-tiptap-extended.spec.ts), #12 및 #17 계약 |
+| I13-F02 | [#13 원장](ISSUE_13_FAILURE_ANALYSIS.md) | V11/V14 탭 초안과 F10 쌍대 측정, [#8 기준선](benchmark/doc-tiptap-native/RESULTS.md) |
+| I13-F03 | [#13 원장](ISSUE_13_FAILURE_ANALYSIS.md) | V15/V16 [Windows 수동 절차](../tests/manual/windows-excel.md), #24 |
+| I13-F04 | [#13 원장](ISSUE_13_FAILURE_ANALYSIS.md) | V01/V02/V12/V13/V17 [모드 격리](../scripts/check-foundation.mjs), [피드백](../tests/unit/feedback/queue.test.mjs), egress dev/preview |
+| I13-F05 | [#13 원장](ISSUE_13_FAILURE_ANALYSIS.md) | V10/V17 문서 구조·개요, [Runner 계약](../tests/unit/verify/runner.test.mjs), [검증 등록](../scripts/verify/registry.mjs) |

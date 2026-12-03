@@ -1,5 +1,7 @@
 {
   "unit": [
+    ["tests/unit/feedback/queue.test.mjs", "I13-V12 validates the EXTENDED route and preserves the mode in review and approval"],
+    ["tests/unit/verify/runner.test.mjs", "I13-V17 maps every extended check and keeps synthetic results and manual release evidence separate"],
     ["tests/unit/verify/runner.test.mjs","I8-V01/I8-V15 binds the native extension graph and mandatory Excel and IME checks to exact evidence"],
     ["tests/unit/clipboard/adapter.test.ts","I12-V01 requires declared source, allowed MIME, exact bytes and EXTENDED"],
     ["tests/unit/clipboard/adapter.test.ts","I12-V02 compares all F01 cells and distinguishes explicit blank, empty text and unknown display"],
@@ -106,6 +108,18 @@
     ["tests/unit/verify/runner.test.mjs","I6-V10/I7-V10/I12-V12/I17-V11 binds issues to their checks, observed case prefixes and exact mode"]
   ],
   "browser": [
+    ["tests/e2e/doc-tiptap-extended.spec.ts", "I13-V03 preserves F01 display spaces and typed blanks through trusted paste, copy and restore", ""],
+    ["tests/e2e/doc-tiptap-extended.spec.ts", "I13-V07 preserves F05 TSV controls and rejects conflicting paired MIME", ""],
+    ["tests/e2e/doc-tiptap-extended.spec.ts", "I13-V01/I13-V02 isolates mode bundles, admission routes, drafts and the feedback preview", ""],
+    ["tests/e2e/doc-tiptap-extended.spec.ts", "I13-V04/I13-V09 preserves F02 topology, rejects a partial merge and keeps cut and undo atomic", ""],
+    ["tests/e2e/doc-tiptap-extended.spec.ts", "I13-V05 renders and exports F03 cell formatting and records actual dimensions", ""],
+    ["tests/e2e/doc-tiptap-extended.spec.ts", "I13-V06/I13-V09 preserves F04 displays, static formula cache and edited value coherence", ""],
+    ["tests/e2e/doc-tiptap-extended.spec.ts", "I13-V08 rejects untrusted paste and mismatched replacement and preserves ordinary paragraph paste", ""],
+    ["tests/e2e/doc-tiptap-extended.spec.ts", "I13-V10 moves F06 semantic headings and keeps outline, general marks and undo", ""],
+    ["tests/e2e/doc-tiptap-extended.spec.ts", "I13-V11 fences duplicated tabs, stale writers, corrupt snapshots and reset", ""],
+    ["tests/e2e/doc-tiptap-extended.spec.ts", "I13-V12 exercises five EXTENDED viewports, keyboard and Chromium composition", ""],
+    ["tests/e2e/doc-tiptap-extended.spec.ts", "I13-V13 rejects F11 markup, formula metadata and unsafe fallback with zero egress", ""],
+    ["tests/e2e/doc-tiptap-extended.spec.ts", "I13-V14 measures paired F10 load, paste, edit, undo, commit and restore", ""],
     ["tests/e2e/doc-tiptap-native.spec.ts","I8-V02 opens all admitted scenarios and scopes drafts and feedback to the active case",""],
     ["tests/e2e/doc-tiptap-native.spec.ts","I8-V03 uses native synthetic HTML paste, browser copy and re-paste for the F01 matrix",""],
     ["tests/e2e/doc-tiptap-native.spec.ts","I8-V04 observes F02 merged topology and edits the native selection with undo and restore",""],

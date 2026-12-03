@@ -1,0 +1,8 @@
+.extended-document .tiptap :is(td, th) { white-space: pre-wrap; tab-size: 4; }
+.extended-tools .status { flex-basis: 100%; margin: 0; }
+.extended-tools details { flex-basis: 100%; }
+/* Explicit row heights are minimums. Longer cells can still grow without clipping. */
+.extended-document .tiptap tr[data-row-height] > :is(td, th) {
+  padding-block: 0;
+  line-height: 1.12;
+}

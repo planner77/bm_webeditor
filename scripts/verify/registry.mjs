@@ -105,6 +105,11 @@ const regressions = {
   'I8-F07': ['e2e.dev', 'e2e.preview', 'egress.dev', 'egress.preview'],
   'I8-F08': ['e2e.dev', 'e2e.preview'],
   'I8-F09': ['unit.all', 'docs.integrity', 'e2e.dev', 'e2e.preview'],
+  'I13-F01': ['unit.all', 'e2e.dev', 'e2e.preview'],
+  'I13-F02': ['e2e.dev', 'e2e.preview'],
+  'I13-F03': ['manual.windows-excel', 'manual.os-ime'],
+  'I13-F04': ['admission.bundle', 'egress.dev', 'egress.preview', 'unit.all', 'docs.integrity'],
+  'I13-F05': ['e2e.dev', 'e2e.preview', 'docs.integrity', 'unit.all'],
   'I17-F01': ['admission.gates', 'unit.all', 'manual.windows-excel', 'manual.os-ime'],
   'I17-F02': ['docs.integrity', 'egress.dev', 'unit.all'],
   'I23-F01': ['unit.all', 'e2e.preview'],
@@ -124,6 +129,30 @@ const clipboardDependencies = ['install.strict', 'deps.graph', 'security.audit.a
   'license.sbom.all', 'license.sbom.prod', 'license.inventory', 'offline.install', 'offline.graph']
 
 export const issueVerification = {
+  13: {
+    coverage: 'ISSUE_13_TIPTAP_EXTENDED',
+    acs: {
+      1: ['I13-V01', 'I13-V02', 'I13-V03', 'I13-V04', 'I13-V05', 'I13-V06', 'I13-V07',
+        'I13-V10', 'I13-V11', 'I13-V14', 'I13-V15', 'I13-V17'],
+      2: ['I13-V03', 'I13-V04', 'I13-V05', 'I13-V06', 'I13-V07', 'I13-V08', 'I13-V09',
+        'I13-V10', 'I13-V11', 'I13-V13', 'I13-V14'],
+      3: ['I13-V02', 'I13-V04', 'I13-V06', 'I13-V08', 'I13-V09', 'I13-V10',
+        'I13-V11', 'I13-V12', 'I13-V13', 'I13-V15', 'I13-V16'],
+      4: ['I13-V01', 'I13-V13', 'I13-V14', 'I13-V15', 'I13-V16', 'I13-V17'],
+      5: ['I13-V01', 'I13-V17'],
+    },
+    checks: {
+      'I13-V01': [...clipboardDependencies, ...gatesAndProof, ...egress],
+      'I13-V02': browser, 'I13-V03': browser, 'I13-V04': browser, 'I13-V05': browser,
+      'I13-V06': browser, 'I13-V07': browser, 'I13-V08': [...browser, ...unit],
+      'I13-V09': [...browser, ...unit], 'I13-V10': browser, 'I13-V11': browser,
+      'I13-V12': [...browser, ...unit], 'I13-V13': [...egress, ...unit], 'I13-V14': browser,
+      'I13-V15': ['manual.windows-excel'], 'I13-V16': ['manual.os-ime'],
+      'I13-V17': [...unit, ...browser, ...gatesAndProof, 'static.types', 'static.lint'],
+    },
+    manual: { 'manual.windows-excel': manual['manual.windows-excel'], 'manual.os-ime': manual['manual.os-ime'] },
+    manualRequired: ['manual.windows-excel', 'manual.os-ime'],
+  },
   23: { coverage: 'ISSUE_23_ADMITTED_CONTAINER_BASELINE' },
   8: {
     coverage: 'ISSUE_8_TIPTAP_NATIVE',
@@ -221,7 +250,7 @@ export function exactIssuePlan(plan) {
 const docOnly = /^(?:README\.md|docs\/[^/]+\.md|docs\/exec-plans\/active\/[^/]+\.md)$/
 const policyDoc = /(?:FAILURE_ANALYSIS|REGRESSION_INDEX|ISSUE_5|CANDIDATE|SECURITY|LICENSE|NOTICE)/i
 const mapped = /^(?:[.](?:dockerignore|gitattributes|gitignore|npmrc|nvmrc)|Dockerfile|AGENTS[.]md|DESIGN[.]md|README[.]md|LICENSE|THIRD_PARTY_NOTICES[.]txt|package(?:-lock)?[.]json|tsconfig[.]json|vitest[.]config[.]ts|playwright[.]config[.]mjs|vite[.]foundation[.]mjs|apps\/(?:doc-tiptap|benchmark)\/.+|packages\/(?:contracts|fixtures|ui|exchange)\/.+|scripts\/(?:(?:verify|feedback|local-feedback|local-exchange)\/.+|[^/]+[.](?:mjs|py))|tests\/(?:unit\/(?:contracts|fixtures|verify|clipboard|feedback|exchange)\/.+|e2e\/.+|manual\/.+)|docs\/.+[.]md)$/
-const app = /^apps\/doc-tiptap\/(?:src\/[^/]+\.[cm]?[jt]sx?|src\/[^/]+\.css|index\.html)$/
+const app = /^apps\/doc-tiptap\/(?:src\/(?:extended\/)?[^/]+\.(?:[cm]?[jt]sx?|css)|index\.html)$/
 const direct = ['docs.integrity', 'admission.gates', 'static.lint', 'static.types', 'unit.all', 'fixtures.integrity',
   'admission.bundle', 'egress.preview', 'egress.dev']
 

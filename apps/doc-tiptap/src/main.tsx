@@ -18,7 +18,8 @@ function Unavailable({ loadError = false }: { loadError?: boolean }) {
 const scope = readLocation(location.pathname, location.search)
 if (scope) {
   root.render(<Workspace><StatusLine>편집기를 여는 중입니다.</StatusLine></Workspace>)
-  void import('./editor').then(({ DocumentEditor }) => root.render(<DocumentEditor scope={scope} />),
+  const open = scope.mode === 'EXTENDED' ? import('./extended/entry') : import('./editor')
+  void open.then(({ DocumentEditor }) => root.render(<DocumentEditor scope={scope} />),
     () => root.render(<Unavailable loadError />))
 } else {
   root.render(<Unavailable />)

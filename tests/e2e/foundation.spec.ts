@@ -45,7 +45,7 @@ test('I3-V05/V08 four tabs, gate routes, four pairs, invalid requests and zero e
   const page = await context.newPage()
   await page.goto('/')
   await expect(page.getByRole('heading', { name: '문서 비교' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'EXTENDED' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'EXTENDED' })).toBeEnabled()
   const launch = page.getByRole('link', { name: '편집기 열기' })
   await expect(launch).toHaveAttribute('href', new RegExp('^' + doc + '/\\?'))
   await expect(page.locator('body')).not.toContainText('DOC-A')
@@ -71,20 +71,21 @@ test('I3-V05/V08 four tabs, gate routes, four pairs, invalid requests and zero e
   await page.screenshot({ path: info.outputPath('results-empty.png') })
 
   for (const url of ['/unknown', '/?candidate=SHEET-A', '/document?next=https://fixture.invalid',
-    '/document?candidate=DOC-A&candidate=DOC-B', '/document?mode=EXTENDED', '/?case=unknown']) {
+    '/document?candidate=DOC-A&candidate=DOC-B', '/document?mode=EXTENDED', '/document?mode=EXTENDED&candidate=DOC-B&case=F06-C01', '/?case=unknown']) {
     await page.goto(url)
     await expect(page.getByRole('alert')).toBeVisible()
     await expect(launch).toHaveCount(0)
   }
   const beforeBlockedRoutes = trace.requests.length
   for (const query of ['candidate=DOC-B', 'candidate=SHEET-A&mode=NATIVE&case=F06-C01',
-    'candidate=SHEET-B&mode=NATIVE&case=F06-C01', 'candidate=DOC-A&mode=EXTENDED&case=F06-C01',
+    'candidate=SHEET-B&mode=NATIVE&case=F06-C01', 'candidate=DOC-A&mode=EXTENDED&case=F12-C01',
+    'candidate=DOC-A&mode=EXTENDED&case=F06-C01&mode=NATIVE',
     'candidate=DOC-A&mode=NATIVE&case=F12-C01', 'candidate=DOC-A&mode=NATIVE&next=https://fixture.invalid']) {
     await page.goto(doc + '/?' + query)
     await expect(page.getByRole('heading', { name: heading })).toBeVisible()
     await expect(editor(page)).toHaveCount(0)
   }
-  expect(trace.requests.slice(beforeBlockedRoutes).filter(url => /(?:\/assets\/editor-[^/]+\.js$|\/src\/editor\.tsx$|\/@tiptap(?:\/|_))/.test(new URL(url).pathname))).toEqual([])
+  expect(trace.requests.slice(beforeBlockedRoutes).filter(url => /(?:\/assets\/(?:editor|entry)-[^/]+\.js$|\/src\/(?:editor\.tsx|extended\/entry\.tsx)$|\/@tiptap(?:\/|_))/.test(new URL(url).pathname))).toEqual([])
   await page.goto('/document')
   await page.getByLabel('시나리오').selectOption('F05-C01')
   await expect(launch).toHaveAttribute('href', /case=F05-C01$/)

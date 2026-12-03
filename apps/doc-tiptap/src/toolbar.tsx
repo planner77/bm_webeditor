@@ -1,5 +1,5 @@
 import type { Json } from '@bm/contracts'
-import type { NativeDocument } from './native'
+import type { TiptapDocument } from './native'
 
 const headings = Array.from({ length: 6 }, (_, index) => index + 1)
 const tableActions = [
@@ -11,7 +11,7 @@ const tableActions = [
 
 type Choice = { label: string; command: string; value?: Json }
 type ToolbarProps = {
-  native: NativeDocument | null
+  native: TiptapDocument | null
   editable: boolean
   onRun: (command: string, value?: Json) => void
   onReadOnly: () => void

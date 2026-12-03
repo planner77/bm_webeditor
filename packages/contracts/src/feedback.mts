@@ -23,10 +23,12 @@ export interface FeedbackTarget {
   componentKey: string | null
   candidateId: CandidateId | null
   caseId: string | null
+  mode?: 'NATIVE' | 'EXTENDED' | 'N/A'
+  route?: string
 }
-export interface FeedbackContext extends FeedbackTarget {
+export interface FeedbackContext extends Omit<FeedbackTarget, 'mode' | 'route'> {
   targetScope: 'PAGE' | 'COMPONENT'
-  mode: 'NATIVE' | 'N/A'
+  mode: 'NATIVE' | 'EXTENDED' | 'N/A'
   build: string
   engineVersion: string
   fixture: FixtureRef | null

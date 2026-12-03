@@ -266,3 +266,31 @@ it('I6-V01 never inherits an ancestor Git SHA for an isolated build snapshot', (
   expect(verifiedBuild(root)).toMatch(/^[a-f0-9]{40}$/)
   expect(verifiedBuild(snapshot)).toBe('UNKNOWN')
 })
+
+it('I13-V12 validates the EXTENDED route and preserves the mode in review and approval', () => {
+  const scoped = { ...req, mode: 'EXTENDED',
+    route: '/document?candidate=DOC-A&case=F06-C01&mode=EXTENDED' }
+  const derived = resolveTarget(scoped, { app: 'hub', build })
+  expect(derived).toMatchObject({ mode: 'EXTENDED', build, candidateId: 'DOC-A', fixture: { caseId: 'F06-C01' } })
+  expect(derived).not.toHaveProperty('route')
+  for (const forged of [
+    { ...scoped, candidateId: 'DOC-B' },
+    { ...scoped, caseId: 'F12-C01' },
+    { ...scoped, route: scoped.route + '&case=F06-C01' },
+    { ...scoped, route: scoped.route.replace('/document', '/sheet') },
+    { ...scoped, route: scoped.route.replace('EXTENDED', 'NATIVE') },
+    { ...scoped, route: scoped.route.replace('F06-C01', 'F01-C01') },
+    { ...scoped, pageKey: 'document-editor' },
+  ]) expect(resolveTarget(forged, { app: 'hub', build })).toBeNull()
+  const queue = openQueue(privateRoot())
+  try {
+    const item = queue.create(randomUUID(), derived, text)
+    const review = queue.preview(item.payload.feedbackId)
+    expect(review.payload.target.mode).toBe('EXTENDED')
+    expect(review.publication.body).toContain('모드: EXTENDED')
+    const approved = queue.change(item.payload.feedbackId, randomUUID(), item.revision,
+      'APPROVE', { consent: true, hash: review.hash, publicationHash: review.publicationHash })
+    expect(approved.state).toBe('QUEUED')
+    expect(approved.approval.hash).toBe(review.hash)
+  } finally { queue.close() }
+})
