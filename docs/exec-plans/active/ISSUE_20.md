@@ -97,3 +97,12 @@ Owner가 채팅에서 DOC-A의 자동 검증 범위로 main 반영 및 #20 수�
 | AC4 정합성 및 운영 기록 | V10~V12의 합성 브라우저 검증, registry/discovery, exact FULL 및 원장. 실제 OS IME는 #24 인계 |
 
 Runner의 생산 수용 `releaseGate=BLOCKED`는 실제 OS IME 미측정을 그대로 반영한다. Owner 결정은 본 Issue의 문서화한 DOC-A 구현을 main에 반영하고 수동 종료하는 범위에 적용한다. 기존 480분, 동결 fixture/평가 기준 및 NATIVE 기준선, #24/#25와 #26~#28 Gate, GHCR/운영 승인은 각각 기존 계약을 적용한다. `LOCAL_ONLY/SINGLE`, 위임 0. AGENTS 추가 변경 N/A(이 반영·종료 결정은 #20에 한정). [이전 검토 및 인계 영수증](https://github.com/planner77/bm_webeditor/issues/20#issuecomment-7393760048).
+
+## main 반영 전 최종 자동 검증
+
+`npm run verify -- --mode FULL --issue 20 --base 570a752b46805139f513fc3641d01f79e7ea5515 --no-reuse` 실행 `20261203221005-475f7953e2f0`에서 exit 0, EXACT 25/25 PASS, Vitest 111/111 및 Chromium dev/preview 각각 45/45, 새 명령 24회, 재사용 0, elapsed 454.63초를 확인했다. 연결 감사 전체·prod 0건, 격리 dev/preview 외부 앱 요청 0건. `--summary`로 봉인 재검산 exit 0. 최종 결과 기록은 문서 변경이며, 실행 소스와 code/test/lock/fixture/runner의 일치를 Git으로 확인했다.
+
+- 정확 실행 SHA `c4f81f24740c43200d23151db4455e0b8f8053ea`, source 지문 `9e2f59acc4b9617362d6071b84e6c5baa27aaf48450fe04a031679be483f71ce`
+- lock `79f7153d463cfea64cc8905f5e59227d84c90382cfb7f8aa7bd544be1368e079`, fixture `f64cd1bef1dcaa4ea5b084d601f4206f3ca0672d6bff75eb3b80a7795cc700a9`, criteria `fe4f838fe83736857d8a90ec1b0e8d57a7d24e7930873526b87aad8d2d92b6b9`
+- 환경 `4fbd13171bf13b4618ad1204b4fdf734739c3d3c813aeafc943d8251aae7a682`, 봉인 `5de41e0948f8aafdeb904d8f63fb37ceccadef295799ccda5169b21c20a69569`
+- 실제 IME는 [#24 인계 기록](https://github.com/planner77/bm_webeditor/issues/24#issuecomment-7393868072), DOC-B는 [#30](https://github.com/planner77/bm_webeditor/issues/30). 기준 검증에서 `releaseGate=BLOCKED`를 유지한다. 이번 Owner 수용의 main 반영 및 수동 종료 영수증은 [Issue #20](https://github.com/planner77/bm_webeditor/issues/20)의 FINAL을 따른다.
