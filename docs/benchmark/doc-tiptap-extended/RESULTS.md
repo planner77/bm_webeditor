@@ -64,3 +64,7 @@ Hub/NATIVE closure 및 실제 로드 요청에서 EXTENDED converter는 0이다.
 | `extended-f03.png` | `7f8bd4c94e99ec8717f285cd4b8c6aec84f5436b10de21057a6264b77705e671` |
 
 원본 화면·NetLog과 sample별 수치는 비공개 Runner 봉인에 보관한다. 예상 속성 대조·범위·샘플 집계는 [정제된 결과 레코드](RESULTS.json)에서 재확인할 수 있다.
+
+## Owner FINAL 범위 승인
+
+2026-12-04 Owner는 합성 검증과 관측 손실 기록을 #13 반영·종료 범위로 수용했다. V15/V16은 각각 NOT TESTED이며 [#24](https://github.com/planner77/bm_webeditor/issues/24)에서 추적한다. 제품 release gate는 BLOCKED이고 후보 선정은 [#25](https://github.com/planner77/bm_webeditor/issues/25)의 기존 기준을 적용한다. [승인 범위와 영수증](../../exec-plans/active/ISSUE_13.md#11-owner-final-승인--2026-12-04)

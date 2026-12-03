@@ -1,6 +1,6 @@
 # ISSUE_13 Work Packet — DOC-A Tiptap EXTENDED
 
-**현재 상태** 로컬 FULL 자동 검증 완료, 수동 V15/V16 및 Owner FINAL 대기. 최초 PLAN과 원장 이력은 아래에 보존한다.
+**현재 상태** Owner FINAL 수용. 로컬 합성 검증·손실 기록 범위의 main 반영 및 수동 종료를 승인했다. V15/V16은 NOT TESTED다. [반영·종료 영수증](https://github.com/planner77/bm_webeditor/issues/13)
 
 **PLAN / REUSE_REVIEW 설계 단계**, 2026-12-04. [Issue #13](https://github.com/planner77/bm_webeditor/issues/13) OPEN, 원래 AC 5개 유지 및 미체크. 조사 main `322d99c6d086112040dc24eae9bf134eb87017c2`. #8/#12 CLOSED(직접 선행), #17 CLOSED(계약 참조). #8 Owner FINAL 수용 commit `3bf0af46b3a6d2f0b90989e763027fa8e85e8e45`; #23 후속 허용 로컬 컨테이너는 게시 기록이 있으나 #23 전체 OPEN, 신규 게시 승인 아님. 착수 시 최신 main/Issue/Owner/권한/편입/변경 영향 재확인. 구현·테스트·실환경·시간 실측 전.
 
@@ -226,3 +226,16 @@ KST에서 도구에 기록된 시작·소스 고정 시각을 기준으로, 조�
 ### 게이트 및 인계
 
 #26 FortuneSheet 보안 FAIL/runtime BLOCKED, #27/#28 BLOCKED/OPEN을 유지한다. V15/V16 미실행으로 main/release/close는 BLOCKED다. 원격 main과 #23 게시 태그의 로컬 작업에 의한 변경은 없다. Owner가 실환경 실행 후 수용 여부를 판단하거나, #13에 한해 로컬 합성 검증·손실 기록의 반영/종료 범위를 별도로 승인해야 한다. 실제 조합·첨부·선정은 #18/#19/#20/#24/#25에서 기존 조건을 따른다.
+
+## 11. Owner FINAL 승인 — 2026-12-04
+
+Owner가 로컬 합성 검증과 관측 손실 기록을 #13의 main 반영 및 수동 종료 범위로 수용했다. 승인 근거는 로컬 구현·검증 보고의 범위 선택 요청에 대한 Owner의 “승인합니다.” 답변이다.
+
+| 항목 | 승인 범위와 판정 |
+| --- | --- |
+| #13 수용 범위 | DOC-A EXTENDED 구현, NATIVE 기준선과 분리된 로컬 F01~F06/F10/F11 결과, I13-V01~V14/V17 자동 검증 및 관측 손실 기록 |
+| 수동 V15/V16 | 실제 Windows Excel 양방향 및 OS IME는 각각 NOT TESTED. [#24 실환경 비교](https://github.com/planner77/bm_webeditor/issues/24)에서 [수동 절차](../../../tests/manual/windows-excel.md)와 기존 증거 요구를 적용한다. |
+| 제품 release 및 선정 | Runner `releaseGate=BLOCKED`. 동결 criteria/fixture, #26~#28 편입, #18/#19 제품 조합과 #24/#25 조건을 유지한다. |
+| GitHub | clean 소스의 일반 fast-forward와 [#13 수동 종료](https://github.com/planner77/bm_webeditor/issues/13) 승인. GHCR/운영 배포는 별도 승인 대상이다. |
+
+자동 검증 소스 `8f3ef0921f76cda5ab87fe183e09f243d998bba0`의 FULL `20261203155733-fd49338cbc59` 봉인을 재확인했다. 후속 커밋 범위는 정제된 관측 결과와 Owner 결정 문서다. 코드, 자동 테스트, lock 및 fixture가 자동 검증 소스와 같은지 Git으로 대조했다. 문서 링크·형식·회귀 원장 연결은 별도로 재검사했다. 이 승인 단계는 LOCAL_ONLY/SINGLE, UI_POLICY_RESULT=N/A(문서 및 운영 기록)로 진행했다. 원격 SHA와 수동 종료 영수증은 Issue에 기록한다.

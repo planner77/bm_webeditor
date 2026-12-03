@@ -39,3 +39,7 @@
 - I13-F03 V15/V16은 NOT TESTED다. DOM·합성 CDP·권한 확인으로 Windows Excel 및 실제 OS IME 경험을 판정할 수 없으므로 release/main/close는 BLOCKED다. [수동 절차](../tests/manual/windows-excel.md)와 [Owner 결정](exec-plans/active/ISSUE_13.md#게이트-및-인계)을 따른다.
 
 - I13-F05 정제 레코드 작성 중 최초 로컬 검사 exit 1. 추출 도구에서 동일 run의 F01 NATIVE attachment 본문을 제외해 비교 레코드 작성을 차단했다. F01 NATIVE 관측을 원래 첨부에서 포함하도록 수정했고, 재검사에서 12개 모드별 레코드 및 중복·모드·환경 불일치 판정이 통과했다. FULL 영수증과 제품 source는 동일하다.
+
+## Owner FINAL 범위 승인 — 2026-12-04
+
+I13-F03의 V15/V16은 각각 NOT TESTED다. Owner는 [#13 로컬 합성 검증과 손실 기록의 반영·수동 종료 범위](exec-plans/active/ISSUE_13.md#11-owner-final-승인--2026-12-04)를 승인했다. [#24](https://github.com/planner77/bm_webeditor/issues/24)에서 같은 수동 절차와 제품 gate를 적용한다. 자동 검출 PASS와 #8의 NATIVE 손실 이력은 [비교 결과](benchmark/doc-tiptap-extended/RESULTS.md)에 연결한다.
