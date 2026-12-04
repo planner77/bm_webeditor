@@ -14,3 +14,18 @@
 - SVG text/rect probe는 F06 제목, F02 span 도형과 F12 캐시 문구를 벡터로 표시했다. XHTML `foreignObject`는 Chromium에서 보였으며 같은 유형의 독립 격리 GdkPixbuf/librsvg 관측에서는 내용이 투명하게 남았다(불투명/반투명 픽셀 0). PNG `image` 래퍼도 Chromium에서 표시됐고 SVG 텍스트 노드는 없다. 범용 SVG에서는 글꼴 이식성, 줄바꿈·복합 레이아웃 등 추가 비용이 남아 있다. SVG를 출력 UI에 추가하거나 배점을 산정하지 않았다.
 
 격리 GdkPixbuf 2.42.10/librsvg 2.58.0 보완 probe의 벡터 76,571px, `foreignObject` 0px, F06 PNG 래스터 래퍼 1,024px가 렌더링됐다. 각 원본은 합성 fixture를 사용하며 결과는 브라우저/도구에 종속된다. NATIVE 추가 F02/F12 기본 인쇄에서 기대 표시값 누락 0을 관측했다.
+
+## 최종 evidence
+
+FULL `20261204044018-9ce8d7af87f3`의 Chromium preview/dev에서 F10 PDF는 각각 5장이다. 동결 좌표의 빈 셀과 표시값 1,000개 위치(숫자 910·빈 셀 90)를 모두 대조해 일치했다. F06 EXTENDED PDF의 실제 포함 폰트는 WenQuanYi Zen Hei·Liberation Sans였다. PDF와 UI 캡처의 원문은 비공개 증거에 저장했다.
+
+| 최종 preview 산출물 | SHA-256 |
+| --- | --- |
+| f06-native-browser.pdf | `574d81e4782e3f1093257f6a1163d1b7ab454abd46132ce24e325fdace22f3d6` |
+| f06-extended.pdf | `d6b7dbaaa88b939377a7b45232e3f5d31d46339e066f2a9056666d8e41a83b9b` |
+| f02-merged.pdf | `6d57fcc929803e1620f0e9a8cad887bafdf4bd4f0b2ef4ff41da91fcc9ce53ee` |
+| f12-cached.pdf | `7f80a775836570ee8b2df663e78cf3590ce064c7f7dd9184e14237003703c49a` |
+| f10-wide-tall.pdf | `146b3d66944f66582c905010a46febb312cba3c1ed449efb0ccf93534cacba00` |
+| preview.png | `9db61c262d8e0527e7867a649f566aecf58e71700401ca7f3f401262d1111b36` |
+
+[정확 source·환경·봉인과 잔여 Gate](../../exec-plans/active/ISSUE_22.md#실제-quick-및-최종-full).
