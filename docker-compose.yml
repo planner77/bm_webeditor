@@ -1,28 +1,26 @@
 # BM Web Editor — 로컬 벤치마크 실행 (Issue #23)
 # 검증 대상: Linux/amd64 Docker Engine 또는 WSL2 내부 Docker Engine.
 # 신뢰된 로컬 PC의 Hub 및 DOC-A 벤치마크 실행 계약. 미편입 후보와 자격 증명은 제공물 범위 밖이다.
-# Compose v2 사용: docker compose up -d / docker compose logs -f / docker compose down
+# 최초 실행: cp -n .env.example .env (기존 .env는 덮어쓰지 않는다.)
+# 변경 가능한 값은 .env에서 관리한다. Compose v2: docker compose config --quiet / up -d / down
 
 # Compose 프로젝트 이름: docker compose ls 등에서 다른 프로젝트와 구분한다.
-name: bm-webeditor
+name: "${BM_WEBEDITOR_PROJECT_NAME:?BM_WEBEDITOR_PROJECT_NAME must be set in .env}"
 
 services:
-  # 서비스 이름: Benchmark Hub와 DOC-A(Tiptap)를 같은 컨테이너에서 실행한다.
+  # 서비스 논리 이름은 고정한다(로그 명령 및 실행 계약 유지).
   bm-webeditor:
-    # 컨테이너 이름: docker ps, docker logs에서 식별하기 위한 고정 기본 이름.
-    # 동일 호스트에서 다른 인스턴스를 만들 때는 이름·볼륨·포트 충돌을 먼저 검토한다.
-    container_name: bm-webeditor
-
-    # #23에서 게시·검증한 DOC-A NATIVE/EXTENDED 이미지의 불변 digest를 사용한다.
+    # 컨테이너 이름과 이미지 참조는 .env에서 관리한다.
+    container_name: "${BM_WEBEDITOR_CONTAINER_NAME:?BM_WEBEDITOR_CONTAINER_NAME must be set in .env}"
+    # #23에서 검증한 digest는 .env.example에 기록한다. 승인 이미지/반입한 로컬 태그만 사용한다.
     # 비공개 GHCR 접근에는 기존에 승인된 Docker 인증이 필요하다.
-    # 다른 승인 이미지/반입한 로컬 태그를 사용할 때는 BM_WEBEDITOR_IMAGE를 지정한다.
-    image: "${BM_WEBEDITOR_IMAGE:-ghcr.io/planner77/bm_webeditor@sha256:3ee6c2aa4d540283054df7baa0adf830685c4c6f124938183e3f05b95868b71c}"
-    # 검증된 이미지 플랫폼. ARM64 등 다른 아키텍처는 이 예제의 검증 범위 밖이다.
+    image: "${BM_WEBEDITOR_IMAGE:?BM_WEBEDITOR_IMAGE must be set in .env}"
+    # 검증된 플랫폼은 고정한다. ARM64 등은 별도 검증 필요.
     platform: linux/amd64
-    # 로컬에 해당 이미지가 없을 때만 가져온다. 폐쇄망에서는 --pull never를 사용한다.
-    pull_policy: missing
+    # 기본 missing, 폐쇄망은 never 또는 --pull never. 상세 설명은 .env.example 참조.
+    pull_policy: "${BM_WEBEDITOR_PULL_POLICY:?BM_WEBEDITOR_PULL_POLICY must be set in .env}"
 
-    # 기존 Dockerfile의 비루트 실행 사용자/그룹을 명시한다.
+    # 기존 Dockerfile의 비루트 실행 사용자/그룹을 고정한다.
     user: "65532:65532"
     # 기존 docker run 검증과 동일한 호스트 네트워크를 사용한다.
     # Hub: http://127.0.0.1:4173 / Tiptap: http://127.0.0.1:4174
@@ -53,8 +51,8 @@ services:
 # 영속 저장소 정의: 서비스 내부 논리 키와 실제 Docker 볼륨 이름을 분리한다.
 volumes:
   feedback:
-    # #23의 docker run 예제와 같은 실제 볼륨 이름을 사용한다.
+    # 기존 데이터를 사용하려면 .env의 실제 볼륨 이름을 유지한다.
     # docker compose down은 데이터를 보존한다. down -v는 삭제하므로 주의한다.
     # 기존 볼륨 사용 전 백업 및 UID 65532의 쓰기 권한을 확인한다.
-    name: bm-webeditor-feedback
+    name: "${BM_WEBEDITOR_VOLUME_NAME:?BM_WEBEDITOR_VOLUME_NAME must be set in .env}"
     driver: local

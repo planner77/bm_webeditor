@@ -186,3 +186,5 @@ I20-F06 → base drift check, exact runner/source integrity (V12); #23 documenta
 - [I20-F09](ISSUE_20_FAILURE_ANALYSIS.md#i20-f09--첫-quick에서-source-이벤트-검출) → [runner source watch·seal 회귀](../tests/unit/verify/runner.test.mjs), [#20 후속 실행](exec-plans/active/ISSUE_20.md).
 - [I20-F10](ISSUE_20_FAILURE_ANALYSIS.md) → [브라우저 등록 목록](../scripts/verify/cases.json), [등록·discovery 오류 회귀](../tests/unit/verify/runner.test.mjs).
 - [#20 최종 자동 검증](exec-plans/active/ISSUE_20.md#최종-로컬-검증-및-반영-판정)에서 등록된 기존 및 신규 회귀를 모두 실행했다. I20-F03/F04/F05와 실제 OS 디스크 quota 결과는 [원장](ISSUE_20_FAILURE_ANALYSIS.md#재검사-및-미검증-상태)에 남긴다.
+
+- [I23-F06](ISSUE_23_FAILURE_ANALYSIS.md#i23-f06-compose-환경변수-분리-후-docker-실검증-미실행-2026-12-04) → [Compose 환경변수 계약](exec-plans/active/ISSUE_23.md#compose-환경변수-분리-2026-12-04), 기존 [컨테이너 smoke](../scripts/container-smoke.mjs). 정적 계약 동등성/Git 제외 PASS, 실제 Compose config·실행·재시작/보존 NOT TESTED. 기존 검증 삭제·대체 없음.

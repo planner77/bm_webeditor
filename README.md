@@ -81,10 +81,12 @@ Hub와 Tiptap NATIVE/EXTENDED의 Linux/amd64 컨테이너는 비공개 GHCR의 `
 
 ### 4.1.1 Docker Compose로 게시된 이미지 실행
 
-[Docker Compose 설정](docker-compose.yml)은 Hub·Tiptap **NATIVE/EXTENDED**의 검증된 불변 digest를 기본으로 사용한다. Docker Compose v2와 신뢰된 로컬 Linux/WSL2 Docker Engine이 필요하며, 기존 승인 인증으로 비공개 GHCR에서 가져온다. 패키지는 DOC-A와 이미 허용된 비교 앱 범위를 제공한다.
+[Docker Compose 설정](docker-compose.yml)은 Hub·Tiptap **NATIVE/EXTENDED**의 검증된 불변 digest를 [.env.example](.env.example)에 기본값으로 제공한다. Docker Compose v2와 신뢰된 로컬 Linux/WSL2 Docker Engine이 필요하며, 기존 승인 인증으로 비공개 GHCR에서 가져온다. 패키지는 DOC-A와 이미 허용된 비교 앱 범위를 제공한다.
 
 ```bash
-# 저장소 루트에서 실행
+# 저장소 루트에서 실행. 기존 .env를 덮어쓰지 않는다.
+cp -n .env.example .env
+# .env가 이미 있으면 예제와 비교하여 누락된 키를 추가한다.
 docker compose -f docker-compose.yml config --quiet
 docker compose -f docker-compose.yml pull
 docker compose -f docker-compose.yml up -d
@@ -94,11 +96,19 @@ docker compose -f docker-compose.yml logs -f bm-webeditor
 docker compose -f docker-compose.yml down
 ```
 
-- Hub: http://127.0.0.1:4173 / Tiptap: http://127.0.0.1:4174. WSL2에서 Windows 브라우저로 접속할 때는 호스트의 localhost 전달 환경을 확인한다. `network_mode: host`는 기존 loopback·Origin 계약을 유지하기 위한 것이며 임의의 호스트 포트 매핑, LAN 공개 또는 운영 리버스 프록시 구성은 지원 범위 밖이다. host 모드는 네트워크 격리 수단이 아니므로 폐쇄망 통제는 별도로 유지한다.
-- Compose 프로젝트와 컨테이너의 이름은 `bm-webeditor`, 실제 named volume은 `bm-webeditor-feedback`이다. 기존 `docker run` 컨테이너/다른 인스턴스가 같은 두 포트를 사용 중이면 중지 후 실행한다. 기존 볼륨은 재사용 전 백업 및 소유권(UID/GID 65532)을 확인한다. `down -v`는 데이터를 삭제하므로 사용하지 않는다.
-- 다른 승인 이미지가 필요한 경우 환경변수 `BM_WEBEDITOR_IMAGE`로 명시한다(예: 승인된 `latest` 또는 정확 digest). 폐쇄망에서는 승인된 이미지의 무결성을 반입 전에 확인하고 로컬에 적재한 실제 이미지 참조를 `BM_WEBEDITOR_IMAGE`로 지정한 후 `docker compose -f docker-compose.yml up -d --pull never`를 실행한다. 자격 증명은 YAML이나 저장소에 저장하지 않는다.
-- 승인된 로컬 Compose에서 두 loopback 주소, Hub, DOC-A 모드, Markdown 출력과 초안 복원을 확인했다. 이전 이미지 복귀 및 검증 근거는 [#23 영수증](docs/exec-plans/active/ISSUE_23.md#doc-a-게시-및-로컬-실행-영수증)을 따른다.
+| .env 변수 | 기본값 / 설명 |
+| --- | --- |
+| `BM_WEBEDITOR_PROJECT_NAME` | `bm-webeditor` — Compose 프로젝트 식별 |
+| `BM_WEBEDITOR_CONTAINER_NAME` | `bm-webeditor` — 컨테이너 식별 |
+| `BM_WEBEDITOR_IMAGE` | 예제의 승인된 exact digest — 다른 승인 이미지/로컬 태그로 변경 가능 |
+| `BM_WEBEDITOR_PULL_POLICY` | `missing` — 로컬 이미지가 없을 때만 자동 pull. 폐쇄망은 `never` |
+| `BM_WEBEDITOR_VOLUME_NAME` | `bm-webeditor-feedback` — SQLite 및 .local 영속 볼륨 |
 
+- 다섯 변수는 필수이며 빈 값도 허용하지 않는다. 루트의 실제 `.env`만 수정한다. Compose는 루트에서 자동으로 읽고 셸의 동일 환경변수가 우선한다. 실제 `.env`는 Git에서 제외하며 공개용 `.env.example`만 추적한다. 신규 이미지 게시 시 승인된 digest를 예제에 갱신하고, 기존 `.env`는 사용자가 승인된 digest로 직접 갱신한다.
+- Hub: http://127.0.0.1:4173 / Tiptap: http://127.0.0.1:4174. WSL2에서 Windows 브라우저로 접속할 때는 호스트의 localhost 전달 환경을 확인한다. `network_mode: host`는 기존 loopback·Origin 계약을 유지하기 위한 것이며 임의의 호스트 포트 매핑, LAN 공개 또는 운영 리버스 프록시 구성은 지원 범위 밖이다. host 모드는 네트워크 격리 수단이 아니므로 폐쇄망 통제는 별도로 유지한다.
+- 기존 실행 중인 프로젝트와 데이터를 유지하려면 프로젝트·컨테이너·볼륨 이름을 그대로 사용한다. 기존 `docker run` 컨테이너/다른 인스턴스가 같은 두 포트를 사용 중이면 중지 후 실행한다. 기존 볼륨은 재사용 전 백업 및 소유권(UID/GID 65532)을 확인한다. `down -v`는 데이터를 삭제하므로 사용하지 않는다.
+- 폐쇄망에서는 승인된 이미지의 무결성을 반입 전에 확인하고 로컬에 적재한 실제 이미지 참조를 `BM_WEBEDITOR_IMAGE`로 지정하며 `BM_WEBEDITOR_PULL_POLICY=never`를 설정한다. 명시적인 pull 명령은 생략하고 `docker compose -f docker-compose.yml up -d --pull never`를 실행한다. 자격 증명은 YAML, .env 예제 또는 저장소에 저장하지 않는다.
+- 비루트 UID/GID, 읽기 전용 root, cap-drop, no-new-privileges, 플랫폼, 고정 포트 및 수동 기동 정책은 기존 검증 계약대로 유지한다. 이전 Compose 실행과 복귀 및 검증 근거는 [#23 영수증](docs/exec-plans/active/ISSUE_23.md#doc-a-게시-및-로컬-실행-영수증)을 따른다. 변수 분리 후 새 Compose CLI 및 runtime 확인은 [후속 검증](docs/exec-plans/active/ISSUE_23.md#compose-환경변수-분리-2026-12-04)을 참조한다.
 
 ### 4.2 로컬 검증과 폐쇄망
 

@@ -81,3 +81,12 @@ docker run --rm --network host --read-only --cap-drop ALL --security-opt no-new-
 | 정리 | 합성 smoke 컨테이너·볼륨, 중복 로컬 이미지 별칭, 초기 #20 테스트 이미지, 임시 스캐너와 DB 캐시, 봉인된 원본과 동일한 중복 스크린샷을 삭제했다. 검증 증거·Git 작업본·현재 볼륨·복귀용 이미지를 보존했다. |
 
 정식 패키지 상태는 GHCR_DIGEST_VERIFIED, 로컬 PC는 DEPLOYED_VERIFIED다. 실제 Excel 및 OS IME는 #24에서 NOT TESTED이며 #23 전체 평가와 #25 선정은 후속 범위다. 이 구성의 재시작 정책은 기존 수동 기동 계약을 사용한다. [이전 로컬 기준선](#게시-영수증)은 별도 관측 및 복귀 근거로 남긴다.
+
+## Compose 환경변수 분리 (2026-12-04)
+
+- Owner 요청: Compose에서 사용할 설정 변수를 .env에 분리하고 한글 주석을 제공한다. Primary #23, 기존 로컬 실행 계약 재사용, SINGLE, 위임 0, 토큰 UNKNOWN. 제품 코드/UI/이미지 재빌드·게시·운영 배포·후보 편입·평가/전체 #23 AC·종료 변경 N/A.
+- [docker-compose.yml](../../../docker-compose.yml)의 프로젝트명, 컨테이너명, 이미지 참조, pull 정책, 볼륨명 5개를 필수 변수로 전환한다. [.env.example](../../../.env.example)에서 검증 digest와 기존 기본값을 제공하고 실제 .env로 복사하여 사용한다. [.gitignore](../../../.gitignore)는 루트 예제만 허용하며 실제 .env 및 다른 .env.*는 제외한다. 기존 .dockerignore의 .env* 제외 유지. 새 digest 게시 시 예제 갱신, 실제 .env는 사용자 관리. 서비스 논리 이름, UID/GID, 플랫폼, host/loopback, read-only, cap-drop, no-new-privileges, 재시작 및 영속 mount 계약은 고정한다.
+- REUSE_DECISION=기존 Compose 및 #23 승인 이미지·보안 계약 재사용. UI_POLICY_RESULT=N/A. TEST_LIFECYCLE_REVIEW=기존 #23 컨테이너/회귀 검증과 실패 원장 유지. 변경 범위는 실행 예제와 문서/환경변수 관리에 한정한다.
+- 정적 확인 기준 base `6164e67a3a38f3f6d089f89f3f28c4cab545af99`. Python 3/PyYAML 6.0.3·Git 임시 저장소 검사 exit 0: 중복 YAML 키 없음, 참조 5개와 예제 변수 일치, 기본값 치환 결과 기존 전체 YAML 계약과 동일, 필수 변수 누락/빈 값 각 5개 정적 검사, 사용자 지정 5개 값 치환 확인, git check-ignore 3개 사례 확인. 이는 Compose 자체 파서/실행 검사가 아니다. 파일 SHA-256: Compose `12b6f040dd21a31f56d4ceafb15c50503698be605e8485834d8802f4c8224ac6`, 예제 `f55ce394108a2e9d0692ebf8e3a3c5930c644f4f598534a024872d231a1ce1d1`, gitignore `423f06cbd425754cdd080d4ba5226726d7ef9105bb8bb65240807742b2dbc700`.
+- 현재 환경 Docker CLI 부재: 실제 `docker compose config --quiet`, 누락/빈 변수의 실제 Compose 실패, 기본/폐쇄망 설정의 config 비교, up/HTTP/보안·SQLite 재시작 및 down 후 볼륨 보존은 NOT TESTED. [실패·미실행 원장](../../ISSUE_23_FAILURE_ANALYSIS.md)과 [회귀 Index](../../REGRESSION_INDEX.md)에서 추적한다. 이전 게시 및 로컬 실행 영수증은 당시 설정의 검증으로 보존한다. 기존 컨테이너/볼륨/이미지 미변경.
+- 원격 게이트: 기존 Owner의 Actions 비활성 확인과 최신 #23 게시 영수증 유지, 현재 planner77/admin·main protected=false·rulesets=[]·Actions runs=0 확인. 관리자 설정 재조회는 이 연결에서 불가. 범위 한정 정적 검증 후 예제/문서 반영; 실제 Docker 재검증은 로컬 Codex에서 위 명령으로 진행한다. #26~#28 및 #24 기존 조건 유지. 새 GHCR 게시, 전체 Owner FINAL 및 종료 없음.
