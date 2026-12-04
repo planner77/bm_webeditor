@@ -46,3 +46,7 @@ Initial draft based on 1fc9718d79e36df54efc281d3ee23309afad7c45. Before ref crea
 - I22-V03~V07: #20 안전한 HTML projection, 링크 이동·이미지·첨부 손실 표시, iframe sandbox 및 같은 origin CSS로 CSP를 적용했다. 폭 고정 컬럼은 미리보기와 A4에 맞게 재배치한다. 기존 dialog에 수동 경계/페이지 조작을 두고 ArrowLeft/Right와 focus를 추가했다. [실측 결과](../../benchmark/output/RESULTS.md) 및 [브라우저 검사](../../../tests/e2e/document-output.spec.ts). SVG는 독립 합성 probe에 한정했다.
 - UI_POLICY_RESULT: 기존 모달·control token, 흰 읽기 전용 프리뷰, 페이지별 탐색, 선택·초안·undo의 편집기 경계를 유지한다. 390/768/1024/1440/1920px, Escape·focus 및 조합 중 차단의 자동 브라우저 증거는 [V06/V07](../../../tests/e2e/document-output.spec.ts)에 등록. 실제 Windows PDF 저장·한국어 IME는 [수동 목록](../../../tests/manual/document-output.md).
 - I22-V08: Registry 및 독립 discovery, source/lock/fixture/font/Poppler/브라우저 지문, 실패 원장과 private PDF·이미지 영수증을 연결한다. 원래 AC와 W10 및 기존 #26~#28, #24/#25 Gate 유지. AGENTS 변경 N/A, GHCR/Compose/배포 승인 N/A, DOC-B #14/#28 BLOCKED. 설치·제품 코드·browser 검증 실패의 이전 이력은 유지한다.
+
+QUICK 소스 `540b273`의 `20261204043231-49516e8a69f6`는 exit 0, SCOPED 25/25, 재사용 0, Vitest 116/116 및 Chromium dev/preview 각 50/50이다. QUICK 후 조합 상태로 iframe이 제거됐다가 복귀할 때 인쇄 준비 상태를 실제 새 iframe의 로드와 결합했다. 해당 focused 재검사 및 새 exact FULL을 별도 증거로 사용한다.
+
+추가 NATIVE Chromium PDF F02/F12 각 1장 및 기대 표시값 누락 0, 격리 GdkPixbuf/librsvg 벡터·래스터 표시/foreignObject 0픽셀 관측을 [결과](../../benchmark/output/RESULTS.md)에 기록한다. 원시 PDF·SVG·스크린샷은 ignored/private 증거에 두었다. Windows 언어 설정에서 한국어 입력기 미등록을 확인했다. 실제 Windows 브라우저 PDF 저장과 OS IME는 NOT TESTED다.

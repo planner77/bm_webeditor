@@ -63,10 +63,11 @@ export function OutputControls({ doc, composing }: { doc: TiptapDocument | null;
   const [preview, setPreview] = useState<Preview>()
   const [breaks, setBreaks] = useState<number[]>([])
   const [page, setPage] = useState<number | undefined>()
-  const [loaded, setLoaded] = useState('')
+  const [loadedFrame, setLoadedFrame] = useState<HTMLIFrameElement>()
   const [message, setMessage] = useState('')
   const ready = Boolean(doc?.editor && !doc.restoreBlocked && !composing && !doc.editor.view.composing)
   const current = !!preview && !!doc && ready && preview.doc === doc && preview.revision === doc.revision && preview.original === doc.editor?.state.doc
+  const loaded = loadedFrame !== undefined && loadedFrame === frame.current
   const count = breaks.length + 1
   const key = preview ? [preview.revision, breaks.join(','), page ?? 'all'].join(':') : ''
   const html = useMemo(() => current ? renderOutputHtml(preview.blocks, breaks, stylesheet, page) : '',
@@ -78,7 +79,7 @@ export function OutputControls({ doc, composing }: { doc: TiptapDocument | null;
       setPreview(next)
       setBreaks([])
       setPage(undefined)
-      setLoaded('')
+      setLoadedFrame(undefined)
       setMessage('')
       dialog.current?.showModal()
     } catch {
@@ -91,13 +92,13 @@ export function OutputControls({ doc, composing }: { doc: TiptapDocument | null;
       planOutputPages(preview.blocks.length, next)
       setBreaks(next)
       setPage(undefined)
-      setLoaded('')
+      setLoadedFrame(undefined)
     } catch { setMessage('페이지 경계 한도를 확인하세요.') }
   }
   function showPage(next: number | undefined) {
     // Paging can disable the currently focused button. Keep focus inside the dialog.
     navigation.current?.focus({ preventScroll: true })
-    setLoaded('')
+    setLoadedFrame(undefined)
     setMessage('')
     setPage(next)
   }
@@ -107,10 +108,10 @@ export function OutputControls({ doc, composing }: { doc: TiptapDocument | null;
       setMessage('출력 스타일을 불러올 수 없습니다. 미리보기를 다시 열어 주세요.')
       return
     }
-    setLoaded(key)
+    setLoadedFrame(element)
   }
   function print() {
-    if (!current || page !== undefined || loaded !== key || !frame.current?.contentWindow) return
+    if (!current || page !== undefined || !loaded || !frame.current?.contentWindow) return
     try {
       frame.current.contentWindow.print()
       setMessage('브라우저 인쇄 요청을 실행했습니다. PDF 저장 여부는 브라우저에서 확인하세요.')
@@ -129,7 +130,7 @@ export function OutputControls({ doc, composing }: { doc: TiptapDocument | null;
         event.preventDefault()
         showPage(next)
       }} onClose={() => {
-      setPreview(undefined); setLoaded(''); setMessage(''); opener.current?.focus()
+      setPreview(undefined); setLoadedFrame(undefined); setMessage(''); opener.current?.focus()
     }}>
       <h2 id="output-title">문서 출력 및 발표</h2>
       {!current && <p role="alert">문서가 변경되었거나 사용할 수 없습니다. 닫고 다시 열어 주세요.</p>}
@@ -152,7 +153,7 @@ export function OutputControls({ doc, composing }: { doc: TiptapDocument | null;
             <span role="status">{page + 1} / {count}</span>
             <button type="button" disabled={page + 1 >= count} onClick={() => showPage(page + 1)}>다음</button>
           </>}
-          <button type="button" disabled={page !== undefined || loaded !== key} onClick={print}>인쇄 / PDF 저장</button>
+          <button type="button" disabled={page !== undefined || !loaded} onClick={print}>인쇄 / PDF 저장</button>
         </div>
         <iframe key={key} ref={frame} title="읽기 전용 문서 출력 미리보기" sandbox="allow-same-origin allow-modals"
           srcDoc={html} onLoad={event => frameLoaded(event.currentTarget)} />
