@@ -556,3 +556,21 @@ test('I20-V01/I20-V11/I20-V12 binds the DOC-A export scope and leaves actual IME
   expect(lock.packages['node_modules/@tiptap/markdown']).toMatchObject({ version: '3.35.1', license: 'MIT' })
   expect(lock.packages['node_modules/marked']).toMatchObject({ version: '17.0.6', license: 'MIT' })
 })
+
+test('I22-V01/I22-V08 binds PDF and presentation to discovery and preserves the DOC-B and manual gates', () => {
+  const changes = [{ status: 'A', paths: ['apps/doc-tiptap/src/output/print.css', 'tests/e2e/document-output.spec.ts'] }]
+  const plan = planChanges(changes, 'FULL', 22)
+  expect(plan.unresolved).toEqual([])
+  expect(exactIssuePlan(plan)).toBe(true)
+  expect(exactIssuePlan(planChanges(changes, 'QUICK', 22))).toBe(false)
+  expect(plan.issueCoverage).toBe('ISSUE_22_DOC_A_OUTPUT')
+  expect(Object.keys(plan.issueACs)).toHaveLength(4)
+  expect(new Set(Object.values(plan.issueACs).flat())).toEqual(new Set(Object.keys(plan.issueChecks)))
+  expect(Object.keys(plan.issueChecks)).toHaveLength(8)
+  expect(plan.manualRequired).toEqual(['manual.os-ime', 'manual.windows-browser-pdf'])
+  expect(exactIssuePlan({ ...plan, manualRequired: [] })).toBe(false)
+  expect(exactIssuePlan({ ...plan, required: plan.required.filter(id => id !== 'egress.preview') })).toBe(false)
+  expect(plan.admission['DOC-B']).toMatchObject({ eligibility: 'BLOCKED', product: 'NOT_TESTED', issue: 28 })
+  expect(summary({ id: fixtureId, gate: 'ELIGIBLE', exit: 0, plan, results: {}, groups: [], metrics: {} }))
+    .toMatchObject({ gate: 'ELIGIBLE', releaseGate: 'BLOCKED' })
+})

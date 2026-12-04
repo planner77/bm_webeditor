@@ -4,7 +4,7 @@ import { delimiter, dirname, isAbsolute, join, resolve } from 'node:path'
 import { commandOutput } from './process.mjs'
 import { digest, fileHash, sha, treeRecords } from './source.mjs'
 
-const tools = ['node', 'npm', 'python3', 'git', 'ip', 'unshare', 'flock', 'fc-match', 'gh']
+const tools = ['node', 'npm', 'python3', 'git', 'ip', 'unshare', 'flock', 'fc-match', 'gh', 'pdftotext', 'pdffonts', 'pdfimages', 'pdftoppm']
 export function environment() {
   if (platform() !== 'linux' || process.version !== 'v24.22.3') throw new Error('Foundation requires Linux and Node 24.22.3')
   const path = (process.env.PATH ?? '').split(delimiter).filter(item => isAbsolute(item))
@@ -25,12 +25,13 @@ export function environment() {
   const shell = join(browserDir, 'chrome-headless-shell-linux64', 'chrome-headless-shell')
   if (!existsSync(shell)) throw new Error('Pinned Playwright Chromium revision 1255 is unavailable')
   const npmTree = dirname(dirname(executables.npm))
-  const font = commandOutput(['fc-match', '-f', '%{file}', 'sans-serif'], { env: toolEnv })
+  const fonts = ['sans-serif', 'sans-serif:lang=ko', 'sans-serif:lang=vi'].map(pattern =>
+    commandOutput(['fc-match', '-f', '%{file}', pattern], { env: toolEnv }))
   const parentNamespace = readlinkSync('/proc/self/ns/net')
   const toolHash = () => digest(Object.values(executables).map(file => fileHash(file)))
   const browserHash = () => digest(treeRecords(browserDir))
   const npmHash = () => digest(treeRecords(npmTree))
-  const fontHash = () => fileHash(font)
+  const fontHash = () => digest(fonts.map(fileHash))
   const envInputs = () => ({
     platform: platform(), release: release(), arch: arch(), os: sha(readFileSync('/etc/os-release')),
     cpu: cpus()[0]?.model, cores: cpus().length, ram: totalmem(), tools: toolHash(), npm: npmHash(),

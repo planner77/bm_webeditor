@@ -33,7 +33,7 @@ export function checkDocumentation(root, source) {
   }
   const index = text('docs/REGRESSION_INDEX.md')
   const ledgerIds = new Set()
-  for (const issue of [2, 3, 4, 6, 7, 8, 12, 13, 17, 20, 23]) {
+  for (const issue of [2, 3, 4, 6, 7, 8, 12, 13, 17, 20, 22, 23]) {
     const path = 'docs/ISSUE_' + issue + '_FAILURE_ANALYSIS.md'
     if (issue > 4 && !files.has(path)) continue
     const content = text(path)

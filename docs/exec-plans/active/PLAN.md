@@ -214,3 +214,5 @@ Owner는 최종 구현 후 [테스트 목록](../../../tests/manual/windows-exce
 
 ## #22 DOC-A partial design / handoff (2026-12-04)
 [Work Packet](ISSUE_22.md) · [Comparison plan](../../benchmark/output/PLAN.md) · [Ledger](../../ISSUE_22_FAILURE_ANALYSIS.md). #13 CLOSED, #14/#28 OPEN; DOC-A draft output-only projection, page boundary and presentation controls, SVG NOT TESTED. Existing #22 AC, W10 and cumulative effort unchanged. Candidate project build/browser/PDF/FULL NOT TESTED/BLOCKED, main/close not approved. #24/#25 and all admission gates retained.
+
+- #22 DOC-A PDF·출력 전용 경계·발표 구현과 SVG feasibility는 [Work Packet](ISSUE_22.md#로컬-인수-및-구현) 및 [결과](../../benchmark/output/RESULTS.md)에 기록한다. DOC-B는 #14/#28 편입 Gate를 따른다.

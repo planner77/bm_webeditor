@@ -1,4 +1,4 @@
-export const extendedModule = /(?:^|\/)src\/export\/(?:local-asset|asset-probe)\.ts$|(?:^|\/)(?:src\/extended|packages\/exchange|node_modules\/(?:parse5|entities|marked|@tiptap\/markdown))\//
+export const extendedModule = /(?:^|\/)src\/export\/(?:local-asset|asset-probe)\.ts$|(?:^|\/)(?:src\/(?:extended|output)|packages\/exchange|node_modules\/(?:parse5|entities|marked|@tiptap\/markdown))\//
 export const blockedPackage = /(?:@(?:ckeditor(?:5)?|univer(?:js)?|fortune-sheet|tiptap-pro|tiptap-cloud)\/|\b(?:ckeditor5|luckysheet|universheet|fortunesheet|tiptap-pro|tiptap-cloud)(?:[/@.-]|$)|@tiptap\/[^/]*(?:premium|extension-pages|collaboration|ai-toolkit))/i
 
 const feedbackClient = 'packages/ui/src/feedback/client.ts'

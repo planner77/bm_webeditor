@@ -37,3 +37,12 @@ Codex register issueVerification[22], cases.json exact V02/V03~V07 test titles, 
 
 ## Base drift reconciliation
 Initial draft based on 1fc9718d79e36df54efc281d3ee23309afad7c45. Before ref creation detected latest main 6164e67a3a38f3f6d089f89f3f28c4cab545af99, one fast-forward #23 DOC-A GHCR publication receipt and pinned local Compose; changed README.md, docker-compose.yml, docs/ISSUE_23_FAILURE_ANALYSIS.md, docs/exec-plans/active/ISSUE_20.md and ISSUE_23.md only, no overlap with ten #22 draft files. Recreated draft tree on latest base preserving #23 receipt/digest and prior #20 scope. No main/GHCR/Compose change by #22. Actual checked source remains only isolated page-plan blob; exact project tests still pending. Codex must reconfirm latest main and candidate ancestry; if drift, integrate and reverify. I22-F07 drift event, not PASS.
+
+## 로컬 인수 및 구현
+
+원격 main `6164e67a3a38f3f6d089f89f3f28c4cab545af99`와 handoff `2f294819b9614d5414c1e6acad5c6c9a6a0cdf21` exact 일치, handoff가 main에서 1 커밋 앞섬을 확인했다. 독립 worktree에서 `LOCAL_ONLY/SINGLE`, 위임 0으로 진행. #20 출력 검증과 기존 NATIVE/EXTENDED 도구를 재사용했다. 시스템 Poppler는 브라우저 자동 검사에만 사용하며 앱 npm 의존성·lock 및 동결 fixture/scope를 그대로 둔다.
+
+- I22-V01/V02: 기존 브라우저 기본 인쇄에서 NATIVE PDF를 출력했다. 출력 전용 도구는 EXTENDED bundle closure에 한정하고, 수동 section/크기·UTF-8 검사를 등록했다.
+- I22-V03~V07: #20 안전한 HTML projection, 링크 이동·이미지·첨부 손실 표시, iframe sandbox 및 같은 origin CSS로 CSP를 적용했다. 폭 고정 컬럼은 미리보기와 A4에 맞게 재배치한다. 기존 dialog에 수동 경계/페이지 조작을 두고 ArrowLeft/Right와 focus를 추가했다. [실측 결과](../../benchmark/output/RESULTS.md) 및 [브라우저 검사](../../../tests/e2e/document-output.spec.ts). SVG는 독립 합성 probe에 한정했다.
+- UI_POLICY_RESULT: 기존 모달·control token, 흰 읽기 전용 프리뷰, 페이지별 탐색, 선택·초안·undo의 편집기 경계를 유지한다. 390/768/1024/1440/1920px, Escape·focus 및 조합 중 차단의 자동 브라우저 증거는 [V06/V07](../../../tests/e2e/document-output.spec.ts)에 등록. 실제 Windows PDF 저장·한국어 IME는 [수동 목록](../../../tests/manual/document-output.md).
+- I22-V08: Registry 및 독립 discovery, source/lock/fixture/font/Poppler/브라우저 지문, 실패 원장과 private PDF·이미지 영수증을 연결한다. 원래 AC와 W10 및 기존 #26~#28, #24/#25 Gate 유지. AGENTS 변경 N/A, GHCR/Compose/배포 승인 N/A, DOC-B #14/#28 BLOCKED. 설치·제품 코드·browser 검증 실패의 이전 이력은 유지한다.

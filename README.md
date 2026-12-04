@@ -58,7 +58,7 @@ Owner 승인 버전으로 Linux에서 격리 설치·빌드·lockfile 검증을 
 
 ### 4.1 로컬 설치 및 실행
 
-Node **24.22.3**과 동봉 npm **11.19.1**을 사용한다. Git, Python 3.12와 Playwright Chromium이 로컬 검증에 필요하다. 연결 환경에서 다음 명령을 실행한다.
+Node **24.22.3**과 동봉 npm **11.19.1**을 사용한다. Git, Python 3.12, Playwright Chromium과 Poppler 도구(`pdftotext`, `pdffonts`, `pdfimages`, `pdftoppm`)가 로컬 검증에 필요하다. 연결 환경에서 다음 명령을 실행한다.
 
 ```sh
 git clone https://github.com/planner77/bm_webeditor.git
@@ -213,3 +213,5 @@ EXTENDED 초안은 현재 탭과 시나리오에 귀속되며 IndexedDB 트랜�
 DOC-A에서 현재 문서의 JSON snapshot과 HTML fragment를 내보내고, 파일을 미리 본 뒤 다시 불러올 수 있습니다. EXTENDED는 Markdown의 안전한 HTML 보완과 PNG 이미지·UTF-8 TXT 첨부의 로컬 저장을 제공합니다. 첨부 바이트는 탭과 시나리오의 IndexedDB 보관소에 저장됩니다. 다른 탭으로 파일을 옮길 때 JSON은 이 바이트를 포함하지 않으며, HTML과 Markdown은 파일이 필요한 위치를 표시합니다. [검증 범위와 형식별 결과](docs/benchmark/export/RESULTS.md) · [Issue #20](https://github.com/planner77/bm_webeditor/issues/20).
 
 실제 Windows Excel 검증은 최종 구현 후 Owner가 [테스트 목록](tests/manual/windows-excel.md#owner-실행-목록)에 따라 진행하고 결과를 #24에 기록합니다.
+
+DOC-A 출력·발표 실증의 형식별 관측, 사용 제약과 실제 Windows 수동 절차는 [#22 출력 결과](docs/benchmark/output/RESULTS.md)에서 확인할 수 있습니다.

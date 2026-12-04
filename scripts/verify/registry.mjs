@@ -14,7 +14,8 @@ export const manual = {
   'product.candidate-scoring': 'NOT_TESTED',
 }
 export const feedbackLive = 'manual.feedback.github-registration'
-export const manualChecks = { ...manual, [feedbackLive]: 'NOT_TESTED' }
+const windowsBrowserPdf = 'manual.windows-browser-pdf'
+export const manualChecks = { ...manual, [feedbackLive]: 'NOT_TESTED', [windowsBrowserPdf]: 'NOT_TESTED' }
 const install = ['npm', 'ci', '--strict-peer-deps', '--engine-strict', '--no-audit']
 const npm = script => ['npm', '--silent', 'run', script]
 const node = (script, ...args) => ['node', 'scripts/' + script, ...args]
@@ -122,6 +123,14 @@ const regressions = {
   'I20-F08': ['unit.all', 'e2e.dev', 'e2e.preview'],
   'I20-F09': ['docs.integrity', 'unit.all', 'e2e.dev', 'e2e.preview'],
   'I20-F10': ['e2e.list.dev', 'e2e.list.preview', 'e2e.dev', 'e2e.preview'],
+  'I22-F01': ['install.strict', 'static.types', 'docs.integrity'],
+  'I22-F02': ['e2e.dev', 'e2e.preview', windowsBrowserPdf],
+  'I22-F03': ['e2e.dev', 'e2e.preview'],
+  'I22-F04': ['admission.gates', 'admission.bundle'],
+  'I22-F05': ['unit.all', 'e2e.dev', 'e2e.preview', 'manual.os-ime', windowsBrowserPdf],
+  'I22-F06': ['docs.integrity'],
+  'I22-F07': ['docs.integrity', 'admission.gates'],
+  'I22-F08': ['e2e.dev', 'e2e.preview'],
   'I23-F01': ['unit.all', 'e2e.preview'],
   'I23-F02': ['security.audit.all', 'security.audit.prod', 'license.sbom.all'],
   'I23-F03': ['docs.integrity', 'e2e.preview', 'e2e.dev'],
@@ -182,6 +191,25 @@ export const issueVerification = {
     },
     manual: { 'manual.os-ime': manual['manual.os-ime'] },
     manualRequired: ['manual.os-ime'],
+    deferred: { 'manual.windows-excel': '#24', 'exchange.live-engine-combinations': '#18 and #19' },
+  },
+  22: {
+    coverage: 'ISSUE_22_DOC_A_OUTPUT',
+    acs: {
+      1: ['I22-V01', 'I22-V02', 'I22-V03', 'I22-V04', 'I22-V05', 'I22-V06'],
+      2: ['I22-V01', 'I22-V02', 'I22-V03', 'I22-V04', 'I22-V05', 'I22-V06', 'I22-V07'],
+      3: ['I22-V08'],
+      4: ['I22-V01', 'I22-V07', 'I22-V08'],
+    },
+    checks: {
+      'I22-V01': [...clipboardDependencies, ...gatesAndProof, ...egress, ...unit],
+      'I22-V02': unit, 'I22-V03': browser, 'I22-V04': [...browser, windowsBrowserPdf],
+      'I22-V05': browser, 'I22-V06': [...browser, 'manual.os-ime'],
+      'I22-V07': [...egress, ...unit],
+      'I22-V08': [...clipboardDependencies, ...gatesAndProof, ...egress, ...unit, 'static.types', 'static.lint'],
+    },
+    manual: { 'manual.os-ime': manual['manual.os-ime'], [windowsBrowserPdf]: manualChecks[windowsBrowserPdf] },
+    manualRequired: ['manual.os-ime', windowsBrowserPdf],
     deferred: { 'manual.windows-excel': '#24', 'exchange.live-engine-combinations': '#18 and #19' },
   },
   23: { coverage: 'ISSUE_23_ADMITTED_CONTAINER_BASELINE' },
@@ -282,7 +310,7 @@ const docOnly = /^(?:README\.md|docs\/[^/]+\.md|docs\/exec-plans\/active\/[^/]+\
 const policyDoc = /(?:FAILURE_ANALYSIS|REGRESSION_INDEX|ISSUE_5|CANDIDATE|SECURITY|LICENSE|NOTICE)/i
 const mapped = /^(?:[.](?:dockerignore|gitattributes|gitignore|npmrc|nvmrc)|Dockerfile|AGENTS[.]md|DESIGN[.]md|README[.]md|LICENSE|THIRD_PARTY_NOTICES[.]txt|package(?:-lock)?[.]json|tsconfig[.]json|vitest[.]config[.]ts|playwright[.]config[.]mjs|vite[.]foundation[.]mjs|apps\/(?:doc-tiptap|benchmark)\/.+|packages\/(?:contracts|fixtures|ui|exchange)\/.+|scripts\/(?:(?:verify|feedback|local-feedback|local-exchange)\/.+|[^/]+[.](?:mjs|py))|tests\/(?:unit\/document-export-[^/]+\.test\.ts|unit\/(?:contracts|fixtures|verify|clipboard|feedback|exchange)\/.+|e2e\/.+|manual\/.+)|docs\/.+[.]md)$/
 const docAExtendedResults = 'docs/benchmark/doc-tiptap-extended/RESULTS.json'
-const app = /^apps\/doc-tiptap\/(?:src\/(?:extended\/)?[^/]+\.(?:[cm]?[jt]sx?|css)|index\.html)$/
+const app = /^apps\/doc-tiptap\/(?:src\/(?:(?:extended|output)\/)?[^/]+\.(?:[cm]?[jt]sx?|css)|index\.html)$/
 const direct = ['docs.integrity', 'admission.gates', 'static.lint', 'static.types', 'unit.all', 'fixtures.integrity',
   'admission.bundle', 'egress.preview', 'egress.dev']
 

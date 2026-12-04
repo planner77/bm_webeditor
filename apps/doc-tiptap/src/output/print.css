@@ -1,0 +1,25 @@
+@page { size: A4; margin: 14mm; }
+
+html { color: #222; background: white; font: 14px/1.5 sans-serif; }
+body { margin: 0; }
+* { box-sizing: border-box; }
+h1, h2, h3, h4, h5, h6 { break-after: avoid; margin: .85em 0 .35em; line-height: 1.35; }
+h1 { font-size: 1.5em; }
+h2 { font-size: 1.35em; }
+h3 { font-size: 1.25em; }
+h4 { font-size: 1.15em; }
+h5 { font-size: 1.075em; }
+h6 { font-size: 1em; }
+p, td, th, pre { overflow-wrap: anywhere; white-space: pre-wrap; }
+table { border-collapse: collapse; width: 100% !important; min-width: 0 !important; table-layout: fixed; }
+col { width: auto !important; min-width: 0 !important; }
+td, th { border: 1px solid #aaa; padding: 5px; vertical-align: top; }
+th { background: #e8eef0; }
+tr { break-inside: avoid; }
+thead { display: table-header-group; }
+.output-page { min-width: 0; }
+.output-page + .output-page { break-before: page; }
+
+@media screen {
+  .output-page { margin: 12px; padding: clamp(8px, 3vw, 18px); border: 1px solid #ccc; }
+}

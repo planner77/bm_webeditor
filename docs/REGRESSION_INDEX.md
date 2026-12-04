@@ -192,3 +192,7 @@ I20-F06 → base drift check, exact runner/source integrity (V12); #23 documenta
 [Work Packet](exec-plans/active/ISSUE_22.md) · [Ledger](ISSUE_22_FAILURE_ANALYSIS.md) · [Comparison](benchmark/output/PLAN.md). I22-F01→V08 runner; F02→V04/V06/V07 browser; F03→V05 SVG; F04→#14/#28; F05→V03/V06/V07/V08; F06→V08 cumulative effort. [Proposed unit test](../tests/unit/document-export-page-plan.test.ts) V02 (Vitest NOT TESTED). Preserve I8/I13/I17/I20 and existing regressions; actual registry/case mapping and exact runner pending. No PASS for candidate output.
 
 I22-F07 → V08 latest main drift/ancestry/exact verification; [Work Packet](exec-plans/active/ISSUE_22.md#base-drift-reconciliation).
+
+- [I22-F01](ISSUE_22_FAILURE_ANALYSIS.md), [I22-F07](ISSUE_22_FAILURE_ANALYSIS.md) → [exact 소스·Runner](exec-plans/active/ISSUE_22.md).
+- [I22-F02](ISSUE_22_FAILURE_ANALYSIS.md), [I22-F03](ISSUE_22_FAILURE_ANALYSIS.md), [I22-F05](ISSUE_22_FAILURE_ANALYSIS.md), [I22-F08](ISSUE_22_FAILURE_ANALYSIS.md) → [PDF/SVG/발표 브라우저](../tests/e2e/document-output.spec.ts), [출력 페이지 plan](../tests/unit/document-export-page-plan.test.ts), [수동 PDF/IME](../tests/manual/document-output.md).
+- [I22-F04](ISSUE_22_FAILURE_ANALYSIS.md), [I22-F06](ISSUE_22_FAILURE_ANALYSIS.md) → [편입 상태·누적 노력](exec-plans/active/ISSUE_22.md).

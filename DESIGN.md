@@ -492,3 +492,7 @@ DOC-A의 명시적 EXTENDED 진입은 승인된 문서 시나리오에서만 허
 ### #20 DOC-A 문서 파일 경계
 
 R12/R07 구현과 형식별 비교는 [#20 Work Packet](docs/exec-plans/active/ISSUE_20.md)과 [결과](docs/benchmark/export/RESULTS.md)를 따른다. Tiptap 원본 snapshot을 유지하면서 HTML/Markdown 파생물을 검증·재입력하고, 파일 byte와 검증된 로컬 참조를 분리한다. 실제 OS IME와 Windows Excel은 별도 검증이며 DOC-B의 #14/#28 및 나머지 후보의 #26/#27 편입은 기존 Gate를 따른다.
+
+### #22 DOC-A 출력 실증
+
+R14의 수동 경계는 EXTENDED 출력 세션에 적용하며 원본 snapshot에 쓰지 않는다. A4 PDF, 읽기 전용 발표와 SVG feasibility의 관측·손실은 [#22 결과](docs/benchmark/output/RESULTS.md)를 따른다. W10의 가중치 및 기존 비교 Gate는 유지한다.
