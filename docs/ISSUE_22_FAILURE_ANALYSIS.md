@@ -25,3 +25,5 @@ I22-F08 후속 개발 검증. 고정 Node 24.22.3/npm 11.19.1, Playwright Chromi
 - I22-F04/F06: DOC-B #14/#28 편입 대기와 이전 effort 미계측 상태를 유지한다. 480분 누적 한도와 #26~#28 Gate에는 변경이 없다. 로컬 이번 구간의 계상 및 [최종 증명](exec-plans/active/ISSUE_22.md#실제-quick-및-최종-full)을 연결했다.
 
 I22-F07 후속 통합. #23 환경변수·Compose 문서 반영으로 main이 `6164e67`에서 `1b761f9`로 이동했다. Regression Index의 두 이력을 보존하고 I23-F06의 수동 대기 및 문서 연결을 등록했다. 새 base에서 검증한 결과를 별도 기록한다. I22-F04는 #31로, I22-F02/F05의 실제 Windows PDF·IME 미실행은 #24로 이어진다.
+
+I22-F07 통합 재검사. 새 base `1b761f9`에서 FULL `20261206212141-cadaebb158c8`이 Chromium preview 단계 중 SIGTERM(exit 143)으로 종료됐다. 봉인 및 완주 결과가 없어 CANCELLED로 기록한다. 종료 신호의 발생 원인은 UNKNOWN이다. 동일 source `5f799fc`를 재사용 없이 다시 검사한 FULL `20261206212346-89ce56600ca4`는 exit 0, EXACT 25/25였다. [재검사 명령·지문·봉인](exec-plans/active/ISSUE_22.md#최신-main-기준-full-및-통합-판정). DOC-A 자동 결과만 확인했으며 I22-F02/F05의 [실제 Windows PDF·IME](https://github.com/planner77/bm_webeditor/issues/24#issuecomment-7465176396)와 I22-F04의 [DOC-B](https://github.com/planner77/bm_webeditor/issues/31)는 이관 상태를 유지한다.

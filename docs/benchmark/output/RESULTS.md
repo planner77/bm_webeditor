@@ -29,3 +29,7 @@ FULL `20261204044018-9ce8d7af87f3`의 Chromium preview/dev에서 F10 PDF는 각�
 | preview.png | `9db61c262d8e0527e7867a649f566aecf58e71700401ca7f3f401262d1111b36` |
 
 [정확 source·환경·봉인과 잔여 Gate](../../exec-plans/active/ISSUE_22.md#실제-quick-및-최종-full).
+
+## 최신 main 재검증
+
+2026-12-07 통합 FULL `20261206212346-89ce56600ca4`의 preview/dev F10 PDF에서 각각 5장과 위치 1,000개 일치(표시값 910·빈 셀 90)를 확인했다. SHA-256은 preview `4864897b0a33479bafc5747d63b0c5ba90419b883f50130d3ac47b2640bf32d7`, dev `87cd16765b3ff4e79863b0914a48d8b6bef080c60c4fecd5ea1a2bb008bd65bf`다. F06 NATIVE/EXTENDED 2장과 F02/F12 각 1장을 새 preview에서 확인했다. [통합 증거](../../exec-plans/active/ISSUE_22.md#최신-main-기준-full-및-통합-판정).

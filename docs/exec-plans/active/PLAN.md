@@ -218,3 +218,5 @@ Owner는 최종 구현 후 [테스트 목록](../../../tests/manual/windows-exce
 - #22 DOC-A PDF·출력 전용 경계·발표 구현과 SVG feasibility는 [Work Packet](ISSUE_22.md#로컬-인수-및-구현) 및 [결과](../../benchmark/output/RESULTS.md)에 기록한다. DOC-B는 #14/#28 편입 Gate를 따른다.
 
 - 2026-12-07 Owner는 #22의 DOC-A 자동 검증 범위를 수용했다. Windows PDF/IME는 #24, DOC-B 출력·발표는 [#31](https://github.com/planner77/bm_webeditor/issues/31)에서 추적한다. [#22 승인 범위](ISSUE_22.md#owner-승인-범위-및-최신-main-통합-2026-12-07).
+
+- 최신 main을 기준으로 DOC-A FULL `20261206212346-89ce56600ca4` EXACT 25/25를 확인했다. [통합 판정·후속 검증](ISSUE_22.md#최신-main-기준-full-및-통합-판정).

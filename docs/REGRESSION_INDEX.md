@@ -197,3 +197,5 @@ I22-F07 → V08 latest main drift/ancestry/exact verification; [Work Packet](exe
 - [I22-F02](ISSUE_22_FAILURE_ANALYSIS.md), [I22-F03](ISSUE_22_FAILURE_ANALYSIS.md), [I22-F05](ISSUE_22_FAILURE_ANALYSIS.md), [I22-F08](ISSUE_22_FAILURE_ANALYSIS.md) → [PDF/SVG/발표 브라우저](../tests/e2e/document-output.spec.ts), [출력 페이지 plan](../tests/unit/document-export-page-plan.test.ts), [수동 PDF/IME](../tests/manual/document-output.md).
 - [I22-F04](ISSUE_22_FAILURE_ANALYSIS.md), [I22-F06](ISSUE_22_FAILURE_ANALYSIS.md) → [편입 상태·누적 노력](exec-plans/active/ISSUE_22.md).
 - [#22 최종 FULL](exec-plans/active/ISSUE_22.md#실제-quick-및-최종-full)에서 #20, NATIVE/EXTENDED, 피드백 및 Clipboard 회귀를 포함해 새 PDF/SVG/발표 검사를 실행했다. [관측 결과](benchmark/output/RESULTS.md)와 [미실행 원장](ISSUE_22_FAILURE_ANALYSIS.md#로컬-재검사-결과)을 연결한다.
+
+- [I22-F07 최신 main 재검사](ISSUE_22_FAILURE_ANALYSIS.md) → [DOC-A FULL 및 통합 판정](exec-plans/active/ISSUE_22.md#최신-main-기준-full-및-통합-판정). I22-F02/F05 실제 Windows PDF·IME는 [#24](https://github.com/planner77/bm_webeditor/issues/24#issuecomment-7465176396), I22-F04 DOC-B는 [#31](https://github.com/planner77/bm_webeditor/issues/31)로 이관했다.
