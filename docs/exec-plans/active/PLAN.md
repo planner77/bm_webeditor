@@ -220,3 +220,7 @@ Owner는 최종 구현 후 [테스트 목록](../../../tests/manual/windows-exce
 - 2026-12-07 Owner는 #22의 DOC-A 자동 검증 범위를 수용했다. Windows PDF/IME는 #24, DOC-B 출력·발표는 [#31](https://github.com/planner77/bm_webeditor/issues/31)에서 추적한다. [#22 승인 범위](ISSUE_22.md#owner-승인-범위-및-최신-main-통합-2026-12-07).
 
 - 최신 main을 기준으로 DOC-A FULL `20261206212346-89ce56600ca4` EXACT 25/25를 확인했다. [통합 판정·후속 검증](ISSUE_22.md#최신-main-기준-full-및-통합-판정).
+
+
+## #27 SHEET-A 편입 조사/실행 계획 (2026-12-07)
+[#27](https://github.com/planner77/bm_webeditor/issues/27) OPEN/BLOCKED. [Work Packet](ISSUE_27.md) · [증거 및 대안](../../architecture/UNIVER_ADMISSION.md) · [원장](../../ISSUE_27_FAILURE_ANALYSIS.md). 세 기존 upstream 문의 미응답, v1.6.3 의존성/lock 동일. 권리 확인 또는 승인 대안 + exact lock/NOTICE/audit/offline/isolated browser/Owner 수용 전 #10/#15/#18/#19/#21/#23/#24/#25 SHEET-A 범위 차단. #26/#28, D1/D8–D10 불변; docs-only DRAFT_NOT_VERIFIED, no runtime or release.

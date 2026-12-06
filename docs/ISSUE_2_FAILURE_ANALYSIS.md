@@ -54,3 +54,7 @@
 | I2-P04 | 실제 Windows Excel/성능 미실행 유지 | #4 절차·#24 실측 |
 
 D10은 차단 scope를 별도 gate로 이전하는 승인이지 실패를 PASS로 변환하거나 후보/배점/선정 gate를 축소하는 승인이 아니다. #2 개정 AC/문서 검증/main receipt 및 Owner FINAL 후 #3/#4 착수.
+
+
+### I2-P02 / SHEET-A — #27 재확인 (2026-12-07)
+[증거](architecture/UNIVER_ADMISSION.md) · [Work Packet](exec-plans/active/ISSUE_27.md) · [원장](ISSUE_27_FAILURE_ANALYSIS.md). 기존 upstream #11/#96/#98 OPEN/댓글 0, exact ISC/MIT 불일치 및 scroll-bar exact ref 404 재확인. Univer v1.6.3의 관련 manifest 9개 및 upstream lock 동일, 두 차단 의존성 유지. npm registry EAI_AGAIN exit 1; actual lock/audit/NOTICE/offline/build/browser NOT TESTED. D1 및 SHEET-A BLOCKED 유지, #26/#28 및 최초 이력 보존.

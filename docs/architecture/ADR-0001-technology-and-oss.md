@@ -123,3 +123,7 @@ D1 승인 버전과 D10 편입 범위에서 공통 도구와 DOC-A를 구현했�
 ### 8.1 Foundation Owner FINAL
 
 [#3 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/3#issuecomment-7298570062), [#4 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/4#issuecomment-7298570696) 수용 완료(2026-12-01). 실제 종료 상태는 [#3](https://github.com/planner77/bm_webeditor/issues/3), [#4](https://github.com/planner77/bm_webeditor/issues/4)의 원본을 따른다. 두 이슈 CLOSED 확인 후 #5 착수 가능. #26~#28 OPEN/후보별 편입 gate 유지. [검증 결과](FOUNDATION_VERIFICATION.md). 공통/DOC-A의 실제 Linux lock 및 최소 구현·검증은 수용되었으나 제품 비교/제공 적합성과 다른 후보의 보안·라이선스 의무는 별도다. GPL 독립 lock/build/origin/대응 소스·고지 및 후보별 편입 AC 유지. 운영 SDK·GHCR/운영 배포 미승인.
+
+
+## #27 SHEET-A 전이 권리 재조사 (2026-12-07, 계획/차단 유지)
+[정확 증거와 대안](UNIVER_ADMISSION.md) · [Work Packet](../exec-plans/active/ISSUE_27.md). Univer v1.6.3의 source/lock comparison은 두 분쟁 패키지를 제거하지 않는다. 권한 있는 exact release 원문 및 고지 또는 공식 지원되는 승인 대안, 실제 전체 lock 검증 및 Owner 수용 전 D1 1.6.2와 SHEET-A BLOCKED, D8–D10 유지. #26/#28 및 평가 기준 불변.

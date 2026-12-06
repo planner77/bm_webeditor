@@ -200,3 +200,7 @@ I22-F07 → V08 latest main drift/ancestry/exact verification; [Work Packet](exe
 - [#22 최종 FULL](exec-plans/active/ISSUE_22.md#실제-quick-및-최종-full)에서 #20, NATIVE/EXTENDED, 피드백 및 Clipboard 회귀를 포함해 새 PDF/SVG/발표 검사를 실행했다. [관측 결과](benchmark/output/RESULTS.md)와 [미실행 원장](ISSUE_22_FAILURE_ANALYSIS.md#로컬-재검사-결과)을 연결한다.
 
 - [I22-F07 최신 main 재검사](ISSUE_22_FAILURE_ANALYSIS.md) → [DOC-A FULL 및 통합 판정](exec-plans/active/ISSUE_22.md#최신-main-기준-full-및-통합-판정). I22-F02/F05 실제 Windows PDF·IME는 [#24](https://github.com/planner77/bm_webeditor/issues/24#issuecomment-7465176396), I22-F04 DOC-B는 [#31](https://github.com/planner77/bm_webeditor/issues/31)로 이관했다.
+
+
+## #27 admission plan / BLOCKED (2026-12-07)
+[Work Packet I27-V01~V10](exec-plans/active/ISSUE_27.md) · [원장](ISSUE_27_FAILURE_ANALYSIS.md) · [권리 증거](architecture/UNIVER_ADMISSION.md). I27-F01→V02/I2-P02, I27-F02→V03/I2-P02, I27-F03→V04, I27-F04→V05~V07, I27-F05→V08~V10, I27-F06→V09, I27-F07→V09/source drift. [registry](../scripts/verify/registry.mjs), [admission boundary](../scripts/admission-boundary.mjs), [inventory](../scripts/inspect-foundation-licenses.mjs), [docs checker](../scripts/verify/docs.mjs) 재사용. 실제 task/case/discovery/ledger-regression 등록은 동일 구현 단위로 진행 예정; project verification NOT TESTED. #23 최신 기록 보존. No admission PASS.
