@@ -36,3 +36,9 @@ I23-F01 후속 실행 관측. exact source `1fc9718d79e36df54efc281d3ee23309afad
 
 - 기준 `6164e67a3a38f3f6d089f89f3f28c4cab545af99`, Owner 요청의 실행 예제 변경. PyYAML 정적 검사 및 기본 계약 동등성, 필수 변수 5개의 누락/빈 값, 대체 설정 및 Git 제외 검사 PASS. 현재 실행 환경에 Docker CLI가 없어 실제 Compose CLI 해석 및 컨테이너 검증은 NOT TESTED(실패 결과가 아님).
 - 로컬 Codex: .env.example에서 신규 또는 기존 .env 누락 키를 채운 뒤 `docker compose config --quiet`, 기본·never 설정의 렌더링과 변수 누락/빈 값 실패를 확인한다. 실제 컨테이너와 영속 데이터에 영향이 없도록 합성 볼륨 및 비충돌 환경에서 검증된 digest의 up/HTTP·UID/read-only·Origin·SQLite 재시작/down 후 보존을 확인한다. 실제 이전 볼륨에는 변경/삭제하지 않는다. [Work Packet](exec-plans/active/ISSUE_23.md#compose-환경변수-분리-2026-12-04). 기존 이미지 게시·런타임 증거를 새 설정의 PASS로 대체하지 않는다.
+
+### I23-F06 #22 이미지 및 Compose 재검증
+
+- 2026-12-07 KST, 원격 main `c4cfd9f`의 Linux/amd64 이미지. 실제 Compose에서 기본/never 렌더링, 5개 설정의 누락·빈 값 총 10건 거부, 격리 UID·read-only 및 합성 SQLite 저장·재생성 복원 검증을 마쳤다. 이전 I23-F06 미실행 및 원래 범위는 이력으로 보존한다.
+- 첫 운영 기동은 Compose `--wait`를 통과했으나 별도 확인이 Docker healthcheck가 있다고 가정해 `.State.Health.Status` 템플릿 파싱에서 exit 1이었다. 이전 digest와 Compose 설정으로 복귀한 뒤 `.State.Status`와 실제 두 HTTP 응답·build marker로 교정했다. 재실행에서 running, 127.0.0.1 바인딩, 기존 볼륨, 새 exact digest 및 브라우저 동작을 확인했다.
+- 브라우저 CLI의 기본 Chrome 미설치와 명령 버전 차이는 기존 고정 Chromium 1255 경로 및 `requests --static`으로 복구했다. 스테이징 favicon 404는 이전 digest에서도 같았으며 실제 운영 확인에서 앱 외부 요청과 콘솔 오류는 0이었다. [실제 영수증](exec-plans/active/ISSUE_23.md#22-doc-a-게시-및-로컬-운영-반영).

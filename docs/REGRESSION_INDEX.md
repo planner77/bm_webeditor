@@ -188,6 +188,7 @@ I20-F06 → base drift check, exact runner/source integrity (V12); #23 documenta
 - [#20 최종 자동 검증](exec-plans/active/ISSUE_20.md#최종-로컬-검증-및-반영-판정)에서 등록된 기존 및 신규 회귀를 모두 실행했다. I20-F03/F04/F05와 실제 OS 디스크 quota 결과는 [원장](ISSUE_20_FAILURE_ANALYSIS.md#재검사-및-미검증-상태)에 남긴다.
 
 - [I23-F06](ISSUE_23_FAILURE_ANALYSIS.md#i23-f06-compose-환경변수-분리-후-docker-실검증-미실행-2026-12-04) → [Compose 환경변수 계약](exec-plans/active/ISSUE_23.md#compose-환경변수-분리-2026-12-04), 기존 [컨테이너 smoke](../scripts/container-smoke.mjs). 정적 계약 동등성/Git 제외 PASS, 실제 Compose config·실행·재시작/보존 NOT TESTED. 기존 검증 삭제·대체 없음.
+- [I23-F06 Docker 재검증](ISSUE_23_FAILURE_ANALYSIS.md#i23-f06-22-이미지-및-compose-재검증) → [#22 릴리스 및 Compose 검증](exec-plans/active/ISSUE_23.md#22-doc-a-게시-및-로컬-운영-반영), [컨테이너 smoke](../scripts/container-smoke.mjs). 다섯 필수 환경변수, 격리 저장·재생성 복원 및 운영 digest를 확인했다.
 ## #22 DRAFT_NOT_VERIFIED
 [Work Packet](exec-plans/active/ISSUE_22.md) · [Ledger](ISSUE_22_FAILURE_ANALYSIS.md) · [Comparison](benchmark/output/PLAN.md). I22-F01→V08 runner; F02→V04/V06/V07 browser; F03→V05 SVG; F04→#14/#28; F05→V03/V06/V07/V08; F06→V08 cumulative effort. [Proposed unit test](../tests/unit/document-export-page-plan.test.ts) V02 (Vitest NOT TESTED). Preserve I8/I13/I17/I20 and existing regressions; actual registry/case mapping and exact runner pending. No PASS for candidate output.
 

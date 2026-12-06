@@ -72,3 +72,7 @@ Owner가 위 DOC-A 자동 검증 범위의 main 반영과 #22 수동 종료에 �
 - 검증 커밋 `5f799fcdeafc7d0d7900b20e60442596592b4aa6`, source `a35c0fcee327c9d67c533a49d6b4ec8fac6c58bdec35edaac733a0308595b7d0`, lock `79f7153d463cfea64cc8905f5e59227d84c90382cfb7f8aa7bd544be1368e079`, fixture `f64cd1bef1dcaa4ea5b084d601f4206f3ca0672d6bff75eb3b80a7795cc700a9`, criteria `fe4f838fe83736857d8a90ec1b0e8d57a7d24e7930873526b87aad8d2d92b6b9`, registry `c35ddc52d7ae267579695b3fb360fd025b890376ac9898d2b0476e5b294918fe`, env `1c93e46c679f4fdea54342c10fbeb3ff914155a6dc83b223d30986dda95355a2`, seal `6863975f687fb11a4754accbd719e612991728aaf5ca1318bd16bef205b1f9b4`. 후속 기록 커밋은 Markdown만 포함하며 문서 무결성을 별도 확인한다.
 - 새 증거의 F10 PDF는 preview/dev 각각 5장, 위치 1,000개 일치다. F06의 NATIVE와 EXTENDED는 각각 2장, F02 복합 병합과 F12 캐시 값은 각 1장이다. 발표 및 경계·선택·undo, 외부 요청 0을 재확인했다. [실측 및 산출물](../../benchmark/output/RESULTS.md#최신-main-재검증).
 - Owner 수용 범위는 DOC-A 자동 검증과 관측 손실 기록이다. [#24 Windows PDF·IME](https://github.com/planner77/bm_webeditor/issues/24#issuecomment-7465176396)는 NOT TESTED이며 [#31 DOC-B](https://github.com/planner77/bm_webeditor/issues/31)는 #14/#28 편입 전 BLOCKED/NOT TESTED다. 범용 SVG 출력은 미제공이다. W10, 480분 누적 기록, 동결 기준과 #26~#28 편입 Gate 및 #24/#25 최종 Gate를 적용한다. 제품 `releaseGate=BLOCKED`. GHCR 게시·운영 배포는 이번 승인 범위 N/A다. 실제 main SHA와 수동 종료는 [#22](https://github.com/planner77/bm_webeditor/issues/22)에서 기록한다.
+
+## 승인 후 게시 및 로컬 실행
+
+Owner가 후속 승인한 비공개 GHCR `latest` 갱신 및 로컬 Compose 반영은 [#23 게시·운영 영수증](ISSUE_23.md#22-doc-a-게시-및-로컬-운영-반영)에 기록했다. 출력·발표의 수동 실환경 검증은 #24, DOC-B 실증은 #31에서 추적한다.

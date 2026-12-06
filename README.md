@@ -81,7 +81,7 @@ Hub와 Tiptap NATIVE/EXTENDED의 Linux/amd64 컨테이너는 비공개 GHCR의 `
 
 ### 4.1.1 Docker Compose로 게시된 이미지 실행
 
-[Docker Compose 설정](docker-compose.yml)은 Hub·Tiptap **NATIVE/EXTENDED**의 검증된 불변 digest를 [.env.example](.env.example)에 기본값으로 제공한다. Docker Compose v2와 신뢰된 로컬 Linux/WSL2 Docker Engine이 필요하며, 기존 승인 인증으로 비공개 GHCR에서 가져온다. 패키지는 DOC-A와 이미 허용된 비교 앱 범위를 제공한다.
+[Docker Compose 설정](docker-compose.yml)은 Hub·Tiptap **NATIVE/EXTENDED**의 검증된 불변 digest를 [.env.example](.env.example)에 기본값으로 제공한다. Docker Compose v2와 신뢰된 로컬 Linux/WSL2 Docker Engine이 필요하며, 기존 승인 인증으로 비공개 GHCR에서 가져온다. 패키지는 DOC-A와 이미 허용된 비교 앱 범위를 제공한다. #22 출력·발표가 반영된 이미지의 게시와 로컬 실행은 [#23 영수증](docs/exec-plans/active/ISSUE_23.md#22-doc-a-게시-및-로컬-운영-반영)에서 확인한다.
 
 ```bash
 # 저장소 루트에서 실행. 기존 .env를 덮어쓰지 않는다.
