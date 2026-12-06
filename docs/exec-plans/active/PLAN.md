@@ -222,5 +222,8 @@ Owner는 최종 구현 후 [테스트 목록](../../../tests/manual/windows-exce
 - 최신 main을 기준으로 DOC-A FULL `20261206212346-89ce56600ca4` EXACT 25/25를 확인했다. [통합 판정·후속 검증](ISSUE_22.md#최신-main-기준-full-및-통합-판정).
 
 
-## #28 DOC-B GPL 편입 설계 (2026-12-07)
+## #28 DOC-B GPL 편입 설계 (2026-12-07, 승인 전 제안 이력)
 [#28](https://github.com/planner77/bm_webeditor/issues/28) OPEN/BLOCKED. [Work Packet](ISSUE_28.md) · [독립 GPL 증거/설계](../../architecture/CKEDITOR_GPL_ADMISSION.md) · [원장](../../ISSUE_28_FAILURE_ANALYSIS.md). D1 49.1.0/12.0.0 유지, 49.2.0 별도 승인 후보. GPLv3 제안, 실제 독립 lock/build/origin·대응 소스·SBOM/NOTICE/audit/offline/branding/Owner 수용 전 #9/#14/#19/#30/#31/#23/#24/#25 DOC-B 차단. D8–D10, #26/#27, 평가 기준 유지. docs-only DRAFT_NOT_VERIFIED.
+
+### #28 Owner DECISION D11 B / D12 A / D13 A
+[Issue #28](https://github.com/planner77/bm_webeditor/issues/28) · [Work Packet](ISSUE_28.md) · [GPL 설계](../../architecture/CKEDITOR_GPL_ADMISSION.md). DOC-B 49.2.0/12.0.0 exact target, GPL-3.0-or-later validation, standalone comparators/doc-ckeditor/ outside root workspaces. #9/#14/#19의 기존 apps/doc-ckeditor/ 예정 경로 대체. #28 actual Gate 및 별도 Owner FINAL 전 정상 편입 금지; #9/#14/#19/#30/#31/#23/#24/#25 DOC-B 범위 BLOCKED. 49.1.0 최초 검증은 이력, 다른 후보·평가·보안 gate 유지. #27 handoff 별도.

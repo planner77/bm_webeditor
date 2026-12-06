@@ -1,6 +1,6 @@
 # ADR-0001 — 공통 기술 스택, 독립 후보 앱 및 OSS 라이선스 경계
 
-- 상태: **Owner 승인 기준 D1~D3/D8~D10; 후보별 편입 분리**. Linux exact 설치·최소 빌드/실행 검증 이력은 유지. 자체 코드 권한 확정, 후보별 실제 편입 gate OPEN. [D8~D10 Owner 결정](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7293538266). [실행 결과](ISSUE_2_DEPENDENCY_VALIDATION.md).
+- 상태: **Owner 승인 기준 D1~D3/D8~D10 및 DOC-B D11~D13; 후보별 편입 분리**. Linux exact 설치·최소 빌드/실행 검증 이력은 유지. 자체 코드 권한 확정, 후보별 실제 편입 gate OPEN. [D8~D10 Owner 결정](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7293538266). [실행 결과](ISSUE_2_DEPENDENCY_VALIDATION.md).
 - 관련: [Issue #2](https://github.com/planner77/bm_webeditor/issues/2), [조사·제안](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7282212407), [Owner 결정](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7282401533), [Work Packet](../exec-plans/active/ISSUE_2.md).
 - 상위 계약: [DESIGN.md](../../DESIGN.md), [AGENTS.md](../../AGENTS.md).
 - 적용 기준: 2026-11-30 조사 버전. 이후 변경은 별도 근거/승인 및 영향 재검증.
@@ -31,7 +31,7 @@
 | ID | 최초 검증 패키지 | upstream 라이선스/peer 조사 |
 | --- | --- | --- |
 | DOC-A | @tiptap/react, core, pm, starter-kit, extension-table, extension-table-of-contents 및 필요한 OSS 확장 3.35.1 계열 | MIT; React 17/18/19; TOC 태그 MIT |
-| DOC-B | ckeditor5 49.1.0, @ckeditor/ckeditor5-react 12.0.0 | GPL-2.0-or-later 경로; integration peer CKEditor >=49.0.0, React 16.13.1~19. upstream React integration repo engines Node >=24.11.0은 배포 패키지에서 재확인 |
+| DOC-B | ckeditor5 49.2.0, @ckeditor/ckeditor5-react 12.0.0 (D11 B 설계 승인; 최초 #2 검증 49.1.0은 이력) | GPL-2.0-or-later 경로; integration peer CKEditor >=49.0.0, React 16.13.1~19. upstream React integration repo engines Node >=24.11.0은 배포 패키지에서 재확인 |
 | SHEET-A | @univerjs/presets, preset-sheets-core/filter/sort/data-validation/conditional-formatting 1.6.2; rxjs 7.8.2 | Apache-2.0 OSS, core preset React/ReactDOM 16.9~19, rxjs >=7 |
 | SHEET-B | @fortune-sheet/react, @fortune-sheet/core 1.0.4 | MIT, React/ReactDOM >=18.2; formula-parser 등 전이 의존성·React 19 runtime 집중 확인 |
 
@@ -97,7 +97,7 @@ flowchart TD
 2026-11-30 제안의 공개 근거(설치 검증 아님):
 - [Node 24.22.3](https://nodejs.org/en/blog/release/v24.22.3), [Vite npm](https://www.npmjs.com/package/vite?activeTab=versions), [plugin-react](https://www.npmjs.com/package/@vitejs/plugin-react?activeTab=versions), [React](https://www.npmjs.com/package/react?activeTab=versions), [TypeScript](https://www.npmjs.com/package/typescript?activeTab=versions), [Vitest](https://www.npmjs.com/package/vitest), [Playwright](https://www.npmjs.com/package/@playwright/test).
 - [Tiptap tag React](https://github.com/ueberdosis/tiptap/blob/v3.35.1/packages/react/package.json), [TOC](https://github.com/ueberdosis/tiptap/blob/v3.35.1/packages/extension-table-of-contents/package.json).
-- [CKEditor tag](https://github.com/ckeditor/ckeditor5/blob/v49.1.0/packages/ckeditor5/package.json), [integration](https://github.com/ckeditor/ckeditor5-react/blob/v12.0.0/package.json), [licensing](https://ckeditor.com/docs/ckeditor5/latest/getting-started/licensing/license-and-legal.html), [activation](https://ckeditor.com/docs/ckeditor5/latest/getting-started/licensing/license-key-and-activation.html).
+- [CKEditor 최초 검증 tag](https://github.com/ckeditor/ckeditor5/blob/v49.1.0/packages/ckeditor5/package.json), [D11 B 기준 tag](https://github.com/ckeditor/ckeditor5/blob/v49.2.0/packages/ckeditor5/package.json), [integration](https://github.com/ckeditor/ckeditor5-react/blob/v12.0.0/package.json), [licensing](https://ckeditor.com/docs/ckeditor5/latest/getting-started/licensing/license-and-legal.html), [activation](https://ckeditor.com/docs/ckeditor5/latest/getting-started/licensing/license-key-and-activation.html).
 - [Univer preset tag](https://github.com/dream-num/univer/blob/v1.6.2/presets/packages/preset-sheets-core/package.json), [scope](https://www.univer.ai/pricing/), [RxJS](https://www.npmjs.com/package/rxjs).
 - [FortuneSheet React](https://github.com/ruilisi/fortune-sheet/blob/v1.0.4/packages/react/package.json), [Core](https://github.com/ruilisi/fortune-sheet/blob/v1.0.4/packages/core/package.json).
 - [GNU GPL FAQ](https://www.gnu.org/licenses/gpl-faq.html), [Apache GPL compatibility](https://www.apache.org/licenses/GPL-compatibility.html), [GitHub licensing](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository).
@@ -125,5 +125,15 @@ D1 승인 버전과 D10 편입 범위에서 공통 도구와 DOC-A를 구현했�
 [#3 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/3#issuecomment-7298570062), [#4 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/4#issuecomment-7298570696) 수용 완료(2026-12-01). 실제 종료 상태는 [#3](https://github.com/planner77/bm_webeditor/issues/3), [#4](https://github.com/planner77/bm_webeditor/issues/4)의 원본을 따른다. 두 이슈 CLOSED 확인 후 #5 착수 가능. #26~#28 OPEN/후보별 편입 gate 유지. [검증 결과](FOUNDATION_VERIFICATION.md). 공통/DOC-A의 실제 Linux lock 및 최소 구현·검증은 수용되었으나 제품 비교/제공 적합성과 다른 후보의 보안·라이선스 의무는 별도다. GPL 독립 lock/build/origin/대응 소스·고지 및 후보별 편입 AC 유지. 운영 SDK·GHCR/운영 배포 미승인.
 
 
-## #28 독립 GPL 앱 제공 경계 재검토 (2026-12-07, 제안)
+## #28 독립 GPL 앱 제공 경계 재검토 (2026-12-07, 승인 전 제안 이력)
 [CKEditor GPL admission 설계·증거](CKEDITOR_GPL_ADMISSION.md) · [Work Packet](../exec-plans/active/ISSUE_28.md). 49.2.0 stable 및 React 12.0.0 source 확인; 49.1/49.2 grant 동일. D1 49.1.0 유지, 49.2.0 별도 승인 후보. GPL-3.0-or-later 결합 앱 제안, 독립 comparators/doc-ckeditor/ lock/build/origin, root closure 금지, neutral JSON 파일 교환, 실제 대응 소스/고지/recipient/rebuild 확인. Root MIT 및 제3자 원문 유지, 기술 분리만으로 GPL 면제 주장 금지. Owner/권리/실제 graph·제공 검증 전 DOC-B BLOCKED. #26/#27과 평가 기준 유지.
+
+<!-- bm-issue-28-owner-design-D11-D13 -->
+## Owner DECISION — D11 B / D12 A / D13 A (2026-12-07)
+[Issue #28](https://github.com/planner77/bm_webeditor/issues/28) Owner가 다음 설계 방향을 승인했다. **DESIGN_APPROVED / ADMISSION_BLOCKED / DRAFT_NOT_VERIFIED**, OWNER_FINAL 또는 라이선스 적합성·정상 앱 제공 승인이 아니다.
+- D11 B: DOC-B의 #28 이후 기준을 ckeditor5@49.2.0 + @ckeditor/ckeditor5-react@12.0.0으로 변경한다. 모든 CKEditor 엔진 계열 패키지는 호환되는 해당 exact version, 별도 버전 체계의 React/integrations-common 등은 실제 exact lock으로 확인한다. 이전 D1의 49.1.0은 #2 실제 조사/실패 이력으로만 보존; 현행 DOC-B 실행·검증 명령에 사용하지 않는다. 49.2.0의 TableRowResize/새 행·열 서식 개선을 F03 NATIVE 비교에 공식 OSS 기능으로 검증한다. 기능 지원/점수 미확정; 동결 fixture/criteria/anchor/분모, NATIVE/EXTENDED 분리, 480분 누적 한도 유지.
+- D12 A: 자체 DOC-B 결합 앱의 GPL-3.0-or-later 적용 경로를 검증한다. CKSource의 GPL-2.0-or-later 원문·COPYING.GPL 및 각 제3자 고지 보존, 자체 결합 코드의 실제 범위·권리·호환성과 GPLv3 전문/SPDX/NOTICE/대응 소스 제공 절차를 검증한다. Root MIT 유지; 제3자 라이선스 재부여/법률 적합성 확정/상용 키·premium/운영 SDK 승인 아님.
+- D13 A: 동일 저장소의 독립 패키지 comparators/doc-ckeditor/ (root workspaces apps/*, packages/* 밖), 독립 lock/build/Origin/저장소 및 명시적 중립 JSON 파일 교환. 기존 apps/doc-ckeditor/ 예정 경로를 대체한다. #9/#14/#19의 native/extended/integration 파일 소유 경계는 이 경로로 이전한다. Private isolated probe는 gate 전 root 밖에서만, 실제 패키지 생성/정상 runtime 및 공개 제공은 별도 수용 후. Root lock/import/bundle/Docker context 및 runtime 미편입, 공유 DOM·RPC·상태·직접 import 금지. 기술 격리는 GPL 의무 면제 아님.
+- 실제 I28-V01~V11 및 AC 4개, D8~D10/#26/#27/#28 Gate, #9/#14/#19/#30/#31/#23/#24/#25 해당 선행, AUTH_POLICY=EXISTING_ONLY 유지. GPL key, 브랜딩, actual exact license/SBOM/NOTICE/SRI/전체+prod audit/offline/build/egress, 대응 소스·수령자 접근·재현 검증, 필요 권리자/법무 검토 및 별도 Owner FINAL 필수. 운영/GHCR/새 라이선스 부여/후보 선정 미승인.
+
+실행 원본: [#28 GPL 설계](CKEDITOR_GPL_ADMISSION.md) · [Work Packet](../exec-plans/active/ISSUE_28.md). D11은 DOC-B의 D1 버전만 변경하며 다른 후보/툴체인/평가 계약은 그대로다. #2 최초 49.1.0 증거를 새 49.2.0 결과로 수정하지 않는다.

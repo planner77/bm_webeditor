@@ -46,7 +46,7 @@ D8: Owner가 직접 저작권과 MIT 공개 권한을 확인했다. 자체 공�
 | 구성 | 최초 검증 기준 |
 | --- | --- |
 | 비교 앱 | Node 24.22.3 LTS, React/React DOM 19.3.1, TypeScript 7.0.2, Vite 8.4.0/plugin-react 6.3.0, npm workspaces; 독립 앱 |
-| 편집 엔진 | Tiptap 3.35.1 / CKEditor 49.1.0 + React integration 12.0.0 / Univer 1.6.2 / FortuneSheet 1.0.4 |
+| 편집 엔진 | Tiptap 3.35.1 / CKEditor 49.2.0 + React integration 12.0.0 (D11 B 검증 대상, 편입 차단) / Univer 1.6.2 / FortuneSheet 1.0.4 |
 | 테스트 | Vitest 5.1.2, Playwright 1.65.1, 실제 Windows 11 Excel + Edge/Chrome |
 | 데이터 | 문서/워크북 고유 JSON snapshot, 합성 fixture, 중립 표 교환 모델 |
 | 초기 저장 | 로컬 실험용 snapshot 저장/복원, JSON export; 운영 DB 미도입 |
@@ -54,7 +54,7 @@ D8: Owner가 직접 저작권과 MIT 공개 권한을 확인했다. 자체 공�
 | 토큰 절감 검증 | 결정적 로컬 runner, 변경 영향 매핑, 구조화된 요약/실패 발췌, exact-source 결과 재사용 |
 | 배포 | 실행 산출물 완성 후 Docker 및 승인된 수동 GHCR, 런타임 외부 접속 금지 |
 
-Owner 승인 버전으로 Linux에서 격리 설치·빌드·lockfile 검증을 수행했다. npm `11.19.1`. 실제 Foundation의 제한된 lock과 Linux 설치·실행 결과는 [Foundation 검증](docs/architecture/FOUNDATION_VERIFICATION.md)을 따른다. 기존 네 후보 공유 lock은 FortuneSheet 보안 FAIL과 Univer/CKEditor 라이선스 미확정으로 채택 금지. [#26](https://github.com/planner77/bm_webeditor/issues/26) FortuneSheet 보안, [#27](https://github.com/planner77/bm_webeditor/issues/27) Univer 라이선스, [#28](https://github.com/planner77/bm_webeditor/issues/28) CKEditor GPL 실제 제공 경계. [검증 결과](docs/architecture/ISSUE_2_DEPENDENCY_VALIDATION.md), [ADR-0001](docs/architecture/ADR-0001-technology-and-oss.md), [CRITERIA v1](docs/benchmark/CRITERIA.md). 운영 DB/Object Storage/인증/협업/서비스 배포는 선정 이후 별도 결정한다.
+#2 최초 승인 버전(당시 CKEditor 49.1.0 포함)으로 Linux에서 격리 설치·빌드·lockfile 검증을 수행했다. #28 D11~D13 승인 이후 DOC-B 검증 대상은 49.2.0/12.0.0, GPL-3.0-or-later 경로 및 `comparators/doc-ckeditor/` 독립 패키지다. 실제 #28 편입 Gate는 BLOCKED이며 새 버전 검사 미실행. [#28 설계](docs/architecture/CKEDITOR_GPL_ADMISSION.md) · [실행 계획](docs/exec-plans/active/ISSUE_28.md). npm `11.19.1`. 실제 Foundation의 제한된 lock과 Linux 설치·실행 결과는 [Foundation 검증](docs/architecture/FOUNDATION_VERIFICATION.md)을 따른다. 기존 네 후보 공유 lock은 FortuneSheet 보안 FAIL과 Univer/CKEditor 라이선스 미확정으로 채택 금지. [#26](https://github.com/planner77/bm_webeditor/issues/26) FortuneSheet 보안, [#27](https://github.com/planner77/bm_webeditor/issues/27) Univer 라이선스, [#28](https://github.com/planner77/bm_webeditor/issues/28) CKEditor GPL 실제 제공 경계. [검증 결과](docs/architecture/ISSUE_2_DEPENDENCY_VALIDATION.md), [ADR-0001](docs/architecture/ADR-0001-technology-and-oss.md), [CRITERIA v1](docs/benchmark/CRITERIA.md). 운영 DB/Object Storage/인증/협업/서비스 배포는 선정 이후 별도 결정한다.
 
 ### 4.1 로컬 설치 및 실행
 

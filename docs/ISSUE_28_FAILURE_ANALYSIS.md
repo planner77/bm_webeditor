@@ -11,3 +11,6 @@
 | I28-F06 | V10 | UNKNOWN | Active effort/elapsed/token unmeasured. |
 | I28-F07 | V10 | RECHECKED | First document transaction GitHub tree read 404; subsequent exact main/tree read succeeded; no prior candidate branch. Final candidate ref/parent verification required; no main writes. |
 D1 49.1.0/12.0.0 retained; 49.2.0 option not adopted. #26/#27 and #2 original history preserved. No external post, no legal clearance, no new license file/grant or release.
+
+## D11~D13 Owner design decision follow-up (2026-12-07)
+Original failure entries and initial D1 observation above are historical. D11 B selects 49.2.0/React 12.0.0; D12 A selects GPL-3.0-or-later verification direction; D13 A selects comparators/doc-ckeditor/ standalone package. I28-F01 actual rights/compatibility/provision remains BLOCKED (design decision alone resolved), I28-F02 earlier 49.1.0 npm DNS failure preserved; fresh exact 49.2.0 package/lock/actual license/audit/build/browser NOT TESTED, I28-F03/F04/F05 still NOT TESTED, I28-F06 UNKNOWN, I28-F07 historical query failure retained. No new failure erased and no test PASS inferred. See [Owner decision and active plan](exec-plans/active/ISSUE_28.md).

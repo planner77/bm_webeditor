@@ -46,7 +46,9 @@ P0는 최종 선정 gate, P1은 비교 검증 및 평가, P2는 후순위 feasib
 
 ## 2. 후보 및 라이선스 정책
 
-[ADR-0001](docs/architecture/ADR-0001-technology-and-oss.md)은 Owner 승인 D1~D3/D8~D10의 세부 기술·라이선스 원본이다. Tiptap 3.35.1, CKEditor 49.1.0/React integration 12.0.0, Univer 1.6.2, FortuneSheet 1.0.4는 최초 검증 버전이며 최종 채택 결과가 아니다. D8: Owner가 직접 저작권과 MIT 공개 권한을 확인했다. 자체 공통·허용적 코드에 루트 MIT LICENSE를 적용하고 제3자 원문·고지 및 별도 라이선스 경계를 유지한다. D9: CKEditor는 공개 소스 기반 GPL 준수 독립 비교 앱으로만 허용한다. 독립 lock/build/origin과 명시적 중립 데이터 교환을 적용하고, 실제 결합 범위·GPL 버전/호환성·대응 소스·빌드 방법·제3자 고지·브랜딩을 #28 및 실제 제공물에서 확인한다. 기술 격리는 GPL 면제 아님. 운영 SDK 결합, 사내 운영 제공, 상용 기능, GHCR/운영 배포는 승인 범위 외.
+[ADR-0001](docs/architecture/ADR-0001-technology-and-oss.md)은 Owner 승인 D1~D3/D8~D10 및 DOC-B D11~D13의 세부 기술·라이선스 원본이다. Tiptap 3.35.1, CKEditor 49.1.0/React integration 12.0.0, Univer 1.6.2, FortuneSheet 1.0.4는 최초 검증 버전이며 최종 채택 결과가 아니다. D8: Owner가 직접 저작권과 MIT 공개 권한을 확인했다. 자체 공통·허용적 코드에 루트 MIT LICENSE를 적용하고 제3자 원문·고지 및 별도 라이선스 경계를 유지한다. D9: CKEditor는 공개 소스 기반 GPL 준수 독립 비교 앱으로만 허용한다. 독립 lock/build/origin과 명시적 중립 데이터 교환을 적용하고, 실제 결합 범위·GPL 버전/호환성·대응 소스·빌드 방법·제3자 고지·브랜딩을 #28 및 실제 제공물에서 확인한다. 기술 격리는 GPL 면제 아님. 운영 SDK 결합, 사내 운영 제공, 상용 기능, GHCR/운영 배포는 승인 범위 외.
+
+D11~D13 Owner 승인(2026-12-07, [#28](https://github.com/planner77/bm_webeditor/issues/28)): DOC-B의 검증 대상은 CKEditor 49.2.0 + React integration 12.0.0, 자체 결합 앱 GPL-3.0-or-later 적용 검증, 동일 저장소의 root workspace 밖 `comparators/doc-ckeditor/` 독립 lock/build/origin 및 명시적 중립 파일 교환이다. 최초 49.1.0 근거는 이력으로 보존한다. [상세 GPL 경계](docs/architecture/CKEDITOR_GPL_ADMISSION.md). 설계 승인만 완료; 실제 권리·보안·제공 검증/Owner FINAL 전 편입 차단 유지.
 
 D10 후보별 편입: 4개 후보·2×2 평가 목표는 유지하되, Foundation의 기본 설치·공유 lock·import·번들·정상 실행/평가에는 적합성이 확인된 scope만 포함한다. 최초 scope는 공통 도구와 DOC-A(Tiptap); #3에서 실제 exact lock과 전체 보안/라이선스/NOTICE·오프라인·build/runtime gate를 다시 검증한다. DOC-B(#28), SHEET-A(#27), SHEET-B(#26)는 엔진 없는 상태 안내 shell/중립 계약만 허용한다. 해당 gate 해소·Owner 수용 전에는 기본 lock, 정상 설치/import/mount/번들/실평가/공개 제공 금지; 승인된 비공개 격리 진단만 허용한다. 차단 후보의 실검사를 PASS/N/A/0점으로 바꾸지 않으며, 보안 FAIL은 그대로 유지한다. [D8~D10 Owner 결정](https://github.com/planner77/bm_webeditor/issues/2#issuecomment-7293538266); [#26](https://github.com/planner77/bm_webeditor/issues/26) FortuneSheet 보안, [#27](https://github.com/planner77/bm_webeditor/issues/27) Univer 라이선스, [#28](https://github.com/planner77/bm_webeditor/issues/28) CKEditor GPL 실제 제공 경계.
 
@@ -92,9 +94,13 @@ Hub는 후보 선택, 같은 fixture 열기, 초기화, 평가 및 결과 조회
 apps/
   benchmark/           # 후보 선택, 시나리오, 결과 조회
   doc-tiptap/          # DOC-A 독립 앱
-  doc-ckeditor/        # DOC-B 독립 앱
   sheet-univer/        # SHEET-A 독립 앱
   sheet-fortune/       # SHEET-B 독립 앱
+comparators/           # root npm workspaces 밖
+  doc-ckeditor/        # DOC-B GPL 독립 패키지 (D13, #28 Gate 이후)
+    package.json
+    package-lock.json
+    LICENSE
 packages/
   contracts/           # 중립 타입, 버전, capability 및 결과 schema
   exchange/            # HTML/TSV 정규화, 중립 표 교환 (OSS/법적 경계 확인)

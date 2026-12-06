@@ -204,3 +204,6 @@ I22-F07 → V08 latest main drift/ancestry/exact verification; [Work Packet](exe
 
 ## #28 DOC-B GPL admission plan / BLOCKED (2026-12-07)
 [Work Packet I28-V01~V11](exec-plans/active/ISSUE_28.md) · [원장](ISSUE_28_FAILURE_ANALYSIS.md) · [GPL 설계](architecture/CKEDITOR_GPL_ADMISSION.md). I28-F01→V01/V02/I2-P03, I28-F02→V03~V06, I28-F03→V07/V08, I28-F04→V09, I28-F05→V10/V11, I28-F06/F07→V10. [registry](../scripts/verify/registry.mjs), [boundary](../scripts/admission-boundary.mjs), [inventory](../scripts/inspect-foundation-licenses.mjs), [docs checker](../scripts/verify/docs.mjs) 재사용. #28 actual task/case/discovery 및 ledger/registry/docs.mjs mapping은 구현 단위로 함께 등록. #27 별도 handoff와 공통 문서 append-only 조정; project verification NOT TESTED, admission PASS 아님.
+
+### #28 D11~D13 설계 승인 후속
+[현재 기준과 검증 계획](exec-plans/active/ISSUE_28.md) · [실패 원장](ISSUE_28_FAILURE_ANALYSIS.md). I28-F01/V01~V02 설계 선택 완료/실제 호환·제공 검증 BLOCKED, F02/V03~V06은 49.2.0 exact graph로 재검증, F03/V07~V08 독립 comparators 경계 및 F04/V09 대응 소스 리허설 예정, F05~F07/V10~V11 보존. 실제 task/case/registry mapping 및 FULL 미실행. 기존 #2 49.1.0과 #27 이력 유지.

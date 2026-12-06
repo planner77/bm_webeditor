@@ -58,3 +58,6 @@ D10은 차단 scope를 별도 gate로 이전하는 승인이지 실패를 PASS�
 
 ### I2-P03 / DOC-B — #28 재확인 (2026-12-07)
 [공식 GPL 증거/제공 설계](architecture/CKEDITOR_GPL_ADMISSION.md) · [Work Packet](exec-plans/active/ISSUE_28.md) · [원장](ISSUE_28_FAILURE_ANALYSIS.md). 49.1/49.2 exact tag GPL 2 이상 원문 및 COPYING.GPL 동일, React 12.0.0 GPL 경로 및 49.2 TableRowResize 공개 export 확인. GPLv3 독립 앱·대응 소스·실제 제공 검증 제안, D1 변경 미승인. npm DNS 오류, 새 lock/audit/build/browser 및 권리 검토 미완료. DOC-B BLOCKED, D8–D10/#26/#27 유지.
+
+### I2-P03 / DOC-B — D11~D13 설계 승인 후속 (2026-12-07)
+[Owner 결정/실행 계획](exec-plans/active/ISSUE_28.md) · [GPL 경계](architecture/CKEDITOR_GPL_ADMISSION.md) · [#28 원장](ISSUE_28_FAILURE_ANALYSIS.md). D11 B: 49.2.0/12.0.0, D12 A: GPL-3.0-or-later 검증, D13 A: 동일 repo 독립 comparators/doc-ckeditor/. #2의 49.1.0 검증·실패 이력 유지. 실제 새 lock/권리/보안/제공 검증 및 Owner FINAL 미완료, DOC-B BLOCKED; #26/#27 유지.
