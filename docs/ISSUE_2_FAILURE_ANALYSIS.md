@@ -54,3 +54,7 @@
 | I2-P04 | 실제 Windows Excel/성능 미실행 유지 | #4 절차·#24 실측 |
 
 D10은 차단 scope를 별도 gate로 이전하는 승인이지 실패를 PASS로 변환하거나 후보/배점/선정 gate를 축소하는 승인이 아니다. #2 개정 AC/문서 검증/main receipt 및 Owner FINAL 후 #3/#4 착수.
+
+
+### I2-P03 / DOC-B — #28 재확인 (2026-12-07)
+[공식 GPL 증거/제공 설계](architecture/CKEDITOR_GPL_ADMISSION.md) · [Work Packet](exec-plans/active/ISSUE_28.md) · [원장](ISSUE_28_FAILURE_ANALYSIS.md). 49.1/49.2 exact tag GPL 2 이상 원문 및 COPYING.GPL 동일, React 12.0.0 GPL 경로 및 49.2 TableRowResize 공개 export 확인. GPLv3 독립 앱·대응 소스·실제 제공 검증 제안, D1 변경 미승인. npm DNS 오류, 새 lock/audit/build/browser 및 권리 검토 미완료. DOC-B BLOCKED, D8–D10/#26/#27 유지.

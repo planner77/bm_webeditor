@@ -123,3 +123,7 @@ D1 승인 버전과 D10 편입 범위에서 공통 도구와 DOC-A를 구현했�
 ### 8.1 Foundation Owner FINAL
 
 [#3 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/3#issuecomment-7298570062), [#4 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/4#issuecomment-7298570696) 수용 완료(2026-12-01). 실제 종료 상태는 [#3](https://github.com/planner77/bm_webeditor/issues/3), [#4](https://github.com/planner77/bm_webeditor/issues/4)의 원본을 따른다. 두 이슈 CLOSED 확인 후 #5 착수 가능. #26~#28 OPEN/후보별 편입 gate 유지. [검증 결과](FOUNDATION_VERIFICATION.md). 공통/DOC-A의 실제 Linux lock 및 최소 구현·검증은 수용되었으나 제품 비교/제공 적합성과 다른 후보의 보안·라이선스 의무는 별도다. GPL 독립 lock/build/origin/대응 소스·고지 및 후보별 편입 AC 유지. 운영 SDK·GHCR/운영 배포 미승인.
+
+
+## #28 독립 GPL 앱 제공 경계 재검토 (2026-12-07, 제안)
+[CKEditor GPL admission 설계·증거](CKEDITOR_GPL_ADMISSION.md) · [Work Packet](../exec-plans/active/ISSUE_28.md). 49.2.0 stable 및 React 12.0.0 source 확인; 49.1/49.2 grant 동일. D1 49.1.0 유지, 49.2.0 별도 승인 후보. GPL-3.0-or-later 결합 앱 제안, 독립 comparators/doc-ckeditor/ lock/build/origin, root closure 금지, neutral JSON 파일 교환, 실제 대응 소스/고지/recipient/rebuild 확인. Root MIT 및 제3자 원문 유지, 기술 분리만으로 GPL 면제 주장 금지. Owner/권리/실제 graph·제공 검증 전 DOC-B BLOCKED. #26/#27과 평가 기준 유지.

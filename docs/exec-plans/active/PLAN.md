@@ -220,3 +220,7 @@ Owner는 최종 구현 후 [테스트 목록](../../../tests/manual/windows-exce
 - 2026-12-07 Owner는 #22의 DOC-A 자동 검증 범위를 수용했다. Windows PDF/IME는 #24, DOC-B 출력·발표는 [#31](https://github.com/planner77/bm_webeditor/issues/31)에서 추적한다. [#22 승인 범위](ISSUE_22.md#owner-승인-범위-및-최신-main-통합-2026-12-07).
 
 - 최신 main을 기준으로 DOC-A FULL `20261206212346-89ce56600ca4` EXACT 25/25를 확인했다. [통합 판정·후속 검증](ISSUE_22.md#최신-main-기준-full-및-통합-판정).
+
+
+## #28 DOC-B GPL 편입 설계 (2026-12-07)
+[#28](https://github.com/planner77/bm_webeditor/issues/28) OPEN/BLOCKED. [Work Packet](ISSUE_28.md) · [독립 GPL 증거/설계](../../architecture/CKEDITOR_GPL_ADMISSION.md) · [원장](../../ISSUE_28_FAILURE_ANALYSIS.md). D1 49.1.0/12.0.0 유지, 49.2.0 별도 승인 후보. GPLv3 제안, 실제 독립 lock/build/origin·대응 소스·SBOM/NOTICE/audit/offline/branding/Owner 수용 전 #9/#14/#19/#30/#31/#23/#24/#25 DOC-B 차단. D8–D10, #26/#27, 평가 기준 유지. docs-only DRAFT_NOT_VERIFIED.
