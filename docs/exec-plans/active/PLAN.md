@@ -216,3 +216,5 @@ Owner는 최종 구현 후 [테스트 목록](../../../tests/manual/windows-exce
 [Work Packet](ISSUE_22.md) · [Comparison plan](../../benchmark/output/PLAN.md) · [Ledger](../../ISSUE_22_FAILURE_ANALYSIS.md). #13 CLOSED, #14/#28 OPEN; DOC-A draft output-only projection, page boundary and presentation controls, SVG NOT TESTED. Existing #22 AC, W10 and cumulative effort unchanged. Candidate project build/browser/PDF/FULL NOT TESTED/BLOCKED, main/close not approved. #24/#25 and all admission gates retained.
 
 - #22 DOC-A PDF·출력 전용 경계·발표 구현과 SVG feasibility는 [Work Packet](ISSUE_22.md#로컬-인수-및-구현) 및 [결과](../../benchmark/output/RESULTS.md)에 기록한다. DOC-B는 #14/#28 편입 Gate를 따른다.
+
+- 2026-12-07 Owner는 #22의 DOC-A 자동 검증 범위를 수용했다. Windows PDF/IME는 #24, DOC-B 출력·발표는 [#31](https://github.com/planner77/bm_webeditor/issues/31)에서 추적한다. [#22 승인 범위](ISSUE_22.md#owner-승인-범위-및-최신-main-통합-2026-12-07).

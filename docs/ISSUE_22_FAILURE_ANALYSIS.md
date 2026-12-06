@@ -23,3 +23,5 @@ I22-F08 후속 개발 검증. 고정 Node 24.22.3/npm 11.19.1, Playwright Chromi
 - I22-F01/F02/F05/F07/F08: source `8c289548238bb2d568569f81138c26485fe01c02`, base `6164e67`, 동결 F06/F02/F12/F11/F10, WSL2 및 고정 Node/npm/Chromium에서 최종 FULL `20261204044018-9ce8d7af87f3` exit 0. dev/preview 각 50/50 및 실제 PDF 바이트·글꼴·페이지 증거로 초기 Chromium timeout과 CSS/focus 문제를 재검증했다. 실제 Windows 인쇄 앱의 PDF 저장과 OS 한국어 IME는 NOT TESTED로 남긴다.
 - I22-F03: 합성 SVG 벡터 텍스트와 래스터를 Chromium/librsvg에서 렌더링했다. `foreignObject`는 Chromium에서 표시됐고 librsvg에서 0픽셀이었다. 임의 문서용 SVG 출력은 미제공이며 범용 호환 및 제품 점수는 미확정이다.
 - I22-F04/F06: DOC-B #14/#28 편입 대기와 이전 effort 미계측 상태를 유지한다. 480분 누적 한도와 #26~#28 Gate에는 변경이 없다. 로컬 이번 구간의 계상 및 [최종 증명](exec-plans/active/ISSUE_22.md#실제-quick-및-최종-full)을 연결했다.
+
+I22-F07 후속 통합. #23 환경변수·Compose 문서 반영으로 main이 `6164e67`에서 `1b761f9`로 이동했다. Regression Index의 두 이력을 보존하고 I23-F06의 수동 대기 및 문서 연결을 등록했다. 새 base에서 검증한 결과를 별도 기록한다. I22-F04는 #31로, I22-F02/F05의 실제 Windows PDF·IME 미실행은 #24로 이어진다.

@@ -15,7 +15,9 @@ export const manual = {
 }
 export const feedbackLive = 'manual.feedback.github-registration'
 const windowsBrowserPdf = 'manual.windows-browser-pdf'
-export const manualChecks = { ...manual, [feedbackLive]: 'NOT_TESTED', [windowsBrowserPdf]: 'NOT_TESTED' }
+const composeEnvironment = 'manual.compose-environment'
+export const manualChecks = { ...manual, [feedbackLive]: 'NOT_TESTED', [windowsBrowserPdf]: 'NOT_TESTED',
+  [composeEnvironment]: 'NOT_TESTED' }
 const install = ['npm', 'ci', '--strict-peer-deps', '--engine-strict', '--no-audit']
 const npm = script => ['npm', '--silent', 'run', script]
 const node = (script, ...args) => ['node', 'scripts/' + script, ...args]
@@ -136,6 +138,7 @@ const regressions = {
   'I23-F03': ['docs.integrity', 'e2e.preview', 'e2e.dev'],
   'I23-F04': ['unit.all'],
   'I23-F05': ['license.inventory', 'license.sbom.all', 'admission.bundle'],
+  'I23-F06': ['docs.integrity', composeEnvironment],
   'I12-F04': ['manual.windows-excel', 'product.candidate-scoring', 'product.performance', 'admission.gates'],
 }
 export { regressions }

@@ -59,3 +59,9 @@ QUICK 소스 `540b273`의 `20261204043231-49516e8a69f6`는 exit 0, SCOPED 25/25,
 - WSL2 Linux x64, Node 24.22.3/npm 11.19.1, Playwright 1.65.1/Chromium 159.0.8154.6 revision 1255, Poppler 24.02.0. 환경 `895a7bb8f7d2bd06e1feca7e326e94c9eccbc26f2b9cec3351fc046ed7fb3aa7`, 봉인 `250bde180f589e8feb6f075dcd5906f95e5d90dc0374509589d6b2a02c178d6e`. 격리 dev/preview 외부 앱 요청 각각 0. stdout/stderr 896,988B, 전체 증거 677,792,913B, 요약 931B, runner LLM 0회. Agent 대화 토큰과 모델 effort는 계측 근거가 없어 UNKNOWN.
 - I22-V01~V08 자동 검사 PASS. 최종 preview와 dev PDF에서 50×20 각 위치의 표시값 및 빈 셀을 재검산했다. 수동 경계, 발표 ArrowLeft/Right·Escape·focus, 조합 시작/끝 및 새 iframe, 원본 snapshot·undo/redo, 5개 viewport 증거는 동일 run에 있다. 실제 Windows 인쇄 대화상자, 한국어 OS IME는 NOT TESTED. DOC-B는 #14/#28 BLOCKED/NOT TESTED. `releaseGate=BLOCKED`. 전체 AC 4개는 미체크이며 main 반영과 #22 수동 종료는 Owner 결정 대기다.
 - 누적 노력은 #13 41분 + #20 19분의 기존 계상에 #22 작업 tree 생성부터 최종 source 고정까지 계측한 경과의 보수적 상계 16분을 더했다(알려진 계상 76분). 구간 내부 대기가 포함되어 실제 후보 특화 active와 이전 미계측분은 UNKNOWN. 잔여 확정값 UNKNOWN. D5 360분 점검 및 480분 한도, W10 배점·fixture·평가 기준에는 변경이 없다.
+
+## Owner 승인 범위 및 최신 main 통합 (2026-12-07)
+
+Owner가 위 DOC-A 자동 검증 범위의 main 반영과 #22 수동 종료에 남은 검증을 후속 이관하도록 승인했다. 실제 Windows PDF 저장과 한국어 OS IME는 [#24](https://github.com/planner77/bm_webeditor/issues/24)에서 [수동 절차](../../../tests/manual/document-output.md)를 적용하며 NOT TESTED다. CKEditor 출력·발표 실증은 [#31](https://github.com/planner77/bm_webeditor/issues/31)에서 #14/#28 편입 수용 이후 착수한다. 원래 양 후보 기준 및 #26~#28 편입, #24/#25 최종 선정, W10/D5와 동결 fixture는 그대로 적용한다. #22의 수용 기준은 I22-V01~V08에서 이미 정의한 DOC-A 자동 검증 및 관측 손실 기록이다. 생산 수용 releaseGate는 수동 미검증 상태를 유지한다.
+
+최신 main `1b761f9074a69a67ee5c5ffa88d6135eac6d7dac`의 #23 Compose 환경 설정 분리와 Regression Index를 유지했다. 기존 #22 검증 작업을 일반 fast-forward 가능한 별도 통합 브랜치에 적용했고, 기존 I23-F06을 문서 검사와 수동 검증 대기에 연결했다. #23 Compose 실행·재시작의 증거는 별도 상태다. 이 구간은 LOCAL_ONLY/SINGLE, 위임 0, AGENTS 및 UI 변경 N/A, GHCR 게시·로컬 배포는 별도 범위다.
