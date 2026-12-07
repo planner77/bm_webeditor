@@ -148,6 +148,7 @@ const regressions = {
   'I32-F07': ['unit.discovery', 'unit.all'],
   'I32-F09': ['e2e.dev', 'e2e.preview'],
   'I32-F08': ['e2e.list.dev', 'e2e.list.preview', 'e2e.dev', 'e2e.preview'],
+  'I32-F10': ['docs.integrity', 'admission.gates'],
   'I12-F04': ['manual.windows-excel', 'product.candidate-scoring', 'product.performance', 'admission.gates'],
 }
 export { regressions }

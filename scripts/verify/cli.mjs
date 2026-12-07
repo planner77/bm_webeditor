@@ -36,8 +36,8 @@ const print = out => process.stdout.write(JSON.stringify(out) + '\n')
 const timed = start => Math.round(performance.now() - start)
 const gateReceipts = {
   26: 'ea6b63436c0565030ee4bd802ec78dc4f04097b9c08bf94750bf2e44e0aa360a',
-  27: '1bc26ee8d4a48d3050569df705e94f0f88bcb941ac6f2d16ebc762cc13326ced',
-  28: '2e30cd5040b31efe27a1ad8f8ceae043bd60a00b3ad90c7e01f7b98833c7efd5',
+  27: '120236bdc84f4ba3a6755b0a4058eacd523083cbbf95ce095e6be844c455e82d',
+  28: 'cff4807e7e9017ac848133727dfb2f8f975584bf70076266822370d485b4fcc5',
 }
 
 export function argumentsFor(args) {
