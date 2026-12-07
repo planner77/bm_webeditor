@@ -25,7 +25,7 @@
 
 ## 3. 검증 행렬 (원래 AC 보존)
 
-| ID | AC | 수행 및 기대 결과 | 현재 |
+| ID | AC | 수행 및 기대 결과 | 인계 당시 |
 | --- | --- | --- | --- |
 | I32-V01 | AC02/03 | SemVer, exact SHA, schema, app/engine, UNKNOWN, stale mismatch 양·음성; 제품 version과 engine 구분 | 순수 helper 제한 검사 6/6; 실제 Vitest NOT TESTED |
 | I32-V02 | AC03 | clean checkout/dirty dev, archive commit 검증, root version 및 app/lock/OCI 값 일치; 동일 버전 두 SHA 구분, invalid args fail | NOT TESTED |
@@ -55,3 +55,55 @@
 - Manager 단일 writer와 V09 독립 read-only 기술 검토 1회로 역할을 분리했다. 실제 모델 세부 ID/effort 및 토큰 계측은 UNKNOWN. 기존 테스트를 보존하고 Vitest/Playwright discovery, registry 및 docs integrity에 #32 신규 케이스를 연결했다. Runner의 exact 자동 검사와 별도 Docker·수동 게시 gate를 구분한다.
 
 독립 검토에서 확인한 좁은 화면의 anchor/포커스, DOC-A loading 전환, 이전 marker의 피드백 SHA 호환성을 반영했다. 공식 제공 이미지는 `node scripts/build-release.mjs "$head_sha"`로 빌드한다. Dockerfile의 ARG에는 명령이 검증한 archive 입력을 전달한다. 이전 marker로 로컬 preview를 실행하면 새 화면용 메타데이터는 UNKNOWN이며, 검증된 기존 피드백 값은 유지한다.
+
+## 6. 최종 검증과 게시 영수증
+
+**GHCR_DIGEST_VERIFIED / OPEN / Owner FINAL 대기.** 2026-12-08 KST. 승인 범위는 Hub, DOC-A NATIVE/EXTENDED, 제품 0.1.0의 Linux/amd64 GHCR 제공 이미지다.
+
+| 항목 | 확인한 값 |
+| --- | --- |
+| base / 제품 코드 | `9b8cff705bdf1998c8ebfdd654f3f07eda6f7da0` / [`e5a428e191b3d1793cfdf023a7a19a4e03c986a6`](https://github.com/planner77/bm_webeditor/commit/e5a428e191b3d1793cfdf023a7a19a4e03c986a6) |
+| FULL / 실행 시간 | `20261207234521-43f72f266b5c`, FULL EXACT ELIGIBLE, exit 0. 25/25, 명령 24, 재사용 0, 440.298s. 단위 125/125, Chromium dev 54/54·preview 54/54, 외부 앱 요청 0/0. |
+| 정적·공급망·오프라인 | strict install, typecheck/lint, fixture, admission, 두 앱 build, npm audit all/prod 각각 0건, npm SBOM 및 NOTICE, offline install/graph, dev/preview NetLog PASS. 이미지 Syft 1.57.2 CycloneDX SHA-256 `391d18d0ed2fc8847e718c6da1088bf3221ee8bc30d86b0fb81dfe19471a00c0`, Grype 0.122.1 DB v6.1.10 2026-12-07T06:29:24Z 일치 0건. NOTICE SHA-256 `426b717e5a0e4994e16927c2db40bf018d843fd36d6f46fa4e0ec308232aa903`. |
+| 환경 | Linux/amd64, Node 24.22.3/npm 11.19.1 공식 배치, Chromium 159.0.8154.6, Docker Engine 29.8.0. 환경 SHA-256 `0086b165aeb9a26b4c11678689409c6b24e5f60773d4390b248a6fae43cc5022`. |
+| 소스 지문 | archive SHA-256 `e8e754571cfa740c325f858a11d0923bacedd1f2fe1de903ab3dbd7236574faf`, tar commit ID는 제품 코드 SHA와 동일. lock `79f7153d463cfea64cc8905f5e59227d84c90382cfb7f8aa7bd544be1368e079`, fixture `f64cd1bef1dcaa4ea5b084d601f4206f3ca0672d6bff75eb3b80a7795cc700a9`, Runner source `e0ff76b327d385882a9b7ae10f97a9899da9451e213e99b9965bec40f1c52fbc`, seal `5233bed2f1f63ed32f7000dd57ec270e8fc09eb9b0b8f778463a958061e4b9eb`. |
+| GHCR SHA 및 alias | [비공개 패키지 버전 1719288006](https://github.com/users/planner77/packages/container/bm_webeditor/1719288006), `sha-e5a428e191b3d1793cfdf023a7a19a4e03c986a6`, `latest` → `sha256:71c669bb08f127f048aa6753f6e907e75ac682ec43adf0149422276c3e1c9418`. 실제 digest pull과 latest pull 후 같은 이미지 ID `sha256:72f2ba3853bd2e30555e742f898d5e15fb165afe8e1247e2a41356fe6f89f0ef` 확인. |
+| OCI와 화면 | `org.opencontainers.image.version=0.1.0`, revision `e5a428e191b3d1793cfdf023a7a19a4e03c986a6`, Linux/amd64. 후보 이미지·digest pull·latest pull에서 실제 Chromium Hub/NATIVE/EXTENDED의 상세와 OCI가 일치했고, 피드백 SQLite를 저장·재시작·재생성 후 복원했다. `--network none`, UID/GID 65532, 읽기 전용, 외부 앱 요청 0·페이지 오류 0. |
+| 롤백 | 이전 `sha-c4cfd9f1d50ce8bcbd990a5863aca6e472712fa3` 및 `sha256:b1928ef9ea46501746f18076378e9fc7fb96d230def91a6dcd892776fe373e9d` 원격/로컬 보존. 이전 digest pull 및 같은 합성 볼륨 저장·재기동 복원 PASS. 기존 운영 컨테이너는 이전 digest로 실행 중이고 이번 운영 배포는 미승인·미실행이다. |
+| 화면 증거 | 변경 전 15개, 최종 dev/preview의 다섯 폭 화면과 제품 리비전이 포함된 Docker 캡처를 비공개로 보존했다. 예시 SHA-256은 변경 전 Hub 1440px `91b42f14489f70cac5691e500cd0f7c5fb66fdf302a031292c37f5dd0bafd5dd`, latest Hub `b967918fe270185323f7ab56ea3318437f69e57bb302e679365ad28bc1001ff9`, DOC-A NATIVE `3868c01f45d1eeac07bb68af5ccd0ed066f6e7c1c7b180d03a60d2c7f4cac967`, EXTENDED `135f2d3560f01a31ef536d0a353947f4325d65d0c3f4c9acb4b221cfb430ce70`다. |
+
+최종 명령은 `taskset -c 1,2,4,5,6,7,12,14 npm run verify -- --mode FULL --issue 32 --base 9b8cff705bdf1998c8ebfdd654f3f07eda6f7da0 --no-reuse`다. QUICK은 exit 1(3.063s), 첫 FULL은 exit 1(219.518s)이며 [실패 원장](../../ISSUE_32_FAILURE_ANALYSIS.md)에 보존했다. 최종 Runner의 원문 산출물 730,841,964바이트와 요약 773바이트는 비공개 근거에 연결한다. Runner LLM 호출 0. 독립 read-only 검토 1회, Agent 토큰은 계측 값 미제공으로 UNKNOWN.
+
+기존 GitHub/Docker 인증은 planner77에 연결됐으며 실제 repo push/admin, 기존 Docker `write:packages`를 확인했다. 토큰의 다른 권한은 사용하지 않았다. classic protection 없음, active/effective rulesets 없음, Actions disabled, main 반영 전후 Run 0을 재조회했다. 최초 main 반영은 검증한 코드 SHA이고 게시 영수증은 후속 문서·예제 커밋에 기록한다.
+
+정리 전 이슈 checkout은 단일 clean worktree였고 untracked/stash가 없었다. 자체 archive·Runner 임시 작업 디렉터리, 합성 Docker 컨텍스트 `context.jrD4wRQG` 및 `context.EFbSYJeF`, 공급 이미지 확인용 `bm-issue32-candidate`/ `-candidate-negative`/ `-pulled`/ `-latest`/ `-rollback`, 도구 추출 `-toolchain` 임시 컨테이너, 미게시 중간 로컬 이미지 `0e6c7a1`·`5c201fe`를 정리했다. 실제 개발 체크아웃, raw 영수증/스크린샷, handoff ref, #32 합성 SQLite 볼륨 `bm-issue32-synthetic-evidence`, 이전 승인 이미지와 원래 `.env`·사용자 데이터·기존 named volume·다른 Issue 작업 폴더를 보존했다.
+
+[.env.example](../../../.env.example)에 승인 digest를 고정하고 한글 주석과 명시적 프로젝트·컨테이너·볼륨 이름을 유지했다. 실제 Compose config에서 기본 및 폐쇄망 `never` 설정을 대조했다. [README](../../../README.md)·[DESIGN](../../../DESIGN.md)·[PLAN](PLAN.md)·[#23 영수증](ISSUE_23.md#32-연계)·[실패 원장](../../ISSUE_32_FAILURE_ANALYSIS.md)·[Regression Index](../../REGRESSION_INDEX.md)를 연결했다. AGENTS 수정은 N/A(기존 lifecycle/정책 적용).
+
+## AC01~AC06
+
+| AC | 판정 | 근거 |
+| --- | --- | --- |
+| AC01 | PASS | Hub 일반·편입 대기·오류 화면과 DOC-A NATIVE/EXTENDED의 공통 상단 버튼. 향후 편입 앱 규칙은 빌드 식별 계약에 기록했다. |
+| AC02 | PASS | 제품 `0.1.0`, DOC-A Tiptap `3.35.1`, 빌드 모드 및 exact SHA를 독립 표시했다. Hub/미편입 안내에서 엔진 패키지 값은 해당 없음이다. |
+| AC03 | PASS | clean/dirty, SHA·버전·manifest·lock, asset 해시 및 stale/missing/invalid를 검증했다. 제공 이미지의 revision/version label과 화면 및 피드백 값이 일치했다. |
+| AC04 | PASS | Chromium dev/preview 다섯 폭, 화면 전후, fine/coarse pointer, 대비, 키보드·Escape·포커스 복귀, 편집 회귀를 확인했다. 실제 OS IME·Excel은 #24의 별도 실환경 조건이다. |
+| AC05 | PASS | FULL 오프라인·egress·admission·기존 기능, npm 감사·NOTICE/SBOM, Docker 비루트·읽기 전용·SQLite 영속 및 digest pull을 확인했다. |
+| AC06 | PASS | Work Packet과 실패 원장, Regression Index, README/DESIGN/PLAN/#23/예제, 공개 요약을 실제 결과로 동기화했다. Owner FINAL과 수동 종료는 대기 상태다. |
+
+## I32-V01~V12
+
+| ID | 판정 | 근거 |
+| --- | --- | --- |
+| I32-V01 | PASS | SemVer·SHA·스키마·UNKNOWN 및 엔진 구분과 릴리스 동등성. 실제 Vitest. |
+| I32-V02 | PASS | 동일 0.1.0의 서로 다른 소스·clean/dirty 테스트, exact Git archive commit ID, 잘못된 SHA/OCI 버전 인수 거부. |
+| I32-V03 | PASS | build info/asset/marker/feedback 대조, stale·missing·invalid 음성 검사와 컨테이너 시작 거부. |
+| I32-V04 | PASS | Hub 탐색·편입 대기·잘못된 주소, DOC-A NATIVE/EXTENDED·로딩·오류 및 본문 제외. |
+| I32-V05 | PASS | 390/768/1024/1440/1920px, 36/44px, 대비 ≥ 4.5:1, 긴 SHA 줄바꿈, Enter/Space/Escape 및 포커스. 기존 한국어/영어/베트남어 UI 회귀도 실행했다. |
+| I32-V06 | PASS | 기존 편집·읽기·내보내기·발표·피드백·clipboard·초안·undo/selection 및 합성 IME 회귀. 실제 OS IME·Excel은 #24에서 NOT TESTED. |
+| I32-V07 | PASS | GET·same-origin·no-store 및 음성 요청, dev/preview 외부 앱 요청 0, 후보 lock/번들 제외. |
+| I32-V08 | PASS | 실제 linux/amd64 archive 이미지, OCI/화면/피드백 동일성, network none, UID/GID 65532, read-only, SQLite 저장·재시작·컨테이너 재생성 복원. Docker 컨텍스트 canary와 이미지 경계를 확인했다. |
+| I32-V09 | PASS | 핀 Node/npm, strict install, FULL EXACT 25/25 및 독립 read-only 검토. npm 감사 all/prod 0건, 이미지 Grype 0건과 SBOM/NOTICE 검증. |
+| I32-V10 | PASS | GitHub 기존 권한·보호 상태·Actions 비활성, 일반 FF, SHA 태그 → digest pull/smoke → 동일 digest latest → pull·화면 및 OCI 대조. 이전 digest 복귀 smoke도 통과했다. |
+| I32-V11 | PASS | release source와 문서 영수증을 분리했다. 예제의 exact digest와 명시적 Compose 이름·기본/폐쇄망 설정을 확인했다. |
+| I32-V12 | PASS / Owner FINAL 대기 | 이슈 전용 임시 산출물만 정리했다. 사용자 자료·원장·롤백·비공개 증거를 보존했다. #32는 OPEN이다. |

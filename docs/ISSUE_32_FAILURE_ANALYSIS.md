@@ -24,3 +24,9 @@
 | I32-F09 / V05 | 독립 검토의 실제 390px Chromium 캡처에서 팝오버가 topbar를 가렸다. trigger 하단 129px, 패널 시작 6px. | 초기 CSS anchor의 암시적 대상과 inset fallback 불일치. 명시적 anchor, 분리한 top/right, 열릴 때 닫기 버튼 포커스와 실제 패널 경계 검사를 추가했다. |
 | I32-F10 / V09,V11 | 소스 `0e6c7a19708eda1750ebaae91e4125f962fc58ac`, QUICK `20261207233911-bf52039901a9` exit 1, 1 FAIL·24 BLOCKED | docs checker가 I32-F05의 축약 표기를 인정하지 않았고, #27/#28 Issue의 후속 본문이 base에서 고정한 영수증과 달라 설치를 차단했다. 개별 연결을 추가했고 실제 두 Issue의 최신 OPEN 및 편입 차단 상태 확인 후 영수증 해시를 갱신했다. 기존 판정·평가·gate 조건을 유지한다. Node 24.22.3/npm 11.19.1. |
 | I32-F11 / V09 | 소스 `5c201fe5151a78a968b03aae82eb74f302ee75b8`, FULL `20261207234008-43454bd00a80` exit 1, 219.518s. `license.inventory` exit 1, 단위 124/125, preview 54/54. 소스 감시 이벤트로 egress 및 dev 차단. | 초기 Node 도구 배치에서 라이선스 도구의 공식 npm 내부 경로를 찾지 못했다. Docker 빌더와 같은 공식 Node/npm 배치에서 `pacote`/`tar` 확인. 기존 I17-V10이 5초 제한을 초과해 환경을 고정한 개별 재검사로 1/1을 확인했다. 작업 중 Git 조회가 인덱스에 접근했고 Runner는 최종 파일 해시 차이 없이 `sourceEvents`를 차단했다. 이후 CPU 고정, tracked/인덱스 작업 없이 전체를 재검사한다. 첫 결과를 릴리스 근거로 사용하지 않는다. |
+
+## 최종 재검사 이벤트
+
+- I32-F01/F02/F06/F07/F08/F09/F10/F11 → 소스 `e5a428e191b3d1793cfdf023a7a19a4e03c986a6`, Node 24.22.3/npm 11.19.1, Chromium 159.0.8154.6, 기존 timeouts로 `20261207234521-43f72f266b5c` FULL EXACT exit 0, 25/25. 단위 125/125와 Chromium dev/preview 각 54/54, egress 외부 앱 요청 0. 첫 QUICK/FULL과 독립 검토 결과는 위 항목에 보존한다.
+- I32-F03/F04/F05 → `sha256:71c669bb08f127f048aa6753f6e907e75ac682ec43adf0149422276c3e1c9418`를 SHA와 latest로 pull, 각 OCI/화면/SQLite smoke exit 0. 실행 전 실제 push 권한·보호·Actions 설정을 확인했다. 기본 Docker 컨텍스트에서 미편입 후보 합성 표식을 제외했고 제공 이미지 lock/파일에서 세 후보 제외를 확인했다. #28의 독립 라이선스·실제 제공 검증과 원래 V07 결과를 유지한다.
+- 이번 릴리스의 실환경 Excel·OS IME는 #24에서 NOT TESTED다. 운영 배포는 승인 범위 외이며 미실행이다. 실패·실측 원문은 비공개 증거에 보존했다.

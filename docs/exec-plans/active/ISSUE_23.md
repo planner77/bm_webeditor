@@ -107,3 +107,9 @@ docker run --rm --network host --read-only --cap-drop ALL --security-opt no-new-
 ## #32 연계
 
 Hub/DOC-A 빌드 식별과 별도 승인된 릴리스 거래는 [#32 Work Packet](ISSUE_32.md)에 기록한다. 위 게시·로컬 실행 영수증과 #23 전체 인수 조건은 관측 당시 범위를 유지한다.
+
+### #32 빌드 식별 이미지 게시 영수증
+
+2026-12-08 KST, Hub 및 DOC-A NATIVE/EXTENDED, Linux/amd64. FULL EXACT 25/25를 통과한 source `e5a428e191b3d1793cfdf023a7a19a4e03c986a6`를 main에 일반 fast-forward했고 동일 Git archive에서 빌드한 이미지를 게시했다. [GHCR 패키지 버전](https://github.com/users/planner77/packages/container/bm_webeditor/1719288006)의 `sha-e5a428e191b3d1793cfdf023a7a19a4e03c986a6`와 `latest`가 모두 `sha256:71c669bb08f127f048aa6753f6e907e75ac682ec43adf0149422276c3e1c9418`를 가리킨다. digest pull과 latest pull 각각에서 이미지 ID·OCI version 0.1.0·revision, 실제 Chromium 화면 및 격리 SQLite 저장/복원을 확인했다. [.env.example](../../../.env.example)은 검증한 digest를 고정한다.
+
+이전 승인 digest `sha256:b1928ef9ea46501746f18076378e9fc7fb96d230def91a6dcd892776fe373e9d`의 불변 SHA 태그와 운영 컨테이너를 보존했다. 해당 이미지를 따로 digest pull해 같은 합성 볼륨에서 저장·재시작 복원 smoke를 통과했다. 이 게시의 운영 배포는 미승인·미실행이다. #23 전체 종료 조건은 #23 범위를 따른다. [#32 검증·게시·정리 기록](ISSUE_32.md#6-최종-검증과-게시-영수증)

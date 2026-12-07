@@ -203,7 +203,7 @@ I22-F07 → V08 latest main drift/ancestry/exact verification; [Work Packet](exe
 
 ## #32 제품/빌드 식별 (2026-12-08, DRAFT_NOT_VERIFIED)
 
-[원장 I32-F01~F05](ISSUE_32_FAILURE_ANALYSIS.md) · [Work Packet I32-V01~V12](exec-plans/active/ISSUE_32.md). I32-F01 → V01/V09 [순수 검증기](../scripts/build-info.mjs), [Vitest 초안](../tests/unit/build-info/metadata.test.mjs), pinned actual runner. I32-F02 → V02~07/V09 기존 build marker, feedback, admission, E2E/egress. I32-F03 및 I32-F05 → V08~10 실제 Docker/OCI/registry/admission/negative checks. I32-F04 → V10/V12 권한·source·worktree 안전 검증. 실제 registry/cases/docs checker 매핑은 구현 시 추가; 자동 검사 실행/후보 점수/AC 완료 주장 없음. 기존 원장 및 #26~#28/#24 gate 유지.
+[원장 I32-F01~F05](ISSUE_32_FAILURE_ANALYSIS.md) · [Work Packet I32-V01~V12](exec-plans/active/ISSUE_32.md). I32-F01 → V01/V09 [순수 검증기](../scripts/build-info.mjs), [Vitest 초안](../tests/unit/build-info/metadata.test.mjs), pinned actual runner. I32-F02 → V02~07/V09 기존 build marker, feedback, admission, E2E/egress. I32-F03 및 I32-F05 → V08~10 실제 Docker/OCI/registry/admission/negative checks. I32-F04 → V10/V12 권한·source·worktree 안전 검증. 위 항목은 인계 당시 기록이다. 실제 registry/cases/docs checker 매핑과 최종 FULL은 아래 연결을 따른다. 기존 원장 및 #26~#28/#24 gate 유지.
 
 - I32-F06 → [원장](ISSUE_32_FAILURE_ANALYSIS.md#로컬-구현-중-최초-실패), [Chromium 빌드 정보 회귀](../tests/e2e/build-version.spec.ts), `static.types`, `e2e.dev`, `e2e.preview`.
 - I32-F07 → [원장](ISSUE_32_FAILURE_ANALYSIS.md#로컬-구현-중-최초-실패), [Vitest 설정](../vitest.config.ts), `unit.all`.
@@ -211,3 +211,5 @@ I22-F07 → V08 latest main drift/ancestry/exact verification; [Work Packet](exe
 - I32-F09 → [원장](ISSUE_32_FAILURE_ANALYSIS.md#로컬-구현-중-최초-실패), [Chromium 빌드 정보 회귀](../tests/e2e/build-version.spec.ts), `e2e.dev`, `e2e.preview`.
 - I32-F10 → [원장](ISSUE_32_FAILURE_ANALYSIS.md#로컬-구현-중-최초-실패), `docs.integrity`, `admission.gates`. #26~#28의 OPEN 및 차단 판정은 유지하고 갱신된 원격 본문을 정확 해시로 대조한다.
 - I32-F11 → [원장](ISSUE_32_FAILURE_ANALYSIS.md#로컬-구현-중-최초-실패), `license.inventory`, `unit.all`의 기존 I17-V10, dev/preview 및 격리 Runner 감시. 검사 타임아웃과 라이선스 조건을 유지한다.
+
+#32의 `20261207234521-43f72f266b5c` FULL EXACT에서 관련 자동 회귀를 재실행했다. Docker/OCI 음성 검사는 [#32 별도 제공물 검증](exec-plans/active/ISSUE_32.md#6-최종-검증과-게시-영수증)에 연결한다. #26~#28 원래 편입 판정과 #24 실환경 미실행을 보존한다.
