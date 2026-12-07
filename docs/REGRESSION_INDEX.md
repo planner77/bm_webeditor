@@ -200,3 +200,7 @@ I22-F07 → V08 latest main drift/ancestry/exact verification; [Work Packet](exe
 - [#22 최종 FULL](exec-plans/active/ISSUE_22.md#실제-quick-및-최종-full)에서 #20, NATIVE/EXTENDED, 피드백 및 Clipboard 회귀를 포함해 새 PDF/SVG/발표 검사를 실행했다. [관측 결과](benchmark/output/RESULTS.md)와 [미실행 원장](ISSUE_22_FAILURE_ANALYSIS.md#로컬-재검사-결과)을 연결한다.
 
 - [I22-F07 최신 main 재검사](ISSUE_22_FAILURE_ANALYSIS.md) → [DOC-A FULL 및 통합 판정](exec-plans/active/ISSUE_22.md#최신-main-기준-full-및-통합-판정). I22-F02/F05 실제 Windows PDF·IME는 [#24](https://github.com/planner77/bm_webeditor/issues/24#issuecomment-7465176396), I22-F04 DOC-B는 [#31](https://github.com/planner77/bm_webeditor/issues/31)로 이관했다.
+
+## #32 제품/빌드 식별 (2026-12-08, DRAFT_NOT_VERIFIED)
+
+[원장 I32-F01~F05](ISSUE_32_FAILURE_ANALYSIS.md) · [Work Packet I32-V01~V12](exec-plans/active/ISSUE_32.md). I32-F01 → V01/V09 [순수 검증기](../scripts/build-info.mjs), [Vitest 초안](../tests/unit/build-info/metadata.test.mjs), pinned actual runner. I32-F02 → V02~07/V09 기존 build marker, feedback, admission, E2E/egress. I32-F03/F05 → V08~10 실제 Docker/OCI/registry/admission/negative checks. I32-F04 → V10/V12 권한·source·worktree 안전 검증. 실제 registry/cases/docs checker 매핑은 구현 시 추가; 자동 검사 실행/후보 점수/AC 완료 주장 없음. 기존 원장 및 #26~#28/#24 gate 유지.
