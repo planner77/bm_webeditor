@@ -210,3 +210,4 @@ I22-F07 → V08 latest main drift/ancestry/exact verification; [Work Packet](exe
 - I32-F08 → [원장](ISSUE_32_FAILURE_ANALYSIS.md#로컬-구현-중-최초-실패), [Chromium 빌드 정보 회귀](../tests/e2e/build-version.spec.ts), `e2e.dev`, `e2e.preview`.
 - I32-F09 → [원장](ISSUE_32_FAILURE_ANALYSIS.md#로컬-구현-중-최초-실패), [Chromium 빌드 정보 회귀](../tests/e2e/build-version.spec.ts), `e2e.dev`, `e2e.preview`.
 - I32-F10 → [원장](ISSUE_32_FAILURE_ANALYSIS.md#로컬-구현-중-최초-실패), `docs.integrity`, `admission.gates`. #26~#28의 OPEN 및 차단 판정은 유지하고 갱신된 원격 본문을 정확 해시로 대조한다.
+- I32-F11 → [원장](ISSUE_32_FAILURE_ANALYSIS.md#로컬-구현-중-최초-실패), `license.inventory`, `unit.all`의 기존 I17-V10, dev/preview 및 격리 Runner 감시. 검사 타임아웃과 라이선스 조건을 유지한다.
