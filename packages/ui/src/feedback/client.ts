@@ -10,6 +10,10 @@ async function request<T>(path: string, init: RequestInit): Promise<T> {
   return result
 }
 
+export function requestBuildInfo(signal: AbortSignal): Promise<unknown> {
+  return request('build-info', { signal })
+}
+
 export async function feedbackRequest<T>(path: string, method = 'GET', body?: object): Promise<T> {
   if (!/^(?:drafts|items(?:\?[a-zA-Z0-9_=&%-]+|\/[a-f0-9-]{36}(?:\/(?:draft|preview|approve|cancel))?)?)$/.test(path)) {
     throw new FeedbackRequestError('INVALID')

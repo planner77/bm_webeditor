@@ -4,13 +4,29 @@ import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-import { artifactHash, previewBuild, verifiedBuild } from './scripts/local-feedback/context.mjs'
+import { artifactHash, buildInfoAsset, buildRevision, expectedBuildInfo, previewBuild, previewBuildInfo,
+  requireReleaseBuildInfo } from './scripts/build-artifact.mjs'
 import { feedbackMiddleware } from './scripts/local-feedback/http.mjs'
 import { blockedPackage, extendedModule } from './scripts/admission-boundary.mjs'
 
 export function foundationConfig(app) {
   const hub = app === 'hub'
   const workspace = fileURLToPath(new URL('.', import.meta.url)).replaceAll('\\', '/')
+  let buildInfo = null
+  const identity = {
+    name: 'bm-build-identity',
+    config(_config, { command, isPreview }) {
+      if (isPreview) return
+      const building = command === 'build'
+      const revision = building ? buildRevision(workspace, process.env) : 'UNKNOWN'
+      try {
+        buildInfo = expectedBuildInfo(workspace, app, building ? 'production' : 'development', revision)
+      } catch (error) {
+        if (building) throw error
+      }
+      return { define: { __BM_BUILD_INFO__: JSON.stringify(buildInfo) } }
+    },
+  }
   const permissions = {
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': 'DENY',
@@ -70,7 +86,9 @@ export function foundationConfig(app) {
           !hub && !modes.EXTENDED.modules.some(path => /node_modules\/parse5\//.test(path))) {
         this.error('Clipboard converter crossed the mode boundary')
       }
-      for (const [fileName, value] of [['module-graph.json', graph], ['mode-graphs.json', modes]]) {
+      for (const [fileName, value] of [
+        ['module-graph.json', graph], ['mode-graphs.json', modes], [buildInfoAsset, buildInfo],
+      ]) {
         this.emitFile({ type: 'asset', fileName, source: JSON.stringify(value, null, 2) + '\n' })
       }
       for (const fileName of ['LICENSE', 'THIRD_PARTY_NOTICES.txt']) {
@@ -82,12 +100,33 @@ export function foundationConfig(app) {
         .map(item => [item.fileName, artifactHash(readFileSync(resolve(options.dir, item.fileName)))])
         .sort(([left], [right]) => left < right ? -1 : left === right ? 0 : 1)
       writeFileSync(resolve(options.dir, 'feedback-build.json'),
-        JSON.stringify({ build: verifiedBuild(resolve(workspace)), assets }) + '\n')
+        JSON.stringify({ build: buildInfo.sourceRevision, assets }) + '\n')
     },
   }
   function mountFeedback(server, port, preview) {
-    const getBuild = preview ? () => previewBuild(resolve(server.config.root, server.config.build.outDir)) : undefined
-    const local = feedbackMiddleware({ root: resolve(workspace), app, port, getBuild })
+    let getBuildInfo = () => buildInfo
+    let getBuild = () => getBuildInfo()?.sourceRevision ?? 'UNKNOWN'
+    if (preview) {
+      const dist = resolve(server.config.root, server.config.build.outDir)
+      const releaseRevision = process.env.BM_RELEASE_REVISION
+      let expected = null
+      try {
+        expected = expectedBuildInfo(workspace, app, 'production', releaseRevision ?? 'UNKNOWN')
+      } catch (error) {
+        if (releaseRevision !== undefined) throw error
+      }
+      if (releaseRevision !== undefined) {
+        if (expected.productVersion !== process.env.BM_RELEASE_PRODUCT_VERSION) throw new Error('Release product version mismatch')
+        requireReleaseBuildInfo(dist, expected)
+        getBuildInfo = () => {
+          try { return requireReleaseBuildInfo(dist, expected) } catch { return null }
+        }
+      } else {
+        getBuildInfo = () => expected && previewBuildInfo(dist, expected)
+        getBuild = () => expected ? previewBuild(dist, expected) : 'UNKNOWN'
+      }
+    }
+    const local = feedbackMiddleware({ root: resolve(workspace), app, port, getBuild, getBuildInfo })
     server.middlewares.use((request, response, next) => { void local.handle(request, response, next) })
     server.httpServer?.once('close', local.close)
   }
@@ -97,7 +136,7 @@ export function foundationConfig(app) {
     configurePreviewServer: server => mountFeedback(server, hub ? 4173 : 4174, true),
   }
   return defineConfig({
-    plugins: [react(), buildBoundary, feedback],
+    plugins: [react(), identity, buildBoundary, feedback],
     envDir: false,
     envPrefix: [],
     server: {

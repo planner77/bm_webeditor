@@ -1,7 +1,4 @@
-import { createHash } from 'node:crypto'
-import { join } from 'node:path'
-import { existsSync, readFileSync } from 'node:fs'
-import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { feedbackPages, feedbackRecord } from '../../packages/contracts/src/feedback.mts'
 
 const manifest = JSON.parse(readFileSync(new URL('../../packages/fixtures/data/v1/manifest.json', import.meta.url), 'utf8'))
@@ -9,32 +6,7 @@ const cases = new Map(manifest.cases.map(entry => [entry.caseId, entry]))
 const docANativeCases = JSON.parse(readFileSync(new URL('../../packages/fixtures/src/doc-a-native-cases.json', import.meta.url), 'utf8'))
 const editorVersion = JSON.parse(readFileSync(new URL('../../apps/doc-tiptap/package.json', import.meta.url), 'utf8')).dependencies['@tiptap/core']
 
-export function verifiedBuild(root) {
-  if (!existsSync(join(root, '.git'))) return 'UNKNOWN'
-  try {
-    const git = (...args) => execFileSync('git', ['--no-optional-locks', ...args], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
-    const status = git('status', '--porcelain', '--untracked-files=normal')
-    const sha = git('rev-parse', 'HEAD')
-    if (!status && /^[a-f0-9]{40}$/.test(sha)) return sha
-  } catch {}
-  return 'UNKNOWN'
-}
-
-export const artifactHash = contents => createHash('sha256').update(contents).digest('hex')
-
-export function previewBuild(dist) {
-  try {
-    const marker = JSON.parse(readFileSync(join(dist, 'feedback-build.json'), 'utf8'))
-    if (!/^[a-f0-9]{40}$/.test(marker.build) || !Array.isArray(marker.assets) || !marker.assets.length) return 'UNKNOWN'
-    if (!marker.assets.some(([path]) => path === 'index.html')) return 'UNKNOWN'
-    for (const [path, hash] of marker.assets) {
-      if (!/^(?:index\.html|assets\/[a-zA-Z0-9_.-]+)$/.test(path) || artifactHash(readFileSync(join(dist, path))) !== hash) return 'UNKNOWN'
-    }
-    return marker.build
-  } catch {
-    return 'UNKNOWN'
-  }
-}
+export { artifactHash, previewBuild, verifiedBuild } from '../build-artifact.mjs'
 
 export function resolveTarget(input, { app, build }) {
   const keys = ['pageKey', 'componentKey', 'candidateId', 'caseId']

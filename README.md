@@ -79,6 +79,8 @@ Hub와 편집기를 각 터미널에서 실행한다. 포트가 이미 사용 �
 Hub와 Tiptap NATIVE/EXTENDED의 Linux/amd64 컨테이너는 비공개 GHCR의 `ghcr.io/planner77/bm_webeditor:latest`로 제공한다. 패키지 접근 권한이 필요하다. 고정 digest, 실행 명령 및 검증 근거는 [#23 DOC-A 게시 및 로컬 실행 영수증](docs/exec-plans/active/ISSUE_23.md#doc-a-게시-및-로컬-실행-영수증)을 따른다.
 
 
+Hub와 DOC-A의 상단 버전 버튼에서 제품 버전과 빌드 정보를 확인할 수 있다. 상세에는 빌드 모드, 소스 리비전 및 해당 앱의 엔진 패키지 버전이 나온다. `UNKNOWN`은 현재 실행본에서 값을 확인할 수 없다는 뜻이다. dev의 소스 리비전은 항상 `UNKNOWN`이다. 릴리스 이미지의 OCI 버전과 리비전은 화면 값과 함께 검증한다. [빌드 식별 계약](docs/architecture/BUILD_IDENTITY.md)
+
 ### 4.1.1 Docker Compose로 게시된 이미지 실행
 
 [Docker Compose 설정](docker-compose.yml)은 Hub·Tiptap **NATIVE/EXTENDED**의 검증된 불변 digest를 [.env.example](.env.example)에 기본값으로 제공한다. Docker Compose v2와 신뢰된 로컬 Linux/WSL2 Docker Engine이 필요하며, 기존 승인 인증으로 비공개 GHCR에서 가져온다. 패키지는 DOC-A와 이미 허용된 비교 앱 범위를 제공한다. #22 출력·발표가 반영된 이미지의 게시와 로컬 실행은 [#23 영수증](docs/exec-plans/active/ISSUE_23.md#22-doc-a-게시-및-로컬-운영-반영)에서 확인한다.

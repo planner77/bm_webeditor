@@ -46,3 +46,12 @@
 - scripts/build-info.mjs 및 tests/unit/build-info/metadata.test.mjs의 node --check 각각 exit 0. Vitest 의존성이 없으므로 같은 테스트 본문의 import 한 줄만 node:test로 치환한 임시 복사본에서 node --test 실행: 6/6 pass, exit 0. 실제 프로젝트 Vitest, registry, 앱 기능/전체 AC의 PASS가 아니다. 코드 blob 기대 ae7e951ccf5bc27e73f133d6b821364f4dfeb44b, Vitest 초안 blob 기대 391069cf67f6e65b8b11b7a8b06eed8656175ba6; 로컬 SHA256 e1d8a69f6764c56821e048d1295bbd3b6a8ed33a5a0e4e8728d171d684182f74 / 7d010dfde519930d71b891cee666f475db7ab864a670291d325885c49571ae0e.
 - 실행 횟수: 구문 검사 2회, 변환 standalone 검사 1회(6 cases, TAP duration 92.444858ms); 실제 runner/빌드 0회. 비용/token UNKNOWN, raw 결과는 임시 합성 자료. 문서 링크와 정확한 remote blob은 인계 시 별도 확인. 본 Packet은 DRAFT_NOT_VERIFIED. 제품 UI 동작·통합·main·GHCR·운영 배포·Owner FINAL/종료 없음.
 - Codex: fetch latest main/handoff exact, compare ancestry/status, 보존된 dirty/worktree 충돌 및 #28 writer 확인 → 설계/코드 검토·기존 테스트 재사용 → 구현·registry mapping → QUICK → pinned env FULL --no-reuse --issue 32 --base <actual-base> 및 별도 Docker/manual gates → 증거·문서 sync → main 일반 fast-forward → 승인된 이미지 동일 digest release → receipt 및 .env.example sync → 정리 → Owner FINAL 요청 및 수동 종료. 명시적인 최종 수용 전 자동 종료 금지. #24 실제 OS IME/Excel NOT TESTED 보존. AUTH_POLICY=EXISTING_ONLY; 새 자격증명·PR/Actions/운영 배포 금지.
+
+## 5. 로컬 인수 및 구현
+
+- 원격 `main`은 인계 base와 동일하고 handoff는 그대로 한 커밋 앞섰다. 원래 경로는 Git 체크아웃이 아니어서 별도 clean clone과 이슈 전용 브랜치를 사용했다. 원래 `.env`를 사용하거나 수정하지 않았다. 수신 환경의 Node/npm을 24.22.3/11.19.1로 맞춘 뒤 strict install exit 0.
+- planner77/admin·push, classic protection 없음(API 404), effective/active rulesets 없음, Actions permissions enabled=false 및 기존 Run 0. 기존 인증만 사용. #28의 독립 앱 파일을 가져오거나 수정하지 않았으며 기본 Dockerfile에 허용 입력 목록을 적용했다. #28의 V07 원래 실패와 독립 게이트는 해당 원장에 남는다.
+- 공통 Workspace와 피드백의 기존 요청 경계 및 자산 검증을 재사용했다. 네트워크·DB·후보 의존성을 추가하지 않았으며 dev/preview의 임의 경로·낡은 응답을 테스트한다. 포커스/닫기 동작은 기본 auto popover와 36/44px 토큰을 사용한다. 변경 전 Chromium 화면은 합성 Hub/NATIVE/EXTENDED × 5개 폭으로 캡처했다.
+- Manager 단일 writer와 V09 독립 read-only 기술 검토 1회로 역할을 분리했다. 실제 모델 세부 ID/effort 및 토큰 계측은 UNKNOWN. 기존 테스트를 보존하고 Vitest/Playwright discovery, registry 및 docs integrity에 #32 신규 케이스를 연결했다. Runner의 exact 자동 검사와 별도 Docker·수동 게시 gate를 구분한다.
+
+독립 검토에서 확인한 좁은 화면의 anchor/포커스, DOC-A loading 전환, 이전 marker의 피드백 SHA 호환성을 반영했다. 공식 제공 이미지는 `node scripts/build-release.mjs "$head_sha"`로 빌드한다. Dockerfile의 ARG에는 명령이 검증한 archive 입력을 전달한다. 이전 marker로 로컬 preview를 실행하면 새 화면용 메타데이터는 UNKNOWN이며, 검증된 기존 피드백 값은 유지한다.

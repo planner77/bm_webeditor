@@ -4,6 +4,8 @@ import { statSync } from 'node:fs'
 
 const revision = process.env.BM_EXPECTED_SHA
 assert.match(revision ?? '', /^[0-9a-f]{40}$/)
+const product = process.env.BM_EXPECTED_PRODUCT_VERSION
+const engine = process.env.BM_EXPECTED_ENGINE_VERSION
 const appOrigins = ['http://127.0.0.1:4173', 'http://127.0.0.1:4174']
 const sessionHeaders = { 'sec-fetch-site': 'same-origin', 'sec-fetch-mode': 'cors', 'sec-fetch-dest': 'empty' }
 const title = 'Container synthetic draft'
@@ -34,6 +36,14 @@ for (const origin of appOrigins) {
   assert(script, 'Expected a built local entry point')
   const asset = await request(origin, script, 200)
   assert.match(asset.headers.get('content-type') ?? '', /javascript/)
+  if (product !== undefined) {
+    const info = await request(origin, '/api/feedback/v1/build-info', 200, { headers: sessionHeaders })
+    assert.equal(info.headers.get('cache-control'), 'no-store')
+    const hub = origin.endsWith(':4173')
+    assert.deepEqual(await info.json(), { schemaVersion: 1, app: hub ? 'HUB' : 'DOC-A', productVersion: product,
+      sourceRevision: revision, buildMode: 'production', engineVersion: hub ? null : engine })
+    await request(origin, '/api/feedback/v1/build-info', 403, { headers: { ...sessionHeaders, origin: 'https://fixture.invalid' } })
+  }
   await request(origin, '/.local/feedback/queue.sqlite', 404)
   await request(origin, '/api/feedback/v1/session', 403, { headers: { ...sessionHeaders, origin: 'https://fixture.invalid' } })
 }
@@ -58,4 +68,4 @@ if (process.env.BM_SMOKE_RESTORE !== '1') {
 const listed = await (await request(origin, '/api/feedback/v1/items', 200, { headers })).json()
 assert(listed.some(item => item.state === 'DRAFT' && item.payload.title === title && item.payload.target.build === revision))
 assert.equal(statSync('.local/feedback/queue.sqlite').mode & 0o077, 0)
-console.log(JSON.stringify({ revision, ports: [4173, 4174], queue: process.env.BM_SMOKE_RESTORE === '1' ? 'restored' : 'written', originAndSessionGuards: 'PASS', nonRoot: true }))
+console.log(JSON.stringify({ revision, ports: [4173, 4174], product, engine, queue: process.env.BM_SMOKE_RESTORE === '1' ? 'restored' : 'written', originAndSessionGuards: 'PASS', nonRoot: true }))

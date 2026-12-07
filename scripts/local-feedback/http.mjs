@@ -44,7 +44,7 @@ function query(url) {
   return { ...values, limit, offset: count('offset', 0, 10000) }
 }
 
-export function feedbackMiddleware({ root, app, port, getBuild = () => 'UNKNOWN' }) {
+export function feedbackMiddleware({ root, app, port, getBuild = () => 'UNKNOWN', getBuildInfo = () => null }) {
   const host = '127.0.0.1:' + port
   const origin = 'http://' + host
   const sessions = new Map()
@@ -74,6 +74,11 @@ export function feedbackMiddleware({ root, app, port, getBuild = () => 'UNKNOWN'
       if (url.origin !== origin || raw.includes('%') && raw.split('?')[0].includes('%') ||
           raw.split('?')[0] !== url.pathname || !url.pathname.startsWith(prefix + '/')) invalid()
       const path = url.pathname.slice(prefix.length)
+      if (path === '/build-info') {
+        if (method !== 'GET' || raw !== prefix + '/build-info') invalid()
+        const identity = getBuildInfo()
+        return identity ? send(response, 200, identity) : send(response, 503, { code: 'UNKNOWN' })
+      }
       const time = Date.now()
       for (const [key, session] of sessions) if (session.expires <= time) sessions.delete(key)
       if (path === '/session' && method === 'GET' && !url.search) {

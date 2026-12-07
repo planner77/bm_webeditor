@@ -1,5 +1,14 @@
 {
   "unit": [
+    ["tests/unit/build-info/metadata.test.mjs", "I32-V01 accepts canonical SemVer only"],
+    ["tests/unit/build-info/metadata.test.mjs", "I32-V01 requires exact nonzero lower-case SHA"],
+    ["tests/unit/build-info/metadata.test.mjs", "I32-V01 keeps product and actual engine identity separate"],
+    ["tests/unit/build-info/metadata.test.mjs", "I32-V01 rejects invalid shape or extra private fields"],
+    ["tests/unit/build-info/metadata.test.mjs", "I32-V01 allows explicit UNKNOWN locally but rejects it for release"],
+    ["tests/unit/build-info/metadata.test.mjs", "I32-V01 release equality detects stale source, version, mode or app/engine"],
+    ["tests/unit/build-info/artifact.test.mjs", "I32-V02 derives exact clean commits and rejects mismatched or dirty release arguments"],
+    ["tests/unit/build-info/artifact.test.mjs", "I32-V02 verifies product manifests and the installed DOC-A engine independently"],
+    ["tests/unit/build-info/artifact.test.mjs", "I32-V03 checks complete artifact hashes and rejects missing, invalid and stale release markers"],
     ["tests/unit/verify/runner.test.mjs", "I22-V01/I22-V08 binds PDF and presentation to discovery and preserves the DOC-B and manual gates"],
     ["tests/unit/document-export-page-plan.test.ts", "I22-V02 output-only page plan covers each original block exactly once, sorts breaks without mutating input"],
     ["tests/unit/document-export-page-plan.test.ts", "I22-V02 output-only page plan rejects invalid counts, endpoints, duplicates and excessive pages"],
@@ -118,6 +127,10 @@
     ["tests/unit/verify/runner.test.mjs","I6-V10/I7-V10/I12-V12/I17-V11 binds issues to their checks, observed case prefixes and exact mode"]
   ],
   "browser": [
+    ["tests/e2e/build-version.spec.ts", "I32-V04 shows verified product and engine identity across Hub, DOC-A and unavailable routes", ""],
+    ["tests/e2e/build-version.spec.ts", "I32-V05 fits five viewport widths with keyboard dismissal, visible focus and long revision text", ""],
+    ["tests/e2e/build-version.spec.ts", "I32-V03/I32-V06 stale or unavailable identity leaves the editor and undo usable", ""],
+    ["tests/e2e/build-version.spec.ts", "I32-V07 exposes only the fixed read-only no-store same-origin identity route", ""],
     ["tests/e2e/document-output.spec.ts", "I22-V01 observes NATIVE Chromium PDF and keeps output controls EXTENDED only", ""],
     ["tests/e2e/document-output.spec.ts", "I22-V03/I22-V04 prints F06 headings and F12 cached values from the vetted preview", ""],
     ["tests/e2e/document-output.spec.ts", "I22-V04/I22-V06 verifies merged and wide tall tables and keeps page navigation read only", ""],

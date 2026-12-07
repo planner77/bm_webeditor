@@ -13,3 +13,12 @@
 | I32-F05 / V08,V09 | #28 독립 경계/기본 Docker context 음성 검사 → #28 OPEN/BLOCKED, 기존 #28 V07 실패 별도 유지 | 기본 build context/actual supplied lock/image에서 미편입 후보 제외 확인, #28과 단일 writer 조정. #32만으로 #28 편입/법적 승인 불가. |
 
 실제 실행 범위: 로컬 합성 metadata 검사만. fixture 제품 평가 해당 없음(동결 기준 유지); source code Git blob 기대는 Work Packet 참조. 모든 AC 미체크, #32 OPEN. GHCR/운영 배포/Owner FINAL 미수행.
+
+## 로컬 구현 중 최초 실패
+
+| ID / case | expected → actual | 원인·영향·재검사 |
+| --- | --- | --- |
+| I32-F06 / V04–07,V09 | 로컬 #32 구현 중 `npm run typecheck` exit 1, 신규 E2E의 `process`에 TS2591 | 프로젝트 TS 구성의 Node 전역 범위 제한. 테스트가 Runner의 실제 baseURL 포트에서 dev/preview를 판별하도록 변경했다. 핀 Node 24.22.3/npm 11.19.1, 합성 기본 화면. 신규 의존성 및 TS 범위 변경 없음. 최종 재검사는 Work Packet에서 연결한다. |
+| I32-F07 / V01,V09 | `npx vitest run tests/unit/build-info` exit 1, discovery 0 | 기존 Vitest의 MJS 경로에 handoff 테스트 디렉터리가 빠져 있었다. 기존 include에 build-info를 추가했고 동일 명령에서 9/9 exit 0을 확인했다. |
+| I32-F08 / V03–06,V09 | Chromium dev focused 실행에서 Node JSON import 속성 누락으로 discovery 0, 수정 후 첫 실행 2/4 | JSON import 속성을 추가했다. 실패한 두 케이스는 loading Workspace에서 연 버전 팝오버가 실제 편집기 마운트 때 닫히는 전환을 기다리지 않았다. 실제 editor readiness와 의도적으로 지연/실패시킨 loading 검사를 구분한다. 초기 명령과 실패 요약은 비공개 보존한다. |
+| I32-F09 / V05 | 독립 검토의 실제 390px Chromium 캡처에서 팝오버가 topbar를 가렸다. trigger 하단 129px, 패널 시작 6px. | 초기 CSS anchor의 암시적 대상과 inset fallback 불일치. 명시적 anchor, 분리한 top/right, 열릴 때 닫기 버튼 포커스와 실제 패널 경계 검사를 추가했다. |

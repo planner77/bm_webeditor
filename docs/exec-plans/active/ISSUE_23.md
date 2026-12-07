@@ -20,8 +20,7 @@ Owner가 현재 기준선의 정식 GHCR 게시와 `latest` 연결을 승인했�
 
 ```bash
 head_sha="$(git rev-parse HEAD)"
-git archive --format=tar "$head_sha" |
-  docker build --platform linux/amd64 --build-arg BM_SOURCE_REVISION="$head_sha" -t "bm-webeditor:sha-$head_sha" -
+node scripts/build-release.mjs "$head_sha"
 docker run --rm --network host --read-only --cap-drop ALL --security-opt no-new-privileges \
   --mount type=volume,source=bm-webeditor-feedback,target=/opt/bm-webeditor/.local \
   "bm-webeditor:sha-$head_sha"
@@ -104,3 +103,7 @@ docker run --rm --network host --read-only --cap-drop ALL --security-opt no-new-
 | 복귀 | 변경 전 중지된 실제 볼륨과 이전 Compose 설정을 비공개 백업 ID `issue22-c4cfd9f`로 보존했다. 보호된 tar의 SHA-256 `b04adcb2b8e8dbac097e72829139fab032cb016a31a74489941362b1ead7aef7`. 별도 볼륨으로 복원해 원본 tar 대조 및 이전/새 이미지 UID 접근을 확인했다. 기존 백업에서 SQLite 파일은 0개였고, 데이터 쓰기·복원은 별도 합성 볼륨에서 확인했다. 이전 digest `sha256:3ee6c2aa4d540283054df7baa0adf830685c4c6f124938183e3f05b95868b71c`와 이전 Compose 설정이 복귀 근거다. |
 
 [Compose 예제](../../../.env.example)에 검증한 digest를 고정했다. [실패 및 복구 이력](../../ISSUE_23_FAILURE_ANALYSIS.md#i23-f06-22-이미지-및-compose-재검증). #23 전체 AC와 종료는 기존 선행 조건을 따른다.
+
+## #32 연계
+
+Hub/DOC-A 빌드 식별과 별도 승인된 릴리스 거래는 [#32 Work Packet](ISSUE_32.md)에 기록한다. 위 게시·로컬 실행 영수증과 #23 전체 인수 조건은 관측 당시 범위를 유지한다.

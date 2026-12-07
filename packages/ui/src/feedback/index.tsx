@@ -212,10 +212,10 @@ export function FeedbackWorkspace({ navigation, target, children }: {
       setMessage('피드백 요청을 취소했습니다.')
     })
   }
-  return <Workspace navigation={<>{navigation}<div className="feedback-actions">
+  return <Workspace navigation={navigation} actions={<div className="feedback-actions">
     <button type="button" onClick={() => compose(target)}>페이지 피드백</button>
     <button type="button" onClick={history}>피드백 내역</button>
-  </div></>}>
+  </div>}>
     <div className="feedback-region"
       onContextMenu={showMenu}
       onKeyDown={event => { if (event.key === 'ContextMenu' || event.shiftKey && event.key === 'F10') showMenu(event) }}

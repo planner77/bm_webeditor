@@ -139,6 +139,15 @@ const regressions = {
   'I23-F04': ['unit.all'],
   'I23-F05': ['license.inventory', 'license.sbom.all', 'admission.bundle'],
   'I23-F06': ['docs.integrity', composeEnvironment],
+  'I32-F01': ['install.strict', 'unit.all'],
+  'I32-F02': ['unit.all', 'admission.bundle', 'e2e.dev', 'e2e.preview', 'egress.dev', 'egress.preview'],
+  'I32-F03': ['admission.bundle', 'e2e.preview'],
+  'I32-F04': ['docs.integrity'],
+  'I32-F05': ['admission.gates', 'admission.bundle', 'license.inventory'],
+  'I32-F06': ['static.types', 'e2e.dev', 'e2e.preview'],
+  'I32-F07': ['unit.discovery', 'unit.all'],
+  'I32-F09': ['e2e.dev', 'e2e.preview'],
+  'I32-F08': ['e2e.list.dev', 'e2e.list.preview', 'e2e.dev', 'e2e.preview'],
   'I12-F04': ['manual.windows-excel', 'product.candidate-scoring', 'product.performance', 'admission.gates'],
 }
 export { regressions }
@@ -214,6 +223,34 @@ export const issueVerification = {
     manual: { 'manual.os-ime': manual['manual.os-ime'], [windowsBrowserPdf]: manualChecks[windowsBrowserPdf] },
     manualRequired: ['manual.os-ime', windowsBrowserPdf],
     deferred: { 'manual.windows-excel': '#24', 'exchange.live-engine-combinations': '#18 and #19' },
+  },
+  32: {
+    coverage: 'ISSUE_32_BUILD_IDENTITY',
+    acs: {
+      1: ['I32-V04', 'I32-V05', 'I32-V11'],
+      2: ['I32-V01', 'I32-V03', 'I32-V04', 'I32-V08'],
+      3: ['I32-V01', 'I32-V02', 'I32-V03', 'I32-V07', 'I32-V08', 'I32-V10'],
+      4: ['I32-V05', 'I32-V06'],
+      5: ['I32-V03', 'I32-V06', 'I32-V07', 'I32-V08', 'I32-V09', 'I32-V10'],
+      6: ['I32-V09', 'I32-V10', 'I32-V11', 'I32-V12'],
+    },
+    checks: {
+      'I32-V01': unit, 'I32-V02': [...unit, 'build.hub', 'build.doc-a'],
+      'I32-V03': [...unit, ...browser, 'admission.bundle'],
+      'I32-V04': browser, 'I32-V05': browser, 'I32-V06': [...unit, ...browser],
+      'I32-V07': [...egress, 'admission.gates', 'admission.bundle'],
+      'I32-V08': ['build.hub', 'build.doc-a', 'admission.bundle', 'e2e.preview'],
+      'I32-V09': [...clipboardDependencies, ...gatesAndProof, ...egress, ...unit, 'static.types', 'static.lint'],
+      'I32-V10': ['admission.gates'], 'I32-V11': ['docs.integrity'], 'I32-V12': ['docs.integrity'],
+    },
+    deferred: {
+      'manual.os-ime': '#24',
+      'manual.windows-excel': '#24',
+      'release.docker-image': 'I32-V02/V08: exact archive, image scan and isolated Docker/browser smoke',
+      'release.operator-review': 'I32-V09: independent read-only review',
+      'release.publication': 'I32-V10: authorized manual main and GHCR transaction',
+      'release.owner-final': 'I32-V11/V12: actual receipts, cleanup and Owner FINAL',
+    },
   },
   23: { coverage: 'ISSUE_23_ADMITTED_CONTAINER_BASELINE' },
   8: {
@@ -311,7 +348,7 @@ export function exactIssuePlan(plan) {
 
 const docOnly = /^(?:README\.md|docs\/[^/]+\.md|docs\/exec-plans\/active\/[^/]+\.md)$/
 const policyDoc = /(?:FAILURE_ANALYSIS|REGRESSION_INDEX|ISSUE_5|CANDIDATE|SECURITY|LICENSE|NOTICE)/i
-const mapped = /^(?:[.](?:dockerignore|gitattributes|gitignore|npmrc|nvmrc)|Dockerfile|AGENTS[.]md|DESIGN[.]md|README[.]md|LICENSE|THIRD_PARTY_NOTICES[.]txt|package(?:-lock)?[.]json|tsconfig[.]json|vitest[.]config[.]ts|playwright[.]config[.]mjs|vite[.]foundation[.]mjs|apps\/(?:doc-tiptap|benchmark)\/.+|packages\/(?:contracts|fixtures|ui|exchange)\/.+|scripts\/(?:(?:verify|feedback|local-feedback|local-exchange)\/.+|[^/]+[.](?:mjs|py))|tests\/(?:unit\/document-export-[^/]+\.test\.ts|unit\/(?:contracts|fixtures|verify|clipboard|feedback|exchange)\/.+|e2e\/.+|manual\/.+)|docs\/.+[.]md)$/
+const mapped = /^(?:[.](?:dockerignore|gitattributes|gitignore|npmrc|nvmrc|env[.]example)|Dockerfile|AGENTS[.]md|DESIGN[.]md|README[.]md|LICENSE|THIRD_PARTY_NOTICES[.]txt|package(?:-lock)?[.]json|tsconfig[.]json|vitest[.]config[.]ts|playwright[.]config[.]mjs|vite[.]foundation[.]mjs|apps\/(?:doc-tiptap|benchmark)\/.+|packages\/(?:contracts|fixtures|ui|exchange)\/.+|scripts\/(?:(?:verify|feedback|local-feedback|local-exchange)\/.+|[^/]+[.](?:mjs|d\.mts|py))|tests\/(?:unit\/document-export-[^/]+\.test\.ts|unit\/(?:contracts|fixtures|verify|clipboard|feedback|exchange|build-info)\/.+|e2e\/.+|manual\/.+)|docs\/.+[.]md)$/
 const docAExtendedResults = 'docs/benchmark/doc-tiptap-extended/RESULTS.json'
 const app = /^apps\/doc-tiptap\/(?:src\/(?:(?:extended|output)\/)?[^/]+\.(?:[cm]?[jt]sx?|css)|index\.html)$/
 const direct = ['docs.integrity', 'admission.gates', 'static.lint', 'static.types', 'unit.all', 'fixtures.integrity',

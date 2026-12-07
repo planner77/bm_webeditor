@@ -224,3 +224,5 @@ Owner는 최종 구현 후 [테스트 목록](../../../tests/manual/windows-exce
 ## #32 독립 공통 개선 (2026-12-08)
 
 [#32](https://github.com/planner77/bm_webeditor/issues/32) OPEN/PLAN·REUSE_REVIEW, DRAFT_NOT_VERIFIED. [Work Packet](ISSUE_32.md) · [설계](../../architecture/BUILD_IDENTITY.md) · [실패 원장](../../ISSUE_32_FAILURE_ANALYSIS.md). 현재 base 9b8cff705bdf1998c8ebfdd654f3f07eda6f7da0; Hub/DOC-A NATIVE/EXTENDED 제품·실제 build 식별, #23 승인 범위의 검증 및 Owner 요청에 따른 수동 GHCR/latest. 후보 편입 의존 없음, #23 전체 AC와 #26~#28, #24 실환경/평가 조건 유지. 순수 helper/테스트 초안만 구현, 실제 UI/build/Docker/FULL/게시/종료 NOT TESTED/미수행. SINGLE, 공통 파일 writer 직렬화, #28 결합/제공 범위 미변경. 신규 SemVer tag/운영 배포 미승인.
+
+- #32는 공통 버전 표시 및 제공 이미지 식별을 관리한다. Hub/DOC-A 범위, archive·OCI·브라우저 동일성 및 별도 게시 절차는 [#32 Work Packet](ISSUE_32.md)에 기록한다. #23 전체 조건, #24 실환경 평가 및 #26~#28 편입은 해당 계획을 따른다.

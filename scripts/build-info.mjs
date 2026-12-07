@@ -27,10 +27,15 @@ export function parseBuildInfo(value) {
 }
 
 // UNKNOWN is a legitimate local diagnostic state, never a release success.
-export function isReleaseIdentityMatch(actual, expected) {
+export function isBuildIdentityMatch(actual, expected) {
   const left = parseBuildInfo(actual)
   const right = parseBuildInfo(expected)
-  return Boolean(left && right && left.buildMode === 'production' &&
+  return Boolean(left && right && keys.every(key => left[key] === right[key]))
+}
+
+export function isReleaseIdentityMatch(actual, expected) {
+  const left = parseBuildInfo(actual)
+  return Boolean(left && left.buildMode === 'production' &&
     isExactRevision(left.sourceRevision) && left.engineVersion !== 'UNKNOWN' &&
-    keys.every(key => left[key] === right[key]))
+    isBuildIdentityMatch(left, expected))
 }

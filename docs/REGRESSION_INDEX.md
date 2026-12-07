@@ -204,3 +204,8 @@ I22-F07 → V08 latest main drift/ancestry/exact verification; [Work Packet](exe
 ## #32 제품/빌드 식별 (2026-12-08, DRAFT_NOT_VERIFIED)
 
 [원장 I32-F01~F05](ISSUE_32_FAILURE_ANALYSIS.md) · [Work Packet I32-V01~V12](exec-plans/active/ISSUE_32.md). I32-F01 → V01/V09 [순수 검증기](../scripts/build-info.mjs), [Vitest 초안](../tests/unit/build-info/metadata.test.mjs), pinned actual runner. I32-F02 → V02~07/V09 기존 build marker, feedback, admission, E2E/egress. I32-F03/F05 → V08~10 실제 Docker/OCI/registry/admission/negative checks. I32-F04 → V10/V12 권한·source·worktree 안전 검증. 실제 registry/cases/docs checker 매핑은 구현 시 추가; 자동 검사 실행/후보 점수/AC 완료 주장 없음. 기존 원장 및 #26~#28/#24 gate 유지.
+
+- I32-F06 → [원장](ISSUE_32_FAILURE_ANALYSIS.md#로컬-구현-중-최초-실패), [Chromium 빌드 정보 회귀](../tests/e2e/build-version.spec.ts), `static.types`, `e2e.dev`, `e2e.preview`.
+- I32-F07 → [원장](ISSUE_32_FAILURE_ANALYSIS.md#로컬-구현-중-최초-실패), [Vitest 설정](../vitest.config.ts), `unit.all`.
+- I32-F08 → [원장](ISSUE_32_FAILURE_ANALYSIS.md#로컬-구현-중-최초-실패), [Chromium 빌드 정보 회귀](../tests/e2e/build-version.spec.ts), `e2e.dev`, `e2e.preview`.
+- I32-F09 → [원장](ISSUE_32_FAILURE_ANALYSIS.md#로컬-구현-중-최초-실패), [Chromium 빌드 정보 회귀](../tests/e2e/build-version.spec.ts), `e2e.dev`, `e2e.preview`.
