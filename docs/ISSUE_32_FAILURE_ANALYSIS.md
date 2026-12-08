@@ -30,3 +30,7 @@
 - I32-F01/F02/F06/F07/F08/F09/F10/F11 → 소스 `e5a428e191b3d1793cfdf023a7a19a4e03c986a6`, Node 24.22.3/npm 11.19.1, Chromium 159.0.8154.6, 기존 timeouts로 `20261207234521-43f72f266b5c` FULL EXACT exit 0, 25/25. 단위 125/125와 Chromium dev/preview 각 54/54, egress 외부 앱 요청 0. 첫 QUICK/FULL과 독립 검토 결과는 위 항목에 보존한다.
 - I32-F03/F04/F05 → `sha256:71c669bb08f127f048aa6753f6e907e75ac682ec43adf0149422276c3e1c9418`를 SHA와 latest로 pull, 각 OCI/화면/SQLite smoke exit 0. 실행 전 실제 push 권한·보호·Actions 설정을 확인했다. 기본 Docker 컨텍스트에서 미편입 후보 합성 표식을 제외했고 제공 이미지 lock/파일에서 세 후보 제외를 확인했다. #28의 독립 라이선스·실제 제공 검증과 원래 V07 결과를 유지한다.
 - 이번 릴리스의 실환경 Excel·OS IME는 #24에서 NOT TESTED다. 운영 배포는 승인 범위 외이며 미실행이다. 실패·실측 원문은 비공개 증거에 보존했다.
+
+## 운영 단계 재검사
+
+- 2026-12-09 KST. 승인 digest pull 및 실제 Compose cutover, 백업 바이트 대조와 Chromium 운영 smoke PASS. 운영 SQLite 파일은 0개로 실제 DB 무결성 검사는 N/A, 별도 합성 쓰기·재시작 복원 PASS. 기존 실패 및 #24 실제 Excel·OS IME 미실행은 그대로 추적한다. [운영 배포 영수증](exec-plans/active/ISSUE_32.md#7-로컬-운영-배포-및-owner-final)

@@ -107,3 +107,18 @@
 | I32-V10 | PASS | GitHub 기존 권한·보호 상태·Actions 비활성, 일반 FF, SHA 태그 → digest pull/smoke → 동일 digest latest → pull·화면 및 OCI 대조. 이전 digest 복귀 smoke도 통과했다. |
 | I32-V11 | PASS | release source와 문서 영수증을 분리했다. 예제의 exact digest와 명시적 Compose 이름·기본/폐쇄망 설정을 확인했다. |
 | I32-V12 | PASS / Owner FINAL 대기 | 이슈 전용 임시 산출물만 정리했다. 사용자 자료·원장·롤백·비공개 증거를 보존했다. #32는 OPEN이다. |
+
+## 7. 로컬 운영 배포 및 Owner FINAL
+
+**DEPLOYED_VERIFIED / OWNER_FINAL.** 2026-12-09 KST Owner가 같은 릴리스의 로컬 운영 배포, 문서·작업 폴더 정리 및 #32 수동 종료를 승인했다. 로컬 SINGLE, 위임 0, Agent 토큰 UNKNOWN. [기존 게시 영수증](#6-최종-검증과-게시-영수증)의 이미지·Compose·합성 smoke를 재사용했다. 변경 범위는 운영 이미지 고정 및 문서다. UI와 제품 소스 변경은 N/A다.
+
+| Gate | 실제 결과 |
+| --- | --- |
+| 게시 및 latest | [GHCR 1719288006](https://github.com/users/planner77/packages/container/bm_webeditor/1719288006), `sha-e5a428e191b3d1793cfdf023a7a19a4e03c986a6` 및 `latest` → `sha256:71c669bb08f127f048aa6753f6e907e75ac682ec43adf0149422276c3e1c9418`. 이전/새 digest와 latest를 pull했다. 새 digest와 latest의 로컬 이미지 ID, linux/amd64와 OCI version 0.1.0/revision `e5a428e191b3d1793cfdf023a7a19a4e03c986a6` 일치를 확인했다. 기존 태그와 digest를 재사용했다. |
+| 적용 전 백업 | 운영 서비스를 중지하고 기존 named volume을 읽기 전용으로 마운트하여 백업했다. 비공개 백업 ID `I32-20261209-DEPLOY`, tar SHA-256 `b04adcb2b8e8dbac097e72829139fab032cb016a31a74489941362b1ead7aef7`. 분리 경로로 복원하여 다시 만든 tar를 바이트 단위로 대조하고, 이전/새 exact 이미지의 비루트 UID로 접근했다. 실제 운영 백업 및 배포 후 SQLite 파일은 0개로 실제 DB 무결성 검사는 N/A다. |
+| 운영 실행 | 기존 `.env`와 기본 Compose 파일을 보존하고 로컬 `docker-compose.override.yml`에 image 항목만 고정했다. 합쳐진 Compose 설정의 차이가 image 하나임을 확인하고 기존 named volume으로 `docker compose up -d --no-deps --pull never --wait bm-webeditor`를 실행했다. UID/GID 65532, read-only root, cap-drop ALL, no-new-privileges, 재시작 정책 no, loopback 두 포트를 확인했다. 운영 컨테이너는 새 digest로 running이다. |
+| 실제 smoke | Chromium 159.0.8154.6으로 Hub 및 DOC-A NATIVE/EXTENDED 제품 버전·리비전·모드·엔진 표시와 Escape 포커스 복귀를 확인했다. 두 편집 모드에서 합성 문단 입력 PASS. 외부 앱 요청·페이지 오류 0. HTTP 자산과 같은 출처 build-info, 잘못된 Origin 및 DB 경로 거부 확인. 운영 검사는 피드백을 쓰지 않았다. 별도 합성 볼륨과 `--network none` 컨테이너에서 SQLite 쓰기와 재시작 복원을 PASS했다. |
+| 복귀 | 이전 digest `sha256:b1928ef9ea46501746f18076378e9fc7fb96d230def91a6dcd892776fe373e9d`, 불변 SHA 태그와 사전 Compose 설정·백업을 보존했다. 로컬 override를 비활성화하면 이전 digest를 선택한다. 복원 시에만 별도 확인한 사본을 사용하고 기존 named volume은 보존한다. |
+| 증거 및 정리 | Chromium 화면 SHA-256 Hub `b967918fe270185323f7ab56ea3318437f69e57bb302e679365ad28bc1001ff9` / NATIVE `f6b32f1cbfd7ba915baf8901ea26eaf68d6c36a35adf90eb52f74a28ea6c5b88` / EXTENDED `7cd99c1fa04cd918f2d6d6ab72ae3537d07655883d318bc01c300a6db0edbbd9`. 격리 복원 폴더와 재시작 검사 컨테이너는 정리했다. #32 전용 checkout의 `.local` 및 `output`과 배포 원문은 비공개 보존 대상으로 지정했다. checkout 삭제 및 수동 종료 영수증은 [Issue #32](https://github.com/planner77/bm_webeditor/issues/32)를 따른다. |
+
+배포 문서 기준 main은 `eed88f188657c1f09047514ed03c817cd6e3355c`다. 제품 변경이 없어 제공물의 exact FULL `20261207234521-43f72f266b5c`를 그대로 연결했고, 문서 링크·회귀 및 실제 Compose를 별도로 검증했다. #24의 실제 Excel/OS IME는 NOT TESTED이며 #23 전체 인수 및 #26~#28 편입 조건은 해당 Issue에서 추적한다.

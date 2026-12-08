@@ -225,4 +225,6 @@ Owner는 최종 구현 후 [테스트 목록](../../../tests/manual/windows-exce
 
 [#32](https://github.com/planner77/bm_webeditor/issues/32) 인계 당시 OPEN/PLAN·REUSE_REVIEW, DRAFT_NOT_VERIFIED. [Work Packet](ISSUE_32.md) · [설계](../../architecture/BUILD_IDENTITY.md) · [실패 원장](../../ISSUE_32_FAILURE_ANALYSIS.md). 현재 base 9b8cff705bdf1998c8ebfdd654f3f07eda6f7da0; Hub/DOC-A NATIVE/EXTENDED 제품·실제 build 식별, #23 승인 범위의 검증 및 Owner 요청에 따른 수동 GHCR/latest. 후보 편입 의존 없음, #23 전체 AC와 #26~#28, #24 실환경/평가 조건 유지. 순수 helper/테스트 초안만 구현, 실제 UI/build/Docker/FULL/게시/종료 NOT TESTED/미수행. SINGLE, 공통 파일 writer 직렬화, #28 결합/제공 범위 미변경. 신규 SemVer tag/운영 배포 미승인.
 
-- 현재 #32는 GHCR_DIGEST_VERIFIED / OPEN / Owner FINAL 대기다. FULL `20261207234521-43f72f266b5c` EXACT 25/25와 OCI version 0.1.0, exact SHA 태그 및 latest 동일 digest를 확인했다. [#32 검증·게시 영수증](ISSUE_32.md#6-최종-검증과-게시-영수증). #23 전체 조건, #24 실환경 평가 및 #26~#28 편입은 해당 계획을 따른다.
+- 2026-12-08 게시 시점의 #32는 GHCR_DIGEST_VERIFIED였다. FULL `20261207234521-43f72f266b5c` EXACT 25/25와 OCI version 0.1.0, exact SHA 태그 및 latest 동일 digest를 확인했다. [#32 검증·게시 영수증](ISSUE_32.md#6-최종-검증과-게시-영수증). #23 전체 조건, #24 실환경 평가 및 #26~#28 편입은 해당 계획을 따른다.
+
+- 2026-12-09 Owner 승인으로 #32 로컬 운영 배포 및 검증을 완료했다. [배포·복귀 영수증](ISSUE_32.md#7-로컬-운영-배포-및-owner-final) · [수동 종료 상태](https://github.com/planner77/bm_webeditor/issues/32).

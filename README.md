@@ -82,7 +82,7 @@ Hub와 DOC-A의 상단 버전 버튼에서 제품 버전과 빌드 정보를 확
 
 ### 4.1.1 Docker Compose로 게시된 이미지 실행
 
-[Docker Compose 설정](docker-compose.yml)은 Hub·Tiptap **NATIVE/EXTENDED**의 검증된 불변 digest를 [.env.example](.env.example)에 기본값으로 제공한다. Docker Compose v2와 신뢰된 로컬 Linux/WSL2 Docker Engine이 필요하며, 기존 승인 인증으로 비공개 GHCR에서 가져온다. 패키지는 DOC-A와 이미 허용된 비교 앱 범위를 제공한다. 현재 게시 digest와 이전 이미지 복귀 근거는 [#23 게시 기록](docs/exec-plans/active/ISSUE_23.md#32-연계)에서 확인한다.
+[Docker Compose 설정](docker-compose.yml)은 Hub·Tiptap **NATIVE/EXTENDED**의 검증된 불변 digest를 [.env.example](.env.example)에 기본값으로 제공한다. Docker Compose v2와 신뢰된 로컬 Linux/WSL2 Docker Engine이 필요하며, 기존 승인 인증으로 비공개 GHCR에서 가져온다. 패키지는 DOC-A와 이미 허용된 비교 앱 범위를 제공한다. 현재 게시 digest와 로컬 운영 배포·복귀 근거는 [#23 게시 기록](docs/exec-plans/active/ISSUE_23.md#32-연계)에서 확인한다.
 
 ```bash
 # 저장소 루트에서 실행. 기존 .env를 덮어쓰지 않는다.
@@ -105,7 +105,7 @@ docker compose -f docker-compose.yml down
 | `BM_WEBEDITOR_PULL_POLICY` | `missing` — 로컬 이미지가 없을 때만 자동 pull. 폐쇄망은 `never` |
 | `BM_WEBEDITOR_VOLUME_NAME` | `bm-webeditor-feedback` — SQLite 및 .local 영속 볼륨 |
 
-- 다섯 변수는 필수이며 빈 값도 허용하지 않는다. 루트의 실제 `.env`만 수정한다. Compose는 루트에서 자동으로 읽고 셸의 동일 환경변수가 우선한다. 실제 `.env`는 Git에서 제외하며 공개용 `.env.example`만 추적한다. 신규 이미지 게시 시 승인된 digest를 예제에 갱신하고, 기존 `.env`는 사용자가 승인된 digest로 직접 갱신한다.
+- 다섯 변수는 필수이며 빈 값도 허용하지 않는다. 루트의 실제 `.env`만 수정한다. Compose는 루트에서 자동으로 읽고 셸의 동일 환경변수가 우선한다. 실제 `.env`는 Git에서 제외하며 공개용 `.env.example`만 추적한다. 신규 이미지 게시 시 승인된 digest를 예제에 갱신한다. #32 로컬 운영에서는 기존 `.env`를 보존하고 자동으로 함께 읽는 `docker-compose.override.yml`의 `image`에 승인된 digest를 고정했다. [실행 및 복귀 영수증](docs/exec-plans/active/ISSUE_32.md#7-로컬-운영-배포-및-owner-final)
 - Hub: http://127.0.0.1:4173 / Tiptap: http://127.0.0.1:4174. WSL2에서 Windows 브라우저로 접속할 때는 호스트의 localhost 전달 환경을 확인한다. `network_mode: host`는 기존 loopback·Origin 계약을 유지하기 위한 것이며 임의의 호스트 포트 매핑, LAN 공개 또는 운영 리버스 프록시 구성은 지원 범위 밖이다. host 모드는 네트워크 격리 수단이 아니므로 폐쇄망 통제는 별도로 유지한다.
 - 기존 실행 중인 프로젝트와 데이터를 유지하려면 프로젝트·컨테이너·볼륨 이름을 그대로 사용한다. 기존 `docker run` 컨테이너/다른 인스턴스가 같은 두 포트를 사용 중이면 중지 후 실행한다. 기존 볼륨은 재사용 전 백업 및 소유권(UID/GID 65532)을 확인한다. `down -v`는 데이터를 삭제하므로 사용하지 않는다.
 - 폐쇄망에서는 승인된 이미지의 무결성을 반입 전에 확인하고 로컬에 적재한 실제 이미지 참조를 `BM_WEBEDITOR_IMAGE`로 지정하며 `BM_WEBEDITOR_PULL_POLICY=never`를 설정한다. 명시적인 pull 명령은 생략하고 `docker compose -f docker-compose.yml up -d --pull never`를 실행한다. 자격 증명은 YAML, .env 예제 또는 저장소에 저장하지 않는다.

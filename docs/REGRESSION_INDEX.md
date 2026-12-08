@@ -213,3 +213,5 @@ I22-F07 → V08 latest main drift/ancestry/exact verification; [Work Packet](exe
 - I32-F11 → [원장](ISSUE_32_FAILURE_ANALYSIS.md#로컬-구현-중-최초-실패), `license.inventory`, `unit.all`의 기존 I17-V10, dev/preview 및 격리 Runner 감시. 검사 타임아웃과 라이선스 조건을 유지한다.
 
 #32의 `20261207234521-43f72f266b5c` FULL EXACT에서 관련 자동 회귀를 재실행했다. Docker/OCI 음성 검사는 [#32 별도 제공물 검증](exec-plans/active/ISSUE_32.md#6-최종-검증과-게시-영수증)에 연결한다. #26~#28 원래 편입 판정과 #24 실환경 미실행을 보존한다.
+
+- #32 운영 재검사에서 실제 Compose 설정·백업 복원·Chromium 운영 smoke를 확인했다. SQLite 영속 회귀는 별도 합성 볼륨에서 실행했다. [#32 운영 배포 영수증](exec-plans/active/ISSUE_32.md#7-로컬-운영-배포-및-owner-final)
