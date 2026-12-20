@@ -2,7 +2,7 @@
 
 [GitHub 원본](https://github.com/planner77/bm_webeditor/issues/38) · [상위 계획과 공통 실행 조건](ISSUE_37.md) · [설계](../../architecture/ADR-0037-document-model.md) · [이전 절차](../../architecture/SOLO_37_MIGRATION.md)
 
-**CHATGPT_HANDOFF · LOCAL_VERIFIED** · HIGH · 2026-12-20 · main 55353d7e009b536882eceaeaebe605011bf66b97 · 선행 없음. [계약과 오류 코드](../../architecture/SOLO_38_MODEL.md) · [실패 원장](../../ISSUE_38_FAILURE_ANALYSIS.md)
+**GHCR_DIGEST_VERIFIED · DEPLOYED_VERIFIED · OWNER_FINAL** · HIGH · 2026-12-20 · main 55353d7e009b536882eceaeaebe605011bf66b97 · 선행 없음. [계약과 오류 코드](../../architecture/SOLO_38_MODEL.md) · [실패 원장](../../ISSUE_38_FAILURE_ANALYSIS.md)
 
 엔진·React·DB에 의존하지 않는 문서 계약과 실행 가능한 JSON Schema, 의미 검증기, 수작업 기대값을 작성한다. #17의 표와 문서 버전은 구분한다.
 
@@ -72,5 +72,16 @@ Linux x64, Node 24.24.0, npm 11.21.3, Python 3.12.16, jsonschema 4.26.0. 원격 
 - Solo 입력 SHA-256 `ed36ee16572e4205b4aff195e5316c48847a2b3f6dd171ce1ad650269df54354`, lock `859265de574b1e3cabeb68a84a862b5eb0d3f11dfb055094ff78a2dca0f2ee56`, 스키마 `dbd087d56438c79724f9c7a3572f4351ab1902bf56cbc990849c2b503745134e`.
 - 원장 방식 모델 묶음 `b08ed118dde66990be646ea3105b40baa62b705680bd3eb1e66aca2d6228c535`. 같은 방식으로 tests/model 아래 JSON 4개만 계산한 SHA-256 `d8699633513923b5dc68e1f51995656b357921560af58c96dd0884397cba719a`. 로컬 dist/app.js `e1d036e835e542adffe7c79a829b1d90e001f3a2a46e7a8f73e6500d6ed7e054`.
 - 로컬 통합 실행 2회(후보 1회 실패, 수정본 1회 통과), Docker 실기동 1회. 이전 PASS 재사용 0건. 최종 두 명령 원문 11,826바이트, 비공개 JSON 요약 1,640바이트. 관리자 Codex 1명, 독립 검토 위임 1회(기본 모델 상속), 중복 편집 0건. 세부 모델·effort·토큰 계측은 UNKNOWN.
-- UI_POLICY_RESULT=N/A. UI와 운영 절차, 비교 앱 및 기준 변경이 없어 DESIGN·AGENTS 변경과 루트 비교 Runner 실행은 N/A다. 실제 Windows Excel·IME, 외부 모델, 운영 이전 및 V02 이후는 NOT TESTED로 범위 밖이다. NOT PUBLISHED / NOT DEPLOYED / OPEN. 최종 main SHA와 원격 대조 결과는 [#38](https://github.com/planner77/bm_webeditor/issues/38)에 기록한다.
+- UI_POLICY_RESULT=N/A. UI와 운영 절차, 비교 앱 및 기준 변경이 없어 DESIGN·AGENTS 변경과 루트 비교 Runner 실행은 N/A다. 실제 Windows Excel·IME, 외부 모델, 운영 이전 및 V02 이후는 NOT TESTED로 범위 밖이다. 당시 상태는 NOT PUBLISHED / NOT DEPLOYED / OPEN이었다. 최종 main SHA와 원격 대조 결과는 [#38](https://github.com/planner77/bm_webeditor/issues/38)에 기록한다.
 - 문서 동기화 검사에서 checkDocumentation 상대 링크 1,210개, 기존 회귀 매핑 82개, #5 이력 7개, 비공개 경로 4개를 확인했다. 별도로 #38 원장 ID 7개의 인덱스 일치와 기존 원장 보존, 기반 main 대비 후보와 같은 18개 경로, `git diff --check`를 확인했다.
+
+## 정식 게시와 로컬 운영 · 2026-12-20 KST
+
+Owner가 앞선 보류를 해제하고 비공개 GHCR 게시와 latest 이동, 로컬 운영 배포, 문서 반영과 수동 종료를 명시적으로 위임했다. AC1~5는 위 검증 결과로 충족했다. 후속 작업은 HIGH, LOCAL_ONLY / SINGLE로 진행했다. 추가 위임 0건, 세부 effort·토큰 UNKNOWN. 상태와 종료 시각은 [#38](https://github.com/planner77/bm_webeditor/issues/38)을 따른다.
+
+- REUSE_DECISION · [#34 절차와 시스템 라이브러리 검토](ISSUE_34.md)를 재사용했다. linux/amd64 0.1.0, Docker 입력·실행 레이어와 고지 파일이 이전 버전과 같다. OCI revision은 [검증한 clean main](https://github.com/planner77/bm_webeditor/commit/e0376891691ee0deb384a4c84b0d2fc1ffc34b50)이다. 문서 모델은 번들·이미지 외부의 독립 모듈로 유지했다. 새 SemVer 태그와 외부 재배포는 제외했다.
+- TEST_LIFECYCLE_REVIEW · 같은 환경·Solo 입력으로 `node verify.mjs --check-schema` 재실행 exit 0, 16.078초. V01 41/41, 표준 스키마 정상 3건·오류 30건, 설치·빌드·기존 8/8·브라우저 5개 폭·정적 검사 통과. `python3 check-docker.py --run --image` 게시 전 34.364초 및 digest pull 후 34.469초 모두 exit 0. 각각 11개 파일 일치, 4회 healthy, 재생성·공유·복원·회수·재저장 통과. 세 실행 원문 13,619바이트, 비공개 요약 2,556바이트.
+- npm audit 전체·운영 각각 0건, npm CycloneDX SHA-256 `7f3441779043493dbe6727e95e2dc7ce2c64ec632f1af79198fe298b72d51aef`. Syft 1.58.0 이미지 CycloneDX SHA-256 `057fcb3305f2329e570c79ae94bee623574513994526e4fc8408e95f4eb508e8`. Node 24.24.0 및 APK 4개, Grype 0.124.0 DB v6.1.11(2026-12-20T06:18:31Z) 일치 0건.
+- [GHCR 버전 1806431511](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1806431511) · `ghcr.io/planner77/bm_webeditor-solo`의 신규 `sha-e0376891691ee0deb384a4c84b0d2fc1ffc34b50` 게시 후 digest pull과 실기동을 마친 뒤에만 `latest`를 이동했다. 두 참조 모두 `sha256:ee4d4ddf29c8f141e86ba74a5521e0fcb2f6b2abb329f1d1c04afa8dc5576191`. latest도 다시 pull해 이미지 ID `sha256:8eb992698f11ff7cfad92ab25a875fece9462f49f5b8ea22cb79e24f6e49c4c7` 일치. 기존 #34 SHA 태그와 비교 앱 latest 불변.
+- 기존 설정과 운영 온라인 백업을 보존했다. 새 이미지와 이전 이미지 각각 읽기 전용 백업에서 네트워크 없는 임시 파일시스템으로 복원해 무결성·문서와 모든 버전 일치·복원본 링크 0건을 확인했다(2.360초). 롤백용 #34 digest는 `sha256:dc1f6a79497beba31a27bb3d74b2feb0a0e23c8c9550c5b875164876b60dbe63`이다. 장애 시 쓰기를 중지하고 [복구 절차](../../../solo/OPERATIONS.md)에 따라 새 쓰기와 링크 정책을 대조한다.
+- 로컬 Compose에서 SOLO_IMAGE만 digest로 교체했다. 운영 전후 기존 루프백 포트·계정·볼륨 유지, healthy·재시작 0·UID 1000·읽기 전용·권한 제한, 준비 상태, DB 경로 404·미인증 401·Origin 403, Chromium 로그인·AI 비활성·로그아웃, 외부 요청·페이지 오류 0건 확인. 교체와 사후 검사 12.482초, DB 무결성 및 배포 전후 문서·버전·공유 링크 양방향 차이 0건. 운영 DB에 합성 자료를 작성하지 않았다. 별도 호스트 백업과 외부 서비스 연동은 미실행이다.
