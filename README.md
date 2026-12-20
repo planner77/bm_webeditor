@@ -1,5 +1,9 @@
 # BM Web Editor
 
+> **먼저 사용할 제품** · [BM Solo 설치·사용·복구](solo/README.md) — 한 명이 작성하고 저장한 버전을 링크로 공유합니다. [단계별 설계](docs/architecture/ADR-0033-solo.md) · [#33](https://github.com/planner77/bm_webeditor/issues/33). 기존 비교 앱과 분리되어 있으며 기존 이미지는 BM Solo를 포함하지 않습니다.
+
+## 기존 비교 프로젝트
+
 > P1 Foundation 및 결정적 로컬 검증 Runner 구현·검증 수용 완료. [#3](https://github.com/planner77/bm_webeditor/issues/3), [#4](https://github.com/planner77/bm_webeditor/issues/4) CLOSED; [#5 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/5#issuecomment-7303310411) 수용(2026-12-01). [#5 검증 결과](docs/architecture/VERIFICATION_RUNNER_VALIDATION.md) · [Work Packet](docs/exec-plans/active/ISSUE_5.md). #5 CLOSED. #6 로컬 피드백 큐와 #12 중립 Clipboard Adapter의 공통 기능 OWNER_FINAL 수용 완료(2026-12-01). [#6 Work Packet](docs/exec-plans/active/ISSUE_6.md) · [#12 Work Packet](docs/exec-plans/active/ISSUE_12.md). 실제 종료 상태는 [#6](https://github.com/planner77/bm_webeditor/issues/6) 및 [#12](https://github.com/planner77/bm_webeditor/issues/12) 원본을 따른다. #26~#28 OPEN/편입 Gate 유지. DOC-A의 NATIVE 및 EXTENDED 합성 동작·성능을 로컬에서 관측했다. 실제 Windows Excel·OS IME 및 제품 선정은 대기 중이다.
 
 사내 업무 시스템에서 재사용할 오픈소스 웹 문서 편집기와 스프레드시트 엔진을 **동일한 조건으로 실제 구현하여 비교 평가**하는 프로젝트다. 기본 제공 기능, 추가 개발 용이성, Office 호환성, 품질, 유지보수 및 폐쇄망 운영성을 검증한 후 사내 공통 SDK로 발전시킬 후보를 선정한다.

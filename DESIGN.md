@@ -1,5 +1,7 @@
 # BM Web Editor — Design & Benchmark Specification
 
+> **제품 개발 우선순위 (#33)** · [BM Solo 설계](docs/architecture/ADR-0033-solo.md)에 따라 개인 문서 사이트를 우선하고 다중 사용자, React 및 Web Component 제공 순으로 확장한다. 아래 비교 기준과 점수는 그대로 유지한다.
+
 - 초기 설계 기준: 2026-11-30
 - 개정: 토큰 효율·평가 피드백, Issue #2 D1~D10 및 GitHub 설계/평가 기록 의무, #3/#4 Foundation/평가 단위 최종 수용 반영.
 - 상태: #2 승인 계약 및 #3/#4 Foundation·#5 결정적 검증 Runner 구현·검증/Owner FINAL 수용. #5의 수용 범위는 [실제 결과](docs/architecture/VERIFICATION_RUNNER_VALIDATION.md) 참조. 실제 후보 기능/Windows Excel/OS IME/성능·선정 및 미편입 후보의 적합성은 미검증/차단.

@@ -1,0 +1,86 @@
+import http from 'node:http'
+import {mkdirSync,readFileSync} from 'node:fs'
+import {timingSafeEqual} from 'node:crypto'
+import {library,digest,token,requireThat} from './store.mjs'
+import {assist} from './ai.mjs'
+
+export function site(config){
+  const {OWNER_PASSWORD:password,DATA_DIR:folder='./data',PUBLIC_ORIGIN:origin}=config
+  if(!password || password.length<16 || !origin || new URL(origin).origin!==origin ||
+    !(/^https:\/\//.test(origin)||/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin)))
+    throw Error('OWNER_PASSWORD 16자 이상, PUBLIC_ORIGIN은 HTTPS 또는 로컬 HTTP 주소로 설정하세요.')
+  const assets=new Map([['/','index.html'],['/app.js','dist/app.js'],['/style.css','style.css'],['/licenses','dist/licenses.txt']]
+    .map(([path,file])=>[path,readFileSync(new URL(file,import.meta.url))]))
+  mkdirSync(folder,{recursive:true,mode:0o700})
+  const db=library(folder+'/solo.db')
+  const sessions=new Map()
+  let attempts=[]
+  const secure=origin.startsWith('https:')
+  const cookie=secure?'__Host-bmsolo':'bmsolo'
+  const server=http.createServer(async(req,res)=>{
+    res.setHeader('Cache-Control','no-store')
+    res.setHeader('Referrer-Policy','no-referrer')
+    res.setHeader('X-Content-Type-Options','nosniff')
+    res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
+    const json=(code,payload)=>{
+      res.writeHead(code,{'Content-Type':'application/json; charset=utf-8'})
+      res.end(JSON.stringify(payload))
+    }
+    try{
+      const path=req.url
+      if(req.method==='GET'&&assets.has(path)){
+        const type={'/':'text/html','/app.js':'text/javascript','/style.css':'text/css','/licenses':'text/plain'}[path]
+        res.writeHead(200,{'Content-Type':type+'; charset=utf-8'})
+        return res.end(assets.get(path))
+      }
+      requireThat(req.method==='POST'&&path==='/api',404)
+      requireThat(req.headers.origin===origin&&req.headers['content-type']==='application/json',403,'PUBLIC_ORIGIN 주소를 확인하세요.')
+      const chunks=[]
+      let length=0
+      for await(const part of req){
+        length+=part.length
+        requireThat(length<=3200000,413,'문서 크기 제한을 초과했습니다.')
+        chunks.push(part)
+      }
+      let data
+      try{data=JSON.parse(Buffer.concat(chunks).toString())}catch{requireThat(false)}
+      requireThat(data&&typeof data.op==='string')
+      const op=data.op
+      if(op==='read') return json(200,db.run(op,data))
+      const sid=(req.headers.cookie||'').split('; ').find(v=>v.startsWith(cookie+'='))?.slice(cookie.length+1)
+      const setCookie=(s,ttl)=>res.setHeader('Set-Cookie',cookie+'='+s+'; HttpOnly; SameSite=Strict; Path=/; Max-Age='+ttl+(secure?'; Secure':''))
+      const now=Date.now()
+      for(const [key,until] of sessions) if(until<=now) sessions.delete(key)
+      if(op==='login'){
+        attempts=attempts.filter(t=>t>now-60000)
+        requireThat(attempts.length<12,429,'잠시 후 다시 시도하세요.')
+        attempts.push(now)
+        requireThat(typeof data.password==='string' && timingSafeEqual(Buffer.from(digest(password)),Buffer.from(digest(data.password))),401,'비밀번호를 확인하세요.')
+        sessions.delete(sid)
+        const s=token()
+        sessions.set(s,now+28800000)
+        setCookie(s,28800)
+        return json(200,{})
+      }
+      requireThat(sessions.has(sid),401,'세션이 만료되었습니다. 다시 로그인하세요.')
+      if(op==='logout'){
+        sessions.delete(sid)
+        setCookie('',0)
+        return json(200,{})
+      }
+      if(op==='status') return json(200,{model:config.LLM_URL&&config.LLM_MODEL||null})
+      if(op==='assist')return json(200,await assist(config,data))
+      return json(200,db.run(op,data))
+    }catch(e){
+      const status=Number.isInteger(e.status)?e.status:500
+      json(status,{error:status===500?'서버 처리에 실패했습니다. 저장 여부를 확인하세요.':e.message})
+    }
+  })
+  server.once('close',()=>db.close())
+  return server
+}
+
+if(import.meta.main){
+  process.umask(0o077)
+  site(process.env).listen(Number(process.env.PORT||8310),process.env.BIND||'127.0.0.1',()=>console.log('BM Solo 준비 완료'))
+}
