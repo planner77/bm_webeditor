@@ -1,6 +1,6 @@
 # BM Web Editor
 
-> **먼저 사용할 제품** · [BM Solo 설치·사용·복구](solo/README.md) — 한 명이 작성하고 저장한 버전을 링크로 공유합니다. [단계별 설계](docs/architecture/ADR-0033-solo.md) · [#33](https://github.com/planner77/bm_webeditor/issues/33). 기존 비교 앱과 분리되어 있으며 기존 이미지는 BM Solo를 포함하지 않습니다.
+> **먼저 사용할 제품** · [BM Solo 설치·사용·복구](solo/README.md) — 한 명이 작성하고 저장한 버전을 링크로 공유합니다. [단계별 설계](docs/architecture/ADR-0033-solo.md) · [#33](https://github.com/planner77/bm_webeditor/issues/33). 비공개 GHCR의 `ghcr.io/planner77/bm_webeditor-solo:latest`로 제공합니다. 아래 비교 앱의 이미지와 운영 데이터는 별도입니다.
 
 [BM Solo Docker 운영과 인수 검사](solo/OPERATIONS.md) · [사이트와 DB 구조, AI 문맥 및 PostgreSQL 계획](docs/architecture/ADR-0034-storage-context.md)
 

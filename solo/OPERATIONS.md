@@ -2,6 +2,18 @@
 
 [#34 검증 환경과 결과](../docs/exec-plans/active/ISSUE_34.md)를 참조한다. 운영 전 반드시 아래의 실제 Docker 검사를 통과시킨다. 기존 비교 앱의 Compose와 데이터는 별개다.
 
+## 정식 이미지로 시작하기
+
+BM Solo 0.1.0은 linux/amd64 전용이다. 비공개 GHCR 읽기 권한과 기존 Docker 인증을 확인한다. `ghcr.io/planner77/bm_webeditor-solo:latest`는 최신 릴리스 확인용이다. 아래 값은 [#34의 검증된 버전](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1806181446)이다. 비교 앱의 `bm_webeditor` 패키지와 구분한다.
+
+```bash
+IMAGE=ghcr.io/planner77/bm_webeditor-solo@sha256:dc1f6a79497beba31a27bb3d74b2feb0a0e23c8c9550c5b875164876b60dbe63
+docker pull "$IMAGE"
+docker image inspect --format '{{.Id}} {{index .Config.Labels "org.opencontainers.image.revision"}}' "$IMAGE"
+```
+
+[게시 영수증](../docs/exec-plans/active/ISSUE_34.md)과 이미지 ID 및 revision을 대조한다. 전용 운영 폴더에 solo/compose.yaml과 solo/.env.example을 복사한 뒤 아래 최초 기동 절차에서 .env의 SOLO_IMAGE에 위 IMAGE 값 전체를 지정한다. 기존 폴더가 있으면 설정과 데이터를 먼저 백업한다. 외부 모델은 기본 해제 상태다. 이미지 자체에는 셸이 없으므로 관리 명령은 아래의 Node 도구로 실행한다.
+
 ## 개발 PC에서 검증
 
 WSL2 Linux x64, Docker Engine과 Compose 플러그인(up --wait 및 config --format json 지원, 검증 버전 v5.5.1), Node 24, Python 3, PyYAML, Playwright와 Chromium을 준비한다. 기존 승인된 인증과 프록시·CA만 사용한다. 저장소 루트에서 실행한다.

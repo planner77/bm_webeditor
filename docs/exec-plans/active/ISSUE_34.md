@@ -60,3 +60,18 @@ DOCUMENTATION_SYNC · README, DESIGN, AGENTS, Solo 안내와 운영 절차, ADR-
 - 검증 지문 `0156eb987d5884b8ac9d4034fa672502492ec43475e7308ad377f1bfe39b00f8`. 기존 lock·합성 fixture·브라우저 환경 유지. 최종 node verify.mjs 1회 10,450ms, Node 8/8, Chromium 5개 폭 및 python3 check-docker.py --run 1회 exit 0. 비루트·읽기 전용·복원·회수·재기동 통과. 두 로그 10,945 bytes를 이 절에 요약했다. 앱·UI 변경 없음.
 - npm audit 전체·운영 각각 0건, npm CycloneDX SHA256 `9d60d913bf20ad4b1fd6cc69f3da711ed56f7a151503ebe41b462a8b338fb5a9`. 이미지 CycloneDX SHA256 `959158c07d06717347b4a3081c78eadd767ca4d13c8f0d3637cb7474d0063492`, Grype 일치 0건. 번들 MIT·ISC 고지 SHA256 `4ea86f9d26b67ad75b5c7319b288eb2c5231b89382b23eea94598ee0df7257dc`.
 - 제3자 경계 · APK 메타데이터에서 musl(MIT), ca-certificates-bundle(MPL-2.0 AND MIT), libgcc·libstdc++(GCC 패키지의 GPL/LGPL 표기)를 확인했다. [GCC 런타임 예외](https://gcc.gnu.org/onlinedocs/libstdc++/manual/license.html)와 [라이선스 원문](https://gcc.gnu.org/onlinedocs/gcc/Copying.html)을 참조한다. 수정하지 않은 시스템 라이브러리와 제품 고지를 구분한다. Owner 비공개 저장 및 로컬 실행 범위다. 외부 재배포 전 원문 고지·대응 소스 제공 조건을 별도 검토한다.
+
+### 정식 게시 및 로컬 운영 영수증 · 2026-12-20 KST
+
+**GHCR_DIGEST_VERIFIED / DEPLOYED_VERIFIED / OWNER_FINAL** · Owner가 기존 보류 범위를 갱신하고 수동 종료까지 위임했다. AC1~5는 위 인수·보완 결과로 충족했다. [Issue #34](https://github.com/planner77/bm_webeditor/issues/34)에서 최종 상태를 확인한다.
+
+| 검증 | 결과 |
+|---|---|
+| 원격 소스 | [77e09ca30aeb6b183cec17daeb2437e866f0a123](https://github.com/planner77/bm_webeditor/commit/77e09ca30aeb6b183cec17daeb2437e866f0a123) · 일반 fast-forward 후 clean main에서 OCI version 0.1.0과 해당 revision을 부여했다. 최초 검증본과 릴리스의 실행 파일시스템 레이어는 I34-F05 최종 수정본 기준으로 동일하다. |
+| 공급망 | 최종 OCI 이미지 Syft 1.58.0 CycloneDX SHA256 `f50b40888d412bcb3914a20fd58e32f80effe7ba1a28248028b500872a1dd513`. Node 24.24.0과 APK 4개 식별. Grype 0.124.0 DB v6.1.11, 2026-12-20T06:18:31Z 일치 0건. 앱의 번들 의존성은 별도 npm SBOM 및 감사 결과를 적용한다. |
+| [비공개 GHCR 버전 1806181446](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1806181446) | `ghcr.io/planner77/bm_webeditor-solo`의 `sha-77e09ca30aeb6b183cec17daeb2437e866f0a123`와 `latest` 모두 `sha256:dc1f6a79497beba31a27bb3d74b2feb0a0e23c8c9550c5b875164876b60dbe63`. 두 참조의 실제 pull 후 linux/amd64 이미지 ID `sha256:1a4d56457ee1bc3369404d3706b9db12fba2ccd20af0241c1e2b85afcac1bc9a` 일치. #32 latest digest 불변. |
+| 게시 순서 | 게시 전 OCI 이미지 1회, SHA 게시 후 digest pull 이미지 1회 `python3 check-docker.py --run --image` exit 0. 각 11개 파일 대조, 격리 Compose, 재생성, 온라인 백업·빈 볼륨 복원 및 기존·회수 링크 404 확인. 두 로그 9,003 bytes의 요약이다. 이후 같은 이미지로 latest 게시·pull·대조했다. |
+| 운영 | 기존 Solo 인스턴스·볼륨이 없는 로컬 첫 설치로 사전 DB 이관은 N/A. 기존 비교 앱, 운영 설정과 데이터 보존. 전용 프로젝트에 digest 고정, 무작위 소유자 비밀번호와 권한 0600, loopback 8310, UID 1000, 읽기 전용, cap-drop ALL, no-new-privileges, healthy, 재시작 0. Chromium 로그인·편집기·AI 비활성·로그아웃, DB 경로 404, 미인증 401, Origin 거부 403 PASS. 브라우저 오류·외부 요청 0건. |
+| 복원·복귀 | 최초 온라인 백업 I34-initial의 SHA256 `5c53d55a35c798263c230867823294fecfa255d33d72d07f34f1dc580bb1b9d1`. 백업 볼륨을 읽기 전용으로 연결하고 네트워크 없는 임시 파일시스템에 복원해 무결성과 링크 0개를 확인했다. 첫 배포에는 이전 Solo digest가 없다. 장애 시 전용 서비스만 정지하고 볼륨을 보존한다. [복구 절차](../../../solo/OPERATIONS.md)에 따라 검증된 동일 이미지와 백업을 새 볼륨에 복원한다. 초기 백업은 이후 작성한 문서를 포함하지 않는다. |
+
+기존 인증만 사용하고 repo admin/push 및 별도 Docker write:packages 권한을 확인했다. 보호·적용 규칙 없음, Actions disabled 및 Run 0을 재조회했다. README와 Solo 운영 문서·실패 원장·회귀 인덱스를 갱신했다. AGENTS와 DESIGN은 제품·권한 정책 변경이 없어 추가 수정 N/A. 외부 HTTPS, 실제 모델·사내 CA·PostgreSQL 이전 및 별도 호스트의 백업 보관은 수행하지 않았다.
