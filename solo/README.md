@@ -94,6 +94,10 @@ DATA_DIR=./restored node backup.mjs restore backups/선택한파일.db
 
 ## 5. 개발 검증
 
+[#39 Markdown 변환기](../docs/architecture/SOLO_39_MARKDOWN.md)는 별도 개발 모듈이다. 현재 사이트에서 원문을 받을 때는 **더보기 → 본문 .md 내보내기**를 사용한다. 미리보기만 한 문서는 저장한 개행을 그대로 받는다. 초안이 있으면 현재 작성 중인 본문을 내보낸다. 서식 보존 파일과 손실 검토는 아직 사이트에 연결되지 않았다.
+
+의존성을 설치한 뒤 이 폴더에서 `node --test tests/codec/v02.test.mjs`로 변환과 사본 보호를 확인한다. 아래 전체 검증은 V02와 실제 Chromium 다운로드 검사도 포함한다. [실행 결과](../docs/exec-plans/active/ISSUE_39.md)
+
 [#38 문서 모델 계약](../docs/architecture/SOLO_38_MODEL.md)과 [검증 현황](../docs/exec-plans/active/ISSUE_38.md)을 확인한다. 모델 전용 검사는 이 폴더에서 Node 24로 `node --test tests/model/v01.test.mjs`를 실행한다. #38 전체 검증은 아래 도구에 Python jsonschema 4.26.0을 준비하고 `node verify.mjs --check-schema`를 사용한다. 이어서 Docker 호스트에서 같은 빌드로 `python3 check-docker.py --run`을 실행해 [격리 기동과 복원](OPERATIONS.md)을 확인한다. 이 모듈은 운영 중인 편집기나 DB에 아직 연결되지 않았다.
 
 `npm test`는 빌드 후 실행한다. 캐시가 채워진 환경에서 Python Playwright와 Chromium, PyYAML을 준비하고 `node verify.mjs`를 실행한다. 기본 브라우저가 없으면 CHROMIUM에 실행 파일 절대경로를 지정한다. 18431 포트를 비워 둔다. 검사는 임시 데이터와 루프백 모델을 사용한다. 실제 비밀번호·문서·모델 키를 테스트 자료로 사용하지 않는다.

@@ -6,6 +6,8 @@
 
 | ID | 원본 | 현재 실행 테스트 |
 | --- | --- | --- |
+| I39-B01 | [#39 원장](ISSUE_39_FAILURE_ANALYSIS.md) | [고정 lock](../solo/package-lock.json) · [오프라인 설치와 의존성](../solo/verify.mjs) |
+| I39-F01 / I39-F02 | [#39 원장](ISSUE_39_FAILURE_ANALYSIS.md) | [V02](../solo/tests/codec/v02.test.mjs) · [원문](../solo/tests/codec/originals.json) · [M2](../solo/tests/model/m2.json) · [R1](../solo/tests/model/r1.json) · [다운로드](../solo/tests/codec/downloads.py) · [작업 기록](exec-plans/active/ISSUE_39.md) |
 | I38-F03 | [#38 원장](ISSUE_38_FAILURE_ANALYSIS.md) | [링크 오류 자료](../solo/tests/model/invalid.json) · [V01 의미 검사](../solo/tests/model/v01.test.mjs) · [Draft 2020-12](../solo/tests/model/check-schema.py) |
 | I38-B03 / I38-B04 | [#38 원장](ISSUE_38_FAILURE_ANALYSIS.md) | [인수 환경 및 실행 결과](exec-plans/active/ISSUE_38.md#로컬-검증-결과) · [브라우저](../solo/browser.py) |
 | I38-F01 / I38-F02 / I38-B01 / I38-B02 | [#38 원장](ISSUE_38_FAILURE_ANALYSIS.md) | [V01](../solo/tests/model/v01.test.mjs) · [독립 스키마 대조](../solo/tests/model/check-schema.py) · [Solo 검증](../solo/verify.mjs) · [컨테이너](../solo/check-docker.py) · [작업 기록](exec-plans/active/ISSUE_38.md) |

@@ -2,7 +2,7 @@
 
 [설계](ADR-0037-document-model.md) · [이전](SOLO_37_MIGRATION.md) · [작업 순서](../exec-plans/active/ISSUE_37.md)
 
-V01 로컬 검증 결과는 [#38 기록](../exec-plans/active/ISSUE_38.md)에서 관리한다. V02는 [#39 기존 경로 측정](../exec-plans/active/ISSUE_39.md)을 시작했다. 변환기와 V02 전체, V03 이후는 아직 검증하지 않았다. 현재 문서 단계의 소규모 SQLite 시험은 [상위 기록](../exec-plans/active/ISSUE_37.md)에 구분한다. 기존 후보 점수·분모·실측 조건은 바꾸지 않는다.
+V01 로컬 검증 결과는 [#38 기록](../exec-plans/active/ISSUE_38.md)에서 관리한다. V02의 [#39 실행 결과](../exec-plans/active/ISSUE_39.md)와 [변환 계약](SOLO_39_MARKDOWN.md)을 확인한다. V03 이후는 아직 검증하지 않았다. 현재 문서 단계의 소규모 SQLite 시험은 [상위 기록](../exec-plans/active/ISSUE_37.md)에 구분한다. 기존 후보 점수·분모·실측 조건은 바꾸지 않는다.
 
 ## 환경과 증거
 
@@ -24,7 +24,7 @@ V01 로컬 검증 결과는 [#38 기록](../exec-plans/active/ISSUE_38.md)에서
 
 ### V02
 
-#39 · 변환. M1을 열기→미리보기→닫기→원문 다운로드하고 바이트 단위로 비교한다. M2에서 지원 집합은 의미 일치, 미지원 집합은 원문 접근 100% 및 손실 고지 누락 0건을 요구한다. R1을 Markdown으로 내보내 취소하거나 재입력해도 원본·rev는 바뀌지 않는다.
+[#39 변환](../../solo/tests/codec/v02.test.mjs) · [Chromium 다운로드](../../solo/tests/codec/downloads.py). M1을 열기→미리보기→닫기→원문 다운로드하고 바이트 단위로 비교한다. M2에서 지원 집합은 의미 일치, 미지원 집합은 원문 접근 100% 및 손실 고지 누락 0건을 요구한다. R1을 Markdown으로 내보내 취소하거나 재입력해도 원본·rev는 바뀌지 않는다.
 
 ### V03
 
