@@ -4,6 +4,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {createHash} from 'node:crypto'
 import {isDeepStrictEqual} from 'node:util'
 import {readFileSync} from 'node:fs'
+import {extended,additions} from '../extensions.mjs'
 import {tables,validateDatabase,validateStage} from '../schema.mjs'
 import {positive,valid} from '../protocol.mjs'
 import {readMarkdown} from '../dist/codec.mjs'
@@ -21,10 +22,11 @@ function open(path){
   db.exec('PRAGMA trusted_schema=OFF; BEGIN')
   return db
 }
-function shape(db,generation){
+function shape(db,generation,extra=false){
   const reference=new DatabaseSync(':memory:')
   try{
     reference.exec(tables.slice(0,generation?6:3).join(';'))
+    if(extra)reference.exec(additions.join(';'))
     const rows=(db,sql)=>db.prepare(sql).all()
     const schema='SELECT type,name,tbl_name,CAST(sql AS BLOB) sql FROM sqlite_schema ORDER BY name'
     check(isDeepStrictEqual(rows(db,schema),rows(reference,schema)),'SCHEMA')
@@ -121,7 +123,7 @@ function compare(source,copy,{phase,manifest,tool,at,classify}){
 // Require the entire v0 history and compare every v1 column to the stopped DB.
 function continuity(source,changed,restored,{manifest,tool}){
   for(const db of [changed,restored]){
-    shape(db,1)
+    shape(db,1,extended(changed))
     validateDatabase(db)
     const marker=db.prepare('SELECT * FROM migration_state').get()
     check(marker.source_manifest===manifest&&marker.tool_version===tool,'MARKER')
@@ -135,7 +137,7 @@ function continuity(source,changed,restored,{manifest,tool}){
     }
   }
   check(pending.done,'HISTORY')
-  for(const name of [...Object.keys(columns),'version_content','receipts','migration_state']){
+  for(const name of [...Object.keys(columns),'version_content','receipts','migration_state',...(extended(changed)?['drafts','manifests','rich_grants']:[])]){
     const names=changed.prepare('PRAGMA table_info('+name+')').all().map(r=>r.name)
     const projection=names.flatMap(n=>['typeof('+n+')','CAST('+n+' AS BLOB)'])
     const sql='SELECT '+projection+' FROM '+name+' ORDER BY rowid'

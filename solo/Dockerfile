@@ -5,6 +5,7 @@ COPY solo/package*.json ./
 RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY solo/*.mjs solo/app.jsx solo/index.html solo/style.css ./
 COPY solo/document ./document
+COPY solo/editor ./editor
 RUN --network=none npm run build && node --test test.mjs
 RUN install -d -m 0700 /volumes/data /volumes/backups
 
@@ -22,7 +23,7 @@ COPY --from=build --chown=1000:1000 /volumes/ /
 WORKDIR /app
 COPY --chmod=0644 LICENSE ./
 COPY --from=build /build/dist ./dist
-COPY --from=build --chmod=0644 /build/server.mjs /build/database.mjs /build/store.mjs /build/content.mjs /build/schema.mjs /build/protocol.mjs /build/ai.mjs /build/context.mjs /build/backup.mjs /build/index.html /build/style.css ./
+COPY --from=build --chmod=0644 /build/server.mjs /build/database.mjs /build/store.mjs /build/content.mjs /build/extensions.mjs /build/schema.mjs /build/protocol.mjs /build/ai.mjs /build/context.mjs /build/backup.mjs /build/index.html /build/style.css ./
 ENV PATH=/usr/local/bin NODE_ENV=production BIND=0.0.0.0 PORT=8310 DATA_DIR=/data
 USER 1000:1000
 EXPOSE 8310

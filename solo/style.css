@@ -73,3 +73,33 @@ dialog fieldset label{display:flex;align-items:center;gap:8px;min-height:36px;cu
 dialog fieldset input[type=checkbox]{width:18px;height:18px;min-width:18px;min-height:18px;accent-color:var(--teal)}
 dialog .context{white-space:pre-wrap;color:#36544e;background:#f1f7f6;font-size:13px;padding:10px}
 @media(pointer:coarse){dialog fieldset label{min-height:44px}}
+.kind[role=alert]{margin-inline-end:12px;color:var(--teal)}
+.wide .paper,.public.wide{width:min(94%,1320px)}
+.public.wide{margin:0 auto;height:100dvh;padding:20px}
+.public nav{position:sticky;top:0;background:white;z-index:1}
+.format select{font-size:13px;padding:4px}
+.format .tools{border:none;background:#f5f8f7;width:100%}
+.format form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.format form label{flex:1 1 110px}
+.format form button{background:var(--mint)}
+.formatted{font-size:16px;line-height:1.8;overflow-wrap:anywhere}
+.formatted .ProseMirror{min-height:clamp(240px,48vh,960px);padding:16px 4px;white-space:pre-wrap;outline:none}
+.ProseMirror:focus{box-shadow:inset 3px 0 var(--mint);padding-left:12px}
+.ProseMirror-selectednode{outline:2px solid var(--teal)}
+.formatted p{margin:.55em 0;min-height:1.4em}
+.formatted table{max-width:100%;overflow-x:auto}
+.formatted td,.formatted th{min-width:84px}
+.formatted li[data-checked]{list-style:none}
+.formatted li[data-checked]::before{float:left;margin-inline-start:-1.5em;content:"☐"}
+.formatted li[data-checked=true]::before{content:"☑"}
+.hyperlink{color:var(--teal);text-decoration:underline}
+.unresolved{padding:10px 15px;background:#f5f8f7;border-left:3px solid #9bb5b0;margin:8px 0;font-size:14px}
+.outline{overflow:auto;overflow-wrap:anywhere;flex:1}
+main .outline{max-height:33vh;background:#f5f8f7;padding:12px}
+.outline>div{display:flex;align-items:center}
+.outline button{text-align:start;padding:3px 6px;overflow-wrap:anywhere}
+.outline [aria-current]{background:var(--mint);color:var(--teal)}
+.outline>div>:first-child{width:26px;flex:none;text-align:center}
+:is(article,.formatted) :is(h1,h2,h3,h4,h5,h6),.paper textarea{scroll-margin-top:100px}
+@media(max-width:760px){.format button,.tools button,.format select{min-height:44px}.bar small{max-width:24%}}
+[hidden]{display:none!important}

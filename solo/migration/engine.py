@@ -21,7 +21,7 @@ OPS = ('inspect', 'prepare', 'migrate', 'resume', 'verify', 'rehearsal')
 
 def tools():
     files = [HERE / name for name in ('cli.py', 'engine.py', 'files.py', 'oracle.mjs')]
-    files += [HERE.parent / name for name in ('schema.mjs', 'protocol.mjs', 'content.mjs',
+    files += [HERE.parent / name for name in ('schema.mjs', 'protocol.mjs', 'content.mjs', 'extensions.mjs',
                                               'package-lock.json', 'dist/codec.mjs')]
     return {p.name: digest(p.read_bytes()) for p in files}
 

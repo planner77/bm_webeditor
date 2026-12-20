@@ -20,6 +20,8 @@ writeFileSync('dist/licenses.txt',notices.join('\n\n'))
 execFileSync('node_modules/@esbuild/linux-x64/bin/esbuild',[
   '--tsconfig-raw={}','--platform=node','--target=node24','--format=esm',
   '--bundle','--outfile=dist/codec.mjs','--legal-comments=inline'],{
-  input:"export {validateDocument,canonicalJSON,ModelError,limits} from './document/model/index.mjs';"+
+  input:"export {validateFile,validateDocument,canonicalJSON,ModelError,limits} from './document/model/index.mjs';"+
+    "export {decode} from './document/views/json.mjs';"+
+    "export {display} from './document/views/index.mjs';"+
     "export {readMarkdown} from './document/markdown/index.mjs'"
 })

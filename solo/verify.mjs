@@ -17,8 +17,12 @@ const registry=[
   ['#41 V05-01–05','python3','tests/migration/v05.py'],
   ['#41 V04-07/V05-03','python3','tests/migration/browser_check.py'],
   ['AC1–5','python3','browser.py'],
+  ['#44/#45/#46 V08–V10','node','--test','tests/editor/contracts.test.mjs'],
+  ['#43/#44/#45/#46/#49 V07–V10/V13','python3','tests/editor/browser.py'],
+  ['#42/#47 V06/V11','python3','tests/editor/host.py'],
   ['#34 AC4','python3','check-docker.py']
 ]
+assert.notEqual(process.env.BM_IME,'1','실제 IME는 전체 검증과 별도 실행하세요.')
 const start=Date.now()
 const lock=JSON.parse(readFileSync('package-lock.json'))
 for(const [dir,pkg] of Object.entries(lock.packages)){
@@ -29,16 +33,16 @@ for(const [dir,pkg] of Object.entries(lock.packages)){
 }
 const hash=createHash('sha256')
 const files=readdirSync('.').filter(f=>/\.(mjs|py|html|css|json|jsx|yaml)$/.test(f)||f.startsWith('Dockerfile')||f==='.env.example')
-for(const dir of ['document/model','document/schema','document/markdown','tests/model','tests/codec','tests/persistence','migration','tests/migration']){
+for(const dir of ['editor','hosts','tests/editor','document/views','document/model','document/schema','document/markdown','tests/model','tests/codec','tests/persistence','migration','tests/migration']){
   for(const entry of readdirSync(dir,{recursive:true,withFileTypes:true})){
-    if(entry.isFile() && /\.(mjs|py|json)$/.test(entry.name)) files.push(entry.parentPath+'/'+entry.name)
+    if(entry.isFile() && /\.(mjs|py|json|jsx|ts)$/.test(entry.name)) files.push(entry.parentPath+'/'+entry.name)
   }
 }
 for(const file of files.sort()){
   hash.update(file+'\0').update(readFileSync(file))
   if(file.endsWith('.mjs'))execFileSync('node',['--check',file])
 }
-console.log('#33/#34/#38/#39/#40/#41',hash.digest('hex'),process.version,process.platform,process.arch)
+console.log('#33/#34/#38/#39/#40/#41/#42–47/#49',hash.digest('hex'),process.version,process.platform,process.arch)
 for(const [ac,cmd,...args] of registry){
   const started=Date.now()
   console.log(ac,cmd,...args)

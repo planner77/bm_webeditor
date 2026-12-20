@@ -1,17 +1,17 @@
-import {canonicalJSON,validateDocument,limits,ModelError,readMarkdown} from './dist/codec.mjs'
+import {validateFile,canonicalJSON,validateDocument,limits,ModelError,readMarkdown} from './dist/codec.mjs'
 import {digest,fields,requireThat,valid} from './protocol.mjs'
 
 export const projection='text-1'
 export const supported=row=>row.kind==='markdown'||row.schema_version===1
 export const convertible=body=>readMarkdown(Buffer.from(body)).kind==='rich'
 
-function searchText(document){
+function searchText(document,assets){
   const lines=[]
   function walk(blocks){
     for(const block of blocks){
       switch(block.type){
         case 'image': case 'attachment': case 'tableRef':
-          requireThat(false,422,'참조 권한을 확인할 수 없습니다.')
+          requireThat(assets!==undefined,422,'참조 권한을 확인할 수 없습니다.')
           break
         case 'quote': walk(block.blocks); break
         case 'list': for(const item of block.items)walk(item.blocks); break
@@ -31,10 +31,11 @@ function searchText(document){
   return text
 }
 
-export function encode(content,v2=true){
+export function encode(content,v2=true,assets){
   requireThat(content && typeof content==='object')
   const {kind,source,document}=content
   if(kind==='markdown'){
+    requireThat(assets===undefined)
     fields(content,['kind','source'])
     requireThat(valid(source,limits.text),v2&&typeof source==='string'&&source.length>limits.text?413:400)
     return {kind,body:source,body_sha256:digest(source),schema_version:null,
@@ -44,10 +45,11 @@ export function encode(content,v2=true){
   fields(content,['kind','document'])
   requireThat(document && typeof document==='object')
   try{
-    validateDocument(document)
+    if(assets!==undefined)validateFile({format:'bm.file',fileVersion:1,title:'검사',tags:[],content,assets})
+    else validateDocument(document)
     const payload=canonicalJSON(document)
-    const body=searchText(document)
-    return {kind,body,body_sha256:digest(body),schema_version:1,
+    const body=searchText(document,assets)
+    return {kind,assets,body,body_sha256:digest(body),schema_version:1,
       payload,payload_sha256:digest(payload),projection_version:projection}
   }catch(e){
     if(!(e instanceof ModelError))throw e
@@ -70,5 +72,5 @@ export function snapshot(row,v2){
   }
   const content=kind==='markdown'?{kind,source:body}:supported(row)?
     {kind,document:JSON.parse(payload)}:{kind,schemaVersion:row.schema_version,readOnly:true,payload}
-  return {...meta,content}
+  return row.assets?{...meta,content,assets:row.assets}:{...meta,content}
 }

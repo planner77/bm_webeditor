@@ -1,3 +1,4 @@
+import {decode} from './dist/codec.mjs'
 import {createHash} from 'node:crypto'
 
 export const digest = s => createHash('sha256').update(s).digest('hex')
@@ -17,37 +18,16 @@ export function fields(data,allowed){
 // because JSON.parse alone silently discards earlier occurrences of a key.
 export function parseRequest(bytes){
   try{
-    const text=new TextDecoder('utf8',{fatal:true,ignoreBOM:true}).decode(bytes)
-    const stack=[]
-    for(let i=0;i<text.length;i++){
-      const c=text[i]
-      if(c==='{'||c==='['){
-        requireThat(stack.length<80)
-        stack.push(c==='{'?new Set():null)
-      }else if(c==='}'||c===']')stack.pop()
-      else if(c==='"'){
-        const start=i
-        while(++i<text.length && text[i]!=='"')if(text[i]==='\\')i++
-        const value=JSON.parse(text.slice(start,i+1))
-        requireThat(valid(value,3200000))
-        let j=i+1
-        while(' \r\n\t'.includes(text[j]))j++
-        if(text[j]===':'){
-          const keys=stack.at(-1)
-          requireThat(keys && !keys.has(value))
-          keys.add(value)
-        }
-      }
-    }
-    const data=JSON.parse(text)
+    const data=decode(bytes)
     requireThat(typeof data?.op==='string')
     return data
   }catch{requireThat(false)}
 }
 
 const operations={
-  create:['requestId','baseRev','rev','parent','title','tags','content'],
-  save:['id','baseRev','rev','requestId','parent','title','tags','content','metadataOnly','convert'],
+  draft:['ticket','baseRev','change'],drafts:[],discard:['ticket'],
+  create:['ticket','assets','requestId','baseRev','rev','parent','title','tags','content'],
+  save:['ticket','assets','id','baseRev','rev','requestId','parent','title','tags','content','metadataOnly','convert'],
   restore:['id','baseRev','rev','requestId','version'],
   list:['q'],history:['id'],get:['id'],version:['id','version'],
   share:['id','baseRev','rev'],read:['key'],revoke:['id'],
@@ -57,6 +37,7 @@ const operations={
 export function checkEnvelope(op,data){
   requireThat(Object.hasOwn(operations,op))
   if(data.protocolVersion===undefined){
+    requireThat(!['draft','drafts','discard'].includes(op)&&!('assets' in data||'ticket' in data))
     requireThat(!('content' in data || 'requestId' in data || 'convert' in data || 'metadataOnly' in data))
     if(op==='assist')fields(data,['op',...operations.assist])
   }else{

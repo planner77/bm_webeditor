@@ -1,3 +1,5 @@
+import {enable,settle,draftOperation} from './extensions.mjs'
+import {display} from './dist/codec.mjs'
 import {randomBytes} from 'node:crypto'
 import {checkEnvelope,digest,positive,requestKey,requireThat,valid} from './protocol.mjs'
 import {encode,convertible,snapshot,supported} from './content.mjs'
@@ -24,13 +26,15 @@ function command(op,data){
       400,'제목 1~180자, 태그 500자 이내로 입력하고 상위 문서를 확인하세요.')
     if(v2){
       if(metadataOnly!==undefined)requireThat(metadataOnly===true&&content===undefined&&convert===undefined)
-      else encoded=encode(content)
+      else encoded=encode(content,true,data.assets)
+      if(metadataOnly)requireThat(data.assets===undefined)
       if(convert!==undefined)requireThat(convert===true&&encoded?.kind==='rich')
     }else if(op==='create'||'body' in data)encoded=encode({kind:'markdown',source:data.body},false)
   }
   const hash=v2?digest(JSON.stringify([op,id,base??0,source,parent,title,tags,metadataOnly,convert,
-    encoded?.kind,encoded?.body_sha256,encoded?.payload_sha256])):null
-  return {id,requestId,title,tags,parent,source,convert,base,encoded,hash,v2}
+    encoded?.kind,encoded?.body_sha256,encoded?.payload_sha256,
+    ...(data.assets===undefined&&data.ticket===undefined?[]:[data.assets,data.ticket])])):null
+  return {id,requestId,title,tags,parent,source,convert,base,encoded,hash,v2,ticket:data.ticket}
 }
 
 function parentCheck(query,id,parent){
@@ -119,6 +123,12 @@ export function library(path,checkpoint=()=>{}){
     query('INSERT INTO version_content VALUES(?,?,?,?,?,?,?,?)').run(id,rev,encoded.kind,
       encoded.schema_version,encoded.payload,encoded.body_sha256,encoded.payload_sha256,encoded.projection_version)
     checkpoint('version_content')
+    if(encoded.assets){
+      enable(db)
+      const value=JSON.stringify(encoded.assets)
+      query('INSERT INTO manifests VALUES(?,?,?,?)').run(id,rev,value,digest(value))
+    }
+    if(cmd.ticket!==undefined)settle(db,cmd.ticket,cmd.id,base??0)
     if(v2){
       query("INSERT INTO receipts VALUES('solo',?,?,?,?,?)")
         .run(requestId,hash,id,rev,receiptHash(requestId,hash,id,rev))
@@ -130,14 +140,18 @@ export function library(path,checkpoint=()=>{}){
   function execute(op,data){
     const {id,version:source}=data
     const v2=data.protocolVersion===2
+    if(['draft','drafts','discard'].includes(op))return draftOperation(db,op,data)
     if(op==='read'){
       requireThat(valid(data.key,64))
       const link=query('SELECT l.id,l.rev FROM links l JOIN books b USING(id) WHERE hash=? AND expires>? AND trashed=0')
         .get(digest(data.key),Date.now())
       requireThat(link,404,'유효하지 않거나 만료된 링크입니다.')
       const row=load(link.id,link.rev)
-      requireThat(row.kind==='markdown',404)
       const {title,body,rev,updated}=row
+      if(row.kind==='rich'){
+        requireThat(v2&&supported(row)&&query('SELECT 1 FROM rich_grants WHERE id=? AND rev=? AND hash=?').get(link.id,rev,digest(data.key)),404)
+        return {title,rev,updated,display:display(JSON.parse(row.payload))}
+      }
       return {title,body,rev,updated}
     }
     const extra=v2?',kind,schema_version AS schemaVersion':''
@@ -165,7 +179,7 @@ export function library(path,checkpoint=()=>{}){
     requireThat(['recover','trash','share'].includes(op))
     requireThat(b.rev===('baseRev' in data?data.baseRev:data.rev),409,stale)
     const current=load(id,b.rev)
-    if(op==='share')requireThat(current.kind==='markdown',422,'서식 문서는 아직 공유할 수 없습니다.')
+    if(op==='share')requireThat(v2||current.kind==='markdown',422,'서식 문서는 아직 공유할 수 없습니다.')
     requireThat(v2||current.kind==='markdown',409,upgrade)
     requireThat(supported(current),422)
     if(op==='recover'){
@@ -182,6 +196,10 @@ export function library(path,checkpoint=()=>{}){
     }
     const key=token(),expires=Date.now()+7*86400000
     query('INSERT OR REPLACE INTO links VALUES(?,?,?,?)').run(id,b.rev,digest(key),expires)
+    if(current.kind==='rich'){
+      enable(db)
+      query('INSERT INTO rich_grants VALUES(?,?,?)').run(id,b.rev,digest(key))
+    }
     return {key,expires}
   }
   function transaction(write,fn){
@@ -208,7 +226,7 @@ export function library(path,checkpoint=()=>{}){
         const cmd=command(op,data)
         return transaction(true,()=>append(op,cmd))
       }
-      return transaction(!['read','list','get','history','version'].includes(op),()=>execute(op,data))
+      return transaction(!['drafts','read','list','get','history','version'].includes(op),()=>execute(op,data))
     },
     ready,close:()=>db.close()
   }

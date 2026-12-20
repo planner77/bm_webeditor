@@ -1,3 +1,8 @@
+import {Surface,Display,Outline,useScreen} from './editor/surface.jsx'
+import {importFile,download} from './editor/files.mjs'
+import {uid} from './editor/table.mjs'
+import {readMarkdown,exportFile,reviewMarkdownCopy} from './document/markdown/index.mjs'
+import {plain} from './document/views/index.mjs'
 import {documentPath,siteSchema} from './context.mjs'
 import React,{useState,useEffect,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
@@ -6,7 +11,7 @@ import gfm from 'remark-gfm'
 import {version} from './package.json'
 
 async function api(op,data={}){
-  const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,op})})
+  const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,op,protocolVersion:2})})
   const value=await r.json()
   if(!r.ok)throw Object.assign(Error(value.error),{status:r.status})
   return value
@@ -15,15 +20,23 @@ const date=t=>new Date(t).toLocaleString('ko-KR',{dateStyle:'short',timeStyle:'s
 const tags=s=>s.split(',').map(v=>v.trim()).filter(Boolean)
 const brand=<strong className="brand"><b>BM</b> Solo <small>v{version}</small></strong>
 function Page({doc}){
-  return <article><h1>{doc.title}</h1><Markdown skipHtml remarkPlugins={[gfm]} components={{
+  return <article><h1>{doc.title}</h1>{doc.display||doc.content?.document?<Display blocks={doc.display||doc.content.document.blocks}/>:<Markdown skipHtml remarkPlugins={[gfm]} components={{
     img:({alt})=><span>{alt}</span>,
     a:({href,children})=>/^https?:\/\//i.test(href)?<a href={href} target="_blank" rel="noreferrer">{children}</a>:<span>{children}</span>
-  }}>{doc.body}</Markdown></article>
+  }}>{doc.body??doc.content?.source}</Markdown>}</article>
 }
 function Shared({token}){
   const [doc,set]=useState(null), [msg,notice]=useState('문서를 불러오는 중…')
   useEffect(()=>{api('read',{key:token}).then(set).catch(e=>notice(e.message))},[token])
-  return <main className="public">{brand}<hr/>{doc?<><small>공유 문서 · 읽기 전용 · v{doc.rev} · {date(doc.updated)}</small><Page doc={doc}/></>:<p>{msg}</p>}</main>
+  const root=useRef(),composing=useRef(false)
+  const [outline,toggle]=useState(false)
+  const screen=useScreen(root,true,composing,notice)
+  return <main ref={root} className={'public '+(screen.wide?'wide':'')}>{brand}<hr/>{doc?<>
+    <small>공유 문서 · 읽기 전용 · v{doc.rev} · {date(doc.updated)}</small>
+    <nav><button aria-pressed={outline} onClick={()=>toggle(!outline)}>개요</button>{screen.controls}</nav>
+    {msg.includes('거절')&&<p>{msg}</p>}
+    {outline&&<Outline root={root} title={doc.title} preview composing={composing}/>}<Page doc={doc}/>
+  </>:<p>{msg}</p>}</main>
 }
 function Login({done,reason}){
   const [error,fail]=useState('')
@@ -42,6 +55,8 @@ function Modal({title,close,children}){
   </dialog>
 }
 const fresh=parent=>({title:'',body:'',tags:'',parent})
+const unpack=d=>({...d,body:d.content?.source??d.body??''})
+const session=id=>({session:uid(),draftKey:id?'doc_'+id:'new_'+uid(),seq:0,start:0})
 function Desk(){
   const [loginError,setLoginError]=useState('')
   const [login,auth]=useState(false),[model,setModel]=useState(null),[list,rows]=useState([]),[doc,set]=useState(fresh(null))
@@ -53,6 +68,45 @@ function Desk(){
   const context=panel==='AI 도우미'?documentPath(doc,list):null
   const [nav,menu]=useState(window.innerWidth>760),[folded,fold]=useState([])
   const body=useRef(),lock=useRef(false)
+  const adapter=useRef(),root=useRef(),work=useRef(session()),composing=useRef(false)
+  const [outline,toggle]=useState(false),[serial,bump]=useState(0),[drafts,showDrafts]=useState([])
+  const [comparison,compare]=useState(null),[copy,review]=useState(null),[snapshot,display]=useState(null)
+  const [ime,compose]=useState(false)
+  const screen=useScreen(root,true,composing,fail)
+  const rich=doc.content?.kind==='rich'
+  const [broken,block]=useState(false)
+  const blocked=doc.content?.readOnly||broken
+  function content(){
+    return rich?adapter.current.snapshot():{kind:'markdown',source:doc.body}
+  }
+  function change(){
+    const {parent,title,tags,convert}=doc
+    const value=content()
+    const assets=referenced(doc.assets,value)
+    return {parent,title,tags,content:value,assets,convert}
+  }
+  function referenced(assets,value){
+    if(!assets?.length)return assets
+    const ids=new Set()
+    function walk(blocks){
+      for(const b of blocks){
+        if(b.assetId)ids.add(b.assetId)
+        if(b.blocks)walk(b.blocks)
+        b.items?.forEach(i=>walk(i.blocks))
+        b.rows?.forEach(r=>r.cells.forEach(c=>walk(c.blocks)))
+      }
+    }
+    walk(value.document.blocks)
+    return assets.filter(a=>ids.has(a.id))
+  }
+  function file(){
+    const {content,assets}=change()
+    return {format:'bm.file',fileVersion:1,title:doc.title,tags:tags(doc.tags),content,assets:assets??[]}
+  }
+  function ticket(){
+    const {draftKey,session,seq}=work.current
+    return {draftKey,session,seq}
+  }
   async function run(job){
     if(lock.current)return
     lock.current=true; wait(true);fail('');tell('')
@@ -63,17 +117,63 @@ function Desk(){
     }finally{lock.current=false;wait(false)}
   }
   async function requestSuggestion(){
-    const request={prompt,body:doc.body,includeSchema:schema,documentContext:usePath?context:undefined}
+    const text=rich?plain(content().document.blocks):doc.body
+    if(text.length>60000)throw Error('본문을 60,000자 이내로 줄여 주세요.')
+    const request={prompt,body:text,includeSchema:schema,documentContext:usePath?context:undefined}
     suggest('')
     withPath(false)
     withSchema(false)
     suggest((await api('assist',request)).answer)
   }
   function replace(d){
-    set(d);mark(false);show('');view(false);url('');suggest('');inspect(null)
+    work.current=session(d.id)
+    block(false)
+    toggle(false);fail('');tell('');display(null);set(unpack(d));mark(false);show('');view(false);url('');suggest('');inspect(null)
     if(window.innerWidth<=760)menu(false)
   }
-  function edit(patch){set(d=>({...d,...patch}));mark(true);tell('');fail('')}
+  function edit(patch){
+    const w=work.current
+    w.seq++
+    w.start||=Date.now()
+    w.requestId=uid()
+    bump(n=>n+1)
+    if(patch)set(d=>({...d,...patch}))
+    mark(true);tell('');fail('')
+  }
+  useEffect(()=>{
+    if(!login||!dirty||busy||ime||blocked)return
+    const w=work.current,t=ticket()
+    let active=true
+    const current=()=>active&&w===work.current&&w.seq===t.seq&&!w.saving
+    const timer=setTimeout(async()=>{
+      if(!current()||composing.current||lock.current)return
+      w.start=0
+      tell('초안 보존 중…')
+      try{
+        const result=await api('draft',{ticket:t,baseRev:doc.rev??0,change:change()})
+        if(current()&&result.seq===t.seq)tell('초안 보존됨')
+      }catch{
+        if(current())tell('서버 초안 미확인 · 창을 닫으면 유실될 수 있습니다.')
+      }
+    },Math.max(0,Math.min(2000,30000-(Date.now()-(w.start||Date.now())))))
+    function retry(){if(current())bump(n=>n+1)}
+    window.addEventListener('online',retry)
+    return ()=>{active=false;clearTimeout(timer);window.removeEventListener('online',retry)}
+  },[serial,dirty,busy,login,ime])
+  async function recovery(){
+    const values=await api('drafts')
+    showDrafts(values)
+    show('초안 복구')
+  }
+  async function recover(row,clone){
+    if(!discard())return
+    const id=clone||!row.baseRev?undefined:Number(row.draftKey.slice(4))
+    const original=id?await api('get',{id}):fresh(null)
+    if(id&&(original.rev!==row.baseRev||original.trashed))throw Error('기준 버전이 달라졌습니다. 별도 문서로 여세요.')
+    replace({...original,...row.change,...clone?{parent:null,convert:undefined}:{}})
+    if(!clone)Object.assign(work.current,{session:row.session,draftKey:row.draftKey,seq:row.seq})
+    edit()
+  }
   async function refresh(){
     const all=await api('list')
     rows(all)
@@ -88,6 +188,8 @@ function Desk(){
       if(!dirty){
         const first=all.find(d=>!d.trashed)
         replace(first?await api('get',{id:first.id}):fresh(null))
+        const saved=await api('drafts')
+        if(saved.length)tell('서버 초안 '+saved.length+'개 · 더보기에서 복구하세요.')
       }
     })
   }
@@ -99,28 +201,42 @@ function Desk(){
     return ()=>{active=false;clearTimeout(t)}
   },[login,q,list])
   function save(){
-    if(!dirty||busy||doc.trashed)return
+    if(!dirty||busy||doc.trashed||blocked||composing.current)return
+    const w=work.current,t=ticket()
     run(async()=>{
-      const d=await api(doc.id?'save':'create',doc)
-      set(d);mark(false);tell('저장 완료');await refresh()
+      w.saving=true
+      try{
+        const d=await api(doc.id?'save':'create',{...change(),id:doc.id,baseRev:doc.rev??0,requestId:w.requestId,ticket:t})
+        if(w!==work.current)return
+        w.draftKey='doc_'+d.id
+        w.start=0
+        if(w.seq===t.seq){
+          set(unpack({...d,parent:doc.parent,assets:doc.assets??d.assets}));mark(false);tell('저장 완료')
+        }else set(prev=>({...prev,id:d.id,rev:d.rev,convert:undefined}))
+        await refresh()
+      }catch(e){
+        if(rich)adapter.current?.focus()
+        else requestAnimationFrame(()=>body.current?.focus())
+        throw e
+      }finally{w.saving=false}
     })
   }
   useEffect(()=>{
     function key(e){
       if(!e.isComposing&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){
         e.preventDefault()
-        if(login&&!panel)save()
+        if(login&&!panel&&!root.current?.querySelector('dialog[open]'))save()
       }
     }
     function warn(e){if(dirty){e.preventDefault();e.returnValue=true}}
     window.addEventListener('keydown',key);window.addEventListener('beforeunload',warn)
     return ()=>{window.removeEventListener('keydown',key);window.removeEventListener('beforeunload',warn)}
   })
-  if(!login)return <Login done={start} reason={loginError}/>
+  if(!login&&!dirty)return <Login done={start} reason={loginError}/>
   const current=list.find(x=>x.id===doc.id)
   const live=list.filter(x=>!x.trashed)
   const shared=current?.expires>Date.now()
-  const discard=()=>!dirty||confirm('저장하지 않은 변경을 버릴까요?')
+  const discard=()=>!composing.current&&(!dirty||confirm('미저장 변경을 닫을까요? 서버에 보존된 초안은 별도로 폐기할 수 있습니다.'))
   function open(id){
     if(discard())run(async()=>replace(await api('get',{id})))
   }
@@ -149,46 +265,69 @@ function Desk(){
     edit({body:el.value.slice(0,a)+str+el.value.slice(b)})
     requestAnimationFrame(()=>{el.focus();el.setSelectionRange(a+prefix.length,a+str.length-suffix.length)})
   }
-  function download(){
-    const a=document.createElement('a')
-    a.href=URL.createObjectURL(new Blob([doc.body],{type:'text/markdown'}))
-    a.download=(doc.title||'초안')+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+  function previewMode(value){
+    if(composing.current)return
+    try{
+      if(value&&rich)display(content())
+      view(value)
+      if(!value)requestAnimationFrame(()=>rich?adapter.current?.focus():body.current?.focus())
+    }catch{fail('서식을 확인하세요.')}
+  }
+  function convert(){
+    if(composing.current)return
+    compare(readMarkdown(new TextEncoder().encode(doc.body)))
+    show('서식 전환 비교')
+  }
+  async function readFile(input){
+    const chosen=await importFile(input)
+    if(!discard())return
+    const {title,content,tags,assets}=chosen
+    replace({...fresh(null),title,content,tags:tags.join(', '),assets:content.kind==='rich'?assets:undefined})
+    edit()
+    tell('새 문서로 저장하세요. 첨부 '+assets.length+'개는 연결되지 않았습니다.')
   }
   function move(){
     if(!doc.trashed&&!confirm('문서를 휴지통으로 보내고 공유를 해제할까요?'))return
     run(async()=>{
-      await api(doc.trashed?'recover':'trash',doc)
-      replace(doc.trashed?await api('get',doc):fresh(null));bin(false);await refresh()
+      await api(doc.trashed?'recover':'trash',{id:doc.id,rev:doc.rev})
+      replace(doc.trashed?await api('get',{id:doc.id}):fresh(null));bin(false);await refresh()
     })
   }
-  const message=error?<p role="alert">{error}</p>:<span role="status">{busy?'처리 중…':note}</span>
-  return <div className="shell">
-    {nav&&<aside>
+  const message=error?<><p role="alert">{error}</p><span role="status">{note}</span></>:<span role="status">{busy?'처리 중…':note||(dirty?'미보존 변경 · 창을 닫으면 유실될 수 있습니다.':'')}</span>
+  const outlinePanel=<Outline root={root} title={doc.title} adapter={adapter} field={body} preview={preview||doc.trashed}
+    revision={serial+'-'+ime} composing={composing} close={()=>{if(innerWidth<=760)menu(false)}}/>
+  return <>{!login&&<Login done={start} reason={loginError}/>}
+  <div hidden={!login} ref={root} className={'shell '+(screen.wide?'wide':'')}
+    onCompositionStart={()=>{composing.current=true;compose(true)}}
+    onCompositionEnd={()=>{composing.current=false;compose(false);bump(n=>n+1)}}>
+    {nav&&!screen.wide&&<aside>
       <header>{brand}<button aria-label="문서함 접기" onClick={()=>menu(false)}>«</button></header>
-      <button className="primary" onClick={()=>newDoc(null)}>＋ 새 문서</button>
+      <nav><button aria-pressed={!outline} onClick={()=>toggle(false)}>문서함</button><button aria-pressed={outline} onClick={()=>toggle(true)}>개요</button></nav>
+      {outline?outlinePanel:<><button className="primary" onClick={()=>newDoc(null)}>＋ 새 문서</button>
       <input aria-label="검색" type="search" placeholder="제목, 본문, 태그 검색" maxLength={200} value={q} onChange={e=>search(e.target.value)}/>
       <nav><button aria-pressed={!trash} onClick={()=>{bin(false);filter('');search('')}}>내 문서 {live.length}</button>
       <button aria-pressed={trash} onClick={()=>{bin(true);filter('');search('')}}>휴지통 {list.length-live.length}</button></nav>
       <section className="tree">{visible.length?tree(visible):<p>표시할 문서가 없습니다.</p>}</section>
       {!trash&&<section className="tags"><small>태그</small><div>{[...new Set(live.flatMap(d=>tags(d.tags)))].map(t=><button key={t} aria-pressed={tag===t} onClick={()=>filter(tag===t?'':t)}># {t}</button>)}</div></section>}
+      </>}
       <footer><a href="/licenses" target="_blank" rel="noreferrer">오픈소스 고지</a><button onClick={()=>{if(discard())run(async()=>{await api('logout');mark(false);auth(false);set(fresh(null));rows([]);url('');suggest('');setTimeout(()=>location.reload(),50)})}}>로그아웃</button></footer>
     </aside>}
     <main>
-      <header className="bar">{!nav&&<button aria-label="문서함 열기" onClick={()=>menu(true)}>☰</button>}
+      <header className="bar">{!nav&&!screen.wide&&<button aria-label="문서함 열기" onClick={()=>menu(true)}>☰</button>}
         <small>{doc.trashed?'휴지통':dirty?'저장 전':doc.id?'v'+doc.rev+' · '+date(doc.updated):'새 문서'}</small>
         <div className="actions">
-          {!doc.trashed&&<>
-            <button onClick={()=>{withPath(false);withSchema(false);suggest('');show('AI 도우미')}}>✦ AI</button>
+          {!doc.trashed&&!blocked&&<>
+            {!screen.wide&&<button onClick={()=>{withPath(false);withSchema(false);suggest('');show('AI 도우미')}}>✦ AI</button>}
             <button disabled={!doc.id||dirty} title="저장 후 버전 기록 보기" onClick={()=>run(async()=>{versions(await api('history',{id:doc.id}));inspect(null);show('버전 기록')})}>기록</button>
             <button disabled={!doc.id} onClick={()=>show('링크 공유')}>{shared?'공유 중':'공유'}</button>
-            <button className="primary" disabled={!dirty||busy} title="Ctrl+S" onClick={save}>저장</button>
+            <button className="primary" disabled={!dirty||busy||ime} title="Ctrl+S" onClick={save}>저장</button>
           </>}
           <button aria-label="더보기" onClick={()=>show('문서 관리')}>•••</button>
         </div>
       </header>
-      {!panel&&<div className="message">{message}</div>}
+      {!panel&&<div className="message">{rich&&!error&&<span className="kind" role="alert">서식 문서</span>}{message}</div>}
       <div className="paper">
-        {doc.trashed?<><button className="primary" onClick={move}>최상위로 복구</button><Page doc={doc}/></>:<>
+        {blocked?<p>지원되지 않는 서식 문서입니다. 더보기에서 원본을 내려받으세요.</p>:doc.trashed?<><button className="primary" onClick={move}>최상위로 복구</button><Page doc={doc}/></>:<>
         <div className="metadata">
           <select aria-label="상위 문서" disabled={busy} value={doc.parent??''} onChange={e=>edit({parent:Number(e.target.value)||null})}>
             <option value="">최상위</option>{live.filter(d=>d.id!==doc.id).map(d=><option key={d.id} value={d.id}>{d.title}</option>)}
@@ -197,9 +336,13 @@ function Desk(){
         </div>
         {!preview&&<input className="title" aria-label="제목" placeholder="문서 제목" disabled={busy} maxLength={180} value={doc.title} onChange={e=>edit({title:e.target.value})}/>}
         <div className="tools">
-          <button aria-pressed={!preview} onClick={()=>view(false)}>작성</button>
-          <button aria-pressed={preview} onClick={()=>view(true)}>미리보기</button>
-          {!preview&&!busy&&<>
+          <button aria-pressed={!preview} onClick={()=>previewMode(false)}>작성</button>
+          <button aria-pressed={preview} onClick={()=>previewMode(true)}>미리보기</button>
+          <button aria-pressed={outline&&(nav||screen.wide)} onClick={()=>{
+            if(!nav&&!screen.wide){menu(true);toggle(true)}else toggle(!outline)
+          }}>문서 개요</button>{screen.controls}
+          {!rich&&<button disabled={ime||busy} onClick={convert}>서식 전환</button>}
+          {!rich&&!preview&&!busy&&<>
             <button title="제목" onClick={()=>insert('\n## ')}>H2</button>
             <button title="굵게" onClick={()=>insert('**','**')}><b>B</b></button>
             <button title="목록" onClick={()=>insert('\n- ')}>목록</button>
@@ -207,22 +350,69 @@ function Desk(){
             <button title="표" onClick={()=>insert('\n| 항목 | 내용 |\n| --- | --- |\n| ',' | 값 |\n','이름')}>표</button>
           </>}
         </div>
-        <textarea ref={body} hidden={preview} disabled={busy} aria-label="본문" value={doc.body} maxLength={500000} placeholder="Markdown으로 작성하세요. 제목, 목록, 표를 넣고 미리보기에서 확인할 수 있습니다." onChange={e=>edit({body:e.target.value})}/>
-        {preview&&<Page doc={doc}/>}
-        <footer><small>Markdown · {doc.body.length.toLocaleString()}자</small><small>Ctrl + S 저장</small></footer>
+        {screen.wide&&outline&&outlinePanel}
+        {rich?<Surface key={work.current.session} content={doc.content} adapter={adapter} hidden={preview}
+          onChange={()=>edit()} onFailure={()=>block(true)} onError={fail}/>:<textarea ref={body} hidden={preview} disabled={busy} aria-label="본문" value={doc.body} maxLength={500000} placeholder="Markdown으로 작성하세요. 제목, 목록, 표를 넣고 미리보기에서 확인할 수 있습니다." onChange={e=>edit({body:e.target.value})}/>}
+        {preview&&<Page doc={rich?{...doc,content:snapshot}:doc}/>}
+        <footer><small>{rich?'서식 · 글꼴 미설치 시 대체 표시':'Markdown · '+doc.body.length.toLocaleString()+'자'}</small><small>Ctrl + S 저장</small></footer>
         </>}
       </div>
     </main>
     {panel&&<Modal title={panel} close={()=>{if(!busy){show('');fail('');tell('')}}}>
       {panel==='문서 관리'&&<>
-        <button onClick={download}>본문 .md 내보내기</button>
+        {blocked?<button onClick={()=>download(doc.title,{type:'application/json',bytes:doc.content.payload??JSON.stringify(doc.content.document),extension:'.json'})}>원본 내려받기</button>:<>
+          {!rich?<button onClick={()=>download(doc.title,{type:'text/markdown',bytes:doc.body,extension:'.md'})}>본문 .md 내보내기</button>:
+            <button disabled={!doc.id||dirty} onClick={()=>run(()=>{review(reviewMarkdownCopy(file()));show('Markdown 사본')})}>Markdown 사본 검토</button>}
+          <button disabled={!doc.id||dirty||doc.trashed} onClick={()=>run(()=>download(doc.title,exportFile(file())))}>서식 보존 .bmdoc.json 내보내기</button>
+          {dirty&&<p>전용 파일은 먼저 저장하세요. 충돌 시 별도 문서로 저장할 수 있습니다.</p>}
+          {dirty&&doc.id&&<button onClick={()=>run(()=>{
+            const latest=change()
+            replace({...latest,parent:null,convert:undefined})
+            edit()
+          })}>별도 문서로 열기</button>}
+        </>}
+        <label>전용 파일 가져오기<input type="file" accept=".bmdoc.json" onChange={e=>{
+          const input=e.target.files[0];e.target.value=''
+          if(input)run(()=>readFile(input))
+        }}/></label>
+        <button onClick={()=>run(recovery)}>초안 복구</button>
         {doc.id&&!doc.trashed&&<><button disabled={dirty} onClick={()=>newDoc(doc.id)}>하위 문서 만들기</button>
         <button className="danger" disabled={dirty||busy} onClick={move}>휴지통으로 이동</button></>}
+      </>}
+      {panel==='초안 복구'&&<>
+        {!drafts.length&&<p>보존된 초안이 없습니다.</p>}
+        {drafts.map(row=><section key={row.session}>
+          <strong>{row.change.title||'제목 없음'}</strong> · {date(row.updated)} · 기준 v{row.baseRev}
+          <button onClick={()=>run(()=>recover(row,false))}>복구</button>
+          <button onClick={()=>run(()=>recover(row,true))}>별도 문서로 열기</button>
+          <button onClick={()=>run(async()=>{
+            const {session,draftKey,seq}=row
+            if(confirm('이 초안을 폐기할까요?')){await api('discard',{ticket:{session,draftKey,seq}});await recovery()}
+          })}>폐기</button>
+        </section>)}
+      </>}
+      {panel==='서식 전환 비교'&&<>
+        <h3>현재 원문</h3><pre>{doc.body}</pre>
+        {comparison.kind==='rich'?<>
+          <h3>변환 결과</h3><Display blocks={comparison.document.blocks}/>
+          <p>편집 취소 기록이 초기화됩니다. 저장하면 새 버전이 됩니다.</p>
+          <button className="primary" onClick={()=>{
+            if(composing.current)return
+            edit({content:{kind:'rich',document:comparison.document},convert:doc.id?true:undefined});show('');view(false)
+          }}>서식 편집 시작</button>
+        </>:<><p>안전하게 변환할 수 없습니다. 원문을 유지하세요.</p>
+          {comparison.warnings.map((w,i)=><p key={i}>{w.line}행 {w.column}열 · {w.code}</p>)}</>}
+        <button onClick={()=>show('')}>취소</button>
+      </>}
+      {panel==='Markdown 사본'&&<>
+        <p>읽기 전용 사본입니다. 변경되거나 빠질 수 있는 항목을 확인하세요.</p>
+        {copy.losses.map((loss,i)=><p key={i}>{loss.code} · {loss.path}</p>)}
+        {copy.available?<button onClick={()=>{download(doc.title,copy.exportCopy({confirm:true}));show('')}}>손실 확인 후 .md 다운로드</button>:<p>변환할 수 없습니다. 전용 파일을 사용하세요.</p>}
       </>}
       {panel==='버전 기록'&&<>
         {history.map(v=><button key={v.rev} aria-pressed={v.rev===old?.rev} onClick={()=>run(async()=>inspect(await api('version',{id:doc.id,version:v.rev})))}>v{v.rev} · {date(v.updated)} · {v.title}</button>)}
         {old&&<><Page doc={old}/><p>{old.tags}</p><button className="primary" disabled={busy||old.rev===doc.rev} onClick={()=>run(async()=>{
-          replace(await api('restore',{id:doc.id,rev:doc.rev,version:old.rev}));await refresh()
+          replace({...await api('restore',{id:doc.id,rev:doc.rev,version:old.rev,requestId:uid()}),parent:doc.parent});await refresh()
         })}>현재 위치에 새 버전으로 복원</button></>}
       </>}
       {panel==='링크 공유'&&<>
@@ -237,7 +427,7 @@ function Desk(){
         {(shared||link)&&<button className="danger" onClick={()=>run(async()=>{await api('revoke',{id:doc.id});url('');await refresh();tell('공유 해제 완료')})}>공유 해제</button>}
       </>}
       {panel==='AI 도우미'&&<>
-        <p>{model?'현재 본문 전체와 요청을 '+model+' 모델로 보냅니다.':'서버 .env에 LLM_URL과 LLM_MODEL을 설정하고 재시작하세요.'}</p>
+        <p>{model?'현재 편집본 텍스트와 요청을 '+model+' 모델로 보냅니다.':'서버 .env에 LLM_URL과 LLM_MODEL을 설정하고 재시작하세요.'}</p>
         <fieldset disabled={busy||!model}>
           <legend>이번 요청에 추가할 문맥</legend>
           <label><input type="checkbox" checked={usePath} disabled={!context} onChange={e=>withPath(e.target.checked)}/>문서 경로·제목·태그</label>
@@ -248,11 +438,11 @@ function Desk(){
         </fieldset>
         <textarea disabled={busy} aria-label="AI 요청" value={prompt} maxLength={2000} onChange={e=>ask(e.target.value)}/>
         <button disabled={!model||busy||!prompt.trim()||(usePath&&!context)} className="primary" onClick={()=>run(requestSuggestion)}>제안 요청</button>
-        {answer&&<><Page doc={{title:'제안',body:answer}}/><button disabled={busy||doc.body.length+answer.length+2>500000} onClick={()=>{edit({body:doc.body+'\n\n'+answer});show('');view(false);suggest('')}}>본문 끝에 추가</button></>}
+        {answer&&<><Page doc={{title:'제안',body:answer}}/><button disabled={busy||doc.body.length+answer.length+2>500000} onClick={()=>{if(rich)adapter.current.command('append',answer);else edit({body:doc.body+'\n\n'+answer});show('');view(false);suggest('')}}>본문 끝에 추가</button></>}
       </>}
       {message}
     </Modal>}
-  </div>
+  </div></>
 }
 window.addEventListener('hashchange',()=>location.reload())
 const key=location.hash.match(/^#read=(.*)$/)

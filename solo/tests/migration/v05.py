@@ -232,6 +232,28 @@ os.kill(os.getpid(),9)
             product('legacy',self.target,legacy(self.base))
         self.assertEqual(denied.exception.returncode,42)
 
+    def test_05_extension_continuity(self):
+        self.through()
+        subprocess.run(['node','--input-type=module','-e',"""
+            import {library} from './store.mjs'
+            import file from './tests/model/r1.json' with {type:'json'}
+            const db=library(process.argv[1])
+            const run=(op,data)=>db.run(op,{protocolVersion:2,...data})
+            const change={parent:null,title:'R1',tags:'',content:file.content,assets:file.assets}
+            const {id}=run('create',{...change,requestId:'extension'})
+            run('share',{id,rev:1})
+            run('draft',{baseRev:1,ticket:{draftKey:'doc_'+id,session:'test',seq:1},change})
+            db.close()
+        """,self.target],check=True)
+        self.assertEqual(self.cli('rehearsal',False,'before')['error'],'WRITES')
+        self.cli('rehearsal',True,'after')
+        self.cli('rehearsal',check='after')
+        tables = ALL + ('manifests','rich_grants','drafts')
+        for name in ['archive.v1.db','return.v1.db']:
+            self.assertEqual(dump(self.target,tables),dump(self.root/name,tables))
+        sql(self.root/'archive.v1.db','DELETE FROM drafts')
+        self.cli('rehearsal',False,check='after')
+
     def test_05_after(self):
         self.through()
         product('write',self.target)

@@ -24,3 +24,10 @@ solo/**
 !solo/document/model/index.mjs
 !solo/document/model/structure.mjs
 !solo/document/schema/bm-v1.schema.json
+!solo/extensions.mjs
+!solo/document/views/index.mjs
+!solo/document/views/json.mjs
+!solo/editor/adapter.mjs
+!solo/editor/files.mjs
+!solo/editor/surface.jsx
+!solo/editor/table.mjs

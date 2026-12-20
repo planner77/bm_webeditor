@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HERE = ROOT / "solo"
 COMPOSE = HERE / "compose.yaml"
 RUNTIME = {"server.mjs", "database.mjs", "store.mjs", "context.mjs", "ai.mjs",
-           "backup.mjs", "content.mjs", "schema.mjs", "protocol.mjs", "index.html", "style.css"}
+           "backup.mjs", "extensions.mjs", "content.mjs", "schema.mjs", "protocol.mjs", "index.html", "style.css"}
 
 
 def static_checks():
@@ -35,8 +35,10 @@ def static_checks():
     allow = (HERE / "Dockerfile.dockerignore").read_text().splitlines()
     assert allow[:4] == ["**", "!LICENSE", "!solo/", "solo/**"]
     files = RUNTIME | {"test.mjs", "build.mjs", "package.json", "package-lock.json", "app.jsx"}
+    files |= {"editor/" + name for name in ("adapter.mjs", "files.mjs", "surface.jsx", "table.mjs")}
+    assert "COPY solo/editor ./editor" in recipe
     files |= {"document/" + name for name in (
-        "model/index.mjs", "model/structure.mjs", "schema/bm-v1.schema.json",
+        "views/index.mjs", "views/json.mjs", "model/index.mjs", "model/structure.mjs", "schema/bm-v1.schema.json",
         "markdown/index.mjs", "markdown/from-mdast.mjs", "markdown/to-mdast.mjs")}
     assert "COPY solo/document ./document" in recipe
     assert set(allow[4:]) == {"!solo/" + f for f in files}
@@ -76,9 +78,9 @@ def integration(existing_image):
         with opener.open(req, timeout=10) as res:
             return json.load(res), res.headers.get("Set-Cookie", "").split(";")[0]
 
-    def expect_revoked(link):
+    def expect_revoked(link, **version):
         try:
-            api("read", key=link["key"])
+            api("read", key=link["key"], **version)
         except urllib.error.HTTPError as exc:
             assert exc.code == 404
         else:
@@ -175,7 +177,16 @@ def integration(existing_image):
                 parent=None, title="rich", tags="", content=rich, convert=True)
     saved, _ = api("save", **save)
     assert saved["rev"] == 2 and saved["content"] == rich
+    r1 = json.loads((HERE / "tests/model/r1.json").read_text())
+    sample, _ = api("create", protocolVersion=2, requestId="file", title=r1["title"], tags="",
+                    content=r1["content"], assets=r1["assets"], parent=None)
+    public, _ = api("share", protocolVersion=2, id=sample["id"], rev=1)
+    ticket = dict(draftKey="doc_"+str(sample["id"]), session="docker", seq=1)
+    api("draft", protocolVersion=2, ticket=ticket, baseRev=1,
+        change=dict(title="draft", tags="", parent=None, content=rich))
     start()
+    assert api("read", protocolVersion=2, key=public["key"])[0]["display"][2]["rows"][0]["cells"][0]["rowspan"] == 2
+    assert api("drafts", protocolVersion=2)[0][0]["seq"] == 1
     assert api("save", **save)[0] == saved
     assert api("get", protocolVersion=2, id=seed["id"])[0]["content"] == rich
     restore = dict(protocolVersion=2, requestId="restore", id=seed["id"], baseRev=2, version=1)
@@ -195,6 +206,9 @@ def integration(existing_image):
     assert len(api("history", id=doc["id"])[0]) == 2
     assert api("version", id=doc["id"], version=1)[0]["body"] == "saved"
     expect_revoked(link)
+    assert api("get", protocolVersion=2, id=sample["id"])[0]["assets"] == r1["assets"]
+    assert api("drafts", protocolVersion=2)[0][0]["change"]["title"] == "draft"
+    expect_revoked(public, protocolVersion=2)
     new_link, _ = api("share", id=latest["id"], rev=latest["rev"])
     assert api("read", key=new_link["key"])[0]["body"] == "second"
     api("revoke", id=doc["id"])

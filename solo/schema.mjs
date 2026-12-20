@@ -1,6 +1,7 @@
 import {pathToFileURL} from 'node:url'
 import {DatabaseSync} from 'node:sqlite'
 import {openSync,closeSync} from 'node:fs'
+import {extended,additions,validateExtensions,assetsFor} from './extensions.mjs'
 import {encode,supported} from './content.mjs'
 import {digest,positive,requestKey,valid} from './protocol.mjs'
 
@@ -95,7 +96,8 @@ const select=`SELECT v.*,c.kind,c.schema_version,c.payload,c.body_sha256,c.paylo
 function bytes(s,raw){
   return typeof s==='string' && raw instanceof Uint8Array && Buffer.from(s).equals(raw)
 }
-function verify(row){
+function verify(db,row){
+  row.assets=assetsFor(db,row.id,row.rev)
   intact(positive(row.id)&&positive(row.rev)&&Number.isSafeInteger(row.updated))
   intact(bytes(row.title,row.raw_title)&&bytes(row.tags,row.raw_tags)&&valid(row.title,180)&&row.title.trim()&&valid(row.tags,500))
   intact(bytes(row.body,row.raw_body)&&valid(row.body,500000)&&digest(row.raw_body)===row.body_sha256)
@@ -107,7 +109,7 @@ function verify(row){
     const document=JSON.parse(row.payload)
     intact(document.format==='bm.document'&&document.schemaVersion===row.schema_version)
     if(supported(row)){
-      const expected=encode({kind:'rich',document})
+      const expected=encode({kind:'rich',document},true,row.assets)
       intact(expected.payload===row.payload && expected.body===row.body &&
         row.projection_version===expected.projection_version)
     }
@@ -116,7 +118,7 @@ function verify(row){
 
 export function version(db,id,rev){
   const row=db.prepare(select+' WHERE v.id=? AND v.rev=?').get(id,rev)
-  if(row)verify(row)
+  if(row)verify(db,row)
   return row
 }
 
@@ -135,11 +137,14 @@ function validateGeneration(db,phase){
   intact(db.prepare('PRAGMA encoding').get().encoding==='UTF-8')
   intact(db.prepare('PRAGMA user_version').get().user_version===1)
   const schema=db.prepare("SELECT sql FROM sqlite_schema WHERE sql IS NOT NULL").all()
-  intact(schema.length===tables.length && tables.every(sql=>schema.some(r=>r.sql===sql)))
+  const extra=phase==='active'&&extended(db)
+  const expected=extra?tables.concat(additions):tables
+  intact(schema.length===expected.length && expected.every(sql=>schema.some(r=>r.sql===sql)))
   const state=db.prepare('SELECT * FROM migration_state').all()
   intact(state.length===1&&state[0].name==='solo'&&state[0].phase===phase)
   intact(db.prepare('PRAGMA integrity_check').get().integrity_check==='ok' &&
     !db.prepare('PRAGMA foreign_key_check').get())
+  if(extra)validateExtensions(db)
   const books=new Map()
   for(const b of db.prepare('SELECT * FROM books').iterate()){
     intact(positive(b.id)&&positive(b.rev)&&[0,1].includes(b.trashed)&&(!b.trashed||b.parent===null))
@@ -158,14 +163,15 @@ function validateGeneration(db,phase){
     for(const key of seen)checked.add(key)
   }
   for(const row of db.prepare(select).iterate()){
-    verify(row)
+    verify(db,row)
     const b=books.get(row.id)
     intact(row.rev<=b.rev)
     if(row.rev===b.rev)b.current=true
   }
   for(const b of books.values())intact(b.current)
   for(const link of db.prepare('SELECT * FROM links JOIN version_content USING(id,rev)').iterate()){
-    intact(hex(link.hash)&&Number.isSafeInteger(link.expires)&&!books.get(link.id).trashed&&link.kind==='markdown')
+    intact(hex(link.hash)&&Number.isSafeInteger(link.expires)&&!books.get(link.id).trashed&&
+      (link.kind==='markdown'||extra&&db.prepare('SELECT 1 FROM rich_grants WHERE id=?').get(link.id)))
   }
   intact(!db.prepare('SELECT 1 FROM links WHERE rev IS NULL').get())
   for(const r of db.prepare('SELECT * FROM receipts').iterate()){

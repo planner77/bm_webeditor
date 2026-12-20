@@ -1,0 +1,289 @@
+import {Node,Mark,getSchema} from '@tiptap/core'
+import {EditorState,Plugin,TextSelection} from '@tiptap/pm/state'
+import {EditorView} from '@tiptap/pm/view'
+import {keymap} from '@tiptap/pm/keymap'
+import {baseKeymap,toggleMark,wrapIn,chainCommands,newlineInCode} from '@tiptap/pm/commands'
+import {history,undo,redo} from '@tiptap/pm/history'
+import {validateDocument} from '../document/model/index.mjs'
+import {grid,resize,uid,clipboardTable,tsv,paragraph} from './table.mjs'
+
+const children={list:'items',item:'blocks',quote:'blocks',table:'rows',row:'cells',cell:'blocks'}
+const wrappers={list:'item',table:'row',row:'cell'}
+function node(value,as){
+  const type=as||value.type
+  const {type:ignored,...meta}=value
+  if(type==='text')return {type,text:value.text,marks:value.marks?.map(({type,...data})=>({type,attrs:{meta:data}}))}
+  const slot=children[type]||'content'
+  if(type==='row'){
+    meta.order=meta.cells.map(c=>c.id)
+    meta.cells=meta.cells.toSorted((a,b)=>a.col-b.col)
+  }
+  let content=meta[slot]?.map(v=>node(v,wrappers[type]))
+  delete meta[slot]
+  if(type==='codeBlock'){
+    content=meta.text?[{type:'text',text:meta.text}]:[]
+    delete meta.text
+  }
+  return {type,attrs:{meta},content}
+}
+function model({type,attrs,text,content=[],marks}){
+  if(type==='text')return {type,text,...marks?.length?{marks:marks.map(m=>({type:m.type,...m.attrs.meta}))}:{}}
+  if(type==='hardBreak')return {type}
+  const value={...['item','row','cell'].includes(type)?{}:{type},...attrs?.meta}
+  if(type==='codeBlock')value.text=content.map(t=>t.text).join('')
+  if(children[type]||['paragraph','heading'].includes(type))value[children[type]||'content']=content.map(model)
+  if(type==='row'){
+    const order=new Map(value.order.map((id,i)=>[id,i]))
+    value.cells.sort((a,b)=>order.get(a.id)-order.get(b.id))
+    delete value.order
+  }
+  return value
+}
+const tags={paragraph:'p',hardBreak:'br',quote:'blockquote',codeBlock:'pre',item:'li',rule:'hr',row:'tr',
+  image:'div',attachment:'div',tableRef:'div',placeholder:'div',bold:'strong',italic:'em',strike:'s',
+  underline:'u',inlineCode:'code',textStyle:'span'}
+function dom(type,m={},read=false){
+  const tag=type==='heading'?'h'+m.level:type==='list'?m.kind==='ordered'?'ol':'ul':
+    type==='cell'?m.header?'th':'td':type==='link'?read?'a':'span':tags[type]||type
+  const el=document.createElement(tag)
+  let contentDOM=el
+  if(type==='link'){
+    el.className='hyperlink'
+    if(read){el.href=m.href;el.rel='noreferrer noopener';el.target='_blank'}
+  }
+  if(type==='table'){
+    const group=document.createElement('colgroup')
+    for(const w of m.columns){
+      const col=document.createElement('col')
+      if(w)col.style.width=w+'px'
+      group.append(col)
+    }
+    el.append(group)
+    contentDOM=el.createTBody()
+  }
+  if(type==='cell'){
+    el.colSpan=m.colspan
+    el.rowSpan=m.rowspan
+    if(m.border)el.style.border=m.border==='none'?'none':m.border+' solid currentColor'
+  }
+  if(m.start)el.start=m.start
+  if(m.checked!==undefined)el.dataset.checked=String(m.checked)
+  if(m.height&&type==='row')el.style.height=m.height+'px'
+  if(m.font)el.style.fontFamily={serif:'serif',sans:'sans-serif',mono:'monospace'}[m.font]
+  if(m.size)el.style.fontSize=m.size+'px'
+  if(m.indent)el.style.paddingInlineStart=m.indent+'em'
+  if(m.align)el.style.textAlign=m.align
+  if(m.lineHeight)el.style.lineHeight=m.lineHeight
+  if(m.verticalAlign)el.style.verticalAlign=m.verticalAlign
+  if(m.color)el.style.color=m.color
+  if(m.fill||m.background)el.style.backgroundColor=m.fill||m.background
+  if(['image','attachment','tableRef','placeholder'].includes(type)){
+    el.className='unresolved'
+    el.textContent=m.label||(type==='tableRef'?'연결되지 않은 표 · 버전 '+m.revision:
+      '미연결 '+(type==='image'?'이미지':'첨부')+' · '+m.alt+(m.caption?' — '+m.caption:''))
+  }
+  return {dom:el,contentDOM}
+}
+export function render(blocks){
+  const fragment=document.createDocumentFragment()
+  function append(parent,b,as){
+    if(b.type==='text'){
+      let target=parent
+      for(const mark of b.marks??[]){
+        const markNode=dom(mark.type,mark,true).dom
+        target.append(markNode)
+        target=markNode
+      }
+      target.append(b.text)
+      return
+    }
+    const type=as||b.type
+    const {dom:el,contentDOM}=dom(type,b,true)
+    parent.append(el)
+    if(type==='codeBlock')el.textContent=b.text
+    const parts=type==='row'?b.cells.toSorted((a,b)=>a.col-b.col):b[children[type]||'content']??[]
+    for(const child of parts)append(contentDOM,child,wrappers[type])
+  }
+  for(const b of blocks)append(fragment,b)
+  return fragment
+}
+const attributes=()=>({meta:{default:null,rendered:false}})
+const nodes={paragraph:'inline*',heading:'inline*',quote:'block+',list:'item+',item:'block+',codeBlock:'text*',
+  table:'row+',row:'cell*',cell:'block+',rule:null,hardBreak:null,image:null,attachment:null,tableRef:null}
+const marks=['bold','inlineCode','italic','link','strike','textStyle','underline']
+const schema=getSchema([
+  Node.create({name:'doc',topNode:true,content:'block+'}),
+  Node.create({name:'text',group:'inline'}),
+  ...Object.entries(nodes).map(([name,content])=>Node.create({
+    name,content:content??undefined,inline:name==='hardBreak',atom:!content,
+    group:name==='hardBreak'?'inline':['row','cell','item'].includes(name)?undefined:'block',
+    isolating:['cell','table'].includes(name),code:name==='codeBlock',marks:name==='codeBlock'?'':undefined,
+    addAttributes:attributes,renderHTML({node}){
+      const spec=dom(name,node.attrs.meta??{})
+      return content?spec:spec.dom
+    }
+  })),
+  ...marks.map(name=>Mark.create({name,addAttributes:attributes,inclusive:name!=='link',
+    renderHTML:({mark})=>dom(name,mark.attrs.meta??{})}))
+])
+function documentOf(doc){
+  const value={format:'bm.document',schemaVersion:1,blocks:doc.toJSON().content.map(model)}
+  validateDocument(value)
+  return value
+}
+const identities=new Plugin({
+  appendTransaction(transactions,_,state){
+    if(!transactions.some(t=>t.docChanged))return
+    const seen=new Set(),tr=state.tr
+    state.doc.descendants((n,pos)=>{
+      if(n.isInline)return
+      let meta=n.attrs.meta
+      if(!meta?.id||seen.has(meta.id)){
+        meta={...meta,id:uid()}
+        tr.setNodeMarkup(pos,undefined,{meta})
+      }
+      seen.add(meta.id)
+    })
+    if(tr.docChanged)return tr
+  },
+  filterTransaction(tr){
+    // Structural edits must not silently delete spans, required attributes or references.
+    if(!tr.docChanged)return true
+    let valid=true
+    tr.doc.descendants(n=>{
+      if(['cell','heading','row','list','codeBlock','table'].includes(n.type.name)&&!n.attrs.meta)valid=false
+    })
+    return valid
+  }
+})
+const keys=keymap({'Mod-z':undo,'Mod-y':redo,'Shift-Mod-z':redo,'Mod-b':toggleMark(schema.marks.bold),
+  'Mod-i':toggleMark(schema.marks.italic),'Shift-Enter':chainCommands(newlineInCode,(s,d)=>{
+    d?.(s.tr.replaceSelectionWith(schema.nodes.hardBreak.create(),false));return true
+  })})
+function ancestor(state,name){
+  const p=state.selection.$from
+  for(let d=p.depth;d;d--)if(p.node(d).type.name===name)return {n:p.node(d),pos:p.before(d)}
+}
+const actions=[...marks,'undo','redo','heading','paragraph','align','list','quote','codeBlock','table',
+  'split','right','down','header','dimension','copy','append']
+export function createAdapter(element,onError=()=>{}){
+  const listeners=new Set()
+  let view,original,initial,readOnly=false,dead=false
+  function load(content){
+    if(dead||content.kind!=='rich')throw Error('FORMAT')
+    validateDocument(content.document)
+    const doc=schema.nodeFromJSON({type:'doc',content:content.document.blocks.map(b=>node(b))})
+    doc.check()
+    documentOf(doc)
+    original=structuredClone(content)
+    initial=doc
+    view?.destroy()
+    view=new EditorView(element,{
+      state:EditorState.create({doc,plugins:[identities,history(),keys,keymap(baseKeymap)]}),
+      editable:()=>!readOnly,attributes:{role:'textbox','aria-label':'서식 본문','aria-multiline':'true',spellcheck:'false'},
+      dispatchTransaction(tr){
+        const state=this.state.apply(tr)
+        const changed=state.doc!==this.state.doc
+        this.updateState(state)
+        if(changed)for(const fn of listeners)fn()
+      },
+      handleDOMEvents:{
+        copy:(v,e)=>{
+          const table=ancestor(v.state,'table')
+          if(!table||!e.clipboardData||v.state.selection.empty)return false
+          const {from,to}=v.state.selection
+          const text=v.state.doc.textBetween(from,to,'\n')
+          const safe=text.split(/[\n\t]/).map(s=>/^\s*[=+@-]/.test(s)?"'"+s:s)
+          e.preventDefault()
+          e.clipboardData.setData('text/plain',safe.join(' '))
+          return true
+        },
+        drop:(_,e)=>{e.preventDefault();return true},
+        paste:(v,e)=>{
+          e.preventDefault()
+          if(readOnly||v.composing)return true
+          try{
+            const text=e.clipboardData.getData('text/plain')
+            const table=clipboardTable(e.clipboardData.getData('text/html'),text)
+            if(table){
+              if(ancestor(v.state,'cell'))throw Error()
+              v.dispatch(v.state.tr.replaceSelectionWith(schema.nodeFromJSON(node(table)),false))
+              onError('표 표시값을 붙였습니다. 수식·외부 자산·일부 서식은 제외했습니다.')
+            }else if(text)v.dispatch(v.state.tr.insertText(text))
+            else throw Error()
+          }catch{onError('표 범위나 입력 형식을 확인하세요.')}
+          return true
+        }
+      }
+    })
+  }
+  function command(action,arg){
+    if(!view||dead||readOnly||view.composing||!actions.includes(action))return false
+    const s=view.state,d=view.dispatch,p=s.selection.$from
+    view.focus()
+    try{
+      if(action==='undo'||action==='redo')return (action==='undo'?undo:redo)(s,d)
+      if(marks.includes(action)){
+        const meta=arg||{}
+        validateDocument({format:'bm.document',schemaVersion:1,blocks:[{...paragraph(''),content:[{type:'text',text:'a',marks:[{type:action,...meta}]}]}]})
+        return toggleMark(schema.marks[action],{meta})(s,d)
+      }
+      if(action==='list'||action==='quote')return wrapIn(schema.nodes[action],{meta:{id:uid(),...action==='list'?{kind:'bullet'}:{}}})(s,d)
+      if(action==='table'){
+        if(ancestor(s,'cell'))return false
+        d(s.tr.replaceSelectionWith(schema.nodeFromJSON(node(grid([['',''],['','']]))),false))
+      }else if(action==='append'){
+        d(s.tr.insert(s.doc.content.size,schema.nodeFromJSON(node(paragraph(arg)))))
+      }else if(['heading','paragraph','align','codeBlock'].includes(action)){
+        if(!p.parent.isTextblock)return false
+        const {id,level,language,...rest}=p.parent.attrs.meta
+        if(action==='align'){
+          if(!['start','center','end','justify'].includes(arg)||language!==undefined)return false
+          d(s.tr.setNodeMarkup(p.before(),undefined,{meta:{...p.parent.attrs.meta,align:arg}}))
+        }else{
+          if(action==='heading'&&(!Number.isInteger(arg)||arg<1||arg>6))return false
+          const tr=s.tr.setBlockType(s.selection.from,s.selection.to,schema.nodes[action],old=>{
+            const {id,level,language,...style}=old.attrs.meta
+            return {meta:action==='codeBlock'?{id,language:language??'text'}:{id,...style,...action==='heading'?{level:arg}:{}}}
+          })
+          if(!tr.docChanged)return false
+          d(tr)
+        }
+      }else{
+        const table=ancestor(s,'table'),cell=ancestor(s,'cell')
+        if(!cell)return false
+        const original=model(table.n.toJSON())
+        if(action==='copy'){
+          navigator.clipboard.writeText(tsv(original)).catch(()=>onError('복사 권한을 확인하세요.'))
+          return true
+        }
+        const next=resize(original,cell.n.attrs.meta.id,action==='dimension'?arg:action)
+        const tr=s.tr.replaceWith(table.pos,table.pos+table.n.nodeSize,schema.nodeFromJSON(node(next)))
+        tr.doc.descendants((n,pos)=>{
+          if(n.attrs.meta?.id===cell.n.attrs.meta.id)tr.setSelection(TextSelection.near(tr.doc.resolve(pos+1)))
+        })
+        d(tr)
+      }
+      return true
+    }catch{return false}
+  }
+  return {
+    load,command,capabilities:Object.freeze([...actions]),
+    snapshot(){
+      if(dead||!view)throw Error('CLOSED')
+      if(view.state.doc.eq(initial))return structuredClone(original)
+      return {kind:'rich',document:documentOf(view.state.doc)}
+    },
+    focus:()=>view?.focus(),subscribe(fn){if(dead)throw Error('CLOSED');listeners.add(fn);return ()=>listeners.delete(fn)},
+    setReadOnly(value){readOnly=!!value;view?.setProps({editable:()=>!readOnly})},
+    headings(){
+      const result=[]
+      view.state.doc.descendants((n,pos)=>{
+        if(n.type.name==='heading')result.push({key:n.attrs.meta.id,label:n.textContent,level:n.attrs.meta.level,
+          el:view.nodeDOM(pos),go(){view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc,pos+1)));view.focus()}})
+      })
+      return result
+    },
+    destroy(){original=initial=null;dead=true;view?.destroy();view=null;listeners.clear()}
+  }
+}
