@@ -89,3 +89,7 @@ V01 로컬 검증 결과는 [#38 기록](../exec-plans/active/ISSUE_38.md)에서
 ## #48 V12 실행 연결
 
 [등록부](../../solo/verify.mjs)의 `--check-schema --v12 --windows`는 기존 전체 검사와 [점검 모드](../../solo/tests/integration/readonly.test.mjs), [Docker](../../solo/check-docker.py), [세대별 복귀](../../solo/tests/integration/v12.py), [Windows 공개 읽기](../../solo/tests/integration/windows.py), [성능](../../solo/tests/integration/perf.py)을 실행한다. Windows 옵션을 빼면 해당 브라우저는 미실행이다. [한글 IME·재현 조건](../../solo/OPERATIONS.md#서식-편집기-검증용-소스), [측정 전 기준·결과](../exec-plans/active/ISSUE_48.md), [실패 원장](../ISSUE_48_FAILURE_ANALYSIS.md)을 함께 본다. 입력은 같은 위치의 실제 키 이벤트에서 두 번째 애니메이션 프레임까지의 근사 측정이다. 표는 합성 TSV이며 #24 실측과 구분한다.
+
+## AC4 A안 회귀
+
+[워크스페이스 권한·검색](../../solo/tests/integration/workspace.test.mjs)과 [10만 자 편집·복구](../../solo/tests/integration/long_text.py)를 기존 Solo 검증기에 포함한다. [IBus](../../solo/tests/editor/browser.py)에서는 Markdown 본문의 조합이 끝나기 전 초안과 정식 버전 증가가 없어야 한다. 성능은 [기존 V12](#v12)와 동일한 스크립트·순서·표본으로 평가한다. 입력 이벤트 내부의 추가 계측은 원인 분석 전용이다.

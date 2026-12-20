@@ -141,3 +141,94 @@ R1 100회 해제 후 힙 차이는 중앙값 2,304 / P95 22,064 / 최대 90,488�
 - 2026-12-20 KST, bm_qa 최종 서명 B `26ab996f5b2d14deda2e7bd0d8099d8e3526c6f8`. #48에서 같은 독립 역할에 followup_task 3회(최초 정적 검토, 수정 재검토, 최종 증거·문서 대조)를 수행했다. 세 번째 검토는 22시 41~42분 사이에 완료했다. main 반영용 코드 차단 0건, 운영 NO-GO와 AC4 Owner 결정 대기를 확인했다. 변경된 실행 지침, 디자인 정책 및 평가 기준은 없다.
 - 링크·회귀·범위 검사 `sourceState`와 `checkDocumentation` 및 추가 #48 매핑 1.084초 exit 0, 링크 1,644개, 기존 회귀 82개, #48 원장 ID 5개, 변경 경로 23개. diff --check 및 B 이후 비문서 변경 0건 확인.
 - git fetch와 gh api 직접 확인 22.022초(설정·Issue 재조회) exit 0. 기존 예외를 쓰지 않았다. planner77 admin/push, 기준 main df7b74c6eebe54a07dc6594949ad5657bfec0d85 비보호, classic 없음, 상속 포함 rulesets와 적용 규칙 0개, Actions 비활성·실행 0건. #38·39 CLOSED, #37 및 #40~49 OPEN. 일반 fast-forward 후 최종 SHA와 재조회 결과를 GitHub 원본에 기록한다.
+
+## AC4 A안 · 장문 성능 개선 계획
+
+Owner가 A안을 선택했다. I48-P01을 수용 보류하고 같은 #48에서 개선과 재측정을 진행한다. 기준 main e27e2ca2c036f136b3633ade5a7ca9a29bd190d6. GitHub 본문과 기존 원장·V12 계약을 확인했다. LOCAL_ONLY, Manager SINGLE 분석 및 단일 작성, HIGH 입력·저장·공유 경계로 독립 읽기 전용 QA를 추가한다. UI_POLICY_RESULT는 화면·기능 유지와 실제 키 입력·IME·초안·손실 회귀 확인이다. 기존 M1/S1·서식 fixture, 장비, V12 전체 3+30·P95 50ms 및 공통 경로 +10% 조사선, 두 고정 이미지와 이전 호환 빌드는 유지한다. REUSE_DECISION 및 TEST_LIFECYCLE_REVIEW는 기존 등록부와 프로파일 측정을 구분하고, 기능·권한·이력·복구 회귀를 줄이지 않는 것이다. 측정 코드나 판정선은 변경하지 않는다. 운영·실데이터·태그·게시·종료는 범위 밖이다.
+
+### A안 검증 대상
+
+- 기존 #48 본문과 댓글 0건, [원인 조사](../../ISSUE_48_FAILURE_ANALYSIS.md#i48-p01-후속--a안-선택과-원인-조사), 기존 실패 및 회귀 인덱스, #37·#40 계약을 대조했다. [최초 조회 계약](../../architecture/SOLO_40_PERSISTENCE.md#48-ac4-최초-문서-열기), [편집 흐름](../../architecture/SOLO_37_EDITOR.md#48-ac4-장문-markdown), [실행 안내](../../../solo/OPERATIONS.md#ac4-장문-편집-확인)를 갱신했다. 제품 설계·운영 정책·비교 엔진 변경이 없어 DESIGN·AGENTS·루트 비교 Runner 변경은 N/A다.
+- 검증 코드 `da18e5d3cee1cd41369468b0667ad1e5b2953637`, Solo 입력 지문 `1db09a5a36be63469921a35f907cfaacc499eb44a3a26a0e78d7abb6332d5015`. 상단 B의 호스트·도구·lock·합성 fixture·V12 측정 코드와 해시를 그대로 사용했다. 실행 중 코드를 수정하지 않는다. B의 0.1.0 기준을 유지하고 같은 지표의 이번 구판 측정과 대응시킨다.
+- SINGLE 분석 후 독립 검토를 위해 MULTI. #36 모델 설정과 가용 목록 확인 후 인증 경계, 입력 동기화와 영수증 보존 검토에 bm_qa 역할을 gpt-6.3-astra high로 명시 호출했다. 이전 gpt-6.2-sol medium 검토와 구분한다. 역할 파일과 프로젝트 모델 설정은 변경하지 않았다. Manager가 유일한 작성자이며 런타임 모델·effort 및 토큰 계측은 UNKNOWN이다. 최초 독립 검토에서 main 코드 차단 0건, Markdown 한글 조합과 초안 실제 복구·재로그인 후 선택 검증을 권고했다.
+- 작업 사본 QUICK `python3 browser.py` 18.646초, `python3 tests/editor/browser.py` 21.511초, 격리 `BM_IME=1 python3 tests/editor/browser.py` 9.532초, 조합 중 단축키·2.2초 대기 후 초안 억제 추가 12.108초, 장문 복구와 재인증 선택 추가 후 `python3 browser.py` 14.520초, 모두 exit 0. 실제 IBus를 사용하고 조합 중 Ctrl+S 이벤트는 별도 주입했다. 확정 뒤 실제 단축키로 저장했다.
+
+### A안 재검증 환경과 독립 실행
+
+[중단 이력 I48-B01](../../ISSUE_48_FAILURE_ANALYSIS.md#i48-b01--a안-전체-실행-중단과-재시작)은 최종 수치와 분리했다. 앞의 구판 빌드 및 B 공급망 명령을 같은 환경에서 반복했다. 아래 각 항목 1회 exit 0이며 코드와 지문을 확인한 완결 기록만 사용했다.
+
+| 항목 | 0.1.0 고정 사본 | da18e5d 후보 |
+|---|---|---|
+| unshare -Urn 외부 연결 거부, npm 오프라인 설치·트리·빌드 | 4.996초 | 6.301초 |
+| 전체·prod npm audit, CycloneDX와 전수 고지 검산 | 4.148초, 감사 0건, 구성 요소 106·고지 105 | 2.848초, 감사 0건, 구성 요소 124·고지 123 |
+| npm SBOM SHA-256 | 4c327aa08f5331e235e65b39dc13e45011d5e512f77f9d680a4a80c7d1282642 | 926552eb41b427353359bf2f3cebd8934711cb39ded5cf998b87be2b7cba68ad |
+
+구판의 11개 런타임 파일 대조 1.253초, Syft·Grype와 구성 검산 44.979초, 탐지 0건. 이미지 SBOM SHA-256 `fb9dc6e47b63dc06e288c0363dd51aa1b92b25b983fe9a6c1373b8d7e8f8aa3d`. 후보 앱 SHA-256 `230d440b47a34c027c3c239c4331d46b80189c83a576940f868bd60c684def4d`. 양쪽 npm 의존성과 라이선스는 기존 B 비교표와 같다. 실제 IBus 격리 실행은 `BM_IME=1 python3 tests/editor/browser.py` 13.080초와 `BM_IME=1 python3 tests/editor/host.py` 14.379초다. Markdown·서식·두 호스트의 실제 한글 조합을 확인했다.
+
+### V13 수정 후 최종 소스
+
+da18e5d에서 재시작한 전체 검사는 [I48-F04](../../ISSUE_48_FAILURE_ANALYSIS.md#i48-f04--ac1-v13-전체-화면-즉시-종료)로 210.119초 exit 1이었다. 앞의 da18e5d 표는 수정 전 이력이다. 공통 화면 처리와 즉시 종료 검사를 고친 뒤 코드 `0f2a9c1862aeba78f1bdac975a661d2b7bce96ff`로 고정했다. 입력 지문 `d9b7af4f678bfc6c677ec3106babe97776d1c5563c4ce840c75a7a9849594ffb`. lock·V12 스크립트·fixture·기준 이미지·환경은 그대로다.
+
+- 후보 오프라인 설치·빌드 5.911초, npm 감사 및 고지 3.400초 exit 0. 구성 요소 124·고지 123, 감사 0건. 앱은 756,629바이트, gzip 269,672바이트, SHA-256(비압축) `5c7f40e6220d8e330c0ae0cc1706bd819f3e8e90ab2061b7215807bf71319733`. npm SBOM SHA-256 `e35ef85af12a153f8af40e0a31ad35642f3c4e17d06997fa94880b6c58ad7837`.
+- 실제 한글 IBus를 다시 실행했다. 격리한 세션에서 `BM_IME=1 python3 tests/editor/browser.py` 13.177초, `BM_IME=1 python3 tests/editor/host.py` 9.709초 exit 0. 화면 코드 변경과 관계없는 구판 독립 검산은 위 표와 동일하다.
+
+### 최종 등록부 실행
+
+`solo`에서 `node verify.mjs --check-schema --v12 --windows`로 동일 순서의 전체 등록부를 실행했다. Node 117건과 Python unittest 20건이다. 독립 스키마, 브라우저 시나리오, IME와 이미지 검사는 별도다. 아래는 각 1회 exit 0이다.
+
+| 검사 | 명령 | 건수 또는 대조 | 초 |
+|---|---|---|---|
+| V01 | node --test tests/model/v01.test.mjs | 41 | 1.106 |
+| 독립 스키마 | python3 tests/model/check-schema.py | 정상 3·거부 30 | 0.620 |
+| 의존성 | npm ci --offline --ignore-scripts --no-fund --no-audit / npm ls --all --offline | lock·트리 | 4.025 / 1.290 |
+| V02 | node --test tests/codec/v02.test.mjs | 29 | 1.224 |
+| 번들·제품 | npm run build / node --test test.mjs | 빌드·고지 / 8 | 0.832 / 1.692 |
+| V03 | node --test tests/persistence/v03.test.mjs | 26 | 20.959 |
+| V04·05 | python3 tests/migration/v04.py / python3 tests/migration/v05.py | 7 / 12 | 51.146 / 71.162 |
+| 이전 후 표시 | python3 tests/migration/browser_check.py | 1 | 6.098 |
+| 제품·S1 | python3 browser.py | 기존 3묶음과 10만 자 타이핑·undo/redo·저장·복구·재로그인 선택 | 19.380 |
+| V08~10 | node --test tests/editor/contracts.test.mjs | 8 | 4.831 |
+| V07~10·13 | python3 tests/editor/browser.py | 6묶음, 화면 즉시 종료·포커스 포함 | 22.505 |
+| V06·11 | python3 tests/editor/host.py | 3묶음, 두 호스트 각각 5개·100회 | 7.602 |
+| I48-P01 | node --test tests/integration/workspace.test.mjs | 2 | 0.585 |
+| V12 | node --test tests/integration/readonly.test.mjs | 3 | 0.356 |
+| 이미지 입력 | python3 check-docker.py | 정적 목록·Compose | 0.143 |
+
+후보 로컬 이미지 ID `sha256:b64d680e9820d7a3e854cb51d69fd9c43b5c94611bd0ae19748b19e58a59d94c`. 16개 파일 대조, 네트워크 차단 및 백업 공간 부족 검사 통과. `docker image save`로 태그 없는 로컬 보관본의 config와 이미지 ID를 대조했다(1.160초 exit 0, 보관 파일 SHA-256 `50319b60d4c05e68bb4888f14c624f295a0c47a816a1e73aa84ca6e1b6ae9f88`). 레지스트리 digest는 발급하지 않았다.
+
+- 전체 564.699초(검증기 내부 564.616초), exit 0. `python3 check-docker.py --run --v12 --windows`는 이 중 347.069초, exit 0. 앞의 137건에는 Docker 빌드 안에서 다시 실행한 기존 제품 8건을 중복 산입하지 않았다. 전체·오프라인·공급망·IME 2회·이미지·검산 7개 실행 원문 47,282바이트, 요약 3,205바이트를 비공개 보관했다.
+- V05-04 구판 복귀 2.506초, V05-05 기존 6개 테이블과 영수증 재생 2.939초. V12 독립 실습 50.516초(후보 확인까지 2.247초), 요구 공간 16,928,768바이트, 종료 직전 592,860바이트. 위 인수표 순서로 오염 입력 4종, 쓰기 12개 거부, 일반 이전 원문·링크 대조, 쓰기 전 복귀, 합성 최초 저장 2026-12-20 14:27:17.631 UTC rev 1, 재생성·온라인 백업·재해 복원 시 공유 폐기를 확인했다. 신규 쓰기 후 구판 복귀 거부와 직전 호환 빌드의 9개 테이블 전 열 일치(4·6·1·6·2·1·1·1·1행), 재시도 중복 0건을 확인했다.
+- Windows Chrome 159.0.8154.108, Edge 159.0.4402.72의 공개 읽기 4/4. 실제 Windows 한글 IME·Excel은 미검증이다. 동일 Syft·Grype DB의 후보 이미지 검사 28.042초 exit 0, Node 24.24.0·APK 4·OS 1·파일 6, 탐지 0건. 이미지 SBOM SHA-256 `b24751314da119b39c1c3efcf23d00ce10fbb96a60fe879c81e41141a517406f`.
+
+### A안 성능 인수표
+
+[기존 측정법](#성능-측정-방법)과 같은 준비 3회·본 측정 30회다. 값 순서는 중앙값 / P95 / 최대(ms)다. 변화율은 **이번 실행의 구판** 대비 후보 P95다. 각 그룹의 원시 표본을 별도로 정렬해 18개 항목의 중앙값·29번째 값·최댓값을 다시 계산했다(0.052초 exit 0).
+
+| 항목 | 0.1.0 | 0f2a9c1 | P95 변화 |
+|---|---|---|---|
+| M1 표시 | 341.4 / 523.9 / 587.8 | 369.05 / 457.7 / 566.4 | −12.6% |
+| M1 입력 | 23.5 / 31.1 / 34.8 | 25.7 / 32.4 / 35.4 | +4.2% |
+| M1 저장 | 120.15 / 151.6 / 272 | 105.7 / 253.7 / 378.6 | +67.3% |
+| S1 표시 | 370.7 / 471.9 / 526.1 | 506.5 / 687.4 / 690.5 | +45.7% |
+| S1 입력 | 20.7 / 28.6 / 32.8 | 30.35 / 38.8 / 44 | +35.7% |
+| S1 저장 | 133.9 / 182.2 / 187.9 | 134.55 / 178.3 / 181.8 | −2.1% |
+| 서식 전 표시 | N/A | 355.2 / 407.7 / 439.4 | 신규 경로 |
+| 서식 전환 | N/A | 81.95 / 101.3 / 109 | 신규 경로 |
+| 서식 입력 | N/A | 24.35 / 25.2 / 31.2 | 신규 경로 |
+| 표 붙여넣기 | N/A | 45.9 / 60.5 / 63.8 | 신규 경로 |
+| 서식 저장 | N/A | 137.6 / 176 / 179 | 신규 경로 |
+
+R1 100회 해제 후 JS 힙 차이는 2,434 / 26,308 / 96,928바이트다. S1 입력 P95는 이전 후보 B의 54.5ms에서 38.8ms로 줄었다. 입력 50ms 초과도 3/30에서 0/30으로 줄었다. S1 표시와 저장 P95는 후보 간 863→687.4ms, 260.7→178.3ms다. 구판 측정값도 달라져 이전 실행과의 차이를 전부 코드 효과로 볼 수 없다. 공통 경로 6개 중 3개가 +10% 조사선을 넘었다. M1 저장 중앙값은 낮지만 후보의 30건 중 2건이 200ms를 넘었고 구판은 1건이었다. 이상치를 제거하지 않았다.
+
+[추가 구간 진단](../../ISSUE_48_FAILURE_ANALYSIS.md#i48-p01-재측정--0f2a9c1)은 지연을 입력 단계와 첫 요청 전후로 나눴다. 공통 경로 조사선 초과 3건이 남아 **운영 전환은 NO-GO**다. A안 구현 및 검증 실행과 Owner의 결과 수용을 분리한다. AC1·2·3·5는 최종 소스에서 다시 확인했다. AC4는 새 결과에 대한 Owner 결정 대기다. Windows Excel·Windows IME, 실제 운영 이전과 복귀 빌드 승인, 시간·공간 계획 및 전환 창은 미완료다. 운영 0.1.0, #40 OPEN 및 #24~28 조건 유지. 게시·운영 변경·종료는 수행하지 않았다.
+
+### A안 독립 QA
+
+중단 전 정적 검토에 이어 새 세션에서 bm_qa 역할을 동일한 gpt-6.3-astra high로 지정해 읽기 전용 검토를 받았다. 최종 코드 0f2a9c1에서 V13 종료와 포커스 복귀, 이전 검토의 권고 반영, v2 권한·원문·초안 경계와 성능 조건 불변을 확인했다. 필수 코드 차단 0건이다. Manager가 모든 실행을 담당했다.
+
+2026-12-20 KST, bm_qa 최종 서명 `0f2a9c1862aeba78f1bdac975a661d2b7bce96ff`. 137건 집계와 Docker 중복 제외, 18개 지표와 6개 변화율, I48-F04 복귀·I48-P01 잔여 위험을 대조했다. main 코드·측정 증거 차단 0건이다. A안에서 두 세션의 검토자 각 1명, 총 3회(기존 정적 1, 재개 후 정적 1·최종 1), 지정 gpt-6.3-astra high. 검토자의 검사 실행·파일 변경·재위임 0건, 실제 호출별 토큰·정밀 경과는 UNKNOWN이다.
+
+### 원격 반영 조건
+
+- 문서와 범위 검사 `sourceState`·`checkDocumentation` 및 #48 추가 매핑 0.646초 exit 0. 상대 링크 1,678개, 기존 회귀 82개, #48 원장 7개 ID와 변경 경로 19개, 고정 소스 이후 비문서 변경 0건이다.
+- git fetch 후 main e27e2ca2c036f136b3633ade5a7ca9a29bd190d6 일치. gh api 직접 조회 13.510초 exit 0. planner77 admin/push, main 비보호, classic 없음, 상속 포함 rulesets·적용 규칙 0개, Actions 비활성·실행 0건. #38·39 CLOSED, #37 및 #40~49 OPEN. 기존 예외를 사용하지 않았다. 일반 fast-forward 후 실제 SHA와 재조회를 GitHub 본문에 남긴다.

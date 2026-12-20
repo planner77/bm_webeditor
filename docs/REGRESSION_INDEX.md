@@ -266,3 +266,6 @@ I22-F07 → V08 latest main drift/ancestry/exact verification; [Work Packet](exe
 | I48-F02 / I48-N01 | Windows 공개 표시와 실환경 경계 | [임시 프로필](../solo/tests/integration/windows.py) · [#24](../tests/manual/windows-excel.md) |
 | I48-F03 | WAL·저널 및 API 경계 | [검사 모드](../solo/tests/integration/readonly.test.mjs) · [호스트](../solo/tests/migration/images.py) · [마운트와 거부](../solo/tests/integration/v12.py) |
 | I48-P01 | S1 장문 지연 | [M1·S1·서식·힙](../solo/tests/integration/perf.py) · [판정표](exec-plans/active/ISSUE_48.md#성능-측정-방법) |
+| I48-P01 후속 | 최초 조회·검색·입력·재로그인 | [권한·압축](../solo/tests/integration/workspace.test.mjs) · [10만 자·초안](../solo/tests/integration/long_text.py) · [IME](../solo/tests/editor/browser.py) |
+| I48-B01 | A안 실행 중단·재검증 | [전체 등록부](../solo/verify.mjs) · [실행 기록](exec-plans/active/ISSUE_48.md#ac4-a안--장문-성능-개선-계획) |
+| I48-F04 | V13 전체 화면 진입 직후 종료와 포커스 복귀 | [실제 Chromium](../solo/tests/editor/browser.py) · [호스트 격리](../solo/tests/editor/host.py) |

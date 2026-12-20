@@ -80,3 +80,9 @@ status는 인증 후 protocolVersion:2, DB/형식 capability 및 rich UI/공유 
 - [저장](../../solo/store.mjs)은 op, id, baseRev 또는 rev(생성 생략은 0), 복원 대상, parent, title, tags, metadataOnly, convert, kind, 본문과 payload SHA-256 순의 고정 JSON 배열을 해시한다. 원문은 정규화하지 않는다. rich는 canonicalJSON 및 [text-1 검색용 텍스트](../../solo/content.mjs)를 쓴다. 목록·인용·표를 순서대로 펼치고 표시 문자열의 ASCII 구두점을 이스케이프한다. URL 마크, 내부 ID는 넣지 않는다. 미해결 참조는 422다. Markdown 검색과 달리 구두점이 섞인 검색어는 이스케이프 영향이 있다.
 - 영수증은 TTL 없이 유지한다. 설계 초안에 추가한 receipt_sha256은 JSON 배열 [owner_scope,request_id,input_hash,id,rev]의 SHA-256으로, 다른 유효 버전으로의 잘못된 연결도 검출한다. 지문은 우발적 손상 검출용이다. DB 파일에 직접 접근해 행과 지문을 함께 다시 쓰거나 삭제하는 행위를 인증하지 않는다. 파일 보호와 백업이 필요하다.
 - [복제와 재해 복원](../../solo/backup.mjs)은 읽기 트랜잭션으로 복사 기준을 고정한다. 대상 디렉터리의 비공개 임시 파일에서 복사·검증·선택적 링크 폐기를 완료하고 linkSync로 최종 경로를 배타 생성한다. 강제 종료 잔여물은 [운영 절차](../../solo/OPERATIONS.md)를 따른다. 정상 DB 변경과 백업은 원격 호출 없이 동작한다.
+
+## #48 AC4 최초 문서 열기
+
+소유자가 로그인한 뒤 `POST /api`에 `{"op":"workspace","protocolVersion":2}`를 보내면 서버는 모델 표시값 model과 list, first, draftCount를 반환한다. 추가 필드는 받지 않는다. list는 기존 v2 목록과 같은 공개 범위의 소유자 메타데이터다. first는 휴지통을 제외한 첫 문서의 v2 get 결과다. 활성 문서가 없으면 null이다. draftCount는 소유자의 내용이 남은 초안만 센다. 세 값은 한 읽기 트랜잭션에서 계산하며 새 테이블을 만들지 않는다. 초안 본문과 세션 키는 복구 요청이 있을 때만 조회한다. 공개 read와 연결되지 않으며 미인증은 401, 점검 모드는 403, 구형 요청은 400이다. 기존 status·list·get·drafts와 저장 영수증 계약은 유지한다.
+
+검색어가 없을 때 목록 쿼리는 본문을 검색하지 않는다. 검색어가 있으면 기존 제목·본문·태그 검색과 정렬을 유지한다. [경계별 회귀](../../solo/tests/integration/workspace.test.mjs)에서 권한, 읽기 전용, 원문과 초안 분리 및 검색을 확인한다.
