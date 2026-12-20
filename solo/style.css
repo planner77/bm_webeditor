@@ -31,7 +31,9 @@ footer,.tags{border-top:1px solid var(--line);padding-top:10px}
 main{flex:1;min-width:0;overflow:auto}
 .bar{min-height:64px;padding:10px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:white;z-index:1}
 .bar small{flex:1}
+/* Reserve the actual warning width and wrapping without announcing it. */
 .message{min-height:28px;padding:6px 22px;text-align:right}
+.message [data-reserve]:empty::before{content:attr(data-reserve);visibility:hidden}
 .paper,.public{width:min(860px,92%);margin:3vh auto;overflow-wrap:anywhere}
 .metadata{gap:12px}
 .metadata select{max-width:42%;background:#f5f8f7}

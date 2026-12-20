@@ -16,7 +16,7 @@ export function site(config,connect=openDatabase){
     .map(([path,file])=>[path,readFileSync(new URL(file,import.meta.url))]))
   const checking=config.SOLO_READ_ONLY==='1'
   // Only compress the static bundle. Never mix owner data with compressed output.
-  const bundle=checking?null:gzipSync(assets.get('/app.js'),{level:1})
+  const bundle=checking?null:gzipSync(assets.get('/app.js'))
   const db=connect(config)
   const sessions=new Map()
   let attempts=[]

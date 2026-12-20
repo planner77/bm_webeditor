@@ -1,5 +1,5 @@
 import unittest
-from input_trace import MARKS, covered, summarize
+from input_trace import MARKS, covered, startup, summarize
 
 
 def sample():
@@ -36,6 +36,34 @@ class Trace(unittest.TestCase):
         events[1].update(ts=2000, tid=3)
         with self.assertRaises(AssertionError):
             summarize(events)
+
+
+class Startup(unittest.TestCase):
+    def events(self):
+        def event(ts, name, **fields):
+            return {'pid':11, 'tid':22, 'ts':ts, 'name':name, 'ph':'I', **fields}
+        rows = [event(1000, 'open-start'), event(8000, 'open-title'), event(12000, 'open-frame'),
+                event(2200, 'v8.evaluateModule', ph='X', dur=3000),
+                event(3000, 'EvaluateScript', ph='X', dur=1000),
+                event(7000, 'Layout', ph='X', dur=2000),
+                event(8500, 'Paint', ph='X', dur=1500),
+                event(8000, 'Paint', ph='X', dur=4000, tid=23)]
+        for key, path, start, end in [(1,'/app.js',0,2000), (2,'/api',3500,4000), (3,'/api',4500,6000)]:
+            data = dict(requestId=key, url='http://localhost'+path)
+            rows.append(event(start, 'ResourceSendRequest', args=dict(data=data)))
+            rows.append(event(end, 'ResourceFinish', args=dict(data=dict(requestId=key))))
+        return rows
+
+    def test_early_script_nested_eval_and_sequential_reads(self):
+        self.assertEqual(startup(self.events()), dict(jsResource=2, jsEval=3, openRequests=2.5,
+                                                     afterResponse=2, beforeTitleLayout=1,
+                                                     afterTitleRender=2, titleToFrame=4))
+
+    def test_incomplete_startup(self):
+        rows = self.events()
+        for invalid in (rows[1:], rows[:-1], rows+[rows[0]], rows[:3]+rows[5:]):
+            with self.assertRaises(AssertionError):
+                startup(invalid)
 
 
 if __name__ == '__main__':

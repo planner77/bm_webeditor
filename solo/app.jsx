@@ -23,6 +23,7 @@ function Display(props){
   return <View {...props}/>
 }
 const date=t=>new Date(t).toLocaleString('ko-KR',{dateStyle:'short',timeStyle:'short'})
+const draftWarning='미보존 변경 · 창을 닫으면 유실될 수 있습니다.'
 const tags=s=>s.split(',').map(v=>v.trim()).filter(Boolean)
 const brand=<strong className="brand"><b>BM</b> Solo <small>v{version}</small></strong>
 function Page({doc}){
@@ -45,6 +46,14 @@ function Shared({token}){
     {msg.includes('거절')&&<p>{msg}</p>}
     {outline&&<Outline root={root} title={doc.title} preview composing={composing}/>}<Page doc={doc}/>
   </>:<p>{msg}</p>}</main>
+}
+function Opening(){
+  const [slow,show]=useState(false)
+  useEffect(()=>{
+    const timer=setTimeout(()=>show(true),400)
+    return ()=>clearTimeout(timer)
+  },[])
+  return slow?<p role="status">문서함을 여는 중…</p>:null
 }
 function Login({done,reason}){
   const [error,fail]=useState('')
@@ -108,7 +117,7 @@ const Documents=React.memo(function Documents({list,live,q,matches,tag,trash,fol
 
 function Desk(){
   const [loginError,setLoginError]=useState('')
-  const [login,auth]=useState(false),[model,setModel]=useState(null),[list,rows]=useState([]),[doc,set]=useState(fresh(null))
+  const [login,auth]=useState(null),[model,setModel]=useState(null),[list,rows]=useState([]),[doc,set]=useState(fresh(null))
   const [dirty,mark]=useState(false),[busy,wait]=useState(false),[error,fail]=useState(''),[note,tell]=useState('')
   const [q,search]=useState(''),[matches,found]=useState(null),[tag,filter]=useState(''),[trash,bin]=useState(false)
   const [preview,view]=useState(false),[panel,show]=useState(''),[history,versions]=useState([]),[old,inspect]=useState(null)
@@ -163,7 +172,7 @@ function Desk(){
     lock.current=true; wait(true);fail('');tell('')
     try{await job()}catch(e){
       if(e.status===401){show('');auth(false);setLoginError(dirty?'다시 로그인하면 현재 초안으로 돌아갑니다.':'')}
-      else if(!login)setLoginError(e.message)
+      else if(!login){auth(false);setLoginError(e.message)}
       fail(e.message)
     }finally{lock.current=false;wait(false)}
   }
@@ -298,6 +307,9 @@ function Desk(){
   // Keep the current discard check even when the document tree did not change.
   const navigate=useRef()
   React.useLayoutEffect(()=>{navigate.current=open})
+  // The owner request is already in flight. Mounting an autofocus login
+  // form here lays out the wrong screen and steals focus on every reload.
+  if(login===null)return <Opening/>
   if(!login&&!dirty)return <Login done={start} reason={loginError}/>
   const current=list.find(x=>x.id===doc.id)
   const shared=current?.expires>Date.now()
@@ -342,7 +354,7 @@ function Desk(){
       replace(doc.trashed?await api('get',{id:doc.id}):fresh(null));bin(false);await refresh()
     })
   }
-  const message=error?<><p role="alert">{error}</p><span role="status">{note}</span></>:<span role="status">{busy?'처리 중…':note||(dirty?'미보존 변경 · 창을 닫으면 유실될 수 있습니다.':'')}</span>
+  const message=error?<><p role="alert">{error}</p><span role="status">{note}</span></>:<span role="status" data-reserve={draftWarning}>{busy?'처리 중…':note||(dirty?draftWarning:'')}</span>
   const outlinePanel=<Outline foldState={outlineFold} root={root} title={doc.title} adapter={adapter} field={body} preview={preview||doc.trashed}
     revision={serial+'-'+ime} composing={composing} close={()=>{if(innerWidth<=760)menu(false)}}/>
   return <>{!login&&<Login done={start} reason={loginError}/>}

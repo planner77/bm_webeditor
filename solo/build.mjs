@@ -13,7 +13,7 @@ for(const [path,info] of Object.entries(lock.packages)){
 // Keep the standalone bundle independent of any parent workspace tsconfig.
 execFileSync('node_modules/@esbuild/linux-x64/bin/esbuild',[
   'app.jsx','--tsconfig-raw={}','--jsx=automatic','--target=es2023',
-  '--bundle','--minify','--outfile=dist/app.js','--legal-comments=inline'],{stdio:'inherit'})
+  '--bundle','--format=esm','--charset=utf8','--minify','--outfile=dist/app.js','--legal-comments=inline'],{stdio:'inherit'})
 writeFileSync('dist/licenses.txt',notices.join('\n\n'))
 
 // The server imports exactly the same schema, model and Markdown reader as V01/V02.

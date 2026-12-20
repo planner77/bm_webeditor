@@ -1,4 +1,6 @@
 """S1 persistence, native undo and session boundaries on the existing disposable server."""
+import json
+from pathlib import Path
 from playwright.sync_api import expect
 
 
@@ -25,6 +27,77 @@ def check_long_text(browser, origin, password):
 
     page.route('**/*', lambda r: route(r,operations))
     api('login', password=password)
+    # A slow or failed first read must leave a usable login screen.
+    waiting = context.new_page()
+    waiting.set_default_timeout(6000)
+    waiting.on('pageerror', lambda _: errors.append('opening'))
+    pending = []
+    def delay(request):
+        if request.request.url == origin+'/api' and request.request.post_data_json['op']=='workspace':
+            pending.append(request)
+        else:
+            route(request, [])
+    waiting.route('**/*', delay)
+    waiting.goto(origin, wait_until='domcontentloaded')
+    expect(waiting.get_by_role('status')).to_have_text('문서함을 여는 중…')
+    expect(waiting.get_by_label('소유자 비밀번호')).to_have_count(0)
+    assert len(pending)==1
+    pending[0].fulfill(status=503, json={'error':'검사 중'})
+    expect(waiting.get_by_label('소유자 비밀번호')).to_be_focused()
+    expect(waiting.get_by_role('alert')).to_have_text('검사 중')
+    waiting.close()
+
+    # V12 M1. An active session must not briefly focus a password field.
+    fixtures = json.loads((Path(__file__).parents[1]/'codec/originals.json').read_text())
+    short = fixtures[3]+fixtures[4]
+    api('create', title='M1-typing', body=short, parent=None, tags='')
+    tab = context.new_page()
+    tab.set_default_timeout(6000)
+    initial = []
+    tab.route('**/*', lambda r: route(r,initial))
+    tab.on('pageerror', lambda _: errors.append('short'))
+    tab.add_init_script("""window.passwordFocus=0
+      document.addEventListener('focus',e=>{
+        if(e.target.type==='password')window.passwordFocus++
+      },true)""")
+    tab.goto(origin)
+    expect(tab.get_by_label('제목',exact=True)).to_have_value('M1-typing')
+    field = tab.get_by_label('본문',exact=True)
+    assert field.input_value()==short.replace('\r\n','\n')
+    assert initial==['workspace']
+    status = tab.get_by_role('status')
+    expect(status).to_have_text('')
+    assert '미보존 변경' not in status.aria_snapshot()
+    assert status.evaluate("el=>getComputedStyle(el,'::before').visibility")=='hidden'
+    field.focus()
+    def top():
+        return field.evaluate('el=>el.getBoundingClientRect().top')
+    before = top()
+    field.press('x')
+    expect(status).to_contain_text('미보존 변경')
+    assert '미보존 변경' in status.aria_snapshot()
+    after = top()
+    focus = tab.evaluate('passwordFocus')
+    assert (focus,after)==(0,before), (focus,before,after)
+    assert field.evaluate('el=>el.selectionStart===1 && el.value.startsWith("x")')
+    field.press('Control+s')
+    expect(tab.get_by_role('status')).to_have_text('저장 완료')
+    assert top()==before and initial==['workspace','sync']
+    # Reopen without a save notice. Stress wrapping with 2x status text.
+    tab.set_viewport_size({'width':390,'height':900})
+    tab.reload()
+    expect(tab.get_by_label('제목',exact=True)).to_have_value('M1-typing')
+    status.evaluate("el=>el.parentElement.style.fontSize='24px'")
+    field.focus()
+    narrow = top()
+    height = status.evaluate('el=>el.parentElement.offsetHeight')
+    assert height>60 and '미보존 변경' not in status.aria_snapshot()
+    field.press('y')
+    expect(status).to_contain_text('미보존 변경')
+    assert top()==narrow and status.evaluate('el=>el.parentElement.offsetHeight')==height
+    assert tab.evaluate('passwordFocus')==0 and not errors
+    tab.close()
+    print('PASS I48-P01 M1 stable opening, first input and save')
     source = 'plain paragraph 123\n'*5000
     doc = api('create', title='S1-typing', body=source, parent=None, tags='')
     field = page.get_by_label('본문', exact=True)

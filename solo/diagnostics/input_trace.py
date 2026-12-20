@@ -1,4 +1,4 @@
-"""Supplemental S1 trace. Keep the official V12 runner and thresholds unchanged."""
+"""Supplemental Markdown input and startup trace. Keep the official V12 runner and thresholds unchanged."""
 import argparse
 import json
 import os
@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tests/integration'
 from lab import V0, folder, image_id, lab, serve
 from perf import BODIES, COUNT, WARM, stats, trial
 
-# Only synthetic S1, isolated contexts. Never persist raw trace events or URLs.
+# Only synthetic V12 fixtures, isolated contexts. Never persist raw trace events or URLs.
 MARKS = ('keydown', 'beforeinput', 'input', 'handled', 'frame1', 'frame2')
 INIT = """(()=>{
   const mark = name => performance.mark('bm-'+name)
@@ -77,17 +77,67 @@ def summarize(events):
     return {k: v/1000 for k, v in values.items()}
 
 
+# Only the diagnostic tab receives these markers. Observe the first title
+# commit, avoiding geometry reads that could trigger synchronous layout.
+STARTUP = """(()=>{
+  if (location.protocol!=='http:') return
+  performance.mark('open-start')
+  const observer=new MutationObserver(()=>{
+    if(document.querySelector('input.title')?.value!=='V12')return
+    observer.disconnect()
+    performance.mark('open-title')
+    requestAnimationFrame(()=>requestAnimationFrame(()=>performance.mark('open-frame')))
+  })
+  observer.observe(document,{subtree:true,childList:true,attributes:true})
+})()"""
+
+
+def startup(events):
+    marks = [e for e in events if e['name'] in {'open-start','open-title','open-frame'}]
+    assert len(marks) == 3
+    marks.sort(key=lambda e: e['ts'])
+    assert [e['name'] for e in marks] == ['open-start','open-title','open-frame']
+    first, title, end = [m['ts'] for m in marks]
+    threads = {(m['pid'],m['tid']) for m in marks}
+    assert len(threads) == 1 and first <= title <= end
+    spans = sorted((e['ts'], e['ts']+e['dur'], e['name']) for e in events
+                   if (e['pid'], e['tid']) in threads and e['ph']=='X'
+                   and e['ts'] < end and e['ts']+e['dur'] > first)
+    # The preload scanner may have issued the request before the init script.
+    main = [e for e in events if (e['pid'],e['tid']) in threads and e['ts'] <= title]
+    starts = {e['args']['data']['requestId']: e for e in main if e['name']=='ResourceSendRequest'}
+    finishes = {e['args']['data']['requestId']: e['ts'] for e in main if e['name']=='ResourceFinish'}
+    def interval(path):
+        selected = {k: e['ts'] for k,e in starts.items() if e['args']['data']['url'].endswith(path)}
+        assert selected and all(k in finishes and a <= finishes[k] for k,a in selected.items())
+        return min(selected.values()), max(finishes[k] for k in selected)
+    script, loaded = interval('/app.js')
+    api, response = interval('/api')
+    render = {'UpdateLayoutTree','Layout','PrePaint','Paint','Layerize','Commit'}
+    # V8 names module execution separately. Durations can overlap resource I/O.
+    evaluation = covered(spans, {'EvaluateScript','v8.evaluateModule'}, first, title)
+    assert evaluation > 0
+    return dict(jsResource=(loaded-script)/1000, jsEval=evaluation/1000,
+                openRequests=(response-api)/1000, afterResponse=(title-response)/1000,
+                beforeTitleLayout=covered(spans,{'Layout'},first,title)/1000,
+                afterTitleRender=covered(spans,render,title,end)/1000,
+                titleToFrame=(end-title)/1000)
+
+
 class MarkedBrowser:
-    def __init__(self, browser):
+    def __init__(self, browser, opening):
+        self.opening = opening
         self.browser = browser
 
     def new_context(self, **options):
         context = self.browser.new_context(**options)
         context.add_init_script(INIT)
+        if self.opening:
+            context.add_init_script(STARTUP)
         return context
 
 
-def traced(browser, client):
+def traced(browser, client, body='S1', opening=False):
     session = browser.new_browser_cdp_session()
     done = []
     session.on('Tracing.tracingComplete', done.append)
@@ -95,7 +145,7 @@ def traced(browser, client):
         session.send('Tracing.start', {
             'categories': 'toplevel,devtools.timeline,blink.user_timing,v8,disabled-by-default-devtools.timeline',
             'transferMode': 'ReturnAsStream'})
-        result = trial(MarkedBrowser(browser), client, BODIES['S1'], False)
+        result = trial(MarkedBrowser(browser, opening), client, BODIES[body], False)
         session.send('Tracing.end')
         deadline = monotonic()+20
         while not done:
@@ -115,12 +165,12 @@ def traced(browser, client):
         finally:
             session.send('IO.close', handle)
         events = json.loads(''.join(chunks))['traceEvents']
-        return {**result, **summarize(events)}
+        return {**result, **summarize(events), **(startup(events) if opening else {})}
     finally:
         session.detach()
 
 
-def run(candidate, quick):
+def run(candidate, quick, body='S1', opening=False):
     assert re.fullmatch('sha256:[a-f0-9]{64}', candidate)
     assert image_id(candidate) == candidate != image_id(V0)
     images = {'v0': V0, 'candidate': candidate}
@@ -129,6 +179,7 @@ def run(candidate, quick):
     with lab() as root, sync_playwright() as pw, ExitStack() as stack:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM'), args=['--disable-gpu'])
         stack.callback(browser.close)
+        print('Body', body, 'startup', opening)
         print('Chromium', browser.version, image_id(V0), candidate, flush=True)
         # Separate databases keep list lengths equal in each matched round.
         clients = {pair: stack.enter_context(serve(images[pair[0]], folder(root, '-'.join(pair))))
@@ -136,8 +187,8 @@ def run(candidate, quick):
         for i in range(1 if quick else WARM+COUNT):
             for pair in (groups if i%2 == 0 else reversed(groups)):
                 client = clients[pair]
-                row = (traced(browser, client) if pair[1]=='trace'
-                       else trial(browser, client, BODIES['S1'], False))
+                row = (traced(browser, client, body, opening) if pair[1]=='trace'
+                       else trial(browser, client, BODIES[body], False))
                 results[pair].append(row)
             print('round', i+1, flush=True)
         for pair, rows in results.items():
@@ -151,5 +202,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('candidate', help='verified local Solo image ID, sha256:…')
     parser.add_argument('--quick', action='store_true')
+    parser.add_argument('--body', choices=tuple(BODIES), default='S1')
+    parser.add_argument('--startup', action='store_true')
     args = parser.parse_args()
-    run(args.candidate, args.quick)
+    run(args.candidate, args.quick, args.body, args.startup)
