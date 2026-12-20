@@ -1,10 +1,10 @@
 # BM Web Editor
 
-> [#37 서식 편집기와 호환 범위](docs/architecture/SOLO_37_EDITOR.md) · [사용 순서](solo/README.md#서식-편집기-사용-순서). 운영 0.1.0 고정, #40 OPEN, [#48 합성 통합 기록](docs/exec-plans/active/ISSUE_48.md)과 운영 승인은 별도다.
+> [#37 서식 편집기와 호환 범위](docs/architecture/SOLO_37_EDITOR.md) · [사용 순서](solo/README.md#서식-편집기-사용-순서). [0.3.0 운영 전환 결과](docs/exec-plans/active/ISSUE_48.md#030-운영-전환) · #40·#48 OPEN.
 
-> **다음 개발 단계** · [공통 문서 모델과 서식 편집 설계](docs/architecture/ADR-0037-document-model.md) · [이력 보존 절차](docs/architecture/SOLO_37_MIGRATION.md) · [구현 이슈와 순서](docs/exec-plans/active/ISSUE_37.md). [#38 JSON v1 독립 모듈](docs/architecture/SOLO_38_MODEL.md) · [#38 검증](docs/exec-plans/active/ISSUE_38.md) · [#39 Markdown 변환·원문 유지](docs/architecture/SOLO_39_MARKDOWN.md). 현재 운영 중인 0.1.0은 기존 Markdown 방식으로 계속 동작한다.
+> **다음 개발 단계** · [공통 문서 모델과 서식 편집 설계](docs/architecture/ADR-0037-document-model.md) · [이력 보존 절차](docs/architecture/SOLO_37_MIGRATION.md) · [구현 이슈와 순서](docs/exec-plans/active/ISSUE_37.md). [#38 JSON v1 독립 모듈](docs/architecture/SOLO_38_MODEL.md) · [#38 검증](docs/exec-plans/active/ISSUE_38.md) · [#39 Markdown 변환·원문 유지](docs/architecture/SOLO_39_MARKDOWN.md). 기존 모든 버전은 Markdown 원문을 그대로 유지한다.
 
-> **[BM Solo 설치·사용·복구](solo/README.md)** · 한 명이 작성하고 저장한 버전을 링크로 공유합니다. 비공개 [GHCR 0.3.0](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1809187572)과 게시 시점의 `latest`는 서식 편집·표·개요·서버 초안을 지원합니다. [이미지와 DB 호환 범위](solo/OPERATIONS.md)와 [#48 게시 기록](docs/exec-plans/active/ISSUE_48.md#030-게시-및-실행-결과)을 확인하세요. **기존 Markdown v0 운영은 #39의 0.1.0 고정 digest를 유지합니다.** 운영 전환은 별도 승인 대상입니다. [제품 설계](docs/architecture/ADR-0033-solo.md) · [#33](https://github.com/planner77/bm_webeditor/issues/33). 비교 앱은 별도입니다.
+> **[BM Solo 설치·사용·복구](solo/README.md)** · 한 명이 작성하고 저장한 버전을 링크로 공유합니다. 비공개 [GHCR 0.3.0](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1809187572)과 게시 시점의 `latest`는 서식 편집·표·개요·서버 초안을 지원합니다. [이미지와 DB 호환 범위](solo/OPERATIONS.md)와 [#48 게시 기록](docs/exec-plans/active/ISSUE_48.md#030-게시-및-실행-결과)을 확인하세요. **운영은 0.3.0 고정 digest와 이전을 마친 v1 전용 볼륨을 사용합니다.** 보존 중인 v0 DB에 새 이미지를 연결하지 마세요. [제품 설계](docs/architecture/ADR-0033-solo.md) · [#33](https://github.com/planner77/bm_webeditor/issues/33). 비교 앱은 별도입니다.
 
 [#41 격리 이전·복귀 실습](solo/OPERATIONS.md#41--합성-v0-백업으로-이전과-복귀-연습하기) · [BM Solo Docker 운영과 인수 검사](solo/OPERATIONS.md) · [사이트와 DB 구조, AI 문맥 및 PostgreSQL 계획](docs/architecture/ADR-0034-storage-context.md)
 

@@ -132,3 +132,7 @@ V01 로컬 검증 결과는 [#38 기록](../exec-plans/active/ISSUE_38.md)에서
 - backgroundParse는 app.js 요청부터 제목 관찰까지 같은 렌더러의 다른 스레드에 잡힌 v8.parseOnBackground 시간의 합집합이다. 다른 스크립트가 포함될 수 있다. foregroundCompile은 초기 주입~제목 관찰 도중 메인 스레드 v8.compile·v8.compileModule이다. 0은 해당 이벤트가 관찰되지 않은 경우도 포함한다.
 - responseScript는 마지막 API 응답 완료 후 제목 관찰까지 FunctionCall·v8.callFunction 합집합이다. React 이외의 콜백과 브라우저 동작도 포함될 수 있다. titleLayout과 titlePaint는 제목 관찰 후 두 번째 프레임까지의 Layout과 PrePaint·Paint·Layerize·Commit 구간이다. 서로 중첩되는 지표를 합산하지 않는다.
 - windowMs는 합성 문서 생성부터 페이지 정리까지의 경과 시간이며 추적을 켜면 CDP 준비·수집·해석도 포함한다. cpuPressurePct·ioPressurePct·memoryPressurePct는 Linux 전체 some 누적 마이크로초 증가량을 경과 마이크로초로 나눈 백분율이다. 개별 입력의 CPU 사용률이나 Windows 호스트 전체의 부하로 해석할 수 없다. 느린 측정값을 제외하거나 보정하는 데 쓰지 않는다.
+
+## 운영 인수 기록
+
+[0.3.0 전환 결과](../exec-plans/active/ISSUE_48.md#030-운영-전환)에서 동결 백업, 전체 행과 Markdown 바이트 대조, 읽기 전용 점검 및 기동 후 독립 백업 검사를 확인한다. V12의 합성 쓰기·복귀 및 Windows 실사용 피드백과 구분한다.

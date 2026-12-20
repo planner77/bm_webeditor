@@ -1,5 +1,7 @@
 # #37 · BM Solo 문서 모델과 편집기 실행 계획
 
+> 2026-12-21 현재 [0.3.0 운영 전환과 전수 검증](ISSUE_48.md#030-운영-전환) 완료. v0는 중지·보존하고 운영은 별도 v1을 사용한다. #40·#48 OPEN. 아래 기존 승인 및 보류 기록은 해당 시점 기준이다.
+
 [상위 이슈](https://github.com/planner77/bm_webeditor/issues/37) · [설계](../../architecture/ADR-0037-document-model.md) · [이전](../../architecture/SOLO_37_MIGRATION.md) · [검증](../../architecture/SOLO_37_VALIDATION.md)
 
 ## 의존성과 착수 순서

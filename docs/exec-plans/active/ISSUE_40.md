@@ -1,5 +1,7 @@
 # #40 · 버전별 원본 저장과 동시 편집·복원 API
 
+> 2026-12-21 현재 [0.3.0 운영 전환과 전수 검증](ISSUE_48.md#030-운영-전환) 완료. v0는 중지·보존하고 운영은 별도 v1을 사용한다. #40·#48 OPEN. 아래 기존 승인 및 보류 기록은 해당 시점 기준이다.
+
 [GitHub 원본](https://github.com/planner77/bm_webeditor/issues/40) · [상위 계획](ISSUE_37.md) · [상세 설계/API/DDL](../../architecture/SOLO_40_PERSISTENCE.md) · [이전](../../architecture/SOLO_37_MIGRATION.md) · [V03](../../architecture/SOLO_37_VALIDATION.md#v03) · [원장](../../ISSUE_40_FAILURE_ANALYSIS.md)
 
 **GHCR_DIGEST_VERIFIED · OPEN · HIGH** · 2026-12-20 · 분석 기준 main `6032fce93a536441547521fa723a840fddeadd95`. 원래 설계 기준 b935feb171c3830940c2df2e7e2db62c6c43310a도 보존한다. 선행 #38·#39 CLOSED 확인. #33·#35·#36·#37 OPEN, #34 CLOSED. #26~28 OPEN/미편입 상태 유지. 0.2.0 게시 완료. 기존 데이터 이전 가능 시점까지 운영 교체와 종료 보류. 아래 릴리스 결과를 참조한다.

@@ -93,10 +93,10 @@ CREATE TABLE migration_state (
 
 ## 6. #41 격리 구현과 복귀 절차
 [사용자 명령과 중단 대응](../../solo/OPERATIONS.md)에서 합성 예제로 실행한다. 쓰기 전에는 후보 지문과 원본 대조 뒤 v0를 복제한다. 쓰기 후에는 두 세대를 보관하고 새 v1 복제본의 모든 열과 기존 이력을 검증한다.
-[전용 이전 도구 상세 계약](SOLO_41_MIGRATION_TOOL.md)과 [V04/V05 Work Packet](../exec-plans/active/ISSUE_41.md)을 적용한다. #40은 게시되었으나 운영 전환·종료 보류 상태다. 기존 v0 0.1.0 digest를 유지하고 #41은 clean 백업과 격리 복제본에만 적용한다. 원래 세 테이블 전수 대조, cursor/transaction, independent oracle, copying→verified 및 disposable active clone의 승격을 구분한다. v0에서 허용된 태그 초과 등 v1 비호환 데이터는 자동 수정하지 않고 이전 차단 및 Owner 판단으로 남긴다. #48의 실제 운영 동결과 전환 및 신규 쓰기 허용은 별도 승인 사항이다.
+[전용 이전 도구 상세 계약](SOLO_41_MIGRATION_TOOL.md)과 [V04/V05 Work Packet](../exec-plans/active/ISSUE_41.md)을 적용한다. [운영 전환 결과](../exec-plans/active/ISSUE_48.md#030-운영-전환)를 참조한다. 동결 v0와 0.1.0을 보관하고 #41은 clean 백업과 격리 복제본에만 적용한다. 원래 세 테이블 전수 대조, cursor/transaction, independent oracle, copying→verified 및 disposable active clone의 승격을 구분한다. v0에서 허용된 태그 초과 등 v1 비호환 데이터는 자동 수정하지 않고 이전 차단 및 Owner 판단으로 남긴다. #48의 실제 운영 동결과 전환 및 신규 쓰기 허용은 별도 승인 사항이다.
 
 ## 7. #48 점검 경계
 
 [실행법](../../solo/OPERATIONS.md#v12-통합-검증과-복귀) · [리허설](../../solo/tests/integration/v12.py) · [인수표](../exec-plans/active/ISSUE_48.md). API 점검 전에는 정지·독점 보관 중인 v1 후보가 필요하다. WAL 헤더나 보조 파일이 있으면 검사 전 중단한다. 단일 파일 마운트가 호스트의 보조 파일을 가릴 수 있어 마운트 전에도 검사한다. 점검 모드는 읽기 전용 바인드와 SQLite readOnly·query_only, 서버와 저장소 허용 목록을 함께 사용한다. 점검 전후 봉인 지문과 전체 행을 확인하고 후보 서버를 정지한 뒤에만 다음 단계로 진행한다.
 
-확장 DB의 복귀본은 books, versions, links, version_content, receipts, migration_state, drafts, manifests, rich_grants를 원본과 대조한다. 재해 복원에서만 links와 rich_grants가 모두 0이어야 한다. V12의 직전 호환 이미지는 로컬 실습용이다. 승인된 복귀 이미지, 실제 독립 백업, 공간·시간 목표, Owner 동결 및 쓰기 승인이 없으면 운영에 적용하지 않는다.
+확장 DB의 복귀본은 books, versions, links, version_content, receipts, migration_state, drafts, manifests, rich_grants를 원본과 대조한다. 재해 복원에서만 links와 rich_grants가 모두 0이어야 한다. V12의 직전 호환 이미지는 이 호스트에서 검증한 로컬 빌드다. 이번 운영 장애 복구에 한해 Owner 사용 승인을 받았다. 승인된 복귀 이미지, 실제 독립 백업, 공간·시간 목표, Owner 동결 및 쓰기 승인이 없으면 운영에 적용하지 않는다.

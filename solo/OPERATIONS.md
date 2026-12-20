@@ -4,15 +4,29 @@
 
 ## DB 세대에 맞는 정식 이미지 선택
 
-**기존 v0 DB에는 0.2.0·0.3.0·latest를 연결하지 않는다.** 기존 운영은 0.1.0의 고정 digest를 유지한다. Owner가 기존 데이터 이전이 가능해질 때까지 운영 교체와 #40 종료를 보류했다. [#41 복제본 이전](https://github.com/planner77/bm_webeditor/issues/41)과 [#48 통합 검증](https://github.com/planner77/bm_webeditor/issues/48)을 거쳐 전환을 결정한다. 운영 데이터 디렉터리나 볼륨을 비워 기동하지 않는다.
+**기존 v0 DB에는 0.2.0·0.3.0·latest를 연결하지 않는다.** 2026-12-21 Owner 승인으로 [0.3.0 전환과 전수 대조](../docs/exec-plans/active/ISSUE_48.md#030-운영-전환)를 마쳤다. 기존 v0 원본과 중지한 0.1.0은 보관한다. 운영 데이터 디렉터리나 볼륨을 비워 기동하지 않는다.
 
 | 사용 대상 | 이미지 | 확인 기록 |
 |---|---|---|
-| 기존 Markdown v0 운영·복구 | 0.1.0 · `ghcr.io/planner77/bm_webeditor-solo@sha256:9e89c43222dfd5b99cd02b9207bc14662588a9c9893451e2bcfd1717761fd1e3` | [#39 운영 기록](../docs/exec-plans/active/ISSUE_39.md) · [#39 당시 도구](https://github.com/planner77/bm_webeditor/tree/014dbbeb39188705e3a839318c0a8a945a6ceb79/solo) |
-| 새 전용 v1 DB 또는 검증을 마친 별도 이전 후보 | 0.3.0 · `sha-637bee8c569444424548ce37af9009c43879043b` | [비공개 패키지](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1809187572) · [게시 결과](../docs/exec-plans/active/ISSUE_48.md#030-게시-및-실행-결과) |
+| 동결 Markdown v0 격리 점검 | 0.1.0 · `ghcr.io/planner77/bm_webeditor-solo@sha256:9e89c43222dfd5b99cd02b9207bc14662588a9c9893451e2bcfd1717761fd1e3` | [#39 운영 기록](../docs/exec-plans/active/ISSUE_39.md) · [#39 당시 도구](https://github.com/planner77/bm_webeditor/tree/014dbbeb39188705e3a839318c0a8a945a6ceb79/solo) |
+| 운영 v1 및 새 전용 v1 DB | 0.3.0 · `sha-637bee8c569444424548ce37af9009c43879043b` | [비공개 패키지](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1809187572) · [게시 결과](../docs/exec-plans/active/ISSUE_48.md#030-게시-및-실행-결과) |
 | #40 전용 v1 기본 테이블 검증 | 0.2.0 · `sha-c13406c8165f6c32f22bd12970002115411ee0e7` | [#40 비공개 패키지](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1806750464) · [게시 및 검증 기록](../docs/exec-plans/active/ISSUE_40.md) |
 
 세 이미지는 linux/amd64용이다. 비공개 GHCR 읽기 권한과 기존 Docker 인증을 확인한다. `latest`는 이동할 수 있으므로 재현에는 digest를 쓴다. 비교 앱과 패키지가 다르다.
+
+### 전환 후 운영 점검
+
+- 전환 전에 열어 둔 탭에 미저장 내용이 있으면 먼저 안전하게 보관한다. 기존 주소에서 새로고침 후 다시 로그인한다. 구판 Compose는 시작하지 않는다. 기존 설정 파일은 그대로 두고 전용 실행 명령에서 새 프로젝트와 두 볼륨, 고정 이미지, 쓰기 모드를 지정한다. 호스트별 명령과 보관 위치는 비공개 운영 인계서에 있다.
+- 아래 명령은 인계서의 전용 Compose 실행 파일을 `CTL`로 지정한 뒤 사용한다. 현재 프로젝트와 이미지부터 대조한다. 일반 설치 예제의 기본 Compose를 운영 명령으로 사용하지 않는다.
+
+~~~bash
+"$CTL" ps solo
+"$CTL" exec -T solo node -e 'fetch("http://127.0.0.1:8310/readyz").then(async r=>{if(!r.ok||!(await r.json()).ready)throw Error(); console.log("ready")})'
+~~~
+
+- 일반 이전은 링크를 유지한다. 전환 시점 보관본과 이후 일상 백업을 구분한다. 아래 백업 예제도 현재 프로젝트에서 실행하고 복호화와 무결성을 검증한다. 동일 PC의 암호화 사본은 장비 분실에 대비한 외부 보관을 대신할 수 없다.
+- 신규 쓰기가 가능해졌다. 첫 실사용 버전의 저장 시각과 rev를 비공개로 기록한다. 초안·이동·공유 변경은 버전 증가 없이도 발생한다. 장애 시 신규 쓰기를 막고 최신 v1, 저널, 동결 v0를 모두 보존한다. 변경 여부가 불명확해도 구판 자동 복귀를 금지한다.
+- 승인된 [V12 호환 빌드](#v12-통합-검증과-복귀)는 API 점검 모드를 지원하지 않는다. 외부 접속을 막고 복제본을 읽기 전용으로 마운트한다. 최신 v1의 전체 테이블, 초안, 링크 회수와 재시도 결과를 대조한 후 복구한다. 별도 재해 복원에서만 기존 링크와 서식 공개 승인을 폐기한다.
 
 ### 0.3.0 받기와 실행 검증
 
@@ -114,7 +128,7 @@ docker compose run --rm --no-deps -v "$PWD/$file:/restore.db:ro" solo node backu
 
 ### #40 정식 이미지의 v1 저장소와 격리 복구
 
-현재 승인된 #39 digest/설정은 그대로 유지한다. [#40 저장 계약](../docs/architecture/SOLO_40_PERSISTENCE.md) 검증은 새 합성/임시 DB와 전용 Docker 프로젝트·볼륨에서만 수행한다. 기존 데이터의 세대 변경은 #41 복제본 이전 및 #48 통합 판정 후 별도 승인 사항이다. 일반 복제본은 링크를 유지하고 재해 복원은 링크를 폐기한다. JSON 버전 쓰기 이후 구형 이미지에 새 DB를 연결하거나 과거 백업으로 덮어쓰지 않는다. 기존 운영 전환 절차는 이전 검증 및 전환 승인 뒤 갱신한다.
+#39 당시 설정은 보존한다. [#40 저장 계약](../docs/architecture/SOLO_40_PERSISTENCE.md) 검증은 새 합성/임시 DB와 전용 Docker 프로젝트·볼륨에서만 수행한다. 기존 데이터의 세대 변경은 #41 복제본 이전 및 #48 통합 판정 후 별도 승인 사항이다. 일반 복제본은 링크를 유지하고 재해 복원은 링크를 폐기한다. JSON 버전 쓰기 이후 구형 이미지에 새 DB를 연결하거나 과거 백업으로 덮어쓰지 않는다. 현재 운영은 별도 프로젝트로 분리했다.
 
 - 별도 빈 DATA_DIR과 [개발용 파일 목록](README.md)을 사용한다. 새 파일만 한 트랜잭션으로 생성한다. 기존 빈 파일·v0·부분 복제본·미지원 세대는 기동 거부다. 기존 파일 삭제, pragma 변경이나 수동 marker 수정으로 해결하지 않는다. v0 복구는 #39 도구를 유지한다.
 - v1의 `/readyz`가 503이면 다른 writer와 용량부터 점검한다. 잠금이 풀리지 않거나 검증이 실패하면 쓰기를 멈추고 DB와 저널을 보존한다. 정상 백업을 **새 디렉터리**에 복구한다. 백업과 대상은 암호화되지 않으므로 전용 로컬 파일시스템과 소유자 전용 권한을 사용한다.
@@ -125,7 +139,7 @@ docker compose run --rm --no-deps -v "$PWD/$file:/restore.db:ro" solo node backu
 
 ## #41 · 합성 v0 백업으로 이전과 복귀 연습하기
 
-이 절차는 **격리 실습용**이다. 운영은 위 표의 0.1.0 고정 digest를 유지한다. 운영 DB·볼륨·백업이나 운영 설정을 열지 않는다. #48에서 동결, 두 writer 차단, 실제 복구 창, 읽기 확인과 첫 쓰기를 별도로 승인해야 한다. 도구에는 운영 활성화 기능이 없다. [계약](../docs/architecture/SOLO_41_MIGRATION_TOOL.md)과 [실측 기록](../docs/exec-plans/active/ISSUE_41.md)을 함께 본다.
+이 절차는 **격리 실습용**이다. 현재 운영과 분리한다. 운영 DB·볼륨·백업이나 운영 설정을 열지 않는다. #48에서 동결, 두 writer 차단, 실제 복구 창, 읽기 확인과 첫 쓰기를 별도로 승인해야 한다. 도구에는 운영 활성화 기능이 없다. [계약](../docs/architecture/SOLO_41_MIGRATION_TOOL.md)과 [실측 기록](../docs/exec-plans/active/ISSUE_41.md)을 함께 본다.
 
 ### 준비
 
@@ -199,7 +213,7 @@ python3 migration/cli.py rehearsal --job-dir "$J" --target "$C" --check after
 
 ## 서식 편집기 검증용 소스
 
-#42~47·#49 기능은 0.3.0에 포함된다. 기존 0.2.0 이미지와 DB 호환 범위가 다르다. **v0 운영은 기존 0.1.0 digest를 유지한다.** 관리 중인 데이터, 볼륨, .env를 연결하지 않는다. 최초 v2 초안·티켓 저장·참조 목록·서식 공유부터 v1에 부가 테이블 3개가 생긴다. #40 기게시 빌드는 이 DB의 기동 검사를 거부한다. 이전 빌드로 되돌리기 위해 테이블을 지우면 안 된다.
+#42~47·#49 기능은 0.3.0에 포함된다. 기존 0.2.0 이미지와 DB 호환 범위가 다르다. **v0에는 0.1.0만 호환된다.** 실습 환경에 운영 데이터, 볼륨, .env를 연결하지 않는다. 최초 v2 초안·티켓 저장·참조 목록·서식 공유부터 v1에 부가 테이블 3개가 생긴다. #40 기게시 빌드는 이 DB의 기동 검사를 거부한다. 이전 빌드로 되돌리기 위해 테이블을 지우면 안 된다.
 
 Linux x64에서 Node 24, npm 캐시, Python 3.12, jsonschema, Playwright와 Chromium, Docker 및 Compose를 준비한다. 격리된 작업 사본에서 실행한다. Chromium 실행 파일 경로가 기본값과 다르면 CHROMIUM을 지정한다. 최초 npm 설치에만 승인된 레지스트리가 필요하다. Docker 검사는 고유한 프로젝트와 볼륨을 만들며 빌드에 별도 네트워크가 필요하다.
 
@@ -229,7 +243,7 @@ BM_IME=1 python3 tests/editor/host.py
 
 ## V12 통합 검증과 복귀
 
-[검증 결과와 미해결 항목](../docs/exec-plans/active/ISSUE_48.md)을 먼저 확인한다. **합성 실습 전용**이다. 운영은 기존 0.1.0 digest를 유지한다. 기존 DB나 .env를 복사하지 말고 별도 작업 사본과 Docker 호스트를 준비한다. 이 절차는 서비스 중단, 게시, 설정 변경을 수행하지 않는다.
+[검증 결과와 미해결 항목](../docs/exec-plans/active/ISSUE_48.md)을 먼저 확인한다. **합성 실습 전용**이다. 운영 프로젝트에 적용하지 않는다. 기존 DB나 .env를 복사하지 말고 별도 작업 사본과 Docker 호스트를 준비한다. 이 절차는 서비스 중단, 게시, 설정 변경을 수행하지 않는다.
 
 ### 준비와 실행
 
