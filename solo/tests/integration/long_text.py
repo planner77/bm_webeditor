@@ -50,7 +50,7 @@ def check_long_text(browser, origin, password):
     # V12 M1. An active session must not briefly focus a password field.
     fixtures = json.loads((Path(__file__).parents[1]/'codec/originals.json').read_text())
     short = fixtures[3]+fixtures[4]
-    api('create', title='M1-typing', body=short, parent=None, tags='')
+    short_doc = api('create', title='M1-typing', body=short, parent=None, tags='')
     tab = context.new_page()
     tab.set_default_timeout(6000)
     initial = []
@@ -65,6 +65,11 @@ def check_long_text(browser, origin, password):
     field = tab.get_by_label('본문',exact=True)
     assert field.input_value()==short.replace('\r\n','\n')
     assert initial==['workspace']
+    stamp = tab.evaluate('''time=>new Date(time).toLocaleString('ko-KR',
+                         {dateStyle:'short',timeStyle:'short'})''',short_doc['updated'])
+    expect(tab.locator('.bar small')).to_have_text('v1 · '+stamp)
+    count = tab.evaluate('value=>value.length.toLocaleString()',short)
+    expect(tab.locator('.paper footer small').first).to_have_text('Markdown · '+count+'자')
     status = tab.get_by_role('status')
     expect(status).to_have_text('')
     assert '미보존 변경' not in status.aria_snapshot()
@@ -104,6 +109,10 @@ def check_long_text(browser, origin, password):
     page.goto(origin)
     expect(page.get_by_label('제목', exact=True)).to_have_value('S1-typing')
     assert operations == ['workspace']
+    def check_count(length):
+        label = page.evaluate('value=>value.toLocaleString()', length)
+        expect(page.locator('.paper footer small').first).to_have_text('Markdown · '+label+'자')
+    check_count(len(source))
     assert field.input_value() == source
     # A caret at EOF makes the first focus scroll through the whole document
     # before the first edit at the beginning, even after setSelectionRange.
@@ -114,6 +123,7 @@ def check_long_text(browser, origin, password):
     field.evaluate('el=>el.setSelectionRange(0,0)')
     page.keyboard.press('x')
     assert field.input_value() == 'x'+source
+    check_count(len(source)+1)
     # The memoized tree must use the latest dirty state.
     dialogs=[]
     def cancel(dialog):

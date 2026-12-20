@@ -92,7 +92,7 @@ STARTUP = """(()=>{
 })()"""
 
 
-def startup(events):
+def startup(events, detail=False):
     marks = [e for e in events if e['name'] in {'open-start','open-title','open-frame'}]
     assert len(marks) == 3
     marks.sort(key=lambda e: e['ts'])
@@ -117,11 +117,38 @@ def startup(events):
     # V8 names module execution separately. Durations can overlap resource I/O.
     evaluation = covered(spans, {'EvaluateScript','v8.evaluateModule'}, first, title)
     assert evaluation > 0
-    return dict(jsResource=(loaded-script)/1000, jsEval=evaluation/1000,
-                openRequests=(response-api)/1000, afterResponse=(title-response)/1000,
-                beforeTitleLayout=covered(spans,{'Layout'},first,title)/1000,
-                afterTitleRender=covered(spans,render,title,end)/1000,
-                titleToFrame=(end-title)/1000)
+    result = dict(jsResource=(loaded-script)/1000, jsEval=evaluation/1000,
+                  openRequests=(response-api)/1000, afterResponse=(title-response)/1000,
+                  beforeTitleLayout=covered(spans,{'Layout'},first,title)/1000,
+                  afterTitleRender=covered(spans,render,title,end)/1000,
+                  titleToFrame=(end-title)/1000)
+    if detail:
+        # Overlapping worker intervals are wall time, not summed CPU time.
+        workers = sorted((e['ts'], e['ts']+e['dur'], e['name']) for e in events
+                         if e['pid']==marks[0]['pid'] and e['tid']!=marks[0]['tid']
+                         and e['ph']=='X' and e['name']=='v8.parseOnBackground')
+        result.update(
+            backgroundParse=covered(workers, {'v8.parseOnBackground'}, script, title)/1000,
+            foregroundCompile=covered(spans, {'v8.compile','v8.compileModule'}, first, title)/1000,
+            responseScript=covered(spans, {'FunctionCall','v8.callFunction'}, response, title)/1000,
+            titleLayout=covered(spans, {'Layout'}, title, end)/1000,
+            titlePaint=covered(spans, {'PrePaint','Paint','Layerize','Commit'}, title, end)/1000)
+    return result
+
+
+def pressure(root=Path('/proc/pressure')):
+    # Linux PSI "some" reports cumulative microseconds for the whole VM.
+    def total(resource):
+        line = next(row for row in (root/resource).read_text().splitlines() if row.startswith('some '))
+        return int(next(field[6:] for field in line.split() if field.startswith('total=')))
+    return {name: total(name) for name in ('cpu','io','memory')}
+
+
+def pressure_window(before, after, elapsed):
+    assert elapsed > 0 and before.keys()==after.keys()
+    assert all(after[k]>=v for k,v in before.items())
+    return {'windowMs': elapsed*1000,
+            **{k+'PressurePct': (after[k]-v)/10000/elapsed for k,v in before.items()}}
 
 
 class MarkedBrowser:
@@ -137,7 +164,7 @@ class MarkedBrowser:
         return context
 
 
-def traced(browser, client, body='S1', opening=False):
+def traced(browser, client, body='S1', opening=False, detail=False):
     session = browser.new_browser_cdp_session()
     done = []
     session.on('Tracing.tracingComplete', done.append)
@@ -165,12 +192,12 @@ def traced(browser, client, body='S1', opening=False):
         finally:
             session.send('IO.close', handle)
         events = json.loads(''.join(chunks))['traceEvents']
-        return {**result, **summarize(events), **(startup(events) if opening else {})}
+        return {**result, **summarize(events), **(startup(events, detail) if opening else {})}
     finally:
         session.detach()
 
 
-def run(candidate, quick, body='S1', opening=False):
+def run(candidate, quick, body='S1', opening=False, detail=False):
     assert re.fullmatch('sha256:[a-f0-9]{64}', candidate)
     assert image_id(candidate) == candidate != image_id(V0)
     images = {'v0': V0, 'candidate': candidate}
@@ -187,8 +214,13 @@ def run(candidate, quick, body='S1', opening=False):
         for i in range(1 if quick else WARM+COUNT):
             for pair in (groups if i%2 == 0 else reversed(groups)):
                 client = clients[pair]
-                row = (traced(browser, client, body, opening) if pair[1]=='trace'
+                if detail:
+                    before = pressure()
+                    start = monotonic()
+                row = (traced(browser, client, body, opening, detail) if pair[1]=='trace'
                        else trial(browser, client, BODIES[body], False))
+                if detail:
+                    row.update(pressure_window(before, pressure(), monotonic()-start))
                 results[pair].append(row)
             print('round', i+1, flush=True)
         for pair, rows in results.items():
@@ -204,5 +236,7 @@ if __name__ == '__main__':
     parser.add_argument('--quick', action='store_true')
     parser.add_argument('--body', choices=tuple(BODIES), default='S1')
     parser.add_argument('--startup', action='store_true')
+    parser.add_argument('--detail', action='store_true',
+                        help='include startup phases and whole-trial Linux PSI counters')
     args = parser.parse_args()
-    run(args.candidate, args.quick, args.body, args.startup)
+    run(args.candidate, args.quick, args.body, args.startup or args.detail, args.detail)

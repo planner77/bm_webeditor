@@ -1,4 +1,5 @@
 import {api,key,workspace} from './editor/start.mjs'
+import {shortDate as date,characterCount} from './editor/labels.mjs'
 import {useScreen} from './editor/screen.jsx'
 import {importFile,download} from './editor/files.mjs'
 import {uid} from './editor/table.mjs'
@@ -22,7 +23,6 @@ function Display(props){
   const {Display:View}=require('./editor/surface.jsx')
   return <View {...props}/>
 }
-const date=t=>new Date(t).toLocaleString('ko-KR',{dateStyle:'short',timeStyle:'short'})
 const draftWarning='미보존 변경 · 창을 닫으면 유실될 수 있습니다.'
 const tags=s=>s.split(',').map(v=>v.trim()).filter(Boolean)
 const brand=<strong className="brand"><b>BM</b> Solo <small>v{version}</small></strong>
@@ -414,7 +414,7 @@ function Desk(){
         {rich?<Surface key={work.current.session} content={doc.content} adapter={adapter} hidden={preview}
           onChange={()=>edit()} onFailure={()=>block(true)} onError={fail}/>:<MarkdownField key={work.current.session} field={body} text={doc.body} hidden={preview} busy={busy} onEdit={edit}/>}
         {preview&&<Page doc={rich?{...doc,content:snapshot}:doc}/>}
-        <footer><small>{rich?'서식 · 글꼴 미설치 시 대체 표시':'Markdown · '+doc.body.length.toLocaleString()+'자'}</small><small>Ctrl + S 저장</small></footer>
+        <footer><small>{rich?'서식 · 글꼴 미설치 시 대체 표시':'Markdown · '+characterCount(doc.body.length,navigator.language)+'자'}</small><small>Ctrl + S 저장</small></footer>
         </>}
       </div>
     </main>

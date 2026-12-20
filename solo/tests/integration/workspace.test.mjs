@@ -4,8 +4,26 @@ import {once} from 'node:events'
 import {mkdtempSync,rmSync,readFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
+import {shortDate,characterCount} from '../../editor/labels.mjs'
 import {site} from '../../server.mjs'
 import {library} from '../../store.mjs'
+
+test('I48-P01 first render keeps local Korean date, day period and character counts',()=>{
+  for(const year of [1969,1970,1999,2000,2008,2026,2099,2100]){
+    for(const hour of [0,1,9,11,12,13,21,23]){
+      for(const [month,day,minute] of [[0,1,0],[1,29,9],[11,31,59]]){
+        const d=new Date(year,month,day,hour,minute)
+        assert.equal(shortDate(d.getTime()),d.toLocaleString('ko-KR',{dateStyle:'short',timeStyle:'short'}))
+      }
+    }
+  }
+  for(const length of [0,1,999,1000,1001,1099,10000,100000,500000,999999,1000000]){
+    for(const language of ['ko','ko-KR','en-US','fr-FR']){
+      const native=language==='fr-FR'||length>=1000000
+      assert.equal(characterCount(length,language),native?length.toLocaleString():length.toLocaleString(language))
+    }
+  }
+})
 
 test('I48-P01 workspace opens first live document only, counts pending drafts and keeps search separate',t=>{
   const db=library(':memory:')

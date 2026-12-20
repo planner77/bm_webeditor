@@ -1,5 +1,7 @@
 import unittest
-from input_trace import MARKS, covered, startup, summarize
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from input_trace import MARKS, covered, startup, summarize, pressure, pressure_window
 
 
 def sample():
@@ -64,6 +66,35 @@ class Startup(unittest.TestCase):
         for invalid in (rows[1:], rows[:-1], rows+[rows[0]], rows[:3]+rows[5:]):
             with self.assertRaises(AssertionError):
                 startup(invalid)
+
+
+    def test_startup_detail_on_same_renderer(self):
+        rows = self.events()
+        def span(tid, name, start, stop, pid=11):
+            return dict(pid=pid, tid=tid, ph='X', name=name, ts=start, dur=stop-start)
+        rows.extend([span(23, 'v8.parseOnBackground', -1000, 1500),
+                     span(24, 'v8.parseOnBackground', 500, 1700),
+                     span(25, 'v8.parseOnBackground', 2200, 3000, pid=4),
+                     span(22, 'v8.compileModule', 1000, 1900),
+                     span(22, 'FunctionCall', 4000, 6500),
+                     span(22, 'v8.callFunction', 6100, 7400)])
+        basic = startup(rows)
+        self.assertEqual(startup(rows, True), dict(basic, backgroundParse=1.7,
+                         foregroundCompile=.9, responseScript=1.4, titleLayout=1, titlePaint=1.5))
+
+
+class Pressure(unittest.TestCase):
+    def test_whole_trial_deltas(self):
+        with TemporaryDirectory() as root:
+            for resource in ('cpu','memory','io'):
+                (Path(root)/resource).write_text('some avg10=0 total=300\nfull avg10=0 total=5\n')
+            start = pressure(Path(root))
+        self.assertEqual(start, dict(cpu=300, memory=300, io=300))
+        self.assertEqual(pressure_window(start, dict(cpu=20300, memory=300, io=400), .5),
+                         dict(windowMs=500, cpuPressurePct=4, memoryPressurePct=0, ioPressurePct=.02))
+        for end, duration in [(start, 0), ({}, 1), (dict(start, cpu=299), 1)]:
+            with self.assertRaises(AssertionError):
+                pressure_window(start, end, duration)
 
 
 if __name__ == '__main__':
