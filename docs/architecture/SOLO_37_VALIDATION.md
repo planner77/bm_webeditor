@@ -2,7 +2,7 @@
 
 [설계](ADR-0037-document-model.md) · [이전](SOLO_37_MIGRATION.md) · [작업 순서](../exec-plans/active/ISSUE_37.md)
 
-V01 로컬 검증 결과는 [#38 기록](../exec-plans/active/ISSUE_38.md)에서 관리한다. V02 이후는 구현 후 수행할 계획이다. 현재 문서 단계의 소규모 SQLite 시험은 [상위 기록](../exec-plans/active/ISSUE_37.md)에 구분한다. 기존 후보 점수·분모·실측 조건은 바꾸지 않는다.
+V01 로컬 검증 결과는 [#38 기록](../exec-plans/active/ISSUE_38.md)에서 관리한다. V02는 [#39 기존 경로 측정](../exec-plans/active/ISSUE_39.md)을 시작했다. 변환기와 V02 전체, V03 이후는 아직 검증하지 않았다. 현재 문서 단계의 소규모 SQLite 시험은 [상위 기록](../exec-plans/active/ISSUE_37.md)에 구분한다. 기존 후보 점수·분모·실측 조건은 바꾸지 않는다.
 
 ## 환경과 증거
 
