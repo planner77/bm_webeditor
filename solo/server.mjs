@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs'
 import {timingSafeEqual} from 'node:crypto'
 import {openDatabase} from './database.mjs'
 import {digest,token,requireThat} from './store.mjs'
+import {checkEnvelope,parseRequest} from './protocol.mjs'
 import {assist} from './ai.mjs'
 
 export function site(config,connect=openDatabase){
@@ -47,16 +48,18 @@ export function site(config,connect=openDatabase){
         requireThat(length<=3200000,413,'문서 크기 제한을 초과했습니다.')
         chunks.push(part)
       }
-      let data
-      try{data=JSON.parse(Buffer.concat(chunks).toString())}catch{requireThat(false)}
-      requireThat(data&&typeof data.op==='string')
+      const data=parseRequest(Buffer.concat(chunks))
       const op=data.op
-      if(op==='read') return json(200,await db.run(op,data))
+      if(op==='read'){
+        checkEnvelope(op,data)
+        return json(200,await db.run(op,data))
+      }
       const sid=(req.headers.cookie||'').split('; ').find(v=>v.startsWith(cookie+'='))?.slice(cookie.length+1)
       const setCookie=(s,ttl)=>res.setHeader('Set-Cookie',cookie+'='+s+'; HttpOnly; SameSite=Strict; Path=/; Max-Age='+ttl+(secure?'; Secure':''))
       const now=Date.now()
       for(const [key,until] of sessions) if(until<=now) sessions.delete(key)
       if(op==='login'){
+        checkEnvelope(op,data)
         attempts=attempts.filter(t=>t>now-60000)
         requireThat(attempts.length<12,429,'잠시 후 다시 시도하세요.')
         attempts.push(now)
@@ -68,12 +71,13 @@ export function site(config,connect=openDatabase){
         return json(200,{})
       }
       requireThat(sessions.has(sid),401,'세션이 만료되었습니다. 다시 로그인하세요.')
+      checkEnvelope(op,data)
       if(op==='logout'){
         sessions.delete(sid)
         setCookie('',0)
         return json(200,{})
       }
-      if(op==='status') return json(200,{model:config.LLM_URL&&config.LLM_MODEL||null})
+      if(op==='status') return json(200,{protocolVersion:2,databaseGeneration:1,formats:['markdown','rich'],richUI:false,richSharing:false,model:config.LLM_URL&&config.LLM_MODEL||null})
       if(op==='assist')return json(200,await assist(config,data))
       return json(200,await db.run(op,data))
     }catch(e){

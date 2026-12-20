@@ -2,7 +2,7 @@
 export const siteSchema = {
   site: '개인 문서함 > 상위 문서 > 현재 문서. Markdown 본문과 쉼표로 구분한 태그를 편집한다.',
   books: 'id는 문서, parent는 상위 문서, rev는 현재 저장 버전이다. 최상위의 parent는 null이다.',
-  versions: '문서와 버전(id, rev)별로 title, body, tags, updated를 보관한다. 복원은 새 버전이며 작성 중인 초안은 저장본과 다를 수 있다.',
+  versions: '문서와 버전(id, rev)별로 title, body, tags, updated를 보관한다. version_content가 원본 형식을 구분한다. Markdown은 body가 원문이고 서식 문서는 payload가 원본이다. 복원은 새 버전이며 작성 중인 초안은 저장본과 다를 수 있다.',
   sharing: '공유는 저장된 특정 버전만 읽을 수 있다. 다른 문서와 하위 문서는 포함되지 않는다.'
 }
 

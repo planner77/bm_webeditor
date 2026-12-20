@@ -1,28 +1,39 @@
+import {validateDatabase} from './schema.mjs'
 import {requireSQLite} from './database.mjs'
 import {DatabaseSync,backup} from 'node:sqlite'
-import {mkdirSync,openSync,closeSync,unlinkSync} from 'node:fs'
-import {join} from 'node:path'
+import {mkdirSync,openSync,closeSync,linkSync,mkdtempSync,rmSync} from 'node:fs'
+import {join,dirname} from 'node:path'
 
 export async function copyDatabase(source,target,restore=false){
-  const db=new DatabaseSync(source,{readOnly:true})
-  let created=false
+  let db,dir
   try{
-    if(db.prepare('PRAGMA integrity_check').get().integrity_check!=='ok'||
-       db.prepare('PRAGMA foreign_key_check').get())throw Error('원본 무결성 오류')
-    db.prepare('SELECT title FROM versions LIMIT 1').get()
-    closeSync(openSync(target,'wx',0o600))
-    created=true
-    await backup(db,target)
-    const copy=new DatabaseSync(target)
+    db=new DatabaseSync(source,{readOnly:true})
+    db.exec('BEGIN')
+    validateDatabase(db)
+    // Keep a partially restored DB (including any live share links) private.
+    dir=mkdtempSync(join(dirname(target),'.solo-copy-'))
+    const file=join(dir,'snapshot')
+    closeSync(openSync(file,'wx',0o600))
+    await backup(db,file)
+    db.exec('COMMIT')
+    const copy=new DatabaseSync(file)
     try{
-      if(restore)copy.exec('DELETE FROM links')
-      if(copy.prepare('PRAGMA integrity_check').get().integrity_check!=='ok'||
-         copy.prepare('PRAGMA foreign_key_check').get())throw Error('복사본 무결성 오류')
+      validateDatabase(copy)
+      if(restore){
+        copy.exec('DELETE FROM links')
+        validateDatabase(copy)
+      }
     }finally{copy.close()}
+    linkSync(file,target) // atomic, same filesystem, no replacement
   }catch(e){
-    if(created)unlinkSync(target)
-    throw e
-  }finally{db.close()}
+    if(e.code==='EEXIST')throw e
+    if(e.errcode===13||e.code==='ENOSPC'||e.code==='SQLITE_FULL')
+      throw Object.assign(Error('백업 저장 공간이 부족합니다.'),{code:'ENOSPC'})
+    throw Error('백업 또는 복원 무결성을 확인할 수 없습니다.')
+  }finally{
+    db?.close()
+    if(dir)rmSync(dir,{recursive:true,force:true})
+  }
 }
 if(import.meta.main){
   requireSQLite(process.env)

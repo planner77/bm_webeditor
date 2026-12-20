@@ -84,11 +84,11 @@ function Desk(){
       const info=await api('status')
       setModel(info.model)
       const all=await refresh()
+      auth(true)
       if(!dirty){
         const first=all.find(d=>!d.trashed)
         replace(first?await api('get',{id:first.id}):fresh(null))
       }
-      auth(true)
     })
   }
   useEffect(start,[])

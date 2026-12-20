@@ -1,115 +1,215 @@
-import { DatabaseSync } from 'node:sqlite'
-import { randomBytes, createHash } from 'node:crypto'
+import {randomBytes} from 'node:crypto'
+import {checkEnvelope,digest,positive,requestKey,requireThat,valid} from './protocol.mjs'
+import {encode,convertible,snapshot,supported} from './content.mjs'
+import {connect,receiptHash,validateDatabase,version} from './schema.mjs'
 
-export function requireThat(ok, status=400, message='입력 내용을 확인하세요.') {
-  if (!ok) throw Object.assign(new Error(message), {status})
+export {digest,requireThat}
+export const token=()=>randomBytes(32).toString('base64url')
+const stale='다른 창에서 변경했습니다. 초안을 내보낸 뒤 새로고침하세요.'
+const upgrade='서식 문서입니다. 지원되는 클라이언트로 열어 주세요.'
+const unavailable='저장소를 사용할 수 없습니다. 저장 여부를 확인하세요.'
+
+// Normalize rev aliases and rich defaults. Raw Markdown is never parsed for storage.
+function command(op,data){
+  const {id,requestId,title,tags,parent,content,version:source,metadataOnly,convert}=data
+  const v2=data.protocolVersion===2
+  const base='baseRev' in data?data.baseRev:data.rev
+  if(v2)requireThat(requestKey(requestId))
+  if(op==='create')requireThat(base===undefined||base===0)
+  else requireThat(positive(id)&&positive(base))
+  let encoded
+  if(op==='restore')requireThat(positive(source))
+  else{
+    requireThat(valid(title,180)&&title.trim()&&valid(tags,500)&&(parent===null||positive(parent)),
+      400,'제목 1~180자, 태그 500자 이내로 입력하고 상위 문서를 확인하세요.')
+    if(v2){
+      if(metadataOnly!==undefined)requireThat(metadataOnly===true&&content===undefined&&convert===undefined)
+      else encoded=encode(content)
+      if(convert!==undefined)requireThat(convert===true&&encoded?.kind==='rich')
+    }else if(op==='create'||'body' in data)encoded=encode({kind:'markdown',source:data.body},false)
+  }
+  const hash=v2?digest(JSON.stringify([op,id,base??0,source,parent,title,tags,metadataOnly,convert,
+    encoded?.kind,encoded?.body_sha256,encoded?.payload_sha256])):null
+  return {id,requestId,title,tags,parent,source,convert,base,encoded,hash,v2}
 }
-export const token = () => randomBytes(32).toString('base64url')
-export const digest = s => createHash('sha256').update(s).digest('hex')
-const valid = (s,n) => typeof s==='string' && s.length<=n && !s.includes('\0')
 
-export function library(path) {
-  const db = new DatabaseSync(path)
-  db.exec(`
-    PRAGMA foreign_keys=ON;
-    PRAGMA busy_timeout=3000;
-    CREATE TABLE IF NOT EXISTS books(
-      id INTEGER PRIMARY KEY, parent INTEGER REFERENCES books, rev INTEGER NOT NULL,
-      trashed INTEGER NOT NULL DEFAULT 0);
-    CREATE TABLE IF NOT EXISTS versions(
-      id INTEGER REFERENCES books, rev INTEGER, title TEXT NOT NULL, body TEXT NOT NULL,
-      tags TEXT NOT NULL, updated INTEGER NOT NULL, PRIMARY KEY(id,rev));
-    CREATE TABLE IF NOT EXISTS links(
-      id INTEGER PRIMARY KEY, rev INTEGER, hash TEXT UNIQUE NOT NULL, expires INTEGER NOT NULL,
-      FOREIGN KEY(id,rev) REFERENCES versions(id,rev));`)
-  const query = sql => db.prepare(sql)
-  const current = ' FROM books b JOIN versions v USING(id,rev) '
-  function execute(op, data) {
-    const {id, rev, version} = data
-    if (op==='read') {
-      requireThat(valid(data.key,64))
-      const row=query('SELECT title,body,rev,updated FROM links JOIN versions USING(id,rev) WHERE hash=? AND expires>?').get(digest(data.key),Date.now())
-      requireThat(row,404,'유효하지 않거나 만료된 링크입니다.')
-      return row
+function parentCheck(query,id,parent){
+  const seen=new Set([id])
+  while(parent!==null){
+    requireThat(!seen.has(parent),409,'자기 자신이나 하위 문서 아래로 이동할 수 없습니다.')
+    seen.add(parent)
+    const row=query('SELECT parent FROM books WHERE id=? AND trashed=0').get(parent)
+    requireThat(row,409,'상위 문서를 확인하세요.')
+    parent=row.parent
+  }
+}
+
+export function library(path,checkpoint=()=>{}){
+  let db
+  try{db=connect(path)}catch{requireThat(false,503,unavailable)}
+  const query=sql=>db.prepare(sql)
+  let validated,failed=false
+  function check(){
+    if(failed)throw Error()
+    const n=query('PRAGMA data_version').get().data_version
+    if(validated!==n){
+      try{validateDatabase(db)}catch{throw Error()}
+      validated=n
     }
-    if (op==='list') {
+  }
+  function load(id,rev){
+    let row
+    try{row=version(db,id,rev)}catch{throw Error()}
+    requireThat(row,404,'해당 버전을 찾을 수 없습니다.')
+    return row
+  }
+  function book(id){
+    requireThat(positive(id))
+    const b=query('SELECT * FROM books WHERE id=?').get(id)
+    requireThat(b,404,'문서를 찾을 수 없습니다.')
+    return b
+  }
+  function append(op,cmd){
+    const {requestId,source,convert,base,hash,v2}=cmd
+    let {id,title,tags,parent,encoded}=cmd
+    if(v2){
+      const prior=query("SELECT * FROM receipts WHERE owner_scope='solo' AND request_id=?").get(requestId)
+      if(prior){
+        requireThat(prior.input_hash===hash,409,'같은 요청 ID의 입력이 다릅니다.')
+        return snapshot(load(prior.id,prior.rev),true)
+      }
+    }
+    const b=op==='create'?null:book(id)
+    if(b){
+      requireThat(b.rev===base&&!b.trashed&&positive(base+1),409,stale)
+      const current=load(id,base)
+      requireThat(v2||current.kind==='markdown',409,upgrade)
+      requireThat(supported(current),422,'읽기 전용 원본입니다.')
+      if(op==='restore'){
+        encoded=load(id,source)
+        requireThat(v2||encoded.kind==='markdown',409,upgrade)
+        requireThat(supported(encoded),422,'복원할 수 없는 형식입니다.')
+        title=encoded.title
+        tags=encoded.tags
+        parent=b.parent
+      }else if(!encoded)encoded=current
+      else if(encoded.kind!==current.kind){
+        requireThat(convert&&current.kind==='markdown',409,'원본 형식 전환 승인이 필요합니다.')
+        requireThat(convertible(current.body),422,'원문을 안전하게 변환할 수 없습니다.')
+      }else requireThat(!convert)
+    }
+    if(op!=='restore'){
+      title=title.trim()
+      tags=[...new Set(tags.split(',').map(x=>x.trim()).filter(Boolean))].join(', ')
+      requireThat(tags.length<=500,400,'쉼표 뒤 공백을 포함해 태그를 500자 이내로 입력하세요.')
+    }
+    parentCheck(query,id,parent)
+    const rev=b?base+1:1
+    if(b){
+      const changed=query('UPDATE books SET parent=?,rev=? WHERE id=? AND rev=?').run(parent,rev,id,base)
+      requireThat(changed.changes===1,409,stale)
+    }else{
+      id=query('INSERT INTO books(parent,rev) VALUES(?,1)').run(parent).lastInsertRowid
+      requireThat(positive(id),503,unavailable)
+    }
+    checkpoint('books')
+    const updated=Date.now()
+    query('INSERT INTO versions VALUES(?,?,?,?,?,?)').run(id,rev,title,encoded.body,tags,updated)
+    checkpoint('versions')
+    query('INSERT INTO version_content VALUES(?,?,?,?,?,?,?,?)').run(id,rev,encoded.kind,
+      encoded.schema_version,encoded.payload,encoded.body_sha256,encoded.payload_sha256,encoded.projection_version)
+    checkpoint('version_content')
+    if(v2){
+      query("INSERT INTO receipts VALUES('solo',?,?,?,?,?)")
+        .run(requestId,hash,id,rev,receiptHash(requestId,hash,id,rev))
+      checkpoint('receipts')
+    }
+    const result=snapshot({...encoded,id,rev,title,tags,updated},v2)
+    return v2?result:{...result,parent,trashed:0}
+  }
+  function execute(op,data){
+    const {id,version:source}=data
+    const v2=data.protocolVersion===2
+    if(op==='read'){
+      requireThat(valid(data.key,64))
+      const link=query('SELECT l.id,l.rev FROM links l JOIN books b USING(id) WHERE hash=? AND expires>? AND trashed=0')
+        .get(digest(data.key),Date.now())
+      requireThat(link,404,'유효하지 않거나 만료된 링크입니다.')
+      const row=load(link.id,link.rev)
+      requireThat(row.kind==='markdown',404)
+      const {title,body,rev,updated}=row
+      return {title,body,rev,updated}
+    }
+    const extra=v2?',kind,schema_version AS schemaVersion':''
+    if(op==='list'){
       const q=data.q??''
       requireThat(valid(q,200))
-      return query('SELECT b.id,parent,b.rev,trashed,title,tags,updated,l.rev AS shared,l.expires'+current+
-        'LEFT JOIN links l ON l.id=b.id AND l.expires>? WHERE instr(lower(title||char(10)||body||char(10)||tags),lower(?))>0 ORDER BY updated DESC,b.id DESC')
+      return query(`SELECT b.id,parent,b.rev,trashed,title,tags,updated,l.rev AS shared,l.expires${extra}
+        FROM books b JOIN versions v USING(id,rev) JOIN version_content USING(id,rev)
+        LEFT JOIN links l ON l.id=b.id AND l.expires>?
+        WHERE instr(lower(title||char(10)||body||char(10)||tags),lower(?))>0 ORDER BY updated DESC,b.id DESC`)
         .all(Date.now(),q)
     }
-    let book
-    if(op!=='create'){
-      requireThat(Number.isSafeInteger(id))
-      book=query('SELECT * FROM books WHERE id=?').get(id)
-      requireThat(book,404,'문서를 찾을 수 없습니다.')
-      if(op==='get') return query('SELECT *'+current+'WHERE id=?').get(id)
-      if(op==='history') return query('SELECT rev,title,updated FROM versions WHERE id=? ORDER BY rev DESC').all(id)
-      if(op==='version'){
-        requireThat(Number.isSafeInteger(version))
-        const row=query('SELECT * FROM versions WHERE id=? AND rev=?').get(id,version)
-        requireThat(row,404)
-        return row
-      }
-      if(op==='revoke'){
-        query('DELETE FROM links WHERE id=?').run(id)
-        return {}
-      }
-      requireThat(book.rev===rev,409,'다른 창에서 변경했습니다. 초안을 내보낸 뒤 새로고침하세요.')
-      if(op==='recover'){
-        requireThat(book.trashed)
-        query('UPDATE books SET trashed=0,parent=NULL WHERE id=?').run(id)
-        return {id}
-      }
-      requireThat(!book.trashed,409,'휴지통에 있는 문서입니다.')
-      if(op==='trash'){
-        requireThat(!query('SELECT 1 FROM books WHERE parent=?').get(id),409,'하위 문서를 먼저 이동하세요.')
-        query('UPDATE books SET trashed=1,parent=NULL WHERE id=?').run(id)
-        query('DELETE FROM links WHERE id=?').run(id)
-        return {}
-      }
-      if(op==='share'){
-        const key=token(), expires=Date.now()+7*86400000
-        query('INSERT OR REPLACE INTO links VALUES(?,?,?,?)').run(id,rev,digest(key),expires)
-        return {key,expires}
-      }
+    const b=book(id)
+    if(op==='history')return query(`SELECT rev,title,updated${extra} FROM versions
+      JOIN version_content USING(id,rev) WHERE id=? ORDER BY rev DESC`).all(id)
+    if(op==='get')return {...b,...snapshot(load(id,b.rev),v2)}
+    if(op==='version'){
+      requireThat(positive(source))
+      return snapshot(load(id,source),v2)
     }
-    requireThat(['create','save','restore'].includes(op))
-    const {title,body,tags}=op==='restore'?execute('version',data):data
-    const parent=op==='restore'?book.parent:data.parent
-    requireThat(valid(title,180)&&title.trim()&&valid(body,500000)&&valid(tags,500),400,'제목 1~180자, 본문 50만 자, 태그 500자 이내로 입력하세요.')
-    if(parent!==null){
-      requireThat(Number.isSafeInteger(parent))
-      let p=parent
-      while(p!==null){
-        requireThat(p!==id,409,'자기 자신이나 하위 문서 아래로 이동할 수 없습니다.')
-        const row=query('SELECT parent FROM books WHERE id=? AND trashed=0').get(p)
-        requireThat(row,409,'상위 문서를 확인하세요.')
-        p=row.parent
-      }
+    if(op==='revoke'){
+      query('DELETE FROM links WHERE id=?').run(id)
+      return {}
     }
-    const number=book?rev+1:1
-    const key=book?id:query('INSERT INTO books(parent,rev) VALUES(?,1)').run(parent).lastInsertRowid
-    if(book) query('UPDATE books SET parent=?,rev=? WHERE id=?').run(parent,number,id)
-    const labels=[...new Set(tags.split(',').map(x=>x.trim()).filter(Boolean))].join(', ')
-    query('INSERT INTO versions VALUES(?,?,?,?,?,?)').run(key,number,title.trim(),body,labels,Date.now())
-    return execute('get',{id:key})
+    requireThat(['recover','trash','share'].includes(op))
+    requireThat(b.rev===('baseRev' in data?data.baseRev:data.rev),409,stale)
+    const current=load(id,b.rev)
+    if(op==='share')requireThat(current.kind==='markdown',422,'서식 문서는 아직 공유할 수 없습니다.')
+    requireThat(v2||current.kind==='markdown',409,upgrade)
+    requireThat(supported(current),422)
+    if(op==='recover'){
+      requireThat(b.trashed)
+      query('UPDATE books SET trashed=0,parent=NULL WHERE id=?').run(id)
+      return {id}
+    }
+    requireThat(!b.trashed,409,'휴지통에 있는 문서입니다.')
+    if(op==='trash'){
+      requireThat(!query('SELECT 1 FROM books WHERE parent=?').get(id),409,'하위 문서를 먼저 이동하세요.')
+      query('UPDATE books SET trashed=1,parent=NULL WHERE id=?').run(id)
+      query('DELETE FROM links WHERE id=?').run(id)
+      return {}
+    }
+    const key=token(),expires=Date.now()+7*86400000
+    query('INSERT OR REPLACE INTO links VALUES(?,?,?,?)').run(id,b.rev,digest(key),expires)
+    return {key,expires}
   }
+  function transaction(write,fn){
+    try{
+      db.exec(write?'BEGIN IMMEDIATE':'BEGIN')
+      check()
+      const result=fn()
+      if(write)checkpoint('beforeCommit')
+      db.exec('COMMIT')
+      if(write)checkpoint('afterCommit')
+      return result
+    }catch(e){
+      try{if(db.isTransaction)db.exec('ROLLBACK')}catch{failed=true}
+      if(e.status)throw e
+      requireThat(false,503,unavailable)
+    }
+  }
+  const ready=()=>transaction(false,()=>true)
+  try{ready()}catch(e){db.close();throw e}
   return {
     run(op,data){
-      db.exec('BEGIN IMMEDIATE')
-      try {
-        const result=execute(op,data)
-        db.exec('COMMIT')
-        return result
-      } catch(e){db.exec('ROLLBACK'); throw e}
+      checkEnvelope(op,data)
+      if(['create','save','restore'].includes(op)){
+        const cmd=command(op,data)
+        return transaction(true,()=>append(op,cmd))
+      }
+      return transaction(!['read','list','get','history','version'].includes(op),()=>execute(op,data))
     },
-    ready(){
-      // Compile against all tables without loading any document or shared content.
-      query('SELECT b.id,v.rev,l.expires FROM books b JOIN versions v USING(id,rev) LEFT JOIN links l ON l.id=b.id LIMIT 0').all()
-      return true
-    },
-    close:()=>db.close()
+    ready,close:()=>db.close()
   }
 }

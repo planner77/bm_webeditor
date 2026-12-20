@@ -15,3 +15,11 @@ execFileSync('node_modules/@esbuild/linux-x64/bin/esbuild',[
   'app.jsx','--tsconfig-raw={}','--jsx=automatic','--target=es2023',
   '--bundle','--minify','--outfile=dist/app.js','--legal-comments=inline'],{stdio:'inherit'})
 writeFileSync('dist/licenses.txt',notices.join('\n\n'))
+
+// The server imports exactly the same schema, model and Markdown reader as V01/V02.
+execFileSync('node_modules/@esbuild/linux-x64/bin/esbuild',[
+  '--tsconfig-raw={}','--platform=node','--target=node24','--format=esm',
+  '--bundle','--outfile=dist/codec.mjs','--legal-comments=inline'],{
+  input:"export {validateDocument,canonicalJSON,ModelError,limits} from './document/model/index.mjs';"+
+    "export {readMarkdown} from './document/markdown/index.mjs'"
+})

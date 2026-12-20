@@ -15,3 +15,12 @@ solo/**
 !solo/server.mjs
 !solo/backup.mjs
 !solo/context.mjs
+!solo/content.mjs
+!solo/schema.mjs
+!solo/protocol.mjs
+!solo/document/markdown/from-mdast.mjs
+!solo/document/markdown/index.mjs
+!solo/document/markdown/to-mdast.mjs
+!solo/document/model/index.mjs
+!solo/document/model/structure.mjs
+!solo/document/schema/bm-v1.schema.json

@@ -62,3 +62,8 @@
 모든 결과가 현재 NOT TESTED(계획 상태)이며 원래 AC 체크 0. 이번 문서 작성은 source 읽기 및 정합성 정적 확인만. #39의 과거 PASS 재사용을 #40 제품 PASS로 기재 금지. 구현 시 source/lock/fixture/env hashes, 명령/exit/count/시간/요약량, 실제 모델/effort·위임/토큰(미수집 UNKNOWN), 독립 검토 및 실패 이력 append, README/OPERATIONS/context schema와 설계 갱신. FULL·실제 Docker·독립 QA 및 docs 검증 완료 이전 main 금지. Owner는 이번 문서만 #39의 비활성 확인 기록에 근거한 일반 FF를 승인했다(Actions permissions API 직접 조회 불가, main 보호 없음, rulesets 0, push/admin, workflow runs 0). 다음 구현 시 재확인. 승인된 종료점: 계획 문서와 Issue 본문 갱신; Codex 구현 후 조건 충족 시 일반 FF 및 기록까지 권장, Owner FINAL 대기. 미승인 GHCR/alias/운영/자동 종료 금지. NOT PUBLISHED / NOT DEPLOYED.
 
 문서 계획 정적 확인: 11개 Markdown 경로만 변경 예정, 상대 파일 링크 430개 존재(앵커·프로젝트 전체 docs.integrity 실행 아님), 원래 AC 미체크, 기존 원장 append-only. 제품 코드·lock·실행 검사·배포는 미변경/미실행. 실제 Agent effort/토큰 실측 UNKNOWN.
+
+## 구현 착수 · 2026-12-20
+
+LOCAL_ONLY / SINGLE, base 815f50c92d6e15b19d184d08908aa6fc71988082. #38·39 CLOSED, #40 OPEN 댓글 0, 설계 분석 이후 문서 11개 차이. 기존 REUSE_DECISION과 TEST_LIFECYCLE_REVIEW 유지. Manager 단독 writer, 원본·권한·원자성·복원 검토만 독립 QA에 위임한다. 기존 browser.py가 다운로드를 호출하므로 중복 등록하지 않는다. 승인 끝점은 검사와 설정 확인 후 일반 FF 및 Issue 갱신, OPEN 유지.
+UI_POLICY_RESULT: 최신 rich의 legacy get 거부가 로그인 완료까지 막는 문제에 한정한다. 화면 계획은 기존 문서함 → 기존 alert에 업데이트 안내 → 목록에서 Markdown 선택이다. 신규 컨트롤/ID 노출/레이아웃 변경 없이 기존 편집 상태와 재로그인 초안을 보존하고 실제 Chromium 5개 폭·키보드·오류·다운로드를 확인한다.

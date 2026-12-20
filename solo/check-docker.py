@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HERE = ROOT / "solo"
 COMPOSE = HERE / "compose.yaml"
 RUNTIME = {"server.mjs", "database.mjs", "store.mjs", "context.mjs", "ai.mjs",
-           "backup.mjs", "index.html", "style.css"}
+           "backup.mjs", "content.mjs", "schema.mjs", "protocol.mjs", "index.html", "style.css"}
 
 
 def static_checks():
@@ -35,6 +35,10 @@ def static_checks():
     allow = (HERE / "Dockerfile.dockerignore").read_text().splitlines()
     assert allow[:4] == ["**", "!LICENSE", "!solo/", "solo/**"]
     files = RUNTIME | {"test.mjs", "build.mjs", "package.json", "package-lock.json", "app.jsx"}
+    files |= {"document/" + name for name in (
+        "model/index.mjs", "model/structure.mjs", "schema/bm-v1.schema.json",
+        "markdown/index.mjs", "markdown/from-mdast.mjs", "markdown/to-mdast.mjs")}
+    assert "COPY solo/document ./document" in recipe
     assert set(allow[4:]) == {"!solo/" + f for f in files}
     for name in files:
         assert (HERE / name).is_file()
@@ -120,9 +124,12 @@ def integration(existing_image):
                                        text=True).strip()
     print("Local image ID:", image_id, flush=True)
     # Compare with the exact bundle exercised by browser.py in the preceding verification.
-    files = sorted(RUNTIME | {"dist/app.js", "dist/licenses.txt", "LICENSE"})
+    files = sorted(RUNTIME | {"dist/app.js", "dist/codec.mjs", "dist/licenses.txt", "LICENSE"})
     hashes = subprocess.check_output(["docker", "run", "--rm", "--read-only", "--network", "none",
                                       "--cap-drop", "ALL", image_id, "node", "-e", """
+        const fs = require('node:fs')
+        const files = fs.readdirSync('.', {recursive:true}).filter(f => fs.statSync(f).isFile()).sort()
+        require('node:assert/strict').deepEqual(files, process.argv.slice(1))
         for (const file of process.argv.slice(1)) {
           const bytes = require('node:fs').readFileSync(file)
           console.log(require('node:crypto').hash('sha256', bytes))
@@ -134,12 +141,45 @@ def integration(existing_image):
         expected.append(hashlib.sha256(path.read_bytes()).hexdigest())
     assert hashes.splitlines() == expected, "image differs from local runtime, run node verify.mjs first"
     print("PASS image and local runtime SHA256 match", len(files), flush=True)
+    subprocess.run(["docker", "run", "--rm", "--read-only", "--network", "none", "--cap-drop", "ALL",
+                    "--tmpfs", "/data:uid=1000,gid=1000,mode=0700",
+                    "--tmpfs", "/tiny:uid=1000,gid=1000,mode=0700,size=4096", image_id, "node", "--input-type=module", "-e", """
+        import {site} from './server.mjs'
+        import {copyDatabase} from './backup.mjs'
+        import {readdirSync,statfsSync} from 'node:fs'
+        import {once} from 'node:events'
+        import assert from 'node:assert/strict'
+        const origin='http://127.0.0.1:8310'
+        const server=site({PUBLIC_ORIGIN:origin,OWNER_PASSWORD:crypto.randomUUID(),DATA_DIR:'/data'})
+        server.listen(8310,'127.0.0.1')
+        await once(server,'listening')
+        assert.equal((await fetch(origin+'/readyz')).status,200)
+        const space=statfsSync('/tiny')
+        assert.equal(space.blocks*space.bsize,4096)
+        await assert.rejects(copyDatabase('/data/solo.db','/tiny/backup'),{code:'ENOSPC'})
+        assert.deepEqual(readdirSync('/tiny'),[])
+        assert.equal((await fetch(origin+'/readyz')).status,200)
+        server.close()
+    """], check=True)
+    print("PASS isolated runtime without network and full backup disk", flush=True)
     # Only remove uniquely named, test-owned resources after successful verification.
     start()
     doc, _ = api("create", title="fixture", tags="check", parent=None, body="saved")
     link, _ = api("share", id=doc["id"], rev=doc["rev"])
     latest, _ = api("save", **{**doc, "body": "second"})
+    model = json.loads((HERE / "tests/model/adr.json").read_text())
+    rich = dict(kind="rich", document=model)
+    seed, _ = api("create", parent=None, title="conversion", tags="", body="# Example")
+    save = dict(protocolVersion=2, requestId="convert", id=seed["id"], baseRev=1,
+                parent=None, title="rich", tags="", content=rich, convert=True)
+    saved, _ = api("save", **save)
+    assert saved["rev"] == 2 and saved["content"] == rich
     start()
+    assert api("save", **save)[0] == saved
+    assert api("get", protocolVersion=2, id=seed["id"])[0]["content"] == rich
+    restore = dict(protocolVersion=2, requestId="restore", id=seed["id"], baseRev=2, version=1)
+    back, _ = api("restore", **restore)
+    assert back["rev"] == 3 and back["content"] == {"kind":"markdown", "source":"# Example"}
     assert api("get", id=doc["id"])[0] == latest
     assert api("read", key=link["key"])[0]["body"] == "saved"
     print("PASS recreation, latest revision and shared snapshot", flush=True)
@@ -149,6 +189,8 @@ def integration(existing_image):
     compose("run", "--rm", "-T", "--no-deps", "solo", "node", "backup.mjs", "restore", "/backups/test.db")
     start()
     assert api("get", id=doc["id"])[0] == latest
+    assert api("restore", **restore)[0] == back and api("save", **save)[0] == saved
+    assert len(api("history", id=seed["id"])[0]) == 3
     assert len(api("history", id=doc["id"])[0]) == 2
     assert api("version", id=doc["id"], version=1)[0]["body"] == "saved"
     expect_revoked(link)
