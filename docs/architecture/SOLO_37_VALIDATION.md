@@ -99,3 +99,12 @@ V01 로컬 검증 결과는 [#38 기록](../exec-plans/active/ISSUE_38.md)에서
 - 기존 V12 표본과 조사선을 그대로 사용한다. 이전 후보 대비 변화와 이번에 함께 측정한 0.1.0 대비 변화를 구분한다. 세부 구간 진단은 본 측정 집계에서 제외한다.
 - 기존 문서는 [저장과 목록 갱신](SOLO_40_PERSISTENCE.md#48-ac4-기존-문서-저장과-목록-갱신)을 검증한다. 소유자 탭과 공유 탭은 요청을 분리해 기록한다.
 - Owner 결정에 따라 Windows Excel과 Windows 한글 IME는 구현 후 별도 승인된 운영 환경에서 [수동 확인 후 피드백](../../tests/manual/windows-excel.md#48-solo-운영-환경-피드백)을 받는다. 개발 단계에서는 NOT TESTED로 기록한다. Linux IBus와 Windows 공개 화면 측정은 각각 독립된 증거다. #24와 #26~28의 조건을 유지한다.
+
+### S1 프레임 진단
+
+[실행 절차](../../solo/OPERATIONS.md#s1-장문-입력-지연-진단) · [계측](../../solo/diagnostics/input_trace.py) · [경계 검사](../../solo/diagnostics/test_input_trace.py). 0.1.0과 검증 후보에 동일한 S1을 사용한다. 조합별 임시 DB를 두고 한 라운드마다 구판 대조·후보 대조·구판 추적·후보 추적 순서와 역순을 번갈아 실행한다. 기존 perf.trial에서 브라우저 컨텍스트와 편집 화면을 매번 새로 열고 첫 글자 삽입과 저장 완료를 확인한다. 원시 CDP 레코드는 메모리에서만 처리한다.
+
+- `marked`는 document의 keydown 캡처부터 두 번째 requestAnimationFrame 콜백까지다. V12의 `input`은 textarea의 keydown부터 잰다. 진단 마커는 별도로 예약하므로 차이를 검산한다.
+- 시간순 분해는 keydown → beforeinput → input 이벤트 → window 입력 처리 → 첫 프레임 → 두 번째 프레임이다. 각 구간은 keyBefore, beforeInput, handler, toFrame1, betweenFrames다. handler는 이벤트 전파 구간으로 React 실행만을 뜻하지 않는다.
+- 같은 렌더러 메인 스레드에서 측정 범위에 걸친 구간을 자르고 중복을 제거한다. task는 RunTask 구간의 합집합이다. 첫 프레임 전후의 나머지 시간 gap1·gap2는 단순히 작업 기록이 없는 간격이다. CPU 유휴나 디스플레이 대기 시간으로 단정할 수 없다.
+- rendering은 Layout, UpdateLayoutTree, PrePaint, Paint, Layerize, Commit 기록의 합집합이다. Layout은 input 이벤트 전후로 구분한다. rendering은 task에 포함되는지 표본별 확인한다. 서로 다른 분해 방식이나 지표별 P95는 합산하지 않는다. 실제 V12 결과와 별도로 추적 오버헤드와 느린 표본을 기록한다.

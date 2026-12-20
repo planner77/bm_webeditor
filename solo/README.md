@@ -2,7 +2,7 @@
 
 > **#48 통합 리허설** · [격리 실행법](OPERATIONS.md#v12-통합-검증과-복귀)과 [검증 결과](../docs/exec-plans/active/ISSUE_48.md)를 확인한다. [장문 편집 확인](OPERATIONS.md#ac4-장문-편집-확인)과 별도 운영 승인 전에는 0.1.0을 유지한다.
 
-> **#48 추가 최적화** · 기존 문서는 저장과 목록 갱신을 한 번에 요청한다. [저장 후 목록 오류 대응](OPERATIONS.md#저장-후-목록-오류와-windows-피드백)을 확인한다. Windows Excel과 Windows 한글 IME는 구현 후 승인된 운영 환경에서 Owner가 [확인 후 피드백](../tests/manual/windows-excel.md#48-solo-운영-환경-피드백)한다. 두 항목은 개발 환경에서 미검증이다.
+> **#48 추가 최적화** · Markdown을 열고 처음 포커스하면 커서와 스크롤이 글머리에 있어야 한다. [장문 입력 진단](OPERATIONS.md#s1-장문-입력-지연-진단)은 검증용 PC에서 실행한다. 기존 문서는 저장과 목록 갱신을 한 번에 요청한다. [저장 후 목록 오류 대응](OPERATIONS.md#저장-후-목록-오류와-windows-피드백)을 확인한다. Windows Excel과 Windows 한글 IME는 구현 후 승인된 운영 환경에서 Owner가 [확인 후 피드백](../tests/manual/windows-excel.md#48-solo-운영-환경-피드백)한다. 두 항목은 개발 환경에서 미검증이다.
 
 > **0.2.0과 기존 운영 이미지의 DB 세대가 다르다.** 0.2.0은 새 전용 폴더의 v1 DB에서 [버전별 원본과 API](../docs/architecture/SOLO_40_PERSISTENCE.md)를 지원한다. 현재 운영 중인 #39는 0.1.0이며 Markdown v0를 사용한다. 기존 운영 경로·볼륨을 이 소스에 연결하지 않는다. 이전과 운영 전환은 [#37 후속 계획](../docs/exec-plans/active/ISSUE_37.md)과 별도 승인을 따른다.
 

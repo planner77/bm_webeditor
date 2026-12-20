@@ -258,3 +258,22 @@ python3 tests/editor/browser.py
 - 저장 완료 후 목록 오류가 보이면 문서를 다시 저장하기 전에 별도 탭의 기록에서 제목·버전·본문을 확인한다. 목록 조회 실패 때 화면이 목록만 한 번 더 요청한다. 서버가 확정한 버전보다 다른 탭의 버전이 앞설 수도 있다.
 - 저장 결과가 불명확하거나 충돌 경고가 뜨면 편집 탭을 열어 둔다. 초안을 보존하고 최신 버전과 대조한다. 충돌을 덮어쓰지 않는다. 저장이나 선택이 유실되면 전환 절차를 중단한다.
 - Windows Excel과 Windows 한글 IME는 구현 후 별도로 승인된 운영 환경에서 Owner가 [실측하고 피드백한다](../tests/manual/windows-excel.md#48-solo-운영-환경-피드백). 공개 화면 자동 검사와 Linux 한글 조합만으로 호환성을 확정하지 않는다. 운영 0.1.0에 새 정적 파일이나 v1 DB를 연결하지 않는다.
+
+### S1 장문 입력 지연 진단
+
+[입력 추적 도구](diagnostics/input_trace.py)는 개발 PC에서만 사용한다. 기존 V12 검증을 마치고 같은 PC에 남아 있는 검증용 로컬 이미지 ID와 0.1.0 고정 이미지를 사용한다. 레지스트리 게시나 운영 DB는 필요 없다. 도구는 격리 컨테이너 네 개를 동시에 사용한다. 실제 문서가 열린 브라우저에 연결하지 않는다.
+
+1. 위 V12 환경에서 `solo`로 이동한다. UID 1000과 Playwright Chromium을 확인한다. 같은 환경의 `CHROMIUM` 경로를 유지한다. 진단 중 다른 부하 검사를 실행하지 않는다.
+2. V12의 `Local image ID`에 출력된 sha256 전체 값을 준비한다. `docker image inspect`로 ID가 일치하는지 확인한다. 실행할 후보는 직접 빌드하고 검증한 로컬 Solo 이미지여야 한다.
+3. 다음 명령을 실행한다. 예비 검사에서는 조합별 한 번만 실행한다. 전체 실행은 각 조합에서 예열 3번 뒤 30번을 측정한다.
+
+~~~bash
+python3 diagnostics/test_input_trace.py -v
+read -r -p '검증한 로컬 Solo 이미지 ID를 입력하세요 ' candidate
+docker image inspect --format '{{.Id}}' "$candidate"
+python3 diagnostics/input_trace.py "$candidate" --quick
+python3 diagnostics/input_trace.py "$candidate"
+~~~
+
+4. `control`은 추적을 끈 결과, `trace`는 Chromium 추적을 켠 결과다. 각 그룹의 PERF 열은 중앙값·P95·최대(ms)다. `input`은 V12의 키 입력부터 두 번째 애니메이션 프레임까지의 시간이다. 같은 기기의 결과를 비교하되 실제 모니터 표시 시각으로 해석하지 않는다. SAMPLES는 로컬에만 보관한다.
+5. 마커 누락·중복, 타임아웃이나 추적 손실이 발생하면 해당 실행을 사용하지 않는다. 입력과 Chromium 버전, 이미지 ID 및 자원 상태를 대조한다. 진단용으로 기준을 바꾸거나 일부 표본을 제외하지 않는다. 기존 인수표와 조사선은 그대로 유지한다.
