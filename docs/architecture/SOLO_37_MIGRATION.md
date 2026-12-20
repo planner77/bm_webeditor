@@ -4,11 +4,11 @@
 
 **무손실 기준**은 이전 직전 SQLite에 실제 저장된 모든 본문 바이트와 메타데이터·키·관계를 그대로 읽을 수 있다는 뜻이다. 이미 저장 전에 삭제되거나 변환된 정보는 복구 대상에 포함할 수 없다. 모든 문법이 서식 편집으로 변환된다는 보장과 구분한다. 이 문서는 실행 계획이며 운영 DB에 적용할 스크립트가 아니다.
 
-[#40 저장 상세 계약](SOLO_40_PERSISTENCE.md)은 DDL, API 호환/receipt 및 v0 읽기 제한을 구체화한다. #40에서는 fresh/합성 격리 DB만 검증한다. 전체 backfill·active 승격·운영 전환은 #41/#48 및 별도 승인 범위이며 자동 기동 이전을 허용하지 않는다.
+[#40 저장 상세 계약](SOLO_40_PERSISTENCE.md)은 DDL, API 호환/receipt 및 v0 기동 거부을 구체화한다. #40에서는 fresh/합성 격리 DB만 검증한다. 전체 backfill·active 승격·운영 전환은 #41/#48 및 별도 승인 범위이며 자동 기동 이전을 허용하지 않는다.
 
 ## 1. 스키마 확장
 
-[기존 스키마](ADR-0034-storage-context.md)의 books, versions, links 열을 변경하거나 재작성하지 않는다. SQLite에 아래 테이블을 추가하는 설계다. 새 문서 저장은 전환 완료 이후에만 허용한다. DB 스키마 세대는 문서 스키마 버전과 구분한다.
+[기존 스키마](ADR-0034-storage-context.md)의 books, versions, links 열을 변경하거나 재작성하지 않는다. SQLite에 아래 테이블을 추가한다. #40은 [실행 DDL](../../solo/schema.mjs)과 [영수증 무결성 열](SOLO_40_PERSISTENCE.md)을 신규 파일에만 적용한다. 새 문서 저장은 전환 완료 이후에만 허용한다. DB 스키마 세대는 문서 스키마 버전과 구분한다.
 
 ```sql
 CREATE TABLE version_content (
@@ -45,7 +45,7 @@ CREATE TABLE migration_state (
 - 서식 버전은 검증한 정규 JSON을 payload에 보관한다. body에는 검색·텍스트 표시용으로 서버가 생성한 Markdown을 저장하고 변환기 버전을 기록한다. 이 값으로 서식 원본을 복구하지 않는다. 양쪽 값이 동일 트랜잭션에서 확정되어야 한다.
 - v0 스키마를 읽는 동안만 기존 행을 암묵적으로 Markdown으로 간주한다. v1 활성 후 누락·불일치·해시 오류는 손상으로 판정한다. 읽기 제한과 복구 알림을 표시하고 자동 재작성·덮어쓰기를 거부한다. 미완료 복제본과 미래 DB 세대는 기동을 중단한다.
 - 자동 초안은 별도 drafts(owner_scope, draft_key, session, base_rev, seq, kind, payload, updated)로 설계한다. 키는 앞 세 열이다. 새 문서도 독립 draft_key를 부여한다. 본문 외에 제목·태그·부모 변경을 포함한다. 소유권은 서버에서 정하고 공유·검색·AI 인덱스·버전 목록에서 제외한다. 정식 저장 시 동일 세션의 확정 seq 이하만 정리한다.
-- 요청 재시도는 별도 receipts(owner_scope, request_id, input_hash, id, rev)에서 검사한다. 앞 두 열을 고유 키로 둔다. 모델·DB 어댑터를 분리해 향후 PostgreSQL로 이전할 때 동일 계약을 검증한다. 두 DB 전환을 이번 릴리스에 합치지 않는다.
+- 요청 재시도는 별도 receipts(owner_scope, request_id, input_hash, id, rev, receipt_sha256)에서 검사한다. 앞 두 열을 고유 키로 둔다. 모델·DB 어댑터를 분리해 향후 PostgreSQL로 이전할 때 동일 계약을 검증한다. 두 DB 전환을 이번 릴리스에 합치지 않는다.
 
 ## 2. 저장·읽기 계약
 

@@ -1,6 +1,6 @@
 # BM Solo 0.1.0 · 개인 문서함
 
-> **개발 예정 사항** · [#37 문서 편집 계획](../docs/exec-plans/active/ISSUE_37.md). 현재는 Markdown으로 작성한다. 차기 설계에서는 기존 저장본을 그대로 보존하고 새 서식 편집본에 전용 JSON을 사용한다. 제목 기반 개요와 편집·보기 전체 화면도 후속 구현에 포함된다. 지금 운영 DB에 별도 변환 작업을 실행할 필요는 없다.
+> **개발 소스와 운영 이미지의 DB 세대가 다르다.** 이 소스는 새 전용 폴더의 v1 DB에서 [버전별 원본과 API](../docs/architecture/SOLO_40_PERSISTENCE.md)를 지원한다. 현재 운영 중인 #39는 Markdown v0다. 기존 운영 경로·볼륨을 이 소스에 연결하지 않는다. 이전과 운영 전환은 [#37 후속 계획](../docs/exec-plans/active/ISSUE_37.md)과 별도 승인을 따른다.
 
 한 명이 작성하고 링크를 받은 사람이 특정 버전을 읽는 독립 사이트다. 기존 비교 앱과 계정, 저장소, 포트를 공유하지 않는다. [제품 계획](../docs/architecture/ADR-0033-solo.md) · [검증 기록](../docs/exec-plans/active/ISSUE_33.md)
 
@@ -12,7 +12,7 @@
 
 ## 1. WSL2 Ubuntu 또는 Linux x64에서 처음 실행하기
 
-저장소 루트에서 시작한다. Node 24.24.0, npm 11.21.3으로 검증했다. 빌드 도구는 Linux x64 전용이다. Windows에서는 WSL2 안에서 실행한다. 최초 설치는 패키지 접근이 가능한 환경 또는 사전 준비한 캐시가 필요하다.
+저장소 루트에서 시작한다. 개발 검증은 Node 24.22.3, npm 11.19.1을 사용했다. 이미지 런타임은 Node 24.24.0이다. 빌드 도구는 Linux x64 전용이다. Windows에서는 WSL2 안에서 실행한다. 최초 설치는 패키지 접근이 가능한 환경 또는 사전 준비한 캐시가 필요하다.
 
 ```bash
 cd solo
@@ -32,11 +32,11 @@ npm start
 빌드 머신에서 위 테스트를 마친 뒤 solo/에서 아래 파일만 묶는다. 실행 머신은 호환되는 Node 24와 압축을 푼 파일만 있으면 된다. npm 설치나 CDN이 필요 없다. 실제 배포 전 사내 반입 정책으로 종속성·라이선스 및 취약점을 검토한다.
 
 ```bash
-tar -czf ../bm-solo-runtime.tar.gz server.mjs database.mjs store.mjs ai.mjs context.mjs backup.mjs index.html style.css dist/app.js dist/licenses.txt .env.example package.json -C .. LICENSE
+tar -czf ../bm-solo-runtime.tar.gz server.mjs database.mjs store.mjs schema.mjs protocol.mjs content.mjs ai.mjs context.mjs backup.mjs index.html style.css dist/app.js dist/codec.mjs dist/licenses.txt .env.example package.json -C .. LICENSE
 sha256sum ../bm-solo-runtime.tar.gz
 ```
 
-운영 머신의 새 전용 폴더에서 검증한 파일을 풀고 소유자만 읽을 수 있는 .env를 만든다. 기존 DB 경로는 DATA_DIR에 절대경로로 지정한다. 기존 .env를 덮어쓰지 않는다.
+격리 검증 머신의 새 전용 폴더에서 검증한 파일을 풀고 소유자만 읽을 수 있는 .env를 만든다. DATA_DIR은 새 전용 디렉터리의 절대경로로 지정한다. 기존 .env를 덮어쓰지 않는다.
 
 ```bash
 node --env-file=.env server.mjs
@@ -76,7 +76,7 @@ location / {
 
 ## 4. 백업·복구
 
-DB와 백업은 암호화되지 않는다. 디렉터리 접근 권한과 디스크 보호를 적용한다. 운영 데이터는 Git 작업 폴더 밖에 둔다. 백업은 온라인으로 가능하다. 경로에 기존 파일이 있으면 중단한다.
+아래 명령은 v1 전용이다. 기존 v0 백업은 해당 운영 이미지의 도구로만 취급한다. DB와 백업은 암호화되지 않는다. 디렉터리 접근 권한과 디스크 보호를 적용한다. 운영 데이터는 Git 작업 폴더 밖에 둔다. 백업은 온라인으로 가능하다. 경로에 기존 파일이 있으면 중단한다.
 
 ```bash
 umask 077
@@ -94,7 +94,7 @@ DATA_DIR=./restored node backup.mjs restore backups/선택한파일.db
 
 ## 5. 개발 검증
 
-[#39 Markdown 변환기](../docs/architecture/SOLO_39_MARKDOWN.md)는 별도 개발 모듈이다. 현재 사이트에서 원문을 받을 때는 **더보기 → 본문 .md 내보내기**를 사용한다. 미리보기만 한 문서는 저장한 개행을 그대로 받는다. 초안이 있으면 현재 작성 중인 본문을 내보낸다. 서식 보존 파일과 손실 검토는 아직 사이트에 연결되지 않았다.
+[#39 Markdown 변환기](../docs/architecture/SOLO_39_MARKDOWN.md)는 개발 서버의 전환 가능 여부 판정에도 사용한다. 현재 사이트에서 원문을 받을 때는 **더보기 → 본문 .md 내보내기**를 사용한다. 미리보기만 한 문서는 저장한 개행을 그대로 받는다. 초안이 있으면 현재 작성 중인 본문을 내보낸다. 서식 보존 파일과 손실 검토는 아직 사이트에 연결되지 않았다.
 
 의존성을 설치한 뒤 이 폴더에서 `node --test tests/codec/v02.test.mjs`로 변환과 사본 보호를 확인한다. 아래 전체 검증은 V02와 실제 Chromium 다운로드 검사도 포함한다. [실행 결과](../docs/exec-plans/active/ISSUE_39.md)
 
@@ -102,6 +102,37 @@ DATA_DIR=./restored node backup.mjs restore backups/선택한파일.db
 
 `npm test`는 빌드 후 실행한다. 캐시가 채워진 환경에서 Python Playwright와 Chromium, PyYAML을 준비하고 `node verify.mjs`를 실행한다. 기본 브라우저가 없으면 CHROMIUM에 실행 파일 절대경로를 지정한다. 18431 포트를 비워 둔다. 검사는 임시 데이터와 루프백 모델을 사용한다. 실제 비밀번호·문서·모델 키를 테스트 자료로 사용하지 않는다.
 
-### 다음 개발 단계 (#40, 구현 예정)
+## 6. #40 개발 서버에서 버전 저장과 복원
 
-[버전 원본 저장 API 상세 설계](../docs/architecture/SOLO_40_PERSISTENCE.md)와 [로컬 검증 계획](../docs/exec-plans/active/ISSUE_40.md)을 참조한다. 기존 서비스는 Markdown 기반이다. 계획된 v2 API는 rev 및 requestId로 충돌/재요청을 구분하고 원본을 형식별 보존한다. 현재 운영 이미지에는 새 API가 적용되지 않았다. #41/#48의 이전/전환 검증 및 별도 Owner 승인 전 운영 DB, 이미지, 볼륨 또는 태그를 변경하지 않는다. Codex는 실제 구현 후 사용 가능한 명령·오류 및 복원 절차로 이 안내를 갱신한다.
+현재 화면은 Markdown 전용이다. **서식 문서입니다** 안내가 나오면 문서함에서 Markdown 문서를 선택한다. 서식 문서를 구형 화면의 본문으로 덮어쓸 수 없다. 최신 버전과 선택한 과거 버전이 모두 Markdown일 때만 이 화면에서 복원할 수 있다. 변환 전에 발급한 Markdown 링크는 과거 저장본을 계속 보여 준다. 공개를 끝내려면 소유자가 `revoke`를 요청한다. 서식 문서 공유·AI·파일 내보내기는 제공하지 않는다.
+
+### API 사용 예
+
+새 격리 DB에서 로그인한 소유자가 같은 Origin에서 `Content-Type: application/json`으로 `POST /api`에 한 줄씩 보낸다. 먼저 `status`의 `protocolVersion: 2`, `databaseGeneration: 1`과 `formats`를 확인한다. 예제는 첫 생성 결과가 id 1, rev 1인 경우다. 실제로는 응답의 id와 최신 rev를 사용하고 논리적 작업마다 새 UUID를 발급한다.
+
+```jsonl
+{"op":"status"}
+{"op":"create","protocolVersion":2,"requestId":"ex-1","parent":null,"title":"점검","tags":"","content":{"kind":"markdown","source":"# 점검\r\n"}}
+{"op":"save","protocolVersion":2,"requestId":"ex-2","id":1,"baseRev":1,"parent":null,"title":"점검표","tags":"오늘","metadataOnly":true}
+{"op":"save","protocolVersion":2,"requestId":"ex-3","id":1,"baseRev":2,"parent":null,"title":"점검표","tags":"오늘","convert":true,"content":{"kind":"rich","document":{"format":"bm.document","schemaVersion":1,"blocks":[{"id":"h","type":"heading","level":1,"content":[{"type":"text","text":"점검"}]}]}}}
+{"op":"history","protocolVersion":2,"id":1}
+{"op":"version","protocolVersion":2,"id":1,"version":1}
+{"op":"restore","protocolVersion":2,"requestId":"ex-4","id":1,"baseRev":3,"version":1}
+{"op":"get","protocolVersion":2,"id":1}
+```
+
+- 생성·저장·복원 결과는 `id, rev, title, tags, updated, content`다. 예제에서 rev 2는 원문 바이트를 유지한다. 본문을 지우려면 명시적으로 빈 `source`를 보낸다. rev 3 전환은 사용자가 [변환 결과](../docs/architecture/SOLO_39_MARKDOWN.md)와 원문을 비교하고 승인한 경우에만 보낸다. 서버는 기존 원문이 지원되는지 확인한다. 이미 서식 문서라면 `convert` 없이 같은 형식으로 저장한다.
+- rev 4는 rev 1의 제목·태그·본문·형식을 새로 기록한다. 부모와 공유 대상은 유지된다. 과거 rev 3의 서식은 계속 조회할 수 있다. 최신 위치는 `get`으로 확인한다. 지원 범위를 넘는 문서 스키마는 `readOnly`와 원시 `payload`를 받아 별도 보존한다.
+- 응답이 끊기면 로그인 상태를 확인하고 **같은 requestId와 같은 요청 전체**를 다시 보낸다. 이미 저장됐다면 최초 버전을 돌려준다. 이후 편집은 최신본을 다시 읽고 시작한다. 구형 API는 영수증을 발급하지 않으므로 재전송 전에 이력과 내용을 직접 확인한다.
+
+| 상태 | 다음 조치 |
+|---|---|
+| 400 | UTF-8, 중복 키, 필수 필드, 제목 1~180자, 정리 후 태그 500자 및 rev 별칭 일치를 확인한다. |
+| 401 / 403 | 재로그인하거나 Origin·Content-Type을 확인한다. |
+| 404 | 문서와 버전, 링크의 만료·회수 여부를 확인한다. |
+| 409 | 초안을 보관하고 최신본과 비교한다. 변경을 다시 적용할 때만 새 ID와 최신 baseRev를 쓴다. 요청 ID 재사용 오류와 형식 전환 안내도 확인한다. |
+| 413 | 요청 3,200,000바이트와 본문·검색용 텍스트 각각 UTF-16 500,000단위 이내로 줄인다. |
+| 422 | 지원 형식·문서 구조·변환 가능 여부를 확인한다. 자산·외부 표 참조는 아직 저장할 수 없다. |
+| 429 / 503 | 로그인 제한은 잠시 기다린다. 저장소 오류는 준비 상태·잠금·디스크를 확인한 뒤 동일 요청으로 재시도한다. 무결성 오류가 계속되면 쓰기를 중지하고 격리 복구한다. |
+
+[구현 계약과 DDL](../docs/architecture/SOLO_40_PERSISTENCE.md) · [검사 기록](../docs/exec-plans/active/ISSUE_40.md). 개발자는 의존성 설치와 `npm run build` 후 `node --test tests/persistence/v03.test.mjs`로 직접 검사한다. 최종 검증은 `node verify.mjs --check-schema` 후 `python3 check-docker.py --run` 순서다.

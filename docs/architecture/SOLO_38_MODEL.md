@@ -4,7 +4,7 @@
 
 ## 사용 범위
 
-독립 모듈이다. 현재 서비스는 Markdown 저장을 계속 사용한다. 운영 DB에 이 파일을 직접 넣지 않는다. 서식 원본은 `bm.document`의 `schemaVersion=1`이다. 저장 이력 rev, 초안 순번 seq, 권한과 계층은 서비스가 관리한다. `tableRef`의 `snapshotId`와 양의 안전 정수 `revision`은 #17의 고정 스냅샷을 가리킨다. 복사본을 다시 연결하거나 최신 표로 자동 교체하지 않는다.
+독립 모듈로 [#40 개발 서버](SOLO_40_PERSISTENCE.md)의 rich 저장 검증에도 사용한다. 운영 서비스는 Markdown 저장을 계속 사용한다. 운영 DB에 이 파일을 직접 넣지 않는다. 서식 원본은 `bm.document`의 `schemaVersion=1`이다. 저장 이력 rev, 초안 순번 seq, 권한과 계층은 서비스가 관리한다. `tableRef`의 `snapshotId`와 양의 안전 정수 `revision`은 #17의 고정 스냅샷을 가리킨다. 복사본을 다시 연결하거나 최신 표로 자동 교체하지 않는다.
 
 `*.bmdoc.json`은 UTF-8 JSON 교환 파일이다. `bm.file`의 `fileVersion=1`과 제목·태그·자산 목록에 저장본 하나를 담는다. `rich`는 문서 객체를 포함하고 `markdown`은 source 하나에 원문을 유지한다. 미지원 문법을 임의로 변환하지 않는다. [원문 예제](../../solo/tests/model/m2.json)와 [서식 예제](../../solo/tests/model/r1.json)는 합성 자료다. 파일은 버전 이력이나 첨부 바이트를 백업하지 않는다.
 

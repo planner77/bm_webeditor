@@ -2,7 +2,7 @@
 
 [설계](ADR-0037-document-model.md) · [이전](SOLO_37_MIGRATION.md) · [작업 순서](../exec-plans/active/ISSUE_37.md)
 
-V01 로컬 검증 결과는 [#38 기록](../exec-plans/active/ISSUE_38.md)에서 관리한다. V02의 [#39 실행 결과](../exec-plans/active/ISSUE_39.md)와 [변환 계약](SOLO_39_MARKDOWN.md)을 확인한다. V03 이후는 아직 검증하지 않았다. 현재 문서 단계의 소규모 SQLite 시험은 [상위 기록](../exec-plans/active/ISSUE_37.md)에 구분한다. 기존 후보 점수·분모·실측 조건은 바꾸지 않는다.
+V01 로컬 검증 결과는 [#38 기록](../exec-plans/active/ISSUE_38.md)에서 관리한다. V02의 [#39 실행 결과](../exec-plans/active/ISSUE_39.md)와 [변환 계약](SOLO_39_MARKDOWN.md)을 확인한다. V03은 #40에서 격리 검증했다. V04 이후는 별도다. 현재 문서 단계의 소규모 SQLite 시험은 [상위 기록](../exec-plans/active/ISSUE_37.md)에 구분한다. 기존 후보 점수·분모·실측 조건은 바꾸지 않는다.
 
 ## 환경과 증거
 
@@ -28,7 +28,7 @@ V01 로컬 검증 결과는 [#38 기록](../exec-plans/active/ISSUE_38.md)에서
 
 ### V03
 
-[#40 상세 검증 V03-01~13 / AC1~4](../exec-plans/active/ISSUE_40.md) · [API·DDL 계약](SOLO_40_PERSISTENCE.md). 모든 신규 검사는 NOT TESTED. 기존 Solo 전체 및 격리 Docker 실기동, 필수 읽기 전용 독립 검토를 요구한다. V04/05 이전 전환 및 V09 rich 공유·AI 소비는 별도다.
+[#40 상세 검증 V03-01~13 / AC1~4](../exec-plans/active/ISSUE_40.md) · [API·DDL 계약](SOLO_40_PERSISTENCE.md). [저장 검사](../../solo/tests/persistence/v03.test.mjs)와 [브라우저](../../solo/tests/persistence/browser.py)를 Solo registry에 연결했다. V03-01~10은 Node 26건, V03-11은 기존 전체 검사와 Chromium, V03-12는 격리 Docker 및 공급망, V03-13은 독립 QA와 문서 검사다. 실제 지문과 재검사는 위 작업 기록을 따른다. V04/05 이전 전환 및 V09 rich 공유·AI 소비는 별도다.
 
 #40 · 저장. 같은 baseRev로 두 쓰기를 경합해 성공 1건과 409 1건을 확인한다. 같은 요청 재전송으로 추가 rev가 발생하면 실패한다. 각 SQL 단계 직후 오류를 주입하고 재시작 후 부분 행이 없어야 한다. 구형 클라이언트의 서식 덮어쓰기 거부, metadata만 수정한 M1의 바이트, v1→v2→v3→v1 복원 결과 v4와 부모·고정 링크를 확인한다.
 

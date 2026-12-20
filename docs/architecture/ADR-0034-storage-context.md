@@ -1,6 +1,6 @@
 # BM Solo · 저장소와 AI 문맥
 
-다음 단계의 [버전별 원본 저장과 무손실 이전](SOLO_37_MIGRATION.md)은 제안 단계다. 아래 SQLite 표는 배포된 현행 구조를 설명한다. [#40 저장 상세 설계](SOLO_40_PERSISTENCE.md)는 기존 열을 유지하며 활성 세대·원본·receipt를 추가하는 계획이고, 실제 PostgreSQL 전환을 포함하지 않는다.
+다음 단계의 [버전별 원본 저장과 무손실 이전](SOLO_37_MIGRATION.md)은 제안 단계다. 아래 SQLite 표는 배포된 현행 구조를 설명한다. [#40 저장 상세 설계](SOLO_40_PERSISTENCE.md)는 기존 열을 유지하며 개발용 v1에 활성 세대·원본·receipt를 추가했으며, 실제 PostgreSQL 전환을 포함하지 않는다.
 
 [제품 계획](ADR-0033-solo.md) · [#34](https://github.com/planner77/bm_webeditor/issues/34) · [운영 절차](../../solo/OPERATIONS.md)
 
@@ -17,6 +17,8 @@
 | books | id INTEGER PK, parent INTEGER NULL FK books.id, rev INTEGER NOT NULL, trashed INTEGER NOT NULL DEFAULT 0 | 현재 트리와 최신 버전 번호. 휴지통은 1, 최상위는 parent NULL |
 | versions | id INTEGER FK books.id, rev INTEGER, title·body·tags TEXT NOT NULL, updated INTEGER NOT NULL, PK(id,rev) | 문서별 제목, Markdown, 쉼표 구분 태그, UTC epoch 밀리초. 저장본은 불변 |
 | links | id INTEGER PK, rev INTEGER, hash TEXT UNIQUE NOT NULL, expires INTEGER NOT NULL, FK(id,rev) → versions | 문서당 활성 키 최대 1개. 키 해시와 만료 시각(밀리초)을 보관 |
+
+개발 버전은 [schema.mjs](../../solo/schema.mjs)에 version_content, migration_state, receipts를 둔다. 서식 버전은 versions.body를 검색용으로만 쓰며 JSON 원본은 version_content.payload다. 기존 v0는 기동을 거부한다.
 
 books의 최신 (id,rev)와 versions 간 일치는 애플리케이션 트랜잭션에서 유지한다. SQLite의 복합 키 열은 명시적 NOT NULL이 없으므로 이전 전 NULL과 누락 관계를 별도로 검사한다. 외래키 검사만으로 순환과 현재 저장본 누락을 알 수 없다.
 

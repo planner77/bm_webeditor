@@ -1,12 +1,12 @@
-# #40 버전 원본 저장·복원 API 상세 설계 (구현 예정)
+# #40 버전 원본 저장·복원 API 구현 계약
 
 [상위 ADR](ADR-0037-document-model.md) · [이전 계약](SOLO_37_MIGRATION.md) · [V03](SOLO_37_VALIDATION.md#v03) · [Work Packet](../exec-plans/active/ISSUE_40.md)
 
-2026-12-20 · 분석 기준 main `6032fce93a536441547521fa723a840fddeadd95` · 상태 PLAN/REUSE_REVIEW, DRAFT_NOT_VERIFIED. 이하 필드/오류 코드/DDL 경계는 구현 권장안이며 실제 실행 결과가 아니다. 기존 AC 및 #37의 결정과 #24~#28 Gate 불변.
+2026-12-20 · 분석 기준 main `6032fce93a536441547521fa723a840fddeadd95` · 구현 기준 815f50c. [실행 결과와 실패 이력](../exec-plans/active/ISSUE_40.md) 및 [실행 예제](../../solo/README.md)를 함께 참조한다. 개발 소스에 한정한다. 기존 AC 및 #37의 결정과 #24~#28 Gate 불변.
 
 ## 1. 소스 대조와 설계 결정
 
-| 현행 파일/기능 | 재사용 및 필요한 수정 |
+| 설계 착수 당시 파일/기능 | 재사용 및 변경 근거 |
 |---|---|
 | [store.mjs](../../solo/store.mjs) | SQLite BEGIN IMMEDIATE/COMMIT/ROLLBACK, rev 검사, 계층·휴지통·공유 고정 rev를 유지. 현재 모든 버전은 versions.body TEXT, restore가 title/body/tags를 다시 정규화하고 INSERT한다. 신규 형식 메타데이터·영수증·무손실 복사·오류 분류 필요. 부모 탐색 순환/고아 및 rev overflow 방어. |
 | [database.mjs](../../solo/database.mjs) | run(op,data), ready(), close() 비동기 호환 인터페이스 유지. SQL은 SQLite 어댑터 안에서만. PostgreSQL 미구현·잘못된 DB_DRIVER 거부 유지. |
@@ -20,7 +20,7 @@
 
 ## 2. 데이터 계약 및 DB 세대
 
-[기존 DDL](SOLO_37_MIGRATION.md#1-스키마-확장)의 books/versions/links를 그대로 유지하고 version_content와 migration_state를 재사용한다. schema_version은 문서 문법 세대이며 DB 세대와 protocolVersion이 아니다. 추가 영수증 제안:
+[기존 DDL](SOLO_37_MIGRATION.md#1-스키마-확장)의 books/versions/links를 그대로 유지하고 version_content와 migration_state를 재사용한다. schema_version은 문서 문법 세대이며 DB 세대와 protocolVersion이 아니다. [실행 DDL](../../solo/schema.mjs)의 추가 영수증:
 
 ```sql
 CREATE TABLE receipts (
@@ -29,13 +29,14 @@ CREATE TABLE receipts (
   input_hash TEXT NOT NULL CHECK(length(input_hash)=64),
   id INTEGER NOT NULL,
   rev INTEGER NOT NULL,
+  receipt_sha256 TEXT NOT NULL CHECK(length(receipt_sha256)=64),
   PRIMARY KEY(owner_scope,request_id),
   FOREIGN KEY(id,rev) REFERENCES versions(id,rev)
 );
 ```
 
-- owner_scope는 서버가 부여하는 고정 Solo 단일 소유자 범위(세션 토큰 아님); 재로그인·재시작에도 동일. requestId는 UUID 또는 고정 허용 ASCII 1~64자, 클라이언트가 논리적 저장 1건마다 새로 생성. 무단 정리/TTL 금지; 용량은 후속 정책. input_hash는 요청 op와 검증된 입력(id/baseRev/restore source/parent/title/tags/형식/원본/전환 동의 등)을 타입 구분 가능한 결정적 JSON으로 SHA-256. MD 문자열은 재정규화하지 않는다. 키 순서·별칭 rev 정규화는 명시. 동일 요청 재생은 최초 결과의 id/rev 및 해당 불변 버전(현재 book 상태를 반환하지 않음). 최초 응답 형식도 동일 계약으로 제한하여 변동 메타데이터를 포함하지 않는다.
-- 활성 v1에서 모든 versions 키에 version_content 1행, MD는 payload/schema/projection 관련 NULL, rich는 canonical payload + SHA-256 및 schema_version=1 + 서버 projection_version. body_sha256은 실제 저장된 UTF-8 바이트의 지문. FK 활성, 버전과 receipt는 append-only. 새 DB는 세대와 활성 marker를 한 트랜잭션에서 생성. 기존 v0는 #41 이전 전 원본 읽기만 지원하고 쓰기/공유 변경 차단 또는 명시 기동 거부(권장: 격리 읽기 전용 검사 경로; 정상 서비스 ready는 active v1만). 기존 운영 v0는 이전 이미지로 유지한다. 자동 DDL·백필·active 승격 금지. 복제본의 copying/verified 상태 및 미래/불명 세대는 정상 쓰기/ready 거부. #40은 임시 fresh v1, 독립 합성 v0/active fixture에서만.
+- owner_scope는 서버가 부여하는 고정 Solo 단일 소유자 범위(세션 토큰 아님); 재로그인·재시작에도 동일. requestId는 UUID 또는 [A-Za-z0-9_-] 1~64자, 클라이언트가 논리적 저장 1건마다 새로 생성. 무단 정리/TTL 금지; 용량은 후속 정책. input_hash는 요청 op와 검증된 입력(id/baseRev/restore source/parent/title/tags/형식/원본/전환 동의 등)을 타입 구분 가능한 결정적 JSON으로 SHA-256. MD 문자열은 재정규화하지 않는다. 키 순서·별칭 rev 정규화는 명시. 동일 요청 재생은 최초 결과의 id/rev 및 해당 불변 버전(현재 book 상태를 반환하지 않음). 최초 응답 형식도 동일 계약으로 제한하여 변동 메타데이터를 포함하지 않는다.
+- 활성 v1에서 모든 versions 키에 version_content 1행, MD는 payload/schema/projection 관련 NULL, rich는 canonical payload + SHA-256 및 schema_version=1 + 서버 projection_version. body_sha256은 실제 저장된 UTF-8 바이트의 지문. FK 활성, 버전과 receipt는 append-only. 새 DB는 세대와 활성 marker를 한 트랜잭션에서 생성. 기존 v0는 기동을 거부한다. 정상 서비스는 active v1만 허용한다. 기존 운영 v0는 이전 이미지로 유지한다. 자동 DDL·백필·active 승격 금지. 복제본의 copying/verified 상태 및 미래/불명 세대는 정상 쓰기/ready 거부. #40은 임시 fresh v1, 독립 합성 v0/active fixture에서만.
 - active v1의 누락/고아/형식·해시 불일치, 최신 rev 불일치는 손상. 시작/복원 시 무결성 및 의미 대조, 접근 시 대상 지문 재확인; 정상 반환/재저장 금지. 서버 로그에 원문을 남기지 않는다. 알 수 없는 미래 문서 스키마는 소유자 제한 읽기/원본 다운로드만 허용(해시·권한 확인된 원시 payload), 변환/restore 금지; DB 미래 세대는 기동 거부.
 - rich projection은 서버가 버전 고정 순수 함수로 생성하는 검색 가능한 안전 Markdown 텍스트. #39의 사용자 내보내기(reviewMarkdownCopy)는 전환/사본 검토용이며 실패 가능한 사용자 사본과 DB 검색 projection을 혼동하지 않는다. 본문 순서·제목·목록·표 셀 표시 텍스트·alt를 보존, 링크 주소/자산 ID/실행 HTML은 넣지 않고 Markdown 활성 구문을 이스케이프한다. 500,000 UTF-16 단위 초과는 413, 자동 절단 금지. 검색은 title/body/tags 기존 최신본 경로 유지. projection 독립 기대 fixture를 수작업 작성. rich 원본은 projection에서 재생성하지 않는다.
 - 새 자산/외부 표 참조는 #46의 resolver 권한 검증이 준비되기 전 422. syntactically valid 참조라도 실제 권한 미검증이면 저장 거부. 교환/읽기/복원 중 원본의 참조를 임의 제거 금지. 실제 rich 공유·AI 소비는 #45까지 차단한다.
@@ -69,5 +70,13 @@ status는 인증 후 protocolVersion:2, DB/형식 capability 및 rich UI/공유 
 - #41의 전체 이전, 링크 보존/동결/복귀는 별도. #40은 DDL·세대 검증·독립 합성 DB에서의 원본 저장/복원만 제공. 운영 볼륨/기존 DB/백업/이미지/태그 수정 금지. 이전 이미지의 새 v1 DB 접근 금지(구형 이미지가 새 형식을 모름); #48 전환 Gate에서 writer 격리 입증.
 - 백업: read-only source integrity + 대상 snapshot integrity/의미 검증; 새 파일만 생성, 충돌 및 실패 시 오직 이번 생성 파일만 제거. 복제는 모든 행/영수증/링크 유지, 재해 복원은 links만 폐기하고 문서/버전/receipt 보존. 새로운 v1 DB의 안전한 롤백 경로는 #41/#48.
 - Docker 런타임에서 #38 schema/모델·#39 codec을 호출할 수 있어야 한다. 기존 고정 esbuild와 lock을 사용하여 서버 전용 변환 모듈을 Node 24 ESM bundle로 생성(또는 동등 검증된 최소 런타임 파일 구성). node builtins 외부화, schema JSON 포함, 브라우저 bundle과 분리, 동적 로드/외부 CDN 금지. 빌드/테스트/실행 파일 및 하위 경로 허용 목록, SHA 대조, 법적 고지/SBOM 업데이트. lock/기존 비교 앱 변화 없는 방식을 우선. #34의 Docker 권한/tsconfig 회귀 및 #39 오프라인 cache 오류 재현 방지.
-- 사용자가 참조하는 README/OPERATIONS에는 실제로 구현되고 검증된 v2 요청 예, 오류·재시도·복원, v0/active 세대 구분, 구형 클라이언트 제한, 복제/재해 복원 및 운영 전환 금지 안내를 갱신한다. 이번 문서는 실행 가능한 제품이나 운영 적용 승인 아님.
+- 사용자가 참조하는 README/OPERATIONS에는 실제로 구현되고 검증된 v2 요청 예, 오류·재시도·복원, v0/active 세대 구분, 구형 클라이언트 제한, 복제/재해 복원 및 운영 전환 금지 안내를 갱신한다. 운영 적용 승인과 별개다.
 
+
+## 6. 구현 세부와 한계
+
+- [SQLite 세대 검사](../../solo/schema.mjs)는 새 파일을 배타 생성한다. 기존 파일은 고정된 user_version만 SQLite immutable URI로 조회한다. 세대 1이면 일반 연결에서 저널 복구 후 UTF-8, 정확한 DDL, 단일 solo/active marker, FK·무결성·계층·최신 rev와 버전별 실제 바이트를 검증한다. 빈 파일도 자동 초기화하지 않는다. #41은 현재 DDL과의 일치를 검증해야 한다. 다른 연결이 변경하면 data_version을 확인해 전수 검증을 반복한다. 큰 이력의 성능은 별도 측정 대상이다.
+- [입력](../../solo/protocol.mjs)은 UTF-8과 JSON 문자열의 유니코드, 중복 키 및 컨테이너 깊이 80을 확인한다. v2는 op별 허용 필드만 받는다. 모델 깊이 32와 별개다. [모델과 변환기](../../solo/build.mjs)는 운영 의존성만 사용해 dist/codec.mjs로 묶는다. ModelError는 제한된 코드만 반환한다.
+- [저장](../../solo/store.mjs)은 op, id, baseRev 또는 rev(생성 생략은 0), 복원 대상, parent, title, tags, metadataOnly, convert, kind, 본문과 payload SHA-256 순의 고정 JSON 배열을 해시한다. 원문은 정규화하지 않는다. rich는 canonicalJSON 및 [text-1 검색용 텍스트](../../solo/content.mjs)를 쓴다. 목록·인용·표를 순서대로 펼치고 표시 문자열의 ASCII 구두점을 이스케이프한다. URL 마크, 내부 ID는 넣지 않는다. 미해결 참조는 422다. Markdown 검색과 달리 구두점이 섞인 검색어는 이스케이프 영향이 있다.
+- 영수증은 TTL 없이 유지한다. 설계 초안에 추가한 receipt_sha256은 JSON 배열 [owner_scope,request_id,input_hash,id,rev]의 SHA-256으로, 다른 유효 버전으로의 잘못된 연결도 검출한다. 지문은 우발적 손상 검출용이다. DB 파일에 직접 접근해 행과 지문을 함께 다시 쓰거나 삭제하는 행위를 인증하지 않는다. 파일 보호와 백업이 필요하다.
+- [복제와 재해 복원](../../solo/backup.mjs)은 읽기 트랜잭션으로 복사 기준을 고정한다. 대상 디렉터리의 비공개 임시 파일에서 복사·검증·선택적 링크 폐기를 완료하고 linkSync로 최종 경로를 배타 생성한다. 강제 종료 잔여물은 [운영 절차](../../solo/OPERATIONS.md)를 따른다. 정상 DB 변경과 백업은 원격 호출 없이 동작한다.

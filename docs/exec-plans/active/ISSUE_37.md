@@ -4,7 +4,7 @@
 
 ## 의존성과 착수 순서
 
-[#38 종료](https://github.com/planner77/bm_webeditor/issues/38#issuecomment-7884859519) 후 [#39 독립 변환기와 V02 검증](ISSUE_39.md)을 마치고 기존 Markdown 서비스의 #39 이미지를 비공개 GHCR에 게시해 로컬 운영에 적용했다. 저장 API와 서식 편집기 연결은 후속 범위다. 이후 #40 저장과 #42 어댑터는 별도 경계에서 검증할 수 있다. #41은 반드시 복제본에서 진행한다. #49는 추가 요구를 반영한 번호로 #47·#48의 선행 작업이다. 번호순으로 일괄 실행하지 않는다.
+[#38 종료](https://github.com/planner77/bm_webeditor/issues/38#issuecomment-7884859519) 후 [#39 독립 변환기와 V02 검증](ISSUE_39.md)을 마치고 기존 Markdown 서비스의 #39 이미지를 비공개 GHCR에 게시해 로컬 운영에 적용했다. 개발용 저장 API에 연결했고 서식 편집기는 후속 범위다. 이후 #40 저장과 #42 어댑터는 별도 경계에서 검증할 수 있다. #41은 반드시 복제본에서 진행한다. #49는 추가 요구를 반영한 번호로 #47·#48의 선행 작업이다. 번호순으로 일괄 실행하지 않는다.
 
 | Issue | 작업 기록 | 직접 선행 | 검사 |
 |---|---|---|---|
@@ -21,7 +21,7 @@
 | [#47](https://github.com/planner77/bm_webeditor/issues/47) | [React와 Web Component 재사용 계약 및 호스트 검증](ISSUE_47.md) | #42, #43, #44, #45, #46, #49 | V11 |
 | [#48](https://github.com/planner77/bm_webeditor/issues/48) | [통합 회귀·이전 리허설 및 운영 전환 판정](ISSUE_48.md) | #41, #44, #45, #46, #47, #49 | V12 V13 |
 
-[#40 상세 계획](ISSUE_40.md)과 [저장 API](../../architecture/SOLO_40_PERSISTENCE.md)는 V03 구현 인계용으로 추가했다. 코드·운영 DB 변경 없이 #40 OPEN / NOT TESTED를 유지한다.
+[#40 상세 계획](ISSUE_40.md)과 [저장 API](../../architecture/SOLO_40_PERSISTENCE.md)에 V03 실행 근거를 연결했다. #40은 새 v1 DB에서만 원본 저장·재시도·복원을 구현했다. OPEN / Owner FINAL 대기, 운영 DB·이미지 변경 없음.
 
 ## 결정과 범위
 

@@ -18,13 +18,13 @@ docker image inspect --format '{{.Id}} {{index .Config.Labels "org.opencontainer
 
 ## 개발 PC에서 검증
 
-WSL2 Linux x64, Docker Engine과 Compose 플러그인(up --wait 및 config --format json 지원, 검증 버전 v5.5.1), Node 24, Python 3, PyYAML, Playwright와 Chromium을 준비한다. 기존 승인된 인증과 프록시·CA만 사용한다. 저장소 루트에서 실행한다.
+WSL2 Linux x64, Docker Engine과 Compose 플러그인(up --wait 및 config --format json 지원, 검증 버전 v5.5.1), Node 24, Python 3, jsonschema, PyYAML, Playwright와 Chromium을 준비한다. 기존 승인된 인증과 프록시·CA만 사용한다. 저장소 루트에서 실행한다.
 
 ```bash
 cd solo
 # 최초 npm 캐시가 비어 있을 때만 실행
 npm ci --ignore-scripts --no-audit --no-fund
-node verify.mjs
+node verify.mjs --check-schema
 python3 check-docker.py --run
 ```
 
@@ -32,7 +32,7 @@ python3 check-docker.py --run
 
 ## 이미지 준비와 반입
 
-루트의 Dockerfile은 비교 앱이다. Solo는 루트에서 `docker build --platform linux/amd64 -f solo/Dockerfile -t bm-solo:local .`로 빌드한다. 빌드 시 고정한 Node·Alpine 이미지, npm 및 Alpine APK 저장소가 필요하다. 고정한 패키지가 없으면 빌드를 중단하고 버전 변경과 전체 검증을 함께 진행한다. 실제 운영 이미지는 셸과 npm을 포함하지 않는다. 로컬에 준비한 이미지의 재검증은 solo에서 `node verify.mjs` 후 `python3 check-docker.py --run --image "$IMAGE"`를 실행한다. 운영 반입 시 재빌드 없이 앞서 실제 검사한 이미지 ID와 태그를 사용한다. Dockerfile 전용 allowlist로 루트 LICENSE와 Solo 소스만 전송한다. 운영 배포 전 베이스 패치, 라이선스, SBOM과 취약점 검토를 수행한다.
+루트의 Dockerfile은 비교 앱이다. Solo는 루트에서 `docker build --platform linux/amd64 -f solo/Dockerfile -t bm-solo:local .`로 빌드한다. 빌드 시 고정한 Node·Alpine 이미지, npm 및 Alpine APK 저장소가 필요하다. 고정한 패키지가 없으면 빌드를 중단하고 버전 변경과 전체 검증을 함께 진행한다. 실제 운영 이미지는 셸과 npm을 포함하지 않는다. 로컬에 준비한 이미지의 재검증은 solo에서 `node verify.mjs --check-schema` 후 `python3 check-docker.py --run --image "$IMAGE"`를 실행한다. 운영 반입 시 재빌드 없이 앞서 실제 검사한 이미지 ID와 태그를 사용한다. Dockerfile 전용 allowlist로 루트 LICENSE와 Solo 소스만 전송한다. 운영 배포 전 베이스 패치, 라이선스, SBOM과 취약점 검토를 수행한다.
 
 ```bash
 # 검증한 정확한 이미지 이름을 IMAGE에 지정한 후 빌드 PC에서 실행
@@ -82,6 +82,12 @@ docker compose run --rm --no-deps -v "$PWD/$file:/restore.db:ro" solo node backu
 - 업데이트 전 백업, 기존 이미지 ID와 볼륨 이름, .env를 보호된 위치에 보관한다. 읽기·쓰기, 디스크 여유, 최근 백업 성공 시각, 컨테이너 상태와 재시작 수를 점검한다. unhealthy 표시는 자동 재시작을 보장하지 않는다.
 - 실패 시 새 쓰기를 중지하고 양쪽 데이터를 보존한다. 이전 이미지와 호환되는 백업을 새 볼륨에 복구한다. 업데이트 이후 쓰기가 있으면 차이를 확인하고 대조가 끝나기 전 원본으로 전환하지 않는다.
 
-### #40 후속 후보 검증 경계 (운영 절차 아님)
+### #40 개발용 v1 저장소와 격리 복구
 
 현재 승인된 #39 digest/설정은 그대로 유지한다. [#40 저장 계약](../docs/architecture/SOLO_40_PERSISTENCE.md) 검증은 새 합성/임시 DB와 전용 Docker 프로젝트·볼륨에서만 수행한다. 기존 데이터의 세대 변경은 #41 복제본 이전 및 #48 통합 판정 후 별도 승인 사항이다. 일반 복제본은 링크를 유지하고 재해 복원은 링크를 폐기한다. JSON 버전 쓰기 이후 구형 이미지에 새 DB를 연결하거나 과거 백업으로 덮어쓰지 않는다. 실제 운영 사용 절차는 구현 및 전환 승인 뒤 갱신한다.
+
+- 별도 빈 DATA_DIR과 [개발용 파일 목록](README.md)을 사용한다. 새 파일만 한 트랜잭션으로 생성한다. 기존 빈 파일·v0·부분 복제본·미지원 세대는 기동 거부다. 기존 파일 삭제, pragma 변경이나 수동 marker 수정으로 해결하지 않는다. v0 복구는 #39 도구를 유지한다.
+- v1의 `/readyz`가 503이면 다른 writer와 용량부터 점검한다. 잠금이 풀리지 않거나 검증이 실패하면 쓰기를 멈추고 DB와 저널을 보존한다. 정상 백업을 **새 디렉터리**에 복구한다. 백업과 대상은 암호화되지 않으므로 전용 로컬 파일시스템과 소유자 전용 권한을 사용한다.
+- `backup`은 읽기 스냅샷과 복사본에서 모든 버전의 원본·파생본·지문, 최신 rev·계층·링크·영수증을 대조한다. 일반 복제본에는 유효한 공유 키가 남는다. `restore`는 링크만 삭제하고 검증한 뒤 빈 대상 이름에 완성본을 하드 링크한다. 동일 디렉터리에서 하드 링크를 지원해야 한다. 기존 대상은 덮어쓰지 않는다.
+- 중단 시 `.solo-copy-*` 임시 디렉터리가 남을 수 있다. 공유 정보가 담겼을 수 있으므로 서버에 연결하지 않는다. 작업 종료와 정상 복구본을 확인하고 해당 작업의 임시 자료만 보호 절차에 따라 정리한다. 공간 부족(ENOSPC)은 여유 공간 확보 후 새 경로로 재시도한다. 복구본에서 이력과 고정 링크 거부, 같은 요청의 영수증 재생, 새 저장과 재기동을 점검한다.
+- `python3 check-docker.py --run`은 15개 런타임 파일의 SHA-256 및 파일 목록을 대조한다. 네트워크 없는 별도 기동과 4 KiB 임시 백업 공간 부족, Compose 재생성·전환·복원·영수증·공유를 검사한다. 이전 #39 이미지는 #39 소스의 검사기와 짝지어 사용한다.

@@ -225,7 +225,9 @@ I22-F07 → V08 latest main drift/ancestry/exact verification; [Work Packet](exe
 
 - #32 운영 재검사에서 실제 Compose 설정·백업 복원·Chromium 운영 smoke를 확인했다. SQLite 영속 회귀는 별도 합성 볼륨에서 실행했다. [#32 운영 배포 영수증](exec-plans/active/ISSUE_32.md#7-로컬-운영-배포-및-owner-final)
 
-## #40 V03 저장 계약 (2026-12-20, 계획)
+## #40 V03 저장 계약 (2026-12-20)
 
-- [I40-N01](ISSUE_40_FAILURE_ANALYSIS.md) → [V03-01~13 / AC1~4](exec-plans/active/ISSUE_40.md), [저장 상세](architecture/SOLO_40_PERSISTENCE.md), 기존 [Solo registry](../solo/verify.mjs), [저장 회귀](../solo/test.mjs), [Docker](../solo/check-docker.py). 신규 persistence 테스트는 구현 후 실제 경로와 registry에 연결한다. NOT TESTED.
+- [I40-N01](ISSUE_40_FAILURE_ANALYSIS.md) → [V03-01~13 / AC1~4](exec-plans/active/ISSUE_40.md), [저장 상세](architecture/SOLO_40_PERSISTENCE.md), 기존 [Solo registry](../solo/verify.mjs), [저장 회귀](../solo/test.mjs), [Docker](../solo/check-docker.py). [V03 저장 검사](../solo/tests/persistence/v03.test.mjs)와 [브라우저](../solo/tests/persistence/browser.py)를 등록했다. 로컬 실행 결과는 작업 기록 참조.
 - [I40-B01](ISSUE_40_FAILURE_ANALYSIS.md) → [Work Packet](exec-plans/active/ISSUE_40.md) 원격 설정/Owner 승인 범위. 이전 설정 확인 기록을 이번 문서에 한해 사용한다.
+- [I40-F01 · I40-F02 · I40-F03 · I40-F04](ISSUE_40_FAILURE_ANALYSIS.md) → [V03 Node](../solo/tests/persistence/v03.test.mjs). F01은 03/04 R1·S1, F02는 04/10 태그·재해 복원·영수증, F03은 04 rich 크기, F04는 01/05/07 중단 저널·잠금. [실제 4 KiB Docker 검사](../solo/check-docker.py)와 [초안·재로그인](../solo/tests/persistence/browser.py) 포함.
+- [I40-F05](ISSUE_40_FAILURE_ANALYSIS.md) → [V03-12](exec-plans/active/ISSUE_40.md) Syft CycloneDX 유형별 대조와 Grype 재스캔.
