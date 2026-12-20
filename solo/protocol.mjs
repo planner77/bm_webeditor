@@ -29,7 +29,7 @@ const operations={
   create:['ticket','assets','requestId','baseRev','rev','parent','title','tags','content'],
   save:['ticket','assets','id','baseRev','rev','requestId','parent','title','tags','content','metadataOnly','convert'],
   restore:['id','baseRev','rev','requestId','version'],
-  list:['q'],history:['id'],get:['id'],version:['id','version'],
+  workspace:[],list:['q'],history:['id'],get:['id'],version:['id','version'],
   share:['id','baseRev','rev'],read:['key'],revoke:['id'],
   trash:['id','baseRev','rev'],recover:['id','baseRev','rev'],
   login:['password'],logout:[],status:[],assist:['body','prompt','includeSchema','documentContext']
@@ -37,7 +37,7 @@ const operations={
 export function checkEnvelope(op,data){
   requireThat(Object.hasOwn(operations,op))
   if(data.protocolVersion===undefined){
-    requireThat(!['draft','drafts','discard','claim'].includes(op)&&!('assets' in data||'ticket' in data))
+    requireThat(!['workspace','draft','drafts','discard','claim'].includes(op)&&!('assets' in data||'ticket' in data))
     requireThat(!('content' in data || 'requestId' in data || 'convert' in data || 'metadataOnly' in data))
     if(op==='assist')fields(data,['op',...operations.assist])
   }else{

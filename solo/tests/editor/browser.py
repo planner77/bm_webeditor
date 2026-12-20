@@ -85,6 +85,25 @@ def run(browser,url,password,pw):
         expect(p.get_by_text('저장 완료',exact=True)).to_be_visible()
         assert api('get',id=1)['rev']==2 and not errors,errors
         print('PASS V07/V13 IBus Hangul, X11 composition, undo redo, Ctrl+S, guarded transition')
+        click('＋ 새 문서')
+        label('제목').fill('IME-MD')
+        field=label('본문')
+        field.click()
+        p.evaluate('events.length=0')
+        keys('g','k','s')
+        assert p.evaluate("events.at(-1)")== 'compositionstart'
+        expect(button('저장')).to_be_disabled()
+        field.evaluate('''el=>el.dispatchEvent(new KeyboardEvent("keydown",
+            {key:"s",ctrlKey:true,bubbles:true,cancelable:true}))''')
+        p.wait_for_timeout(2200)
+        assert p.evaluate("events.at(-1)")=='compositionstart'
+        assert not api('drafts') and len(api('list'))==1
+        keys('r','m','f','space')
+        expect(field).to_have_value('한글 ')
+        keys('ctrl+s')
+        expect(p.get_by_text('저장 완료',exact=True)).to_be_visible()
+        assert api('get',id=2)['content']['source']=='한글 ' and not errors
+        print('PASS I48-P01 Markdown actual IBus composition and saved source')
         return
     p.keyboard.insert_text(' · Tiếng Việt 🙂')
     p.keyboard.press('Control+z')

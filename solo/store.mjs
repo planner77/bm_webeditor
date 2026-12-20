@@ -1,4 +1,4 @@
-import {enable,settle,draftOperation} from './extensions.mjs'
+import {extended,enable,settle,draftOperation} from './extensions.mjs'
 import {display} from './dist/codec.mjs'
 import {randomBytes} from 'node:crypto'
 import {checkEnvelope,digest,positive,requestKey,requireThat,valid} from './protocol.mjs'
@@ -155,14 +155,24 @@ export function library(path,checkpoint=()=>{},readOnly=false){
       return {title,body,rev,updated}
     }
     const extra=v2?',kind,schema_version AS schemaVersion':''
+    // One owner-only read transaction. A cold open never needs draft contents.
+    if(op==='workspace'){
+      const list=execute('list',data)
+      const current=list.find(row=>!row.trashed)
+      const first=current?execute('get',{protocolVersion:2,id:current.id}):null
+      const draftCount=extended(db)?query("SELECT count(*) n FROM drafts WHERE owner_scope='solo' AND payload IS NOT NULL").get().n:0
+      return {list,first,draftCount}
+    }
     if(op==='list'){
       const q=data.q??''
       requireThat(valid(q,200))
-      return query(`SELECT b.id,parent,b.rev,trashed,title,tags,updated,l.rev AS shared,l.expires${extra}
+      // Keep the unfiltered path independent of the size of every document body.
+      const filter=q?' WHERE instr(lower(title||char(10)||body||char(10)||tags),lower(?))>0':''
+      const statement=query(`SELECT b.id,parent,b.rev,trashed,title,tags,updated,l.rev AS shared,l.expires${extra}
         FROM books b JOIN versions v USING(id,rev) JOIN version_content USING(id,rev)
         LEFT JOIN links l ON l.id=b.id AND l.expires>?
-        WHERE instr(lower(title||char(10)||body||char(10)||tags),lower(?))>0 ORDER BY updated DESC,b.id DESC`)
-        .all(Date.now(),q)
+        ${filter} ORDER BY updated DESC,b.id DESC`)
+      return q?statement.all(Date.now(),q):statement.all(Date.now())
     }
     const b=book(id)
     if(op==='history')return query(`SELECT rev,title,updated${extra} FROM versions
@@ -227,7 +237,7 @@ export function library(path,checkpoint=()=>{},readOnly=false){
         const cmd=command(op,data)
         return transaction(true,()=>append(op,cmd))
       }
-      return transaction(!['drafts','read','list','get','history','version'].includes(op),()=>execute(op,data))
+      return transaction(!['workspace','drafts','read','list','get','history','version'].includes(op),()=>execute(op,data))
     },
     ready,close:()=>db.close()
   }

@@ -4,6 +4,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from playwright.sync_api import sync_playwright, expect
 from tests.codec.downloads import check_downloads
 from tests.persistence.browser import check_persistence
+from tests.integration.long_text import check_long_text
 
 class Mock(BaseHTTPRequestHandler):
     requests = []
@@ -165,6 +166,7 @@ with tempfile.TemporaryDirectory() as folder, HTTPServer(("127.0.0.1",0),Mock) a
             check(browser.new_page(),browser,url,secret)
             check_downloads(browser,url,secret)
             check_persistence(browser,url,secret)
+            check_long_text(browser,url,secret)
             browser.close()
     finally:
         proc.terminate()

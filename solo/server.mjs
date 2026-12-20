@@ -1,4 +1,5 @@
 import http from 'node:http'
+import {gzipSync} from 'node:zlib'
 import {readFileSync} from 'node:fs'
 import {timingSafeEqual} from 'node:crypto'
 import {openDatabase} from './database.mjs'
@@ -14,6 +15,8 @@ export function site(config,connect=openDatabase){
   const assets=new Map([['/','index.html'],['/app.js','dist/app.js'],['/style.css','style.css'],['/licenses','dist/licenses.txt']]
     .map(([path,file])=>[path,readFileSync(new URL(file,import.meta.url))]))
   const checking=config.SOLO_READ_ONLY==='1'
+  // Only compress the static bundle. Never mix owner data with compressed output.
+  const bundle=checking?null:gzipSync(assets.get('/app.js'),{level:1})
   const db=connect(config)
   const sessions=new Map()
   let attempts=[]
@@ -39,8 +42,17 @@ export function site(config,connect=openDatabase){
         // An inspection endpoint must never present a writable editor.
         requireThat(!checking||path==='/licenses',403,'읽기 전용 API 점검 중입니다.')
         const type={'/':'text/html','/app.js':'text/javascript','/style.css':'text/css','/licenses':'text/plain'}[path]
-        res.writeHead(200,{'Content-Type':type+'; charset=utf-8'})
-        return res.end(assets.get(path))
+        let bytes=assets.get(path)
+        if(path==='/app.js'){
+          res.setHeader('Vary','Accept-Encoding')
+          // Serve identity for absent, weighted or unsupported encodings.
+          if((req.headers['accept-encoding']??'').split(',').some(x=>x.trim().toLowerCase()==='gzip')){
+            res.setHeader('Content-Encoding','gzip')
+            bytes=bundle
+          }
+        }
+        res.writeHead(200,{'Content-Type':type+'; charset=utf-8','Content-Length':bytes.length})
+        return res.end(bytes)
       }
       requireThat(req.method==='POST'&&path==='/api',404)
       requireThat(req.headers.origin===origin&&req.headers['content-type']==='application/json',403,'PUBLIC_ORIGIN 주소를 확인하세요.')
@@ -81,6 +93,7 @@ export function site(config,connect=openDatabase){
         return json(200,{})
       }
       if(checking)requireThat(['status','list','history','version','get','drafts'].includes(op),403,'읽기 전용 점검 중입니다.')
+      if(op==='workspace')return json(200,{...await db.run(op,data),model:config.LLM_URL&&config.LLM_MODEL||null})
       if(op==='status') return json(200,{...checking?{readOnly:true}:{},protocolVersion:2,databaseGeneration:1,formats:['markdown','rich'],richUI:!checking&&data.protocolVersion===2,richSharing:!checking&&data.protocolVersion===2,model:!checking&&config.LLM_URL&&config.LLM_MODEL||null})
       if(op==='assist')return json(200,await assist(config,data))
       return json(200,await db.run(op,data))

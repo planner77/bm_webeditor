@@ -20,6 +20,7 @@ const registry=[
   ['#44/#45/#46 V08–V10','node','--test','tests/editor/contracts.test.mjs'],
   ['#43/#44/#45/#46/#49 V07–V10/V13','python3','tests/editor/browser.py'],
   ['#42/#47 V06/V11','python3','tests/editor/host.py'],
+  ['#48 AC4 I48-P01','node','--test','tests/integration/workspace.test.mjs'],
   ['#48 V12 read-only','node','--test','tests/integration/readonly.test.mjs'],
   ['#34 AC4','python3','check-docker.py'],
   ...(process.argv.includes('--v12')?[['#48 V12 images and performance','python3','check-docker.py','--run','--v12',

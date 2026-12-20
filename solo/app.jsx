@@ -57,6 +57,21 @@ function Modal({title,close,children}){
 const fresh=parent=>({title:'',body:'',tags:'',parent})
 const unpack=d=>({...d,body:d.content?.source??d.body??''})
 const session=id=>({session:uid(),draftKey:id?'doc_'+id:'new_'+uid(),seq:0,start:0})
+// Let the textarea own typing and undo. Only replace its value for external edits
+// (open, restore, toolbar, AI). The state still holds the exact saved Markdown.
+function MarkdownField({field,text,hidden,busy,onEdit}){
+  const seen=useRef()
+  React.useLayoutEffect(()=>{
+    if(seen.current!==text){
+      field.current.value=text
+      seen.current=text
+    }
+  },[field,text])
+  return <textarea ref={field} hidden={hidden} disabled={busy} aria-label="본문" maxLength={500000}
+    placeholder="Markdown으로 작성하세요. 제목, 목록, 표를 넣고 미리보기에서 확인할 수 있습니다."
+    onChange={e=>{seen.current=e.target.value;onEdit({body:seen.current})}}/>
+}
+
 function Desk(){
   const [loginError,setLoginError]=useState('')
   const [login,auth]=useState(false),[model,setModel]=useState(null),[list,rows]=useState([]),[doc,set]=useState(fresh(null))
@@ -68,7 +83,8 @@ function Desk(){
   const context=panel==='AI 도우미'?documentPath(doc,list):null
   const [nav,menu]=useState(window.innerWidth>760),[folded,fold]=useState([])
   const body=useRef(),lock=useRef(false)
-  const adapter=useRef(),root=useRef(),work=useRef(session()),composing=useRef(false)
+  const adapter=useRef(),root=useRef(),work=useRef(null),composing=useRef(false)
+  if(!work.current)work.current=session()
   const outlineFold=useRef([])
   const [outline,toggle]=useState(false),[serial,bump]=useState(0),[drafts,showDrafts]=useState([])
   const [comparison,compare]=useState(null),[copy,review]=useState(null),[snapshot,display]=useState(null)
@@ -188,16 +204,18 @@ function Desk(){
   }
   function start(){
     run(async()=>{
-      const info=await api('status')
-      setModel(info.model)
-      const all=await refresh()
-      auth(true)
-      if(!dirty){
-        const first=all.find(d=>!d.trashed)
-        replace(first?await api('get',{id:first.id}):fresh(null))
-        const saved=await api('drafts')
-        if(saved.length)tell('서버 초안 '+saved.length+'개 · 더보기에서 복구하세요.')
+      if(dirty){
+        // Reauthentication must leave the in-memory editor and its selection alone.
+        setModel((await api('status')).model)
+        await refresh()
+      }else{
+        const {model,list,first,draftCount}=await api('workspace')
+        setModel(model)
+        rows(list)
+        replace(first??fresh(null))
+        if(draftCount)tell('서버 초안 '+draftCount+'개 · 더보기에서 복구하세요.')
       }
+      auth(true)
     })
   }
   useEffect(start,[])
@@ -359,7 +377,7 @@ function Desk(){
         </div>
         {screen.wide&&outline&&outlinePanel}
         {rich?<Surface key={work.current.session} content={doc.content} adapter={adapter} hidden={preview}
-          onChange={()=>edit()} onFailure={()=>block(true)} onError={fail}/>:<textarea ref={body} hidden={preview} disabled={busy} aria-label="본문" value={doc.body} maxLength={500000} placeholder="Markdown으로 작성하세요. 제목, 목록, 표를 넣고 미리보기에서 확인할 수 있습니다." onChange={e=>edit({body:e.target.value})}/>}
+          onChange={()=>edit()} onFailure={()=>block(true)} onError={fail}/>:<MarkdownField key={work.current.session} field={body} text={doc.body} hidden={preview} busy={busy} onEdit={edit}/>}
         {preview&&<Page doc={rich?{...doc,content:snapshot}:doc}/>}
         <footer><small>{rich?'서식 · 글꼴 미설치 시 대체 표시':'Markdown · '+doc.body.length.toLocaleString()+'자'}</small><small>Ctrl + S 저장</small></footer>
         </>}
