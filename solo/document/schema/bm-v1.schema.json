@@ -384,7 +384,7 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 2048,
-          "pattern": "^https?://[^\\s\\\\]+(?![\\s\\S])"
+          "pattern": "^https?://[^\\s\\\\\\u0000-\\u001f\\u007f-\\u009f\\ufeff]+(?![\\s\\S])"
         }
       },
       "required": [

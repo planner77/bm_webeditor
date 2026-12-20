@@ -14,7 +14,8 @@ function reserve(grid, width, row, cell, path) {
 }
 
 function checkLink(href, path) {
-  if (/[\u0000-\u001f\u007f]/u.test(href) || /^https?:\/\/[/?#]/.test(href)) fail('LINK', path)
+  // URL parsing discards empty userinfo. Check the original authority before parsing.
+  if (/^https?:\/\/(?:[/?#]|[^/?#]*@)/.test(href)) fail('LINK', path)
   let url
   try { url = new URL(href) } catch { fail('LINK', path) }
   if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) fail('LINK', path)

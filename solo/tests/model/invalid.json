@@ -17,6 +17,8 @@
   ["m2","ownerId","secret","FIELD"],
   ["r1","content.document.schemaVersion",2,"VERSION"],
   ["r1","content.document.blocks.0.content.0.marks.3.href","javascript:alert(1)","PATTERN"],
+  ["r1","content.document.blocks.0.content.0.marks.3.href","https://example.org/\u0085x","PATTERN"],
+  ["r1","content.document.blocks.0.content.0.marks.3.href","https://example.org/\ufeffx","PATTERN"],
   ["r1","content.document.blocks.0.content.0.marks.5.font","url(x)","ENUM"],
   ["r1","content.document.blocks.0.content.0.marks.5.color","#xx1122","PATTERN"],
   ["r1","content.document.blocks.0.content.0.marks.5.size",97,"RANGE"],

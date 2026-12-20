@@ -43,8 +43,8 @@ test('canonical order and defaults, literal text, stable IDs', () => {
   roundTrip(document(paragraph([])),document(paragraph([])))
 })
 
-for (const [name, path, value, code] of fixture('invalid')) {
-  test(name + ' ' + path + ' rejected as ' + code, () => {
+for (const [i, [name, path, value, code]] of fixture('invalid').entries()) {
+  test('invalid ' + (i + 1) + ' ' + name + ' ' + path + ' rejected as ' + code, () => {
     const input = fixture(name)
     const fields = path.split('.')
     const last = fields.pop()
@@ -71,6 +71,17 @@ test('identity and grid coverage including indirect nesting', () => {
   const input = fixture('adr')
   delete input.blocks[1].id
   rejects(input,'REQUIRED','$.blocks[1].id')
+})
+
+test('links disallow empty userinfo and preserve @ outside the authority', () => {
+  const file = fixture('r1')
+  const link = file.content.document.blocks[0].content[0].marks[3]
+  for (const href of ['https://@example.org', 'http://:@example.org']) {
+    link.href = href
+    rejects(file, 'LINK')
+  }
+  link.href = 'https://example.org/a@b?q=@c#@d'
+  roundTrip(file, structuredClone(file))
 })
 
 test('mark, link, list and asset semantics', () => {

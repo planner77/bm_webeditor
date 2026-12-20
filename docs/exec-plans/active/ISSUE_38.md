@@ -46,3 +46,10 @@ Linux x64, Node 24.24.0, npm 11.21.3, Python 3.12.16, jsonschema 4.26.0. 원격 
 ## 남은 조건
 
 로컬 Codex가 단일 작성자를 승계한다. 후보와 최신 main의 조상 관계를 검증하고 [검증 명령](../../architecture/SOLO_38_MODEL.md#재현)을 새로 실행한다. [원장](../../ISSUE_38_FAILURE_ANALYSIS.md)에 이력과 미실행 해소 근거를 추가하고 이슈에 실제 결과를 남긴다. 모든 필수 검사와 권한·설정 확인 전 main 반영은 차단한다. NOT PUBLISHED / NOT DEPLOYED / OPEN. 별도 승인 없이 이슈 종료·배포·후속 구현은 진행하지 않는다.
+
+## 로컬 인수 계획 · 2026-12-20
+
+- [인계 지시](https://github.com/planner77/bm_webeditor/issues/38#issuecomment-7884663709)에 따라 후보 `7615e086f32db1bc6981d4533c4b221cc96db87f`와 단일 부모인 최신 main을 대조하고 분리된 깨끗한 worktree에서 기존 커밋을 승계했다. 기존 인증으로 planner77 admin/push, ruleset·main 보호 없음, Actions 비활성 및 실행 0건을 API로 확인했다.
+- workflow_mode=CHATGPT_HANDOFF 수신, 로컬 작성자 1명. SINGLE로 분석하고 HIGH 공통 입력의 링크 판정 변경에 한해 독립 읽기 검토 1명으로 MULTI 전환. 실행·수정·최종 판정은 관리자가 담당한다.
+- REUSE_DECISION / TEST_LIFECYCLE_REVIEW · #33·#34 원장과 #37 V01을 대조했다. 기존 R1·오류 표·Python 대조기를 확장하고 기존 8건과 브라우저·Docker 검사를 유지한다. lock과 런타임은 변경하지 않는다.
+- AC2~4 링크 오류 재현 및 직접 재검사 후 AC1~5 전체 Solo 검사, 격리 Docker 실기동, 문서 및 회귀 매핑, 원격 설정 재확인 순으로 진행한다. Owner가 승인한 종료점은 조건 충족 시 일반 fast-forward와 #38 기록까지다.

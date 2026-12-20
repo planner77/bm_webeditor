@@ -18,7 +18,7 @@ for name in ("adr", "m2", "r1"):
     validator.validate(load(name))
 
 invalid = load("invalid")
-for name, field, value, code in invalid:
+for i, (name, field, value, code) in enumerate(invalid, 1):
     data = load(name)
     parent = data
     *keys, last = field.split(".")
@@ -26,5 +26,5 @@ for name, field, value, code in invalid:
         parent = parent[int(key) if isinstance(parent, list) else key]
     parent[int(last) if isinstance(parent, list) else last] = value
     if validator.is_valid(data):
-        raise ValueError(f"Unexpected acceptance: {name} {field} ({code})")
+        raise ValueError(f"Unexpected acceptance: invalid {i} {name} {field} ({code})")
 print(f"Draft 2020-12: schema valid, 3 accepted, {len(invalid)} rejected")
