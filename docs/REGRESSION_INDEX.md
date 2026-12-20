@@ -269,3 +269,4 @@ I22-F07 → V08 latest main drift/ancestry/exact verification; [Work Packet](exe
 | I48-P01 후속 | 최초 조회·검색·입력·재로그인 | [권한·압축](../solo/tests/integration/workspace.test.mjs) · [10만 자·초안](../solo/tests/integration/long_text.py) · [IME](../solo/tests/editor/browser.py) |
 | I48-B01 | A안 실행 중단·재검증 | [전체 등록부](../solo/verify.mjs) · [실행 기록](exec-plans/active/ISSUE_48.md#ac4-a안--장문-성능-개선-계획) |
 | I48-F04 | V13 전체 화면 진입 직후 종료와 포커스 복귀 | [실제 Chromium](../solo/tests/editor/browser.py) · [호스트 격리](../solo/tests/editor/host.py) |
+| I48-F05 / I48-P01 추가 | 소유자·공유 탭 분리와 저장 재시도 | [#48 원장](ISSUE_48_FAILURE_ANALYSIS.md#i48-f05--ac2-공유-탭-회귀-검사-준비) · [탭별 요청·이동 취소](../solo/tests/integration/long_text.py) · [목록 실패·영수증](../solo/tests/integration/workspace.test.mjs) |

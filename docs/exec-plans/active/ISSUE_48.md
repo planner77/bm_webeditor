@@ -232,3 +232,91 @@ R1 100회 해제 후 JS 힙 차이는 2,434 / 26,308 / 96,928바이트다. S1 �
 
 - 문서와 범위 검사 `sourceState`·`checkDocumentation` 및 #48 추가 매핑 0.646초 exit 0. 상대 링크 1,678개, 기존 회귀 82개, #48 원장 7개 ID와 변경 경로 19개, 고정 소스 이후 비문서 변경 0건이다.
 - git fetch 후 main e27e2ca2c036f136b3633ade5a7ca9a29bd190d6 일치. gh api 직접 조회 13.510초 exit 0. planner77 admin/push, main 비보호, classic 없음, 상속 포함 rulesets·적용 규칙 0개, Actions 비활성·실행 0건. #38·39 CLOSED, #37 및 #40~49 OPEN. 기존 예외를 사용하지 않았다. 일반 fast-forward 후 실제 SHA와 재조회를 GitHub 본문에 남긴다.
+
+## 두 번째 최적화 계획
+
+2026-12-20 KST, 기준 main 9127ce568c1389b826653752e0c77b733a652875. #48 원본 및 댓글 0건, #37과 #24, 직전 실행과 I48-P01·I48-F04, DESIGN·AGENTS, #40 저장 계약과 #37 편집기 검증을 대조했다. Owner가 추가 성능 최적화 1회를 요청했다. Windows Excel·Windows IME는 구현 후 승인된 운영 환경에서 Owner가 테스트하고 피드백하는 실측 항목으로 분리한다. 개발 환경의 Linux IBus·Windows 브라우저 공개 읽기, 기존 자동 검사와 #24~28 검증 조건은 유지한다. 실제 운영 적용·게시·종료 승인은 포함하지 않는다.
+
+- LOCAL_ONLY / SINGLE 분석, 인증·저장과 공통 입력 HIGH로 독립 read-only QA를 추가한다. Manager가 단일 작성자다. UI_POLICY_RESULT는 기존 화면 유지와 원문·선택·키보드·초안·접근 권한의 브라우저 검증이다.
+- REUSE_DECISION은 기존 v2 저장·영수증·목록·workspace, 현재 번들러와 편집기를 사용한다. 최초 API 요청 시점을 앞당기고 편집과 관련 없는 초기화·반복 렌더링 및 저장 직후 추가 왕복을 줄인다. 저장 검증과 목록 확인을 생략하지 않는다.
+- TEST_LIFECYCLE_REVIEW는 기존 V01~V13, 동일 perf.py, 구판·직전 호환 이미지와 fixture, 준비 3회·30회 및 P95 50ms와 +10% 조사선을 유지한다. 표시·입력·저장 세부 계측은 별도 진단이다. 이전 원장과 기준을 덮어쓰지 않는다.
+
+### 두 번째 구현과 표적 검사
+
+- 검증 소스 `372704410ec4d92c953aed05b045aaa9acc3c909`, 등록부 지문 `5f44df60c49d08c2f2e01cd0111eeda2cdd472d20c065dd92665078a2422934c`. 위 [환경과 합성 입력](#검증-대상과-재현-조건) 및 구판·직전 호환 빌드, lock과 perf.py를 유지했다. 이후 변경은 Markdown에 한한다.
+- [최초 요청과 입력](../../architecture/SOLO_37_EDITOR.md#첫-요청과-반복-입력), [기존 문서 저장](../../architecture/SOLO_40_PERSISTENCE.md#48-ac4-기존-문서-저장과-목록-갱신), [검증 기준](../../architecture/SOLO_37_VALIDATION.md#ac4-두-번째-최적화)을 갱신했다. 기존 verify의 editor 지문 수집과 workspace·browser 등록을 재사용하고 Docker 입력 두 곳에 신규 모듈을 등록했다. 루트 비교 도구·UI 설계·정책·DB 형식·의존성 불변으로 해당 Runner, DESIGN·AGENTS와 ADR 변경은 N/A다.
+- [사전 실패와 재검사](../../ISSUE_48_FAILURE_ANALYSIS.md#i48-f05--ac2-공유-탭-회귀-검사-준비) 외 QUICK은 npm run build 0.781초, python3 check-docker.py 0.136초, python3 tests/editor/browser.py 6묶음 22.719초, python3 tests/editor/host.py 3묶음 7.682초, 각각 exit 0이었다.
+- SINGLE 분석 후 MULTI. #36 검증 이력이 있는 bm_qa_final에 인증·저장과 입력 경계의 독립 검토를 요청했다. 기존 담당 1명, 기존 지정 gpt-6.3-astra high 유지. 9127ce5에서 작업 트리 dad52ed까지 9개 파일 정적 차단 0건. 권고 2건을 반영해 탭별 요청을 구분하고 첫 글자 직후 이동 취소를 확인했다. 보강한 소스에서 영향 검사와 전체 검증을 다시 수행했다. Manager만 작성·실행하며 검토자 쓰기·검사 실행·재위임은 없다. Manager 실제 모델·effort와 호출별 토큰·정밀 경과는 도구 미제공으로 UNKNOWN이다.
+
+### 두 번째 오프라인·공급망과 한글 조합
+
+위와 같은 명령과 호스트에서 모두 각 1회 exit 0이다. 구판은 014dbbeb 아카이브와 고정 digest의 격리 사본을 사용했다.
+
+| 검사 | 0.1.0 | 3727044 |
+|---|---|---|
+| unshare -Urn 외부 거부·오프라인 ci/ls/build | 3.182초 | 3.224초 |
+| npm audit 전체·prod, CycloneDX·고지 | 2.888초, 탐지 0, 구성 106·고지 105 | 2.376초, 탐지 0, 구성 124·고지 123 |
+| npm SBOM SHA-256 | 28a3cba4cf355987d5b592f12676d674518b7bb912f2e5a1d1fed4b4c5b32bed | 6ce610c7fc2163395aa72e9e992387d9049e63ce33744d7ced8f8e1569c4db3c |
+
+구판 파일 11개 전수 일치 0.819초, Syft·Grype 26.507초 탐지 0건, 이미지 SBOM SHA-256 `b9bf549b12de2402a22e2bc50da1b7d2b42f3c02ca00e7e720d69c3c8da4597e`. 후보 app.js SHA-256 `e29031332d7c1fab7bd95233deed541fddac291d85a1df917adc895c36ca15e3`. 초기화 시점을 바꾸면서 단일 번들은 765,578바이트, gzip 274,684바이트로 직전보다 각각 8,949바이트와 5,012바이트 커졌다.
+
+격리 Xvfb·IBus에서 `BM_IME=1 python3 tests/editor/browser.py` 11.041초, `BM_IME=1 python3 tests/editor/host.py` 8.575초. 실제 한글 조합과 조합 중 저장 차단, 확정 후 저장 및 React·plain 표 셀을 확인했다. Windows IME·Excel은 [운영 환경 피드백](../../../tests/manual/windows-excel.md#48-solo-운영-환경-피드백)을 기다린다.
+
+### 두 번째 전체 실행
+
+`solo`에서 `node verify.mjs --check-schema --v12 --windows` 563.378초(내부 563.013초), 아래 모든 검사 각 1회 exit 0. Node 118건·Python unittest 20건에 Docker 내부 재실행 8건을 중복 산입하지 않았다. 스키마와 브라우저 시나리오, IBus, 이미지 검사는 별도다. 전체·오프라인·공급망·IME 2회·이미지·표본 검산 7개 실행 비공개 원문 46,716바이트, 요약 3,160바이트다.
+
+- `python3 check-docker.py --run --v12 --windows` 349.265초. 로컬 후보 ID `sha256:0c8e1f469c7794b04c4e55235d33299cd7a58a8d76c1731bf16278843c8e9777`. 배포 파일 16개 일치, 외부 네트워크 차단·백업 공간 부족·컨테이너 재생성·새 볼륨 복원 통과. V05-04 구판 복귀 1.929초, V05-05 고정 0.2.0 영수증 재생 2.396초.
+- V12 D1 52.341초, 후보 확인까지 2.749초, 공간 요구 16,928,768바이트·종료 직전 592,872바이트. 오염 입력 4개·쓰기 12개 거부, 원문·링크 유지와 쓰기 전 복귀를 대조했다. 합성 최초 쓰기 2026-12-20 14:51:05.150 UTC rev 1, 재생성·R1 왕복·Markdown 손실 경고·온라인 백업·재해 복원 시 링크 폐기 확인. 신규 쓰기 후 구판 복귀 거부와 호환 빌드 df7b74c의 9개 테이블 전 열 일치(4·6·1·6·2·1·1·1·1행), 재시도 중복 0건.
+- Windows 공개 DOM은 Chrome 159.0.8154.108·Edge 159.0.4402.72에서 양쪽 이미지 4/4. 동일 Syft·Grype DB 후보 검사 28.539초, Node 24.24.0·APK 4·OS 1·파일 6, 탐지 0건. 이미지 SBOM SHA-256 `513ca5a0f9f5a4e65842a8e20ae22d11e9fa5f9230e3c897d31a29391d439080`. `docker image save` 및 태그 없는 보관본 config 검산 1.630초, 보관 파일 SHA-256 `7f8e9491a63a7fc4babb7ba8e7dc45016b6d9e9fd48b10be1872e8711f506dd9`. 레지스트리 게시 없음.
+
+| 검사 | 명령 | 건수 또는 대조 | 초 |
+|---|---|---|---|
+| V01 | node --test tests/model/v01.test.mjs | 41 | 0.984 |
+| 독립 스키마 | python3 tests/model/check-schema.py | 정상 3·거부 30 | 0.588 |
+| 의존성 | npm ci --offline --ignore-scripts --no-fund --no-audit / npm ls --all --offline | lock·트리 | 2.440 / 0.640 |
+| V02 | node --test tests/codec/v02.test.mjs | 29 | 0.564 |
+| 번들·제품 | npm run build / node --test test.mjs | 빌드·고지 / 8 | 0.503 / 2.266 |
+| V03 | node --test tests/persistence/v03.test.mjs | 26 | 20.723 |
+| V04·05 | python3 tests/migration/v04.py / python3 tests/migration/v05.py | 7 / 12 | 51.069 / 69.379 |
+| 이전 후 표시 | python3 tests/migration/browser_check.py | 1 | 4.777 |
+| 제품·S1 | python3 browser.py | 기존 3묶음과 10만 자 타이핑·undo/redo·저장·복구·재로그인 선택·소유자와 공유 탭 분리 | 17.493 |
+| V08~10 | node --test tests/editor/contracts.test.mjs | 8 | 9.333 |
+| V07~10·13 | python3 tests/editor/browser.py | 6묶음, 화면 즉시 종료·포커스 포함 | 22.388 |
+| V06·11 | python3 tests/editor/host.py | 3묶음, 두 호스트 각각 5개·100회 | 7.653 |
+| I48-P01 | node --test tests/integration/workspace.test.mjs | 3 | 0.823 |
+| V12 | node --test tests/integration/readonly.test.mjs | 3 | 0.478 |
+| 이미지 입력 | python3 check-docker.py | 정적 목록·Compose | 0.104 |
+
+### 두 번째 성능 인수표
+
+단위는 ms이며 각 칸은 중앙값 / P95 / 최대다. 이번에 함께 측정한 구판과 후보의 P95를 비교한다. 직전 후보의 P95는 별도 실행으로 참고용이다.
+
+| 항목 | 0.1.0 | 3727044 | 구판 대비 P95 | 직전 후보 P95 |
+|---|---|---|---|---|
+| M1 표시 | 365.45 / 531.1 / 545.5 | 393.25 / 526.1 / 544.1 | -0.9% | 457.7 |
+| M1 입력 | 23.45 / 30.6 / 36 | 24.85 / 36 / 40.1 | +17.6% | 32.4 |
+| M1 저장 | 128.15 / 203.5 / 245 | 121.95 / 241.6 / 280 | +18.7% | 253.7 |
+| S1 표시 | 391.1 / 588.8 / 620.1 | 413.3 / 779.8 / 912.5 | +32.4% | 687.4 |
+| S1 입력 | 22.6 / 40 / 41.1 | 26.9 / 54.8 / 65.7 | +37.0% | 38.8 |
+| S1 저장 | 162.9 / 267.8 / 353.3 | 121.3 / 197.9 / 261.9 | -26.1% | 178.3 |
+| 서식 전 표시 | N/A | 364.35 / 560.8 / 642.4 | 신규 경로 | 407.7 |
+| 서식 전환 | N/A | 123.15 / 193.4 / 195.3 | 신규 경로 | 101.3 |
+| 서식 입력 | N/A | 23.7 / 32.8 / 36 | 신규 경로 | 25.2 |
+| 표 붙여넣기 | N/A | 45.45 / 113.8 / 165.4 | 신규 경로 | 60.5 |
+| 서식 저장 | N/A | 123.95 / 174.9 / 223 | 신규 경로 | 176 |
+
+R1 100회 해제 후 JS 힙 차이는 2,440 / 22,344 / 104,828바이트다.
+
+동일 Chromium 153에서 6개 그룹별 3회 준비 후 30회씩 측정했다. 원자료에서 18개 지표를 별도 재계산해 일치 확인(0.061초 exit 0). M1 저장과 S1 저장 모두 중앙값은 줄었다. 공통 6개 중 M1 입력·저장과 S1 표시·입력이 +10% 조사선을 넘었다. 입력 50ms 초과는 S1 후보 3/30이고 나머지 입력은 0/30이다. 직전 실행에서 38.8ms였던 S1 입력 P95가 54.8ms로 증가했다. 직전과 구판 수치도 달라져 실행 간 차이를 코드만의 영향으로 단정하지 않는다.
+
+AC1·2·3·5는 전체 회귀·증거 취합·격리 복귀와 안내 갱신을 확인했다. AC4는 측정 및 이미지 검사와 Owner의 성능 수용을 분리한다. **운영 전환 NO-GO**. #40·48 OPEN, 운영 0.1.0 고정. #24~28 조건 유지. Windows Excel·IME는 구현 후 승인된 운영 환경에서 Owner 피드백 예정이고 운영 이전은 미실시다. 실제 백업·복귀 이미지·시간과 공간·전환 창 및 최초 쓰기는 별도 승인 대상이다. NOT PUBLISHED / NOT DEPLOYED.
+
+[3개 이미지 교차 진단](../../ISSUE_48_FAILURE_ANALYSIS.md#i48-p01-추가-측정--3727044)에서 직전 후보 대비 S1 첫 요청 중앙값 291.60→96.00ms, 첫 표시 414.75→401.10ms, 입력 25.45→24.55ms, 저장 128.40→119.85ms였다. 실행 순서를 바꾼 별도 진단에서도 구판보다 S1 표시·입력이 느렸다. 본 측정의 조사선 초과를 해소하지 않는다.
+
+### 두 번째 독립 검토와 반영 조건
+
+동일 bm_qa_final 1명, 지정 gpt-6.3-astra high로 이번 범위에서 총 2회(정적 1·최종 1) 검토했다. 최종 검증 소스 3727044의 두 권고 반영, I48-F05, 138건 집계와 중복 제외, 18개 지표 및 6개 변화율, 교차 진단과 실측 시점에 대해 main 코드·측정 증거 차단 0건을 확인했다. 최종 권고로 키 측정 시작이 keydown임을 원장에 명시했다. 원표본 재계산과 실행은 Manager가 담당했다. 보관본 해시 재확인 후 이번 실행에 사용한 임시 이미지와 태그만 정리했다.
+
+- QA 반영 후 sourceState·checkDocumentation·범위 대조 0.421초 exit 0. 상대 링크 1,702개, 기존 회귀 82개, #48 원장 ID 8개, 변경 경로 19개. 3727044 이후 비문서 변경 0건.
+- 직접 조회 14.732초 exit 0. 최신 main 9127ce568c1389b826653752e0c77b733a652875와 일치, planner77 admin/push, main 비보호, classic 보호 없음, 상속 포함 rulesets·적용 규칙 0개, Actions 비활성 및 실행 0건, #38·39 CLOSED와 #37·40~49 OPEN 확인. 설정 예외 사용 없음. 일반 fast-forward 후 원격 SHA와 재조회 결과는 #48 및 #37 본문에 기록한다.

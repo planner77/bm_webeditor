@@ -93,3 +93,9 @@ V01 로컬 검증 결과는 [#38 기록](../exec-plans/active/ISSUE_38.md)에서
 ## AC4 A안 회귀
 
 [워크스페이스 권한·검색](../../solo/tests/integration/workspace.test.mjs)과 [10만 자 편집·복구](../../solo/tests/integration/long_text.py)를 기존 Solo 검증기에 포함한다. [IBus](../../solo/tests/editor/browser.py)에서는 Markdown 본문의 조합이 끝나기 전 초안과 정식 버전 증가가 없어야 한다. 성능은 [기존 V12](#v12)와 동일한 스크립트·순서·표본으로 평가한다. 입력 이벤트 내부의 추가 계측은 원인 분석 전용이다.
+
+### AC4 두 번째 최적화
+
+- 기존 V12 표본과 조사선을 그대로 사용한다. 이전 후보 대비 변화와 이번에 함께 측정한 0.1.0 대비 변화를 구분한다. 세부 구간 진단은 본 측정 집계에서 제외한다.
+- 기존 문서는 [저장과 목록 갱신](SOLO_40_PERSISTENCE.md#48-ac4-기존-문서-저장과-목록-갱신)을 검증한다. 소유자 탭과 공유 탭은 요청을 분리해 기록한다.
+- Owner 결정에 따라 Windows Excel과 Windows 한글 IME는 구현 후 별도 승인된 운영 환경에서 [수동 확인 후 피드백](../../tests/manual/windows-excel.md#48-solo-운영-환경-피드백)을 받는다. 개발 단계에서는 NOT TESTED로 기록한다. Linux IBus와 Windows 공개 화면 측정은 각각 독립된 증거다. #24와 #26~28의 조건을 유지한다.
