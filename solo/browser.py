@@ -22,6 +22,8 @@ def check(page, browser, url, secret):
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.goto(url)
+    with open("package.json", encoding="utf-8") as package:
+        expect(page.locator(".brand small")).to_have_text("v" + json.load(package)["version"])
     field = lambda s: page.get_by_label(s, exact=True)
     button = lambda s: page.get_by_role("button", name=s, exact=True)
     click = lambda s: button(s).click()

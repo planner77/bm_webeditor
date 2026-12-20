@@ -104,3 +104,9 @@ solo/에서 최종 각 1회, 모두 exit 0. 시간은 로컬 wrapper 기준이�
 - npm 106개(MIT 105, ISC 1) 버전 대조, 런타임 고지 105개, audit 전체·운영 0건. npm CycloneDX SHA-256 `a9940c47e868ebac549b0fb375be803854a8a6ff6f905b901efa0409a298bb0c`. app.js `2f2f6da2505b0f7727b5071104b77de0b7f0a69dca10084589ab9d5b252898fd`, codec.mjs `93fe575a21dc3359fb8f9a5f76c59b2610b2070064d40a9ccf77d34a98f437a4`, licenses.txt `4ea86f9d26b67ad75b5c7319b288eb2c5231b89382b23eea94598ee0df7257dc`.
 - 로컬 image ID `sha256:ca1d9963e35a9d6ef264b1167c581b738c3e4b6ebd1d3d2e51ebd9048ebb4639`. Syft 1.58.0 CycloneDX SHA-256 `47255af2c2711613440d23ccd3160f86bf34d564dfa01be894935a44e0497053`, Alpine 3.25.1, Node 24.24.0, APK 4개 고정 버전 일치. [#34 시스템 의존성 검토](ISSUE_34.md) 재사용. Grype 0.124.0 DB v6.1.11 2026-12-20T06:18:31Z 일치 0건. 공급망 결과 파일은 로그 요약 크기에서 제외했다.
 - DOCUMENTATION_SYNC는 본 기록, 상위 #37, 관련 ADR·이전·검증·설계, 루트와 Solo README·OPERATIONS, 원장·회귀 인덱스 및 Issue 대상이다. AGENTS/DESIGN 변경 N/A(정책·공통 계약 불변). 비교 앱 FULL N/A(실행 변경은 solo/에 한정, 비교 소스·lock·fixture·평가 영향 없음). 실제 Windows Excel·OS IME, 사내 LLM·프록시·실운영 DB와 PostgreSQL은 NOT TESTED, 본 AC 밖이다. 이력 증가에 따른 전수 검증 비용·receipt 보존 용량은 후속 측정한다. GHCR NOT PUBLISHED, 운영 NOT DEPLOYED. OPEN, Owner FINAL 대기.
+
+## 후속 릴리스 계획 · 2026-12-20
+
+Owner가 버전 지정, 비공개 GHCR 정식 게시와 latest 이동, 로컬 운영 배포, 관련 문서와 불필요한 작업 폴더 정리, 수동 종료를 요청했다. 기준 805b303881fc07209ad253763f708803fb0e932f. 새 DB 세대와 v2 저장 API를 구분하기 위해 Solo 제품 버전 0.2.0을 선택한다. HIGH, LOCAL_ONLY, SINGLE. Manager가 버전 필드·검사·문서와 운영 절차를 담당한다. UI_POLICY_RESULT는 기존 브랜드의 같은 위치에 버전 문자열만 변경하고 Chromium 표시와 너비를 확인한다.
+
+REUSE_DECISION · #39의 격리 검사·OCI·digest pull·복구 확인과 위 독립 QA를 적용한다. 기존 v0 데이터가 있는 볼륨에 새 버전을 연결하지 않는다. #41 이전·#48 통합 범위와 비교 앱은 변경하지 않는다. TEST_LIFECYCLE_REVIEW · 의존성 변경 없이 버전과 표시 검사를 추가한다. clean source의 전체 Solo, SBOM·감사, 게시 전 및 pull 후 동일 이미지의 격리 Docker를 확인한다. 기존 SHA와 복구 자료를 보존하고 운영 호환성이 확인되는 범위만 배포한다.
