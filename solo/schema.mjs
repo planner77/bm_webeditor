@@ -53,7 +53,7 @@ CREATE TABLE receipts (
 );
 `
 export const receiptHash=(requestId,inputHash,id,rev)=>digest(JSON.stringify(['solo',requestId,inputHash,id,rev]))
-const tables=ddl.trim().split(';').filter(Boolean).map(s=>s.trim())
+export const tables=Object.freeze(ddl.trim().split(';').filter(Boolean).map(s=>s.trim()))
 const hex=s=>typeof s==='string' && /^[a-f0-9]{64}$/.test(s)
 function intact(ok){
   if(!ok)throw Error('저장소 무결성 오류')
@@ -123,12 +123,21 @@ export function version(db,id,rev){
 // Caller owns a consistent snapshot. Validate outside the normal write path on
 // startup, on external change, and on both sides of an online backup.
 export function validateDatabase(db){
+  validateGeneration(db,'active')
+}
+
+export function validateStage(db,phase){
+  intact(phase==='copying'||phase==='verified')
+  validateGeneration(db,phase)
+}
+
+function validateGeneration(db,phase){
   intact(db.prepare('PRAGMA encoding').get().encoding==='UTF-8')
   intact(db.prepare('PRAGMA user_version').get().user_version===1)
   const schema=db.prepare("SELECT sql FROM sqlite_schema WHERE sql IS NOT NULL").all()
   intact(schema.length===tables.length && tables.every(sql=>schema.some(r=>r.sql===sql)))
   const state=db.prepare('SELECT * FROM migration_state').all()
-  intact(state.length===1&&state[0].name==='solo'&&state[0].phase==='active')
+  intact(state.length===1&&state[0].name==='solo'&&state[0].phase===phase)
   intact(db.prepare('PRAGMA integrity_check').get().integrity_check==='ok' &&
     !db.prepare('PRAGMA foreign_key_check').get())
   const books=new Map()

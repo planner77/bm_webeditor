@@ -81,3 +81,11 @@ LOCAL_ONLY / SINGLE 시작. 구현·검증 시 환경과 source, 범위별 명�
 ### 문서 전용 검증 및 승인 기록
 - GitHub 연결에서 기준 main exact SHA, main 비보호, rulesets 0, admin/push true, Actions runs 0, #41 OPEN 및 기존 본문 불변을 확인했다. Actions 활성 설정 및 적용 rules 직접 조회는 HTTP 400 제한. Owner가 #40 최신 로컬 비활성 확인 기록을 근거로 이번 문서만 일반 FF 반영 승인했다. 후속 로컬 구현 검증 및 원격 gate 예외가 아니다.
 - 변경 10개 Markdown의 상대 파일 링크 457개를 기준 tree + 신규 경로와 대조해 누락 0(앵커/전체 docs.integrity 미실행). 기존 원래 AC 4개 미체크 유지. V04/V05 14개 그룹 및 원장/회귀 연결, 기존 digest와 운영 금지 상태 유지. 제품 코드·테스트·lock·DB·Docker 이미지 변경 없음. 전체 제품 검사, #41 QA 및 실제 CLI는 NOT TESTED. 검사 시간·토큰 실측 UNKNOWN.
+
+## 구현 착수 · 2026-12-20
+
+기준 main 0b26236cd5d070fa417279658cc67151cb763f10. Owner 요청으로 로컬 구현·검증, 모든 gate 충족 시 일반 FF 및 #41 본문 갱신까지 진행한다. #40의 GitHub 본문에는 설계 시점 미실행 문구가 남아 있다. main 9637538의 릴리스 기록, c13406c 소스와 로컬 보유 이미지 digest로 선행 결과를 대조했다. #40·41 OPEN, #38·39 CLOSED. 전환·게시·종료 제외.
+
+LOCAL_ONLY / SINGLE 분석 후 MULTI. HIGH 데이터 무결성에 독립 QA 필수. Manager만 작성한다. P0에서 Codex 0.179.0의 기본 홈은 프로젝트 미신뢰였다. 별도 임시 홈에 해당 복제본만 trusted로 지정하고 config/read와 model/list로 Astra 6.3 medium, enabled, 2/1, 7개 역할의 모델을 확인했다. #36의 bm_qa TOML 지침과 같은 이름·모델·강도를 지정해 실제 spawn_agent(gpt-6.2-sol medium) 1회, 합성 rev 1,3에서 누락 2 검출, 읽기 전용 변경 0건. 후속 검토는 동일 검토자에게 맡긴다. Manager 실행 세션의 실제 모델 강도와 토큰은 별도 노출되지 않아 UNKNOWN. 설정값과 실측을 구분한다.
+
+P1의 재사용·회귀 검토를 적용한다. Linux의 파일 잠금과 SQLite backup API를 위해 이관 CLI는 Python 표준 라이브러리, 독립 대조는 Node 24 내장 SQLite·crypto로 분리한다. DDL·일반 validator·분류는 Solo 코드 재사용. 합성 입력과 독립 판정, 실기동은 tests/migration에서 관리한다. 운영 이미지에 도구는 포함하지 않는다. UI_POLICY_RESULT N/A, 공통 앱 영향 없음. 기존 verify.mjs --check-schema 기준 104건 통과(35.314초, exit 0).

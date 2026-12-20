@@ -163,6 +163,7 @@ def integration(existing_image):
     """], check=True)
     print("PASS isolated runtime without network and full backup disk", flush=True)
     # Only remove uniquely named, test-owned resources after successful verification.
+    subprocess.run([sys.executable, "tests/migration/images.py", image_id], cwd=HERE, check=True)
     start()
     doc, _ = api("create", title="fixture", tags="check", parent=None, body="saved")
     link, _ = api("share", id=doc["id"], rev=doc["rev"])
