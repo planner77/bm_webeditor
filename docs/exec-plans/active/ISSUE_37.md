@@ -21,6 +21,8 @@
 | [#47](https://github.com/planner77/bm_webeditor/issues/47) | [React와 Web Component 재사용 계약 및 호스트 검증](ISSUE_47.md) | #42, #43, #44, #45, #46, #49 | V11 |
 | [#48](https://github.com/planner77/bm_webeditor/issues/48) | [통합 회귀·이전 리허설 및 운영 전환 판정](ISSUE_48.md) | #41, #44, #45, #46, #47, #49 | V12 V13 |
 
+[#40 상세 계획](ISSUE_40.md)과 [저장 API](../../architecture/SOLO_40_PERSISTENCE.md)는 V03 구현 인계용으로 추가했다. 코드·운영 DB 변경 없이 #40 OPEN / NOT TESTED를 유지한다.
+
 ## 결정과 범위
 
 - 2026-12-20 Owner 요청에 따른 설계와 구현 단위 등록. 기준 [b935feb](https://github.com/planner77/bm_webeditor/commit/b935feb171c3830940c2df2e7e2db62c6c43310a). 추가 요구는 Markdown으로 표현할 수 없는 서식의 별도 포맷, 편집·보기 전체 화면, 제목 기반 개요다.

@@ -224,3 +224,8 @@ I22-F07 → V08 latest main drift/ancestry/exact verification; [Work Packet](exe
 #32의 `20261207234521-43f72f266b5c` FULL EXACT에서 관련 자동 회귀를 재실행했다. Docker/OCI 음성 검사는 [#32 별도 제공물 검증](exec-plans/active/ISSUE_32.md#6-최종-검증과-게시-영수증)에 연결한다. #26~#28 원래 편입 판정과 #24 실환경 미실행을 보존한다.
 
 - #32 운영 재검사에서 실제 Compose 설정·백업 복원·Chromium 운영 smoke를 확인했다. SQLite 영속 회귀는 별도 합성 볼륨에서 실행했다. [#32 운영 배포 영수증](exec-plans/active/ISSUE_32.md#7-로컬-운영-배포-및-owner-final)
+
+## #40 V03 저장 계약 (2026-12-20, 계획)
+
+- [I40-N01](ISSUE_40_FAILURE_ANALYSIS.md) → [V03-01~13 / AC1~4](exec-plans/active/ISSUE_40.md), [저장 상세](architecture/SOLO_40_PERSISTENCE.md), 기존 [Solo registry](../solo/verify.mjs), [저장 회귀](../solo/test.mjs), [Docker](../solo/check-docker.py). 신규 persistence 테스트는 구현 후 실제 경로와 registry에 연결한다. NOT TESTED.
+- [I40-B01](ISSUE_40_FAILURE_ANALYSIS.md) → [Work Packet](exec-plans/active/ISSUE_40.md) 원격 설정/Owner 승인 범위. 이전 설정 확인 기록을 이번 문서에 한해 사용한다.

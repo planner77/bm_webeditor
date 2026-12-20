@@ -1,6 +1,6 @@
 # BM Solo · 저장소와 AI 문맥
 
-다음 단계의 [버전별 원본 저장과 무손실 이전](SOLO_37_MIGRATION.md)은 제안 단계다. 아래 SQLite 표는 배포된 현행 구조를 설명한다.
+다음 단계의 [버전별 원본 저장과 무손실 이전](SOLO_37_MIGRATION.md)은 제안 단계다. 아래 SQLite 표는 배포된 현행 구조를 설명한다. [#40 저장 상세 설계](SOLO_40_PERSISTENCE.md)는 기존 열을 유지하며 활성 세대·원본·receipt를 추가하는 계획이고, 실제 PostgreSQL 전환을 포함하지 않는다.
 
 [제품 계획](ADR-0033-solo.md) · [#34](https://github.com/planner77/bm_webeditor/issues/34) · [운영 절차](../../solo/OPERATIONS.md)
 

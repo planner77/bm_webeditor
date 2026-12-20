@@ -101,3 +101,7 @@ DATA_DIR=./restored node backup.mjs restore backups/선택한파일.db
 [#38 문서 모델 계약](../docs/architecture/SOLO_38_MODEL.md)과 [검증 현황](../docs/exec-plans/active/ISSUE_38.md)을 확인한다. 모델 전용 검사는 이 폴더에서 Node 24로 `node --test tests/model/v01.test.mjs`를 실행한다. #38 전체 검증은 아래 도구에 Python jsonschema 4.26.0을 준비하고 `node verify.mjs --check-schema`를 사용한다. 이어서 Docker 호스트에서 같은 빌드로 `python3 check-docker.py --run`을 실행해 [격리 기동과 복원](OPERATIONS.md)을 확인한다. 이 모듈은 운영 중인 편집기나 DB에 아직 연결되지 않았다.
 
 `npm test`는 빌드 후 실행한다. 캐시가 채워진 환경에서 Python Playwright와 Chromium, PyYAML을 준비하고 `node verify.mjs`를 실행한다. 기본 브라우저가 없으면 CHROMIUM에 실행 파일 절대경로를 지정한다. 18431 포트를 비워 둔다. 검사는 임시 데이터와 루프백 모델을 사용한다. 실제 비밀번호·문서·모델 키를 테스트 자료로 사용하지 않는다.
+
+### 다음 개발 단계 (#40, 구현 예정)
+
+[버전 원본 저장 API 상세 설계](../docs/architecture/SOLO_40_PERSISTENCE.md)와 [로컬 검증 계획](../docs/exec-plans/active/ISSUE_40.md)을 참조한다. 기존 서비스는 Markdown 기반이다. 계획된 v2 API는 rev 및 requestId로 충돌/재요청을 구분하고 원본을 형식별 보존한다. 현재 운영 이미지에는 새 API가 적용되지 않았다. #41/#48의 이전/전환 검증 및 별도 Owner 승인 전 운영 DB, 이미지, 볼륨 또는 태그를 변경하지 않는다. Codex는 실제 구현 후 사용 가능한 명령·오류 및 복원 절차로 이 안내를 갱신한다.
