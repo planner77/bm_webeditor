@@ -600,3 +600,58 @@ R1 100회 해제 후 JS 힙 차이는 1920.0 / 20048 / 106712바이트다.
 - HIGH, LOCAL_ONLY. Manager가 SINGLE 분석 후 독립 QA만 MULTI로 의뢰하고 직접 작성·검증·게시한다. UI_POLICY_RESULT는 기존 브랜드 버전만 변경하고 실제 Chromium에서 확인한다.
 - REUSE_DECISION은 #40 OCI 레이블·SHA 게시·digest pull 절차, #48 V01~V13과 격리 Docker 검사를 적용하는 것이다. TEST_LIFECYCLE_REVIEW는 의존성 동일성, 기존 버전 연동 검사, 공급망과 복귀를 유지하고 배포물의 버전과 이미지 ID를 확인한다.
 - clean source에서 검증한 이미지를 일반 fast-forward 후 SHA 태그로 먼저 게시한다. digest로 다시 받아 격리 실행을 확인한 뒤 신규 0.3.0과 이동 승인된 latest를 순차 지정한다. 각 단계에서 기존 0.2.0·구판 SHA 태그, 비교 앱과 운영 0.1.0 고정을 대조한다. 이번 게시로 운영 전환을 승인하지 않는다.
+
+## 0.3.0 게시 및 실행 결과
+
+**GHCR_DIGEST_VERIFIED · NOT DEPLOYED · OPEN** · 2026-12-21 KST. [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1809187572) · [정확한 이미지 받기](../../../solo/OPERATIONS.md#030-받기와-실행-검증). Owner가 정식 게시와 latest 이동을 별도로 승인했다. 기존 AC4 성능 수용과 운영 전환 보류를 유지한다.
+
+| 항목 | 검증값 |
+|---|---|
+| 패키지 | `ghcr.io/planner77/bm_webeditor-solo` · private · linux/amd64 |
+| 소스와 OCI revision | [637bee8c569444424548ce37af9009c43879043b](https://github.com/planner77/bm_webeditor/commit/637bee8c569444424548ce37af9009c43879043b) |
+| 게시 태그 | `sha-637bee8c569444424548ce37af9009c43879043b` · `0.3.0` · `latest` |
+| 세 태그의 manifest digest | `sha256:323d581a2c0e8b9a5276f34ff392a7beaf361e3ce0076a2308c12fa7962f5f39` |
+| 빌드·pull 이미지 ID | `sha256:b2270ca327350dc9d7fba73204839c56c7724d497ce8b6162ee44a647403faa3` |
+| Solo 입력 지문 | `6c58a5bb8647007faf600fd84c23095a5ef5e139ef162a2c4eaa54f4e13c34d5` |
+| package-lock.json SHA-256 | `1131bd526ca3ab821646e890a00f354d7f3740421ce9644768182c3fa3c7f21b` |
+| app.js SHA-256 | `cc1d6779232facb10cb674bec67503294b22072321d9f6a130a1d5b4511ddb84` |
+| npm / 이미지 CycloneDX SHA-256 | `8d924f9e778c132dfda7185177d4fd72cd62db4280c6fdb4db73ec19b595679e` / `efaf567a2d07de669ecc16d309525908a422aaf97cf458fc9c154bb2fed1e68a` |
+
+### 게시 전 검증
+
+승인본 7c69351과 비문서 차이는 package.json과 lock의 제품 버전 3곳뿐이다. 의존성 및 원문·DB·화면 동작은 그대로다. A안과 같은 환경·fixture·구판 digest 및 호환 복귀 빌드에서 다시 실행했다. 아래 각 1회 exit 0. 비교 앱·공통 평가·라이선스 정책은 바뀌지 않아 루트 비교 Runner, AGENTS·DESIGN·ADR 갱신은 N/A다.
+
+- clean main 작업 사본에서 `docker build --platform linux/amd64 --provenance=false --load -f solo/Dockerfile`에 OCI title BM Solo, source https://github.com/planner77/bm_webeditor, version 0.3.0, revision 전체 SHA를 지정했다. 11.629초. 이미지 사용자 1000:1000, 빌드 후 재빌드 없이 같은 ID로 검사·게시했다.
+- `unshare -Urn` 격리 설치·트리·빌드 2.618초, npm audit 전체·prod 및 npm sbom·고지 대조 2.073초. 구성 124개, 고지 123개, 잠금 패키지 MIT 123개·ISC 1개, 취약점 0건. Syft 1.58.0·Grype 0.124.0 15.638초, DB v6.1.11(2026-12-20 06:18:31 UTC). Node 24.24.0·APK 4개·OS 1개·파일 6개 대조, 일치 0건.
+- 격리 Xvfb·Linux IBus에서 `BM_IME=1 python3 tests/editor/browser.py` 10.818초, `BM_IME=1 python3 tests/editor/host.py` 8.180초. Chromium 153.0.8010.12에서 실제 이미지 기동 후 버전·app.js·고지·Markdown 저장·서식 전환·다국어 입력·두 번째 저장·첫 버전 원문·새로고침 확인 8.701초. 외부 요청 0건.
+- `node verify.mjs --check-schema` 155.704초, [A안 등록부](#a안-최종-통합-실행)와 같은 순서로 Node 119건·Python 20건, 실패 및 생략 0건. Docker 중복 8건은 제외했다. 18단계 실행 시간(ms)은 613, 290, 1366, 368, 406, 320, 1259, 12660, 35969, 47970, 4559, 16805, 4155, 20156, 6482, 583, 270, 103이다.
+- `python3 check-docker.py --run --image "$IMAGE" --v12 --windows` 247.558초. V05-04/05 각 1.517·1.877초, 임시 프로젝트 healthy 4회, D1 45.381초. 쓰기 차단 12건, 신규 쓰기 전 구판 복귀와 이후 구판 복귀 거부, 호환 이미지 9개 테이블 전 열 일치, 재해 복원 시 공유 폐기 확인. Windows Chrome 159.0.8154.108·Edge 159.0.4402.72의 공개 읽기 4/4. 원표본 검산 0.035초. Windows Excel·한글 IME는 승인된 운영 환경에서 Owner 피드백 예정으로 NOT TESTED다.
+
+V12 공식 6그룹 각 3회 예열·30회 측정, 총 198회. 단위는 ms, 칸은 중앙값 / P95 / 최대다. 기존 인수 이력과 별도로 이번 실행의 구판과 비교한다.
+
+| 항목 | 0.1.0 | 0.3.0 | P95 변화 |
+|---|---|---|---|
+| M1 표시 | 212.9 / 244.3 / 252.6 | 184.8 / 215.4 / 220.2 | −11.8% |
+| M1 입력 | 19.35 / 29.5 / 31.8 | 24.15 / 32.3 / 32.3 | +9.5% |
+| M1 저장 | 105.5 / 117.1 / 119.8 | 90.8 / 118.4 / 119.9 | +1.1% |
+| S1 표시 | 253.2 / 302.1 / 306.7 | 220.9 / 282.3 / 292.7 | −6.6% |
+| S1 입력 | 26.5 / 30.5 / 30.6 | 22.6 / 28.3 / 30.3 | −7.2% |
+| S1 저장 | 122.85 / 151.9 / 186.7 | 107.35 / 124.6 / 311.9 | −18.0% |
+
+공통 조사선 초과 0/6, 입력 50ms 초과 5그룹 각 0/30. 단문 입력은 +10%에 근접했고 장문 저장 최대 311.9ms가 관찰됐다. 서식 표시 185.4 / 224.4 / 259.4, 전환 87.45 / 102.2 / 104.8, 입력 25.85 / 26.7 / 26.9, 붙여넣기 39.55 / 41.5 / 41.6, 저장 113.9 / 130.7 / 245.7. R1 100회 후 잔류 JS 힙 1,914 / 19,976 / 104,796바이트다.
+
+### 게시 순서와 실행 증거
+
+- 독립 bm_qa_final 1명(지정 gpt-6.3-astra high)의 정적 검토와 게시 전 검증 대조에서 차단 0건. 이미지 ID 경로 동일성, 태그별 직전 상태와 패키지 경계, 버전별 DB 안내를 확인했다. Manager만 작성·검증·반영했다. 실제 Manager 모델·effort와 정밀 토큰 사용량은 도구 미제공으로 UNKNOWN이다.
+- 문서 검사 0.214초(링크 1,770개·기존 회귀 82개), 일반 fast-forward 전후 gh api 직접 조회 13.365 / 13.136초, 각 exit 0. admin/push, 비보호, 상속 포함 rulesets와 적용 규칙 0개, Actions 비활성·실행 0건. 원격 main과 검증한 clean SHA 일치를 확인했다.
+- 태그별 대상·원격 main·이미지 ID·이전 태그 대조 후 수동으로 같은 ID에 docker tag 및 docker push를 실행했다. 각 행은 순서대로 실행한 초 단위 기록이며 모두 exit 0이다. manifest는 `docker buildx imagetools inspect --raw` 결과의 SHA-256과 config digest를 대조했다.
+
+| 대상 | 사전 대조 | push | pull | 패키지 상태 | manifest 대조 |
+|---|---|---|---|---|---|
+| sha-637bee8… | 5.324 | 23.794 | 1.660 (digest) | 2.704 | 7.282 |
+| 0.3.0 | 5.076 | 2.569 | 1.300 | 2.261 | 9.438 |
+| latest | 5.396 | 3.309 | 1.778 | 2.294 | 9.725 |
+
+- SHA 게시 직후 GHCR에서 digest pull했다. Docker는 기존 로컬 레이어를 재사용했다. 버전 및 latest 이동 전에 `python3 check-docker.py --run --image "$IMAGE"` 39.061초와 Chromium 8.634초를 재실행해 16개 런타임 파일 일치, V05-04/05 1.960·2.193초, healthy 4회, 네트워크 차단·백업 디스크 부족, 재기동·새 볼륨 복원·공유 회수와 원문·서식 이력을 확인했다. 임시 프로젝트 정리와 12개 실행 지문(원문 52,157바이트·요약 6,827바이트)을 검산했다. latest로도 Chromium 8.398초 재검증, 각 exit 0.
+- 기존 0.2.0 및 이전 SHA 4개와 비교 앱 태그 불변. 기존 운영은 0.1.0의 `sha256:9e89c43222dfd5b99cd02b9207bc14662588a9c9893451e2bcfd1717761fd1e3`에 고정된 동일 컨테이너, 동일 시작 시각, healthy, 재시작 0이다. 실제 DB·볼륨·.env 변경 및 운영 전환은 수행하지 않았다. #40·48 OPEN, #24~28 조건 유지. 이전·운영 변경·수동 종료는 별도 승인 대상이다.
+- 같은 독립 검토자가 게시 후 digest·이미지 ID·pull 실행 결과·호환 안내 6개 문서를 재대조했다. 이번 릴리스에서 읽기 전용 총 3회, 차단 및 최종 추가 권고 0건. 검토자의 테스트 실행·파일 변경·재위임은 없었다. 문서·범위 검사 0.159초 exit 0, 링크 1,773개·기존 회귀 82개. 게시 후 문서만 변경했다. 문서 반영 전 설정 재조회 13.223초 exit 0, 동일 권한·보호·Actions 조건을 확인했다. 최종 문서 SHA는 #37·40·48 본문에 남긴다.

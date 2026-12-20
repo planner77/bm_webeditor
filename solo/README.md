@@ -1,4 +1,4 @@
-# BM Solo 0.2.0 · 개인 문서함
+# BM Solo 0.3.0 · 개인 문서함
 
 > **#48 통합 리허설** · [격리 실행법](OPERATIONS.md#v12-통합-검증과-복귀)과 [검증 결과](../docs/exec-plans/active/ISSUE_48.md)를 확인한다. [장문 편집 확인](OPERATIONS.md#ac4-장문-편집-확인)과 별도 운영 승인 전에는 0.1.0을 유지한다.
 
@@ -6,15 +6,15 @@
 
 > **#48 추가 최적화** · Markdown을 열고 처음 포커스하면 커서와 스크롤이 글머리에 있어야 한다. [장문 입력 진단](OPERATIONS.md#s1-장문-입력-지연-진단)은 검증용 PC에서 실행한다. 기존 문서는 저장과 목록 갱신을 한 번에 요청한다. [저장 후 목록 오류 대응](OPERATIONS.md#저장-후-목록-오류와-windows-피드백)을 확인한다. Windows Excel과 Windows 한글 IME는 구현 후 승인된 운영 환경에서 Owner가 [확인 후 피드백](../tests/manual/windows-excel.md#48-solo-운영-환경-피드백)한다. 두 항목은 개발 환경에서 미검증이다.
 
-> **0.2.0과 기존 운영 이미지의 DB 세대가 다르다.** 0.2.0은 새 전용 폴더의 v1 DB에서 [버전별 원본과 API](../docs/architecture/SOLO_40_PERSISTENCE.md)를 지원한다. 현재 운영 중인 #39는 0.1.0이며 Markdown v0를 사용한다. 기존 운영 경로·볼륨을 이 소스에 연결하지 않는다. 이전과 운영 전환은 [#37 후속 계획](../docs/exec-plans/active/ISSUE_37.md)과 별도 승인을 따른다.
+> **기존 v0 DB에 0.3.0·0.2.0·latest를 연결하지 않는다.** 기존 운영은 #39의 0.1.0 고정 digest를 유지한다. 0.3.0은 새 전용 v1 DB 또는 [이전과 전수 대조](../docs/exec-plans/active/ISSUE_41.md)를 마친 별도 후보용이다. 운영 전환은 별도 승인을 따른다.
 
-> **소스 검증용 서식 편집기** · 아래 편집 도구와 서버 초안은 #42~47·#49에서 추가했다. 아직 게시하지 않았다. 화면의 패키지 번호 0.2.0만으로 이미지를 식별하지 않는다. [호환성과 테스트](OPERATIONS.md#서식-편집기-검증용-소스)부터 확인한다.
+> **0.3.0 서식 편집기** · [서식 전환·표·개요·초안 복구](#서식-편집기-사용-순서)를 지원한다. v1 부가 테이블이 생긴 후에는 0.2.0으로 직접 되돌릴 수 없다. [호환성과 테스트](OPERATIONS.md#서식-편집기-검증용-소스)를 먼저 확인한다.
 
 한 명이 작성하고 링크를 받은 사람이 특정 버전을 읽는 독립 사이트다. 기존 비교 앱과 계정, 저장소, 포트를 공유하지 않는다. [제품 계획](../docs/architecture/ADR-0033-solo.md) · [검증 기록](../docs/exec-plans/active/ISSUE_33.md)
 
 [Docker 검증·폐쇄망 반입·운영](OPERATIONS.md) · [SQLite 구조와 PostgreSQL 전환 기준](../docs/architecture/ADR-0034-storage-context.md) · [#34](https://github.com/planner77/bm_webeditor/issues/34)
 
-**정식 이미지** · [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1806750464)의 `0.2.0`, `sha-c13406c8165f6c32f22bd12970002115411ee0e7`, `latest`는 같은 이미지다. [운영 절차](OPERATIONS.md)에서 DB 세대에 맞는 digest를 선택한다. 기존 v0 환경에서는 [#39 이미지와 복구 절차](../docs/exec-plans/active/ISSUE_39.md)를 유지한다. [#40 검증 및 게시 기록](../docs/exec-plans/active/ISSUE_40.md)
+**정식 이미지** · [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1809187572)의 `0.3.0`, `sha-637bee8c569444424548ce37af9009c43879043b`, 게시 시점의 `latest`는 동일한 linux/amd64 이미지다. 고정 참조는 `ghcr.io/planner77/bm_webeditor-solo@sha256:323d581a2c0e8b9a5276f34ff392a7beaf361e3ce0076a2308c12fa7962f5f39`이다. [받기와 검증](OPERATIONS.md#030-받기와-실행-검증) · [게시 결과](../docs/exec-plans/active/ISSUE_48.md#030-게시-및-실행-결과)
 
 현재 DB_DRIVER는 sqlite만 지원한다. postgresql을 설정하면 기동을 중단한다. 다른 DB로 자동 전환하거나 데이터를 복사하지 않는다.
 
@@ -68,7 +68,7 @@ location / {
 
 ## 2. 작성과 관리
 
-1. **새 문서**를 누르고 제목과 본문을 입력한다. 상위 문서와 쉼표로 구분한 태그를 선택하고 저장 또는 Ctrl+S를 누른다. 소스 검증판은 편집 중인 초안과 정식 버전을 따로 보관한다. 미리보기에서 Markdown 제목, 목록, 인용, 표를 확인한다. 원시 HTML과 외부 이미지 로드는 제한한다.
+1. **새 문서**를 누르고 제목과 본문을 입력한다. 상위 문서와 쉼표로 구분한 태그를 선택하고 저장 또는 Ctrl+S를 누른다. 0.3.0은 편집 중인 초안과 정식 버전을 따로 보관한다. 미리보기에서 Markdown 제목, 목록, 인용, 표를 확인한다. 원시 HTML과 외부 이미지 로드는 제한한다.
 2. **더보기(•••) → 하위 문서 만들기**로 문서 트리를 구성한다. 이동하려면 상위 문서를 바꾸고 저장한다. 다른 부모 아래에 같은 제목이 있다면 구분되는 이름을 권장한다. 제목·본문·태그 검색과 태그 필터를 함께 쓸 수 있다.
 3. **기록**에서 이전 버전을 확인하고 복원한다. 제목·본문·태그를 새 버전으로 저장하고 현재 트리 위치는 유지한다. 동시 편집 충돌이 나면 **더보기 → 본문 .md 내보내기**로 본문을 보관하고 제목·태그 변경을 따로 적은 후 새로고침한다.
 4. **공유 → 링크 발급 → 링크 복사**를 선택한다. 링크로 접근 가능한 누구나 해당 시점의 제목과 본문을 7일간 읽을 수 있다. 하위 문서, 태그, 이력, 이후 저장본은 포함하지 않는다. 주소는 발급 시 복사한다. 분실 시 재발급하면 이전 주소는 무효가 된다. **공유 해제**는 재조회를 차단하며 이미 열거나 복사한 내용은 회수할 수 없다.
@@ -150,7 +150,7 @@ DATA_DIR=./restored node backup.mjs restore backups/선택한파일.db
 | 404 | 문서와 버전, 링크의 만료·회수 여부를 확인한다. |
 | 409 | 초안을 보관하고 최신본과 비교한다. 변경을 다시 적용할 때만 새 ID와 최신 baseRev를 쓴다. 요청 ID 재사용 오류와 형식 전환 안내도 확인한다. |
 | 413 | 요청 3,200,000바이트와 본문·검색용 텍스트 각각 UTF-16 500,000단위 이내로 줄인다. |
-| 422 | 지원 형식·문서 구조·변환 가능 여부를 확인한다. 참조가 있는 서식 문서는 검증판의 전용 파일과 유효한 참조 목록이 필요하다. |
+| 422 | 지원 형식·문서 구조·변환 가능 여부를 확인한다. 참조가 있는 서식 문서는 0.3.0의 전용 파일과 유효한 참조 목록이 필요하다. |
 | 429 / 503 | 로그인 제한은 잠시 기다린다. 저장소 오류는 준비 상태·잠금·디스크를 확인한 뒤 동일 요청으로 재시도한다. 무결성 오류가 계속되면 쓰기를 중지하고 격리 복구한다. |
 
 [구현 계약과 DDL](../docs/architecture/SOLO_40_PERSISTENCE.md) · [검사 기록](../docs/exec-plans/active/ISSUE_40.md). 개발자는 의존성 설치와 `npm run build` 후 `node --test tests/persistence/v03.test.mjs`로 직접 검사한다. 최종 검증은 `node verify.mjs --check-schema` 후 `python3 check-docker.py --run` 순서다.
@@ -158,7 +158,7 @@ DATA_DIR=./restored node backup.mjs restore backups/선택한파일.db
 
 ### 기존 0.1.0 이력 보존과 복귀 실습 (#41)
 
-운영은 **0.1.0 고정 digest**를 유지한다. 기존 DB에 0.2.0이나 latest를 연결하지 않는다. Linux x86_64에서 [격리 실습 절차](OPERATIONS.md#41--합성-v0-백업으로-이전과-복귀-연습하기)를 따라 합성 백업을 준비한다. Python 3.12와 Node 24가 필요하다. 도구는 서버 이미지 밖의 [로컬 CLI](migration/cli.py)다.
+운영은 **0.1.0 고정 digest**를 유지한다. 기존 v0 DB에 0.2.0·0.3.0·latest를 연결하지 않는다. Linux x86_64에서 [격리 실습 절차](OPERATIONS.md#41--합성-v0-백업으로-이전과-복귀-연습하기)를 따라 합성 백업을 준비한다. Python 3.12와 Node 24가 필요하다. 도구는 서버 이미지 밖의 [로컬 CLI](migration/cli.py)다.
 
 - inspect로 읽기 전용 검사 후 prepare로 독립 백업과 작업 사본을 만든다. migrate가 멈추면 같은 경로에서 resume하고 verify로 원본 전체를 대조한다. 원문은 모든 버전에서 Markdown으로 유지한다.
 - rehearsal로 일회용 후보를 만들고 완료 기록을 검사한다. 일반 이전은 기존 링크가 가리키는 버전을 그대로 보존한다. 재해 복원은 모든 키를 폐기한다. 추가 쓰기가 있으면 최신 v1과 영수증을 보존하는 경로만 허용한다.

@@ -4,16 +4,39 @@
 
 ## DB 세대에 맞는 정식 이미지 선택
 
-**기존 v0 DB에는 0.2.0이나 latest를 연결하지 않는다.** 기존 운영은 0.1.0의 고정 digest를 유지한다. Owner가 기존 데이터 이전이 가능해질 때까지 운영 교체와 #40 종료를 보류했다. [#41 복제본 이전](https://github.com/planner77/bm_webeditor/issues/41)과 [#48 통합 검증](https://github.com/planner77/bm_webeditor/issues/48)을 거쳐 전환을 결정한다. 운영 데이터 디렉터리나 볼륨을 비워 기동하지 않는다.
+**기존 v0 DB에는 0.2.0·0.3.0·latest를 연결하지 않는다.** 기존 운영은 0.1.0의 고정 digest를 유지한다. Owner가 기존 데이터 이전이 가능해질 때까지 운영 교체와 #40 종료를 보류했다. [#41 복제본 이전](https://github.com/planner77/bm_webeditor/issues/41)과 [#48 통합 검증](https://github.com/planner77/bm_webeditor/issues/48)을 거쳐 전환을 결정한다. 운영 데이터 디렉터리나 볼륨을 비워 기동하지 않는다.
 
 | 사용 대상 | 이미지 | 확인 기록 |
 |---|---|---|
 | 기존 Markdown v0 운영·복구 | 0.1.0 · `ghcr.io/planner77/bm_webeditor-solo@sha256:9e89c43222dfd5b99cd02b9207bc14662588a9c9893451e2bcfd1717761fd1e3` | [#39 운영 기록](../docs/exec-plans/active/ISSUE_39.md) · [#39 당시 도구](https://github.com/planner77/bm_webeditor/tree/014dbbeb39188705e3a839318c0a8a945a6ceb79/solo) |
-| 새 전용 v1 DB 또는 격리 검증 | 0.2.0 · `sha-c13406c8165f6c32f22bd12970002115411ee0e7` | [#40 비공개 패키지](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1806750464) · [게시 및 검증 기록](../docs/exec-plans/active/ISSUE_40.md) |
+| 새 전용 v1 DB 또는 검증을 마친 별도 이전 후보 | 0.3.0 · `sha-637bee8c569444424548ce37af9009c43879043b` | [비공개 패키지](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1809187572) · [게시 결과](../docs/exec-plans/active/ISSUE_48.md#030-게시-및-실행-결과) |
+| #40 전용 v1 기본 테이블 검증 | 0.2.0 · `sha-c13406c8165f6c32f22bd12970002115411ee0e7` | [#40 비공개 패키지](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1806750464) · [게시 및 검증 기록](../docs/exec-plans/active/ISSUE_40.md) |
 
-두 이미지는 linux/amd64용이다. 비공개 GHCR 읽기 권한과 기존 Docker 인증을 확인한다. `latest`는 이동할 수 있으므로 재현에는 digest를 쓴다. 비교 앱과 패키지가 다르다.
+세 이미지는 linux/amd64용이다. 비공개 GHCR 읽기 권한과 기존 Docker 인증을 확인한다. `latest`는 이동할 수 있으므로 재현에는 digest를 쓴다. 비교 앱과 패키지가 다르다.
+
+### 0.3.0 받기와 실행 검증
+
+빈 검증 환경에서 다음을 실행한다. `latest`와 `0.3.0`은 게시 시점에 같은 manifest를 가리켰다. 재현에는 아래 고정값을 사용한다.
+
+~~~bash
+IMAGE=ghcr.io/planner77/bm_webeditor-solo@sha256:323d581a2c0e8b9a5276f34ff392a7beaf361e3ce0076a2308c12fa7962f5f39
+docker pull --platform linux/amd64 "$IMAGE"
+docker image inspect --format '{{.Id}} {{index .Config.Labels "org.opencontainers.image.version"}} {{index .Config.Labels "org.opencontainers.image.revision"}}' "$IMAGE"
+~~~
+
+기대값은 `sha256:b2270ca327350dc9d7fba73204839c56c7724d497ce8b6162ee44a647403faa3`, `0.3.0`, `637bee8c569444424548ce37af9009c43879043b` 순이다. 인증 오류가 나면 비공개 패키지 읽기 권한과 Docker 인증을 확인한다. 조회값이 다르면 기동하지 않는다. 운영 환경에 연결하지 않고 격리 실행까지 확인하려면 아래 개발 PC 준비 조건과 V12의 구판 고정 이미지 두 개를 갖추고, 해당 소스의 저장소 루트에서 같은 셸로 실행한다.
+
+~~~bash
+cd solo
+node verify.mjs --check-schema
+python3 check-docker.py --run --image "$IMAGE"
+~~~
+
+임시 프로젝트에서 런타임 파일 16개, 비루트 기동·상태, 저장·재시작·공유·복원을 확인한다. 이 검사에서 사용하는 합성 데이터는 운영 DB와 분리된다. 0.3.0의 초안·서식 참조가 기록된 DB를 0.2.0에 연결하지 않는다. 이전 도구는 [로컬 CLI](migration/cli.py)로 별도 실행하며 이 이미지를 받는 것만으로 기존 데이터가 이전되지 않는다.
 
 ### 새 v1 환경에서만 0.2.0 받기
+
+아래는 #40 당시의 기본 v1 DB에 한정한 이전 버전 재현 절차다.
 
 ```bash
 IMAGE=ghcr.io/planner77/bm_webeditor-solo@sha256:8bea4af95c1f8881c6862ff5aa3cd3ede258e24e28e08d46bfea64beae4aee9e
@@ -158,7 +181,7 @@ python3 migration/cli.py rehearsal --job-dir "$J" --target "$C" --rollback after
 python3 migration/cli.py rehearsal --job-dir "$J" --target "$C" --check after
 ```
 
-`archive.v0.db`와 `archive.v1.db`를 모두 보존한다. `return.v1.db`는 중지한 최신 v1의 연속 복제본이다. 고정 0.2.0 호환 빌드에서 이 복제본의 사본으로 JSON·과거 원문·최근 위치·영수증 재시도·공유 회수 결과를 확인한다. 구형 0.1.0은 자체 세대 검사가 없으므로 v1에 절대로 연결하지 않는다. 새 데이터 형식이나 향후 초안을 보존할 빌드가 없으면 원본을 봉인하고 쓰기를 계속 중단한다.
+`archive.v0.db`와 `archive.v1.db`를 모두 보존한다. `return.v1.db`는 중지한 최신 v1의 연속 복제본이다. 이 #41 기본 테이블 실습에 한해서 고정 0.2.0 호환 빌드에서 이 복제본의 사본으로 JSON·과거 원문·최근 위치·영수증 재시도·공유 회수 결과를 확인한다. 구형 0.1.0은 자체 세대 검사가 없으므로 v1에 절대로 연결하지 않는다. 새 데이터 형식이나 향후 초안을 보존할 빌드가 없으면 원본을 봉인하고 쓰기를 계속 중단한다.
 
 **재해 복원**은 위 절차와 목적이 다르다. 일반 이전·연속 복제는 유효 링크와 과거 고정 버전, 만료·회수 상태를 유지한다. 재해 복원은 위의 `backup.mjs restore` 절차를 새 빈 경로에서 사용해 모든 공유를 폐기하고 기존 키 404를 확인한 뒤 필요한 링크만 다시 발급한다.
 
@@ -176,7 +199,7 @@ python3 migration/cli.py rehearsal --job-dir "$J" --target "$C" --check after
 
 ## 서식 편집기 검증용 소스
 
-#42~47·#49는 게시 전 소스다. 기존 0.2.0 이미지와 화면 버전 번호가 같아도 DB 호환 범위가 다르다. **v0 운영은 기존 0.1.0 digest를 유지한다.** 관리 중인 데이터, 볼륨, .env를 연결하지 않는다. 최초 v2 초안·티켓 저장·참조 목록·서식 공유부터 v1에 부가 테이블 3개가 생긴다. #40 기게시 빌드는 이 DB의 기동 검사를 거부한다. 이전 빌드로 되돌리기 위해 테이블을 지우면 안 된다.
+#42~47·#49 기능은 0.3.0에 포함된다. 기존 0.2.0 이미지와 DB 호환 범위가 다르다. **v0 운영은 기존 0.1.0 digest를 유지한다.** 관리 중인 데이터, 볼륨, .env를 연결하지 않는다. 최초 v2 초안·티켓 저장·참조 목록·서식 공유부터 v1에 부가 테이블 3개가 생긴다. #40 기게시 빌드는 이 DB의 기동 검사를 거부한다. 이전 빌드로 되돌리기 위해 테이블을 지우면 안 된다.
 
 Linux x64에서 Node 24, npm 캐시, Python 3.12, jsonschema, Playwright와 Chromium, Docker 및 Compose를 준비한다. 격리된 작업 사본에서 실행한다. Chromium 실행 파일 경로가 기본값과 다르면 CHROMIUM을 지정한다. 최초 npm 설치에만 승인된 레지스트리가 필요하다. Docker 검사는 고유한 프로젝트와 볼륨을 만들며 빌드에 별도 네트워크가 필요하다.
 
