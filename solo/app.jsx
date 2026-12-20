@@ -72,6 +72,9 @@ function MarkdownField({field,text,hidden,busy,onEdit}){
   React.useLayoutEffect(()=>{
     if(seen.current!==text){
       field.current.value=text
+      // Assigning value moves the caret to EOF. Only reset a newly opened
+      // editor so first focus does not scroll through the entire document.
+      if(seen.current===undefined)field.current.setSelectionRange(0,0)
       seen.current=text
     }
   },[field,text])

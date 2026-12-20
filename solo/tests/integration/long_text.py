@@ -32,7 +32,13 @@ def check_long_text(browser, origin, password):
     expect(page.get_by_label('제목', exact=True)).to_have_value('S1-typing')
     assert operations == ['workspace']
     assert field.input_value() == source
-    field.evaluate('el=>{el.focus();el.setSelectionRange(0,0)}')
+    # A caret at EOF makes the first focus scroll through the whole document
+    # before the first edit at the beginning, even after setSelectionRange.
+    position = 'el=>[el.selectionStart,el.selectionEnd,el.scrollTop]'
+    assert field.evaluate(position) == [0,0,0]
+    field.focus()
+    assert field.evaluate(position) == [0,0,0]
+    field.evaluate('el=>el.setSelectionRange(0,0)')
     page.keyboard.press('x')
     assert field.input_value() == 'x'+source
     # The memoized tree must use the latest dirty state.
