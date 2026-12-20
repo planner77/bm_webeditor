@@ -1,0 +1,10 @@
+# AGENTS.md §5.1에 따라 단독 분석 후 필요한 역할만 호출한다.
+model = "gpt-6.3-astra"
+model_reasoning_effort = "medium"
+
+[agents]
+enabled = true
+# 주 에이전트를 제외한 동시 실행 상한
+max_concurrent_threads_per_session = 2
+# 하위 에이전트의 재위임 금지
+max_depth = 1

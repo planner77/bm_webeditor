@@ -38,3 +38,19 @@
 - 정해진 Docker 검사는 도구로 실행한다. 실제 Docker·Windows Excel·IME 검사를 실행하지 못했다면 미검증 상태를 유지한다.
 
 모델 교체 시 같은 유형의 작업에서 경과 시간, 토큰 실측 가능 여부, 중복 작업, 발견한 결함을 비교해 이 문서의 권장값을 조정한다.
+
+## 프로젝트 설정 적용 (#36)
+
+신뢰한 저장소에서 새 Codex 세션을 시작하고 /status에서 [기본 설정](../.codex/config.toml)의 Astra 6.3 medium 적용 여부를 확인한다. 계정별 가용 모델, 클라이언트 버전 및 명시적 실행 옵션을 확인한다. 기본 모델을 사용할 수 없으면 가용 모델을 명시적으로 선택하고 차이를 기록한다.
+
+Manager 단독으로 시작한다. 동시 하위 작업은 최대 2개, 깊이는 1이다. 추가 검토는 순차 진행한다. 자동 위임이 발생하는 추론 모드는 단독 분석에 사용하지 않는다. [역할 파일](../.codex/agents)은 다음 순서로 위 표에 대응한다.
+
+- [bm_implementation.toml](../.codex/agents/bm_implementation.toml)
+- [bm_architecture.toml](../.codex/agents/bm_architecture.toml)
+- [bm_security.toml](../.codex/agents/bm_security.toml)
+- [bm_qa.toml](../.codex/agents/bm_qa.toml)
+- [bm_visual.toml](../.codex/agents/bm_visual.toml)
+- [bm_research.toml](../.codex/agents/bm_research.toml)
+- [bm_classification.toml](../.codex/agents/bm_classification.toml)
+
+일반 QA는 Sol medium, 고위험 검토는 적합한 Astra high 역할을 선택한다. 구현 외 역할의 읽기 전용은 행동 지침이다. 별도 권한 격리가 필요하면 읽기 전용 환경에서 검토한다. 공식 [Codex 역할 설정](https://developers.openai.com/codex/subagents)을 참고한다.
