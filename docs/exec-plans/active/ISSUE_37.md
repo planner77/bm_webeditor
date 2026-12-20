@@ -42,3 +42,53 @@
 
 ### #41 상세 설계 및 실행 조건 (2026-12-20)
 [#41 Work Packet](ISSUE_41.md) · [이전 도구 상세](../../architecture/SOLO_41_MIGRATION_TOOL.md). #40 게시·검증된 저장 계약을 사용하되 #40 종료 보류 유지. #41은 #36 실제 역할 호출 확인 후 SINGLE 분석 및 독립 QA로 격리 복제본에서 전수 이전/복귀를 검증한다. #48 V12 전환 Gate는 별도이며 운영 DB·볼륨·digest는 변경하지 않는다. V04/V05 실행 결과와 실습의 한계는 [#41 결과](ISSUE_41.md)를 따른다.
+
+## #48 이전 연계 구현과 검증 · 2026-12-20 KST
+
+Owner 요청 범위는 [#42](ISSUE_42.md) → [#43](ISSUE_43.md) → [#45](ISSUE_45.md) → [#44](ISSUE_44.md) → [#46](ISSUE_46.md) → [#49](ISSUE_49.md) → [#47](ISSUE_47.md)까지다. 31개 로컬 AC의 판정은 각 작업 기록에 두었다. #37이 공통 실행 기록과 [단일 실패 원장](../../ISSUE_37_FAILURE_ANALYSIS.md)을 소유한다. [계약과 대조표](../../architecture/SOLO_37_EDITOR.md), [검증 계획](../../architecture/SOLO_37_VALIDATION.md), [회귀 인덱스](../../REGRESSION_INDEX.md)와 [사용 방법](../../../solo/README.md)을 연결한다.
+
+### 범위와 검토
+
+- 기준 c46510e13f0de2e7362c718432a1af0916017db1. AGENTS, DESIGN, ADR-0037, #36~41, #13·17·20 관측, 각 Issue 원문과 기존 실패를 확인했다. LOCAL_ONLY / SINGLE 분석 뒤 데이터·권한·공통 편집기 HIGH 독립 판정을 위해 MULTI로 전환했다. Manager가 코드·검사·문서 유일 작성자다. 구현 중 직접 검사를 먼저 실행하고 고정 소스에서 Solo 전체를 실행했다. 기존 검사 삭제·skip 0. AGENTS 규칙 변경은 필요 없었다.
+- #36 선행 확인은 [실제 역할 호출 기록](ISSUE_41.md)을 따른다. 같은 세션의 bm_qa 1명, 지정 모델 gpt-6.2-sol medium, 이번 범위 followup_task 3회. 첫 정적 검토에서 기존 영수증·재로그인·호스트 경계·다중 ID·셀 순서를 발견했다. 두 번째에서 동일 복구 경합, 개요 접힘·스크롤, 셀 AI 순서, 브라우저 종료 증거를 보강했다. 중복 구현·QA 테스트 실행·파일 변경·재위임 0. 세 번째 검토는 코드·회귀와 사용자 안내를 읽기 전용으로 대조했다. **bm_qa 서명 2026-12-20 KST, 55e3ae2659d7d6e6059afcaab18a25c4815696ac, 7개 Issue 필수 코드 AC 잔여 차단 0건**. Manager의 실제 모델·effort, 호출별 토큰·정밀 경과는 도구가 제공하지 않아 UNKNOWN이다. 역할 설정과 실행 시 지정값을 별도 런타임 계측으로 간주하지 않았다.
+- QUICK 기준 화면은 python3 browser.py 15.110초, 첫 연결 15.511초, 두 번 모두 exit 0. 합성 화면 전후와 원시 로그·DB·키는 비공개다. 개발 중 실패는 원장에 보존했다. 첫 고정 24e73e523ba7e802d8135c54e4675af8ada09258에서 전체 211.993초, Docker 61.269초, 이미지 42.954초, Linux IME Solo 6.199초 / 호스트 8.548초, 모두 exit 0. 그 뒤 독립 검토 수정에 따라 직접 회귀와 전체 검사를 반복했다. 첫 실행의 PASS를 최종 증거로 재사용하지 않았다.
+
+### 최종 고정 입력
+
+- source 55e3ae2659d7d6e6059afcaab18a25c4815696ac, 검증기 하위 소스·fixture 포함 SHA-256 97f66b7469cfe9a8114617a35151a2bffacfadefe8846d164760d228768dc674. Solo lock bb3780a804586fb38f0f70fd89b02c801b663c322c20f36a930a44d4cd55ea51.
+- R1 f453f1007cdf3da044982270f4ed3b546e160df97cce0fcff072be16fdb7a8dd, M2 95be0cdd4159211b3023b902eb4263fd1fe669c087c026c008c099695f7dfc6e, ADR 1f73766db367759c4272ceb794a6da48d2792df91b5d0fd8b2776fe0abc11582. M1·D1·S1과 임시 DB는 같은 지문에 들어 있는 기존 합성 fixture 및 생성기다.
+- Ubuntu 24.04 WSL2 x86_64, Node 24.22.3, npm 11.19.1, Python 3.12.11, SQLite 3.50.4(Python), jsonschema 4.26.0, Playwright 1.66.1, Chrome for Testing 153.0.8010.12, Docker 29.8.0 linux/amd64. 실제 조합은 독립 X11 Xvfb와 메모리 DBus 설정, IBus 1.5.29, ibus-hangul 1.5.5, GTK3, xdotool을 사용했다. Windows 시험으로 합산하지 않는다.
+
+### 동일 소스 최종 실행
+
+solo에서 node verify.mjs --check-schema 1회, exit 0, 내부 194.612초 / 외부 194.661초. 아래 각 명령 1회 exit 0. Node 112건, Python unittest 20건으로 132건이다. 독립 스키마와 브라우저 시나리오 및 부가 검사는 별도 집계했다.
+
+| 명령 | 건수·관측 | 초 |
+|---|---|---|
+| node --test tests/model/v01.test.mjs | V01 41 | 0.625 |
+| python3 tests/model/check-schema.py | Draft 2020-12 정상 3·거부 30 | 0.338 |
+| npm ci --offline --ignore-scripts --no-fund --no-audit / npm ls --all --offline | 고정 설치와 트리 | 1.291 / 0.382 |
+| node --test tests/codec/v02.test.mjs | V02 29 | 0.456 |
+| npm run build / node --test test.mjs | 두 번들과 고지 / 8 | 0.354 / 1.148 |
+| node --test tests/persistence/v03.test.mjs | V03 26 | 17.082 |
+| python3 tests/migration/v04.py / python3 tests/migration/v05.py | V04 7 / V05 12, 확장 테이블 복귀와 조작 검출 포함 | 45.876 / 69.137 |
+| python3 tests/migration/browser_check.py / python3 browser.py | 이전 브라우저 1 / 기존 5폭·원문 9·재로그인 등 3묶음 | 6.351 / 11.007 |
+| node --test tests/editor/contracts.test.mjs | V08~10 8 | 4.591 |
+| python3 tests/editor/browser.py | V07~10·13 6묶음, 두 클라이언트·강제 종료·지연 응답·공유 포함 | 25.019 |
+| python3 tests/editor/host.py | V06·11 3묶음, 2호스트 각 5개·100회, 추가 잔류 0 | 9.693 |
+| python3 check-docker.py | 허용 목록과 Compose | 0.112 |
+
+격리 IME에서 BM_IME=1 python3 tests/editor/browser.py 8.133초 및 BM_IME=1 python3 tests/editor/host.py 10.741초, 각 exit 0. c46510e가 발급한 3개 영수증의 동일 요청을 최종 코드로 재생하고 추가 버전 0건을 확인했다(0.064초, exit 0). [테스트 명령과 복귀 경계](../../../solo/OPERATIONS.md#서식-편집기-검증용-소스).
+
+### 오프라인·이미지와 원격 조건
+
+최종 고정 소스에서 아래 각 묶음 1회 exit 0. 전체 검사, IME 2건, 재생, 아래 4개 묶음의 로컬 원문 합계 27,887바이트, 요약 JSON 3,806바이트다. 공개 저장소에는 수치와 지문만 남겼다.
+
+- unshare -Urn 네트워크 격리에서 외부 연결 불가 확인 후 npm ci --offline --ignore-scripts --no-fund --no-audit, npm ls --all --offline, npm run build 4.380초.
+- npm audit --json, npm audit --omit=dev --json, npm sbom --sbom-format cyclonedx --offline 및 고지 검산 2.073초. 두 감사 각각 0건, 공급망 구성 요소 124개·런타임 고지 123개, 전체 MIT 123개 / ISC 1개. SBOM SHA-256 b28529f68116e92ce324931a57024224b9ec7dde2d3650f088ef713b24ae84e6.
+- python3 check-docker.py --run 51.757초. 로컬 이미지 ID sha256:8c50876a0b79db021bad894c5d264e25a12744cf02087813dad7de0c66b7fd01. 호스트 대비 런타임 16개 지문 일치, 비루트·격리·백업 공간 실패, 기존 V05-04/05 두 세대, 재기동·온라인 백업·새 볼륨 복원·서식 공개 회수·초안과 참조 보존 확인. 앱 e3fbcd6deb6a81b1fa448240ddc8185861b4a9b0bdb605bbf3762c9169ad4916, codec 0896ad98daa603888498b5ae84128a88fc99b7bdda2e8378eacfb97c3b80c2ec, 고지 98cd7cf51ded02cf7b2f87f98360cd389fd14c2d7fd6b369bca0d5788e20043b.
+- syft docker:이미지ID -o cyclonedx-json=파일, grype sbom:파일 -o json과 인벤토리 검산 26.903초. Syft 1.58.0, Grype 0.124.0 DB v6.1.11 2026-12-20 06:18:31 UTC. Node와 APK 4개·OS 1·파일 6, matches 0건. 이미지 SBOM SHA-256 c13bd1b776ed68834f723223db85b1ff338741bf100fac578d7c9570a221ff5c. 이 값은 게시된 digest가 아니다.
+- 문서 무결성과 범위 검사에서 로컬 링크 1,592개, 기존 회귀 82개, 신규 원장 ID 13개, AC 31개와 51개 변경 경로를 확인했다. 최종 소스 후 변경은 Markdown만 허용했다. 포털 SDK·실제 Windows Excel/IME·사내 모델·운영 데이터 미검증, #24~28 조건 불변.
+- gh api 직접 조회 15.543초 exit 0. planner77 admin/push, 최신 main c46510e13f0de2e7362c718432a1af0916017db1 비보호, 상속 포함 rulesets·적용 규칙 0, classic 없음, Actions enabled=false / 실행 0. #38·39 CLOSED, #37 및 #40~49 OPEN. 과거 설정 예외 미사용. 일반 fast-forward 후 정확 원격 SHA를 Issue에 남긴다.
+
+Owner FINAL 대기. #41의 기존 승인과 이번 검증을 구분한다. #40 OPEN과 0.1.0 고정 유지. 이번 작업은 NOT PUBLISHED / NOT DEPLOYED다. #48 V12 통합, 실제 전환 허가와 복귀 경로 승인, #40 종료는 별도다.

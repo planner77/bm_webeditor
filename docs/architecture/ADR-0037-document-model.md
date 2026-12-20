@@ -2,7 +2,7 @@
 
 2026-12-20 · [상위 #37](https://github.com/planner77/bm_webeditor/issues/37) · [구현 순서](../exec-plans/active/ISSUE_37.md) · [무손실 이전](SOLO_37_MIGRATION.md) · [검증 계획](SOLO_37_VALIDATION.md)
 
-설계 기준은 [main b935feb](https://github.com/planner77/bm_webeditor/commit/b935feb171c3830940c2df2e7e2db62c6c43310a)이다. #38의 공통 모델·검증기와 [#39 Markdown 변환기](SOLO_39_MARKDOWN.md)는 독립 모듈로 구현했다. 개발 서버의 저장 API에 연결했고 편집기는 후속 작업이며 현재 배포된 0.1.0의 동작은 바뀌지 않는다. 첫 제공 대상은 1인용 사이트다. 사내 포털에서 쓰는 컴포넌트는 같은 코드로 로컬 호환성을 입증한 뒤 별도 승인한다.
+설계 기준은 [main b935feb](https://github.com/planner77/bm_webeditor/commit/b935feb171c3830940c2df2e7e2db62c6c43310a)이다. #38의 공통 모델·검증기와 [#39 Markdown 변환기](SOLO_39_MARKDOWN.md)는 독립 모듈로 구현했다. 개발 서버의 저장 API에 연결했고 [검증판 편집기](SOLO_37_EDITOR.md)는 로컬에서 사용하며 현재 배포된 0.1.0의 동작은 바뀌지 않는다. 첫 제공 대상은 1인용 사이트다. 사내 포털에서 쓰는 컴포넌트는 같은 코드로 로컬 호환성을 입증한 뒤 별도 승인한다.
 
 [#40 저장 API 상세 설계](SOLO_40_PERSISTENCE.md)는 버전별 원본, 요청 영수증, 세대·권한·트랜잭션 경계를 구체화한다. 새 v1 DB에 구현했고 #41 이전 및 #45 소비자 구현과 분리한다.
 
@@ -103,7 +103,7 @@ DESIGN UX-01~08을 적용한다. 도구 28~32px, 일반 36px, 터치 44px 이상
 
 ## 5. 재사용 경계와 인터페이스
 
-아래는 구현 예정 인터페이스다. 공통 코어를 먼저 검증한 뒤 래퍼를 만든다.
+아래는 설계 인터페이스다. [검증용 공개 타입](../../solo/hosts/index.d.ts)과 [호스트 예](../../solo/hosts/README.md)를 함께 본다.
 
 ```ts
 type Content = {kind:'markdown', source:string} | {kind:'rich', document:BmDocumentV1}

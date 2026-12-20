@@ -173,3 +173,33 @@ python3 migration/cli.py rehearsal --job-dir "$J" --target "$C" --check after
 | 5 | 독립 검사 실패다. TAGS는 기존 태그 한도 초과, GAP은 이력 결손이다. 원문·태그를 자르거나 번호를 고치지 말고 호환성 검토를 요청한다. |
 
 강제 종료 시 SQLite가 복구할 수 있는 경로는 작업용 stage뿐이다. 검증 도중 멈추면 `verify`를 다시 수행한다. 후보·복귀본 생성 중 멈췄거나 파일 일부만 남았거나 완료 기록이 없으면 **기동 금지**다. 기존 출력을 삭제하거나 덮어쓰지 않는다. 원인 조사와 최신 쓰기 보존을 먼저 하고, 쓰기 전 실습은 새 빈 폴더에서 처음부터 수행한다. 쓰기 후에는 중지한 최신 v1과 모든 보관본을 보호하고 별도 복구 검토를 받는다. 지문은 파일 접근 권한과 독립 백업을 대체하지 못한다. 원본·작업 폴더·키·상세 오류를 Git이나 Issue에 올리지 않는다.
+
+## 서식 편집기 검증용 소스
+
+#42~47·#49는 게시 전 소스다. 기존 0.2.0 이미지와 화면 버전 번호가 같아도 DB 호환 범위가 다르다. **v0 운영은 기존 0.1.0 digest를 유지한다.** 관리 중인 데이터, 볼륨, .env를 연결하지 않는다. 최초 v2 초안·티켓 저장·참조 목록·서식 공유부터 v1에 부가 테이블 3개가 생긴다. #40 기게시 빌드는 이 DB의 기동 검사를 거부한다. 이전 빌드로 되돌리기 위해 테이블을 지우면 안 된다.
+
+Linux x64에서 Node 24, npm 캐시, Python 3.12, jsonschema, Playwright와 Chromium, Docker 및 Compose를 준비한다. 격리된 작업 사본에서 실행한다. Chromium 실행 파일 경로가 기본값과 다르면 CHROMIUM을 지정한다. 최초 npm 설치에만 승인된 레지스트리가 필요하다. Docker 검사는 고유한 프로젝트와 볼륨을 만들며 빌드에 별도 네트워크가 필요하다.
+
+~~~bash
+cd solo
+npm ci --offline --ignore-scripts --no-fund --no-audit
+npm run build
+node verify.mjs --check-schema
+python3 check-docker.py --run
+~~~
+
+빠른 재현은 빌드 후 아래 명령을 사용한다. 처음 두 브라우저 검사는 일반 Chromium으로 실행한다. 마지막 두 명령은 **격리한 X11 시험 세션 안에서만** 실행한다. xdotool이 활성 창에 실제 키를 보낸다. Xvfb, 독립 DBus와 임시 HOME, ibus-daemon, ibus-gtk3, ibus-hangul(초기 영문), xdotool을 준비하고 GTK_IM_MODULE=ibus, XMODIFIERS=@im=ibus를 설정한다. 호스트 개인 세션에 키를 보내지 않는다.
+
+~~~bash
+node --test tests/editor/contracts.test.mjs
+python3 tests/editor/browser.py
+python3 tests/editor/host.py
+ibus engine hangul
+BM_IME=1 python3 tests/editor/browser.py
+BM_IME=1 python3 tests/editor/host.py
+~~~
+
+- 브라우저 검사는 임시 DB와 루프백 모의 서버를 사용한다. 18431, 18433 포트를 비워 둔다. 실제 Windows IME/Excel, 실데이터와 사내 모델 결과는 이 검사에 포함되지 않는다.
+- 버전 전환 전에는 #41의 작업 폴더·실행 파일과 지문을 함께 보관한다. 도구 지문이 달라지면 중간 체크포인트를 혼용하지 않는다. 동일 파일 세트에서 재개하거나 보존된 독립 백업으로 새 작업을 시작한다.
+- 확장 DB를 보존할 때는 이 소스와 같은 빌드의 backup.mjs를 사용한다. 위 백업·복구 절차의 **새 대상**에만 복원한다. 정식 이력, 참조 목록과 초안이 유지되고 재해 복원에서는 공유 링크와 서식 공개 승인이 모두 사라져야 한다. 일반 복제본 이전은 기존 링크를 유지한다.
+- 새 쓰기 전에는 동결한 v0와 고정 0.1.0의 조합을 유지한다. 초안까지 포함해 새 쓰기가 있으면 추가 쓰기를 멈추고 최신 전체 DB와 원본을 따로 보존한다. 호환 빌드로 전체 대조에 성공하기 전에는 재개하지 않는다. #48에서 실제 전환 후보와 복귀 빌드의 지문, 읽기·쓰기 경계와 복귀를 다시 판정한다. 이 단계에서는 GHCR 게시나 운영 전환을 수행하지 않는다.

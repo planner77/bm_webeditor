@@ -243,3 +243,15 @@ I22-F07 → V08 latest main drift/ancestry/exact verification; [Work Packet](exe
 - [I41-F04 · I41-F05](ISSUE_41_FAILURE_ANALYSIS.md) → [V05-02~05](../solo/tests/migration/v05.py), [공유·영수증](../solo/tests/migration/continuity.mjs), [고정 이미지](../solo/tests/migration/images.py), [이전 후 브라우저](../solo/tests/migration/browser_check.py).
 - [I41-F06](ISSUE_41_FAILURE_ANALYSIS.md) → [실습 절차](../solo/OPERATIONS.md), [V05-06](../solo/verify.mjs) 동일 소스 독립 checkout 재검사.
 - [I41-F07](ISSUE_41_FAILURE_ANALYSIS.md) → [단계별 오류 대응](../solo/OPERATIONS.md), [V05-01/02/05](../solo/tests/migration/v05.py) 대상 충돌·기록 누락·출력 변경.
+
+## #37 서식 편집기와 소비자
+
+[실패·재검사 원장](ISSUE_37_FAILURE_ANALYSIS.md) · [상위 기록](exec-plans/active/ISSUE_37.md)
+
+| ID | 범위 | 현재 검사 |
+|---|---|---|
+| I37-B01 / I37-F03 | #42 / #46 | [V06 계약과 역순 셀](../solo/tests/editor/contract.mjs) · [lock 및 등록](../solo/verify.mjs) |
+| I37-F01 / I37-F07 | #44 | [V08 영수증·초안 경합](../solo/tests/editor/contracts.test.mjs) · [확장 DB 복귀](../solo/tests/migration/v05.py) |
+| I37-F02 / I37-B02 / I37-F04 | #43 / #47 | [재로그인·IME](../solo/tests/editor/browser.py) · [서비스 분리·해제](../solo/tests/editor/host.py) |
+| I37-F05 / I37-F09 / I37-N01 | #45 / #46 | [V09·V10 표와 공개](../solo/tests/editor/browser.py) · [셀 좌표](../solo/tests/editor/contract.mjs) · [#24 실측](../tests/manual/windows-excel.md) |
+| I37-F06 / I37-F08 / I37-F10 | #44 / #45 / #49 | [응답 지연·M2·공유 스크롤](../solo/tests/editor/browser.py) · [M2](../solo/tests/model/m2.json) |

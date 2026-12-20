@@ -81,3 +81,7 @@ V01 로컬 검증 결과는 [#38 기록](../exec-plans/active/ISSUE_38.md)에서
 
 ## #41 V04/V05 상세 실행 연결
 [이전 도구 설계](SOLO_41_MIGRATION_TOOL.md) · [V04-01~07 및 V05-01~07/AC 매핑](../exec-plans/active/ISSUE_41.md) · [원장](../ISSUE_41_FAILURE_ANALYSIS.md). [Solo 검사 목록](../../solo/verify.mjs)에 [V04](../../solo/tests/migration/v04.py), [V05](../../solo/tests/migration/v05.py), [Chromium](../../solo/tests/migration/browser_check.py)을 등록했다. [Docker](../../solo/check-docker.py) 실기동은 [두 세대 복귀 검사](../../solo/tests/migration/images.py)를 호출한다. V05-06은 전체 검사와 공급망, V05-07은 별도 독립 검토다. #36 역할 호출 선행, 독립 read-only QA, Solo 전체 V01~V05/격리 Docker 및 오류 주입을 유지한다. #40 종료·운영 교체 보류, #48 전환 Gate 및 기존 후보 평가 조건 불변.
+
+## #48 이전 V06~V11 및 V13
+
+[실행 증거](../exec-plans/active/ISSUE_37.md) · [편집·표·장애별 기대값](SOLO_37_EDITOR.md) · [실패와 재검사](../ISSUE_37_FAILURE_ANALYSIS.md). [등록부](../../solo/verify.mjs)는 [서버 계약](../../solo/tests/editor/contracts.test.mjs), [실제 Chromium](../../solo/tests/editor/browser.py), [가짜 구현·DOC-A·독립 호스트](../../solo/tests/editor/host.py)를 실행한다. IBus 실측은 [격리 절차](../../solo/OPERATIONS.md#서식-편집기-검증용-소스)에서 별도로 실행한다. Windows와 Excel은 [#24](../../tests/manual/windows-excel.md)에 남긴다. #48 V12의 운영 후보, 성능, 승인 및 복귀 판정은 이 항목과 구분한다.
