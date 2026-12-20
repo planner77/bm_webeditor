@@ -2,6 +2,7 @@
 import json, os, secrets, subprocess, tempfile, time, threading, urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from playwright.sync_api import sync_playwright, expect
+from tests.codec.downloads import check_downloads
 
 class Mock(BaseHTTPRequestHandler):
     requests = []
@@ -159,6 +160,7 @@ with tempfile.TemporaryDirectory() as folder, HTTPServer(("127.0.0.1",0),Mock) a
         with sync_playwright() as p:
             browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM"),args=["--disable-gpu"])
             check(browser.new_page(),browser,url,secret)
+            check_downloads(browser,url,secret)
             browser.close()
     finally:
         proc.terminate()

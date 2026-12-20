@@ -1,0 +1,9 @@
+[
+  "",
+  "끝",
+  "끝\n",
+  "\ufeff\t가 a\u0301 🙂  \r\n\n",
+  "Vie\u0323\u0302t\r\n목록\n\t끝  \n",
+  "[참조][id]\n\n[id]: https://example.org\n",
+  "<table><tr><td colspan=\"2\">병합</td></tr></table>"
+]

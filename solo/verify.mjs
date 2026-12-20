@@ -9,6 +9,7 @@ const registry=[
   ...(process.argv.includes('--check-schema') ? [['#38 Draft 2020-12','python3','tests/model/check-schema.py']] : []),
   ['AC5','npm','ci','--offline','--ignore-scripts','--no-fund','--no-audit'],
   ['AC5','npm','ls','--all','--offline'],
+  ['#39 V02','node','--test','tests/codec/v02.test.mjs'],
   ['AC5','npm','run','build'],
   ['AC1–4','node','--test','test.mjs'],
   ['AC1–5','python3','browser.py'],
@@ -24,7 +25,7 @@ for(const [dir,pkg] of Object.entries(lock.packages)){
 }
 const hash=createHash('sha256')
 const files=readdirSync('.').filter(f=>/\.(mjs|py|html|css|json|jsx|yaml)$/.test(f)||f.startsWith('Dockerfile')||f==='.env.example')
-for(const dir of ['document/model','document/schema','tests/model']){
+for(const dir of ['document/model','document/schema','document/markdown','tests/model','tests/codec']){
   for(const entry of readdirSync(dir,{recursive:true,withFileTypes:true})){
     if(entry.isFile() && /\.(mjs|py|json)$/.test(entry.name)) files.push(entry.parentPath+'/'+entry.name)
   }
@@ -33,7 +34,7 @@ for(const file of files.sort()){
   hash.update(file+'\0').update(readFileSync(file))
   if(file.endsWith('.mjs'))execFileSync('node',['--check',file])
 }
-console.log('#33/#34/#38',hash.digest('hex'),process.version,process.platform,process.arch)
+console.log('#33/#34/#38/#39',hash.digest('hex'),process.version,process.platform,process.arch)
 for(const [ac,cmd,...args] of registry){
   console.log(ac,cmd,...args)
   execFileSync(cmd,args,{stdio:args[0]==='ls'?['ignore','ignore','inherit']:'inherit'})
