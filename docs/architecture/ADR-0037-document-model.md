@@ -2,7 +2,7 @@
 
 2026-12-20 · [상위 #37](https://github.com/planner77/bm_webeditor/issues/37) · [구현 순서](../exec-plans/active/ISSUE_37.md) · [무손실 이전](SOLO_37_MIGRATION.md) · [검증 계획](SOLO_37_VALIDATION.md)
 
-설계 기준은 [main b935feb](https://github.com/planner77/bm_webeditor/commit/b935feb171c3830940c2df2e7e2db62c6c43310a)이다. 아래 계약은 구현 예정이며 현재 배포된 0.1.0의 동작은 바뀌지 않는다. 첫 제공 대상은 1인용 사이트다. 사내 포털에서 쓰는 컴포넌트는 같은 코드로 로컬 호환성을 입증한 뒤 별도 승인한다.
+설계 기준은 [main b935feb](https://github.com/planner77/bm_webeditor/commit/b935feb171c3830940c2df2e7e2db62c6c43310a)이다. #38의 공통 모델과 검증기는 독립 모듈로 구현했다. 서비스 연결과 편집기 구현은 후속 작업이며 현재 배포된 0.1.0의 동작은 바뀌지 않는다. 첫 제공 대상은 1인용 사이트다. 사내 포털에서 쓰는 컴포넌트는 같은 코드로 로컬 호환성을 입증한 뒤 별도 승인한다.
 
 ## 1. 무엇을 원본으로 삼는가
 

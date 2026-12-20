@@ -1,11 +1,13 @@
 # Regression Index — 회귀 및 차단·미실행 추적
 
-[BM Solo #37 검증 계획](architecture/SOLO_37_VALIDATION.md)은 V01~V13을 정의한다. V01의 부분 검증은 #38에서 추적한다. 검증 계획 번호를 통과한 제품 회귀 검사 수에 합산하지 않는다.
+[BM Solo #37 검증 계획](architecture/SOLO_37_VALIDATION.md)은 V01~V13을 정의한다. V01은 #38에서 로컬 검증을 완료했다. 검증 계획 번호를 통과한 제품 회귀 검사 수에 합산하지 않는다.
 
 실패/차단/미실행 ID는 Issue별 append-only 원장을 원본으로 한다. 임시 호환성 probe와 제품 회귀 검사를 구분한다. 제품 회귀 검사가 생성되면 case 및 경로를 연결한다.
 
 | ID | 원본 | 현재 실행 테스트 |
 | --- | --- | --- |
+| I38-F03 | [#38 원장](ISSUE_38_FAILURE_ANALYSIS.md) | [링크 오류 자료](../solo/tests/model/invalid.json) · [V01 의미 검사](../solo/tests/model/v01.test.mjs) · [Draft 2020-12](../solo/tests/model/check-schema.py) |
+| I38-B03 / I38-B04 | [#38 원장](ISSUE_38_FAILURE_ANALYSIS.md) | [인수 환경 및 실행 결과](exec-plans/active/ISSUE_38.md#로컬-검증-결과) · [브라우저](../solo/browser.py) |
 | I38-F01 / I38-F02 / I38-B01 / I38-B02 | [#38 원장](ISSUE_38_FAILURE_ANALYSIS.md) | [V01](../solo/tests/model/v01.test.mjs) · [독립 스키마 대조](../solo/tests/model/check-schema.py) · [Solo 검증](../solo/verify.mjs) · [컨테이너](../solo/check-docker.py) · [작업 기록](exec-plans/active/ISSUE_38.md) |
 | I34-B01 / I34-N01 / I34-F01~05 | [#34 원장](ISSUE_34_FAILURE_ANALYSIS.md) | [Docker 실기동](../solo/check-docker.py) · [키보드·AI](../solo/browser.py) · [번들](../solo/build.mjs) · [제품 회귀](../solo/verify.mjs) · [작업 기록](exec-plans/active/ISSUE_34.md) |
 | I33-F01~05 / I33-N01 | [#33 원장](ISSUE_33_FAILURE_ANALYSIS.md) | [제품 검증](../solo/verify.mjs) · [복원·권한](../solo/test.mjs) · [브라우저](../solo/browser.py) · [현장 확인](exec-plans/active/ISSUE_33.md) |
