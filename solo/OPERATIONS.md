@@ -277,3 +277,15 @@ python3 diagnostics/input_trace.py "$candidate"
 
 4. `control`은 추적을 끈 결과, `trace`는 Chromium 추적을 켠 결과다. 각 그룹의 PERF 열은 중앙값·P95·최대(ms)다. `input`은 V12의 키 입력부터 두 번째 애니메이션 프레임까지의 시간이다. 같은 기기의 결과를 비교하되 실제 모니터 표시 시각으로 해석하지 않는다. SAMPLES는 로컬에만 보관한다.
 5. 마커 누락·중복, 타임아웃이나 추적 손실이 발생하면 해당 실행을 사용하지 않는다. 입력과 Chromium 버전, 이미지 ID 및 자원 상태를 대조한다. 진단용으로 기준을 바꾸거나 일부 표본을 제외하지 않는다. 기존 인수표와 조사선은 그대로 유지한다.
+
+### 첫 표시와 단문 입력 진단
+
+위 S1 진단과 같은 검증 전용 PC, 같은 `solo` 디렉터리와 로컬 후보 이미지 ID를 사용한다. 새 버전은 index.html과 단일 ES 모듈 app.js를 한 이미지로 배포해야 한다. 정적 앱만 gzip으로 압축한다. 서버와 화면 파일이 섞였거나 문서함이 열리지 않으면 기존 편집 탭을 보존하고 이미지·브라우저 모듈 로드 오류를 확인한다. 운영 환경에서 진단용 컨테이너를 기동하지 않는다.
+
+~~~bash
+python3 diagnostics/test_input_trace.py -v
+python3 diagnostics/input_trace.py "$candidate" --body M1 --startup
+python3 diagnostics/input_trace.py "$candidate" --body S1 --startup
+~~~
+
+각 명령은 [측정 구간](../docs/architecture/SOLO_37_VALIDATION.md#m1s1-첫-표시-진단)에 따라 추적·대조 출력을 분리한다. 각 그룹의 display는 탐색 시작부터 계산한 기존 표시 지표다. 브라우저별 성능을 단정하거나 공식 V12 점검을 대체하는 데 사용하지 않는다. 사용자 문서나 원시 로그를 공유하지 않는다.

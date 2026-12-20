@@ -108,3 +108,19 @@ V01 로컬 검증 결과는 [#38 기록](../exec-plans/active/ISSUE_38.md)에서
 - 시간순 분해는 keydown → beforeinput → input 이벤트 → window 입력 처리 → 첫 프레임 → 두 번째 프레임이다. 각 구간은 keyBefore, beforeInput, handler, toFrame1, betweenFrames다. handler는 이벤트 전파 구간으로 React 실행만을 뜻하지 않는다.
 - 같은 렌더러 메인 스레드에서 측정 범위에 걸친 구간을 자르고 중복을 제거한다. task는 RunTask 구간의 합집합이다. 첫 프레임 전후의 나머지 시간 gap1·gap2는 단순히 작업 기록이 없는 간격이다. CPU 유휴나 디스플레이 대기 시간으로 단정할 수 없다.
 - rendering은 Layout, UpdateLayoutTree, PrePaint, Paint, Layerize, Commit 기록의 합집합이다. Layout은 input 이벤트 전후로 구분한다. rendering은 task에 포함되는지 표본별 확인한다. 서로 다른 분해 방식이나 지표별 P95는 합산하지 않는다. 실제 V12 결과와 별도로 추적 오버헤드와 느린 표본을 기록한다.
+
+### M1·S1 첫 표시 진단
+
+[입력 추적](../../solo/diagnostics/input_trace.py)에 `--body M1` 또는 `--body S1`과 `--startup`을 추가한다. 기존 기본 동작은 S1 입력 추적이다. [실행 방법](../../solo/OPERATIONS.md#첫-표시와-단문-입력-진단)을 따른다. 공식 perf.py의 fixture와 시간 기준을 유지한다. 추적을 끈 대조는 기존 trial을 호출한다.
+
+| 지표 | 의미 |
+|---|---|
+| jsResource | app.js 요청 시작부터 응답 완료까지 |
+| jsEval | 초기 스크립트 주입부터 제목 DOM 관찰까지 동일 메인 스레드의 EvaluateScript·v8.evaluateModule 합집합 |
+| openRequests | 첫 API 요청부터 제목 관찰 전 마지막 API 응답 완료까지 |
+| afterResponse | 마지막 API 응답 완료부터 합성 제목이 DOM에서 관찰될 때까지 |
+| beforeTitleLayout | 초기 주입부터 제목 관찰 전까지 Layout 시간 |
+| afterTitleRender | 제목 관찰부터 두 번째 애니메이션 프레임까지 레이아웃·스타일·페인트·레이어·커밋 합집합 |
+| titleToFrame | 위 두 시점의 전체 간격 |
+
+관찰기는 DOM을 읽고 제목 확인 직후 해제한다. 기하 정보는 추적 중 강제로 계산하지 않는다. 프리로드 스캐너가 먼저 요청할 수 있다. 자원 요청·API 대기와 스크립트 실행은 겹치며 지표별 중앙값과 P95도 서로 다른 표본일 수 있다. 구간을 더해 첫 표시 시간을 추정하지 않는다. JS 평가는 백그라운드 파싱과 모든 후속 콜백 시간을 포함하지 않는다.

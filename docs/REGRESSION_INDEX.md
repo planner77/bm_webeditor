@@ -272,3 +272,5 @@ I22-F07 → V08 latest main drift/ancestry/exact verification; [Work Packet](exe
 | I48-F05 / I48-P01 추가 | 소유자·공유 탭 분리와 저장 재시도 | [#48 원장](ISSUE_48_FAILURE_ANALYSIS.md#i48-f05--ac2-공유-탭-회귀-검사-준비) · [탭별 요청·이동 취소](../solo/tests/integration/long_text.py) · [목록 실패·영수증](../solo/tests/integration/workspace.test.mjs) |
 | I48-P01 정밀 진단 | S1 키 이벤트·레이아웃·프레임 간격 | [#48 원장](ISSUE_48_FAILURE_ANALYSIS.md) · [계측](../solo/diagnostics/input_trace.py) · [경계 검사](../solo/diagnostics/test_input_trace.py) |
 | I48-F06 | S1 첫 포커스에서 본문 맨 아래 이동 | [#48 원장](ISSUE_48_FAILURE_ANALYSIS.md#i48-f06--ac4-장문-최초-포커스-시-끝으로-이동) · [포커스 전후와 재인증 선택](../solo/tests/integration/long_text.py) |
+| I48-F07 / I48-P01 | 초기 로그인 포커스와 M1 본문 위치 | [#48 원장](ISSUE_48_FAILURE_ANALYSIS.md#i48-f07--ac4-최초-인증-화면과-첫-글자-입력-시-위치-변경) · [대기·실패·좁은 화면·접근성](../solo/tests/integration/long_text.py) |
+| I48-F08 | 최초 표시 계측과 다중 스레드 합성 | [#48 원장](ISSUE_48_FAILURE_ANALYSIS.md#i48-f08--시작-구간-단위-검사-데이터-생성-오류) · [시작 구간 검사](../solo/diagnostics/test_input_trace.py) |
