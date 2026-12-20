@@ -9,5 +9,7 @@ def kill(point):
         os.kill(os.getpid(), 9)
 
 
+recovery = op if op in ('before','after') else None
+op = 'rehearsal' if recovery else op
 execute(op, root / 'job', root / 'frozen.v0.db' if op == 'prepare' else None,
-        root / 'candidate.v1.db' if op == 'rehearsal' else None, kill)
+        root / 'candidate.v1.db' if op == 'rehearsal' else None, kill, recovery=recovery)

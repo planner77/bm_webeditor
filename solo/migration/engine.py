@@ -122,11 +122,38 @@ def prepare(root, jobdir, db, job, tables, event, rollback):
     record(jobdir / 'job.json', job, rollback)
 
 
-def return_copy(mode, root, jobdir, job, tool, rollback):
+def output_set(root, mode):
+    names = {'candidate': [], 'before': ['return.v0.db'],
+             'after': ['archive.v0.db', 'archive.v1.db', 'return.v1.db']}
+    return {name: fingerprint(root / name) for name in ['candidate.v1.db', *names[mode]]}
+
+
+def check_output(mode, root, jobdir, job, tool):
+    proof = jobdir / (mode + '.json')
+    private(proof)
+    pins = output_set(root, mode)
+    require(proof.read_bytes() == canonical(dict(tool=tool, files=pins)), 'OUTPUT')
+    source, candidate = root / 'frozen.v0.db', root / 'candidate.v1.db'
+    expected = dict(manifest=job['manifest'], tool=tool)
+    with ExitStack() as locks:
+        for name, pin in pins.items():
+            locks.enter_context(frozen(root / name, pin))
+        if mode != 'after':
+            oracle(source, job['at'], candidate, phase='active', **expected)
+        for name in pins:
+            if name.endswith('.v0.db'):
+                oracle(source, job['at'], root / name)
+            elif name != candidate.name:
+                oracle(source, job['at'], root / name, changed=str(candidate), **expected)
+
+
+def return_copy(mode, root, jobdir, job, tool, rollback, event):
     candidate = root / 'candidate.v1.db'
     receipt = jobdir / 'candidate.json'
     private(receipt)
-    original = json.loads(receipt.read_bytes())
+    evidence = json.loads(receipt.read_bytes())
+    require(evidence['tool'] == tool, 'CANDIDATE')
+    original = evidence['files'][candidate.name]
     source = root / 'frozen.v0.db'
     expected = dict(manifest=job['manifest'], tool=tool)
     fallback = root / ('return.v0.db' if mode == 'before' else 'archive.v0.db')
@@ -138,14 +165,18 @@ def return_copy(mode, root, jobdir, job, tool, rollback):
             oracle(source, job['at'], candidate, phase='active', **expected)
         with database(jobdir / 'backup.db') as backup, snapshot(backup, fallback, rollback) as tmp:
             oracle(source, job['at'], tmp)
+        event('after-fallback')
+        result = {}
         if mode == 'after':
             saved = root / 'archive.v1.db'
             with snapshot(active, saved, rollback) as tmp:
                 oracle(source, job['at'], tmp, changed=str(candidate), **expected)
             with frozen(saved) as (latest, _), snapshot(latest, root / 'return.v1.db', rollback) as tmp:
                 report = oracle(source, job['at'], tmp, changed=str(candidate), **expected)
-                return dict(currentVersions=report['currentVersions'], receipts=report['receipts'])
-    return {}
+                result = dict(currentVersions=report['currentVersions'], receipts=report['receipts'])
+        event('after-return')
+        record(jobdir / (mode + '.json'), dict(tool=tool, files=output_set(root, mode)), rollback)
+    return result
 
 
 def advance(op, root, jobdir, job, tables, event, rollback):
@@ -194,9 +225,13 @@ def advance(op, root, jobdir, job, tables, event, rollback):
                 db.execute("UPDATE migration_state SET phase='verified'")
                 phase = 'verified'
                 event('before-verified')
+            elif op.startswith('check-'):
+                require(phase == 'verified', 'UNVERIFIED')
+                check_output(op[6:], root, jobdir, job, tool)
+                phase = op
             elif op in ('before', 'after'):
                 require(phase == 'verified', 'UNVERIFIED')
-                counts.update(return_copy(op, root, jobdir, job, tool, rollback))
+                counts.update(return_copy(op, root, jobdir, job, tool, rollback, event))
                 phase = 'return-v0' if op == 'before' else 'return-v1'
             elif op == 'rehearsal':
                 require(phase == 'verified', 'UNVERIFIED')
@@ -211,7 +246,7 @@ def advance(op, root, jobdir, job, tables, event, rollback):
                 candidate = root / 'candidate.v1.db'
                 with frozen(candidate) as (_, pin):
                     compare(candidate, 'active')
-                    record(jobdir / 'candidate.json', pin, rollback)
+                    record(jobdir / 'candidate.json', dict(tool=tool, files={candidate.name: pin}), rollback)
             unchanged()
         if op == 'verify':
             event('after-verified')
@@ -219,13 +254,15 @@ def advance(op, root, jobdir, job, tables, event, rollback):
         with frozen(stage) as (_, pin):
             compare(stage, 'verified')
             record(proof, pin, rollback)
+    if op in ('before', 'after', 'rehearsal'):
+        check_output('candidate' if op == 'rehearsal' else op, root, jobdir, job, tool)
     if sealed:
         require(proof.read_bytes() == canonical(fingerprint(stage)), 'SEAL')
     sync(jobdir)
     return dict(phase='candidate' if op == 'rehearsal' else phase, **counts)
 
 
-def execute(op, jobdir, source=None, target=None, event=lambda _: None, recovery=None):
+def execute(op, jobdir, source=None, target=None, event=lambda _: None, recovery=None, check=None):
     require(op in OPS, 'OPERATION', 2)
     jobdir = Path(jobdir).absolute()
     root = jobdir.parent
@@ -237,6 +274,9 @@ def execute(op, jobdir, source=None, target=None, event=lambda _: None, recovery
     require((Path(source).absolute() if source else None) == (path if initial else None), 'SOURCE', 2)
     require((Path(target).absolute() if target else None) ==
             (root / 'candidate.v1.db' if op == 'rehearsal' else None), 'TARGET', 2)
+    if check is not None:
+        require(op == 'rehearsal' and check in ('candidate','before','after'), 'ARGUMENT', 2)
+        op = 'check-' + check
     if recovery is not None:
         require(op == 'rehearsal' and recovery in ('before','after'), 'ARGUMENT', 2)
         op = recovery

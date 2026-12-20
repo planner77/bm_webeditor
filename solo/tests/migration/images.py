@@ -33,29 +33,40 @@ def check(image):
         execute('prepare',job,src)
         execute('migrate',job)
         execute('verify',job)
-        execute('rehearsal',job,target=active)
+        def rehearsal(*options):
+            subprocess.run([sys.executable,'migration/cli.py','rehearsal','--job-dir',job,
+                            '--target',active,*options],stdout=subprocess.PIPE,check=True)
+        rehearsal()
+        rehearsal('--check','candidate')
         original, new, restored = [p/'solo.db' for p in (previous,candidate,rollback)]
         shutil.copyfile(active,new)
         smoke(candidate,image,'before')
         assert dump(active,ALL) == dump(new,ALL)
         start = time.monotonic()
-        shutil.copyfile(job/'backup.db',original)
+        rehearsal('--rollback','before')
+        rehearsal('--check','before')
+        shutil.copyfile(root/'return.v0.db',original)
         smoke(previous,V0,'legacy')
         assert dump(original) == dump(src)
         print('PASS V05-04 isolated 0.1.0',round(time.monotonic()-start,3),original.stat().st_size,flush=True)
-        smoke(candidate,image,'write')
+        # Only the synthetic candidate is writable. Keep the same inode and
+        # never mount the workspace containing the frozen input or backup.
+        active.rename(new)
+        try:
+            smoke(candidate,image,'write')
+        finally:
+            new.rename(active)
         start = time.monotonic()
-        saved = base / 'after.db'
-        subprocess.run(['node','--input-type=module','-e',"""
-            import {copyDatabase} from './backup.mjs'
-            await copyDatabase(process.argv[1],process.argv[2])
-            await copyDatabase(process.argv[2],process.argv[3])
-        """,new,saved,restored],check=True)
+        rehearsal('--rollback','after')
+        rehearsal('--check','after')
+        saved = root / 'archive.v1.db'
+        assert dump(root/'archive.v0.db') == dump(src)
+        shutil.copyfile(root/'return.v1.db',restored)
         with unittest.TestCase().assertRaises(ValueError):
             smoke(rollback,V0,'legacy')
         shutil.copyfile(candidate/'synthetic.keys',rollback/'synthetic.keys')
         smoke(rollback,V1,'replay')
-        assert dump(new,ALL) == dump(saved,ALL) == dump(restored,ALL)
+        assert dump(active,ALL) == dump(saved,ALL) == dump(restored,ALL)
         assert src.read_bytes() == before and dump(original) == dump(src)
         print('PASS V05-05 isolated 0.2.0, receipt replay',round(time.monotonic()-start,3),
               sum(p.stat().st_size for p in (original,saved,restored)),flush=True)

@@ -7,6 +7,7 @@ from playwright.sync_api import sync_playwright, expect
 class Browser(Case):
     def test_migrated(self):
         self.through()
+        self.cli('rehearsal',check='candidate')
         db = self.base / 'solo.db'
         shutil.copyfile(self.target, db)
         secret = secrets.token_urlsafe()

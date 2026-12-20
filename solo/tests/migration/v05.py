@@ -182,10 +182,23 @@ os.kill(os.getpid(),9)
         self.assertFalse((self.job / 'candidate.json').exists())
         self.assertTrue(self.target.exists())
         before = self.target.read_bytes()
+        self.cli('rehearsal',False,check='candidate')
         self.cli('rehearsal',False,'before')
         self.cli('rehearsal',False,'after')
         self.cli('rehearsal',False)
         self.assertEqual(self.target.read_bytes(),before)
+
+    def test_02_incomplete_return(self):
+        for event in ('after-fallback','after-return'):
+            self.reset()
+            self.through()
+            self.cli('rehearsal',check='candidate')
+            product('write',self.target)
+            self.crash('after',event)
+            self.assertTrue((self.root/'archive.v0.db').exists())
+            self.cli('rehearsal',False,check='after')
+            self.cli('rehearsal',False,'after')
+            self.assertFalse((self.job/'after.json').exists())
 
     def test_03_links(self):
         self.through()
@@ -207,6 +220,7 @@ os.kill(os.getpid(),9)
             self.assertEqual(self.cli('rehearsal',False,'before')['exit'],4)
             self.assertFalse((self.root/'return.v0.db').exists())
         self.assertEqual(self.cli('rehearsal',True,'before')['phase'],'return-v0')
+        self.cli('rehearsal',check='before')
         frozen = self.root / 'return.v0.db'
         product('legacy',frozen,legacy(self.base))
         self.assertEqual(dump(self.src),dump(frozen))
@@ -231,8 +245,11 @@ os.kill(os.getpid(),9)
         self.assertEqual(dump(self.target,ALL),dump(saved,ALL))
         self.assertEqual(sql(saved,'SELECT count(*) FROM receipts'),[(1,)])
         self.assertEqual(sql(saved,'SELECT count(*) FROM links'),[(1,)])
+        self.cli('rehearsal',check='after')
         product('replay',running)
         self.assertEqual(dump(saved,ALL),dump(running,ALL))
+        sql(saved,'DELETE FROM links')
+        self.cli('rehearsal',False,check='after')
         print('PASS v1 return',round(time.monotonic()-begin,3),
               sum(p.stat().st_size for p in (previous,saved,running)),flush=True)
 
