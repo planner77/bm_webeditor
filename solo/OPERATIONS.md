@@ -18,7 +18,7 @@ python3 check-docker.py --run
 
 ## 이미지 준비와 반입
 
-루트의 Dockerfile은 비교 앱이다. Solo는 루트에서 `docker build --platform linux/amd64 -f solo/Dockerfile -t bm-solo:local .`로 빌드한다. 빌드 시 base image와 npm이 필요하다. 운영 반입 시 재빌드 없이 앞서 실제 검사한 이미지 ID와 태그를 사용한다. Dockerfile 전용 allowlist로 루트 LICENSE와 Solo 소스만 전송한다. 운영 배포 전 베이스 패치, 라이선스, SBOM과 취약점 검토를 수행한다.
+루트의 Dockerfile은 비교 앱이다. Solo는 루트에서 `docker build --platform linux/amd64 -f solo/Dockerfile -t bm-solo:local .`로 빌드한다. 빌드 시 고정한 Node·Alpine 이미지, npm 및 Alpine APK 저장소가 필요하다. 고정한 패키지가 없으면 빌드를 중단하고 버전 변경과 전체 검증을 함께 진행한다. 실제 운영 이미지는 셸과 npm을 포함하지 않는다. 로컬에 준비한 이미지의 재검증은 solo에서 `node verify.mjs` 후 `python3 check-docker.py --run --image "$IMAGE"`를 실행한다. 운영 반입 시 재빌드 없이 앞서 실제 검사한 이미지 ID와 태그를 사용한다. Dockerfile 전용 allowlist로 루트 LICENSE와 Solo 소스만 전송한다. 운영 배포 전 베이스 패치, 라이선스, SBOM과 취약점 검토를 수행한다.
 
 ```bash
 # 검증한 정확한 이미지 이름을 IMAGE에 지정한 후 빌드 PC에서 실행

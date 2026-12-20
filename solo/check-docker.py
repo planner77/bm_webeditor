@@ -43,11 +43,11 @@ def static_checks():
     print("PASS static Docker inputs and Compose assertions", flush=True)
 
 
-def integration():
+def integration(existing_image):
     if not shutil.which('docker'):
         sys.exit('BLOCKED: Docker CLI unavailable. Run on the local Docker host.')
     project = "bm-check-" + secrets.token_hex(10)
-    image = "bm-solo:" + project
+    image = existing_image or "bm-solo:" + project
     original, restored, backups = [project + s for s in ("-data", "-restored", "-backups")]
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
@@ -92,10 +92,16 @@ def integration():
         fmt = "{{.Image}} {{.State.Health.Status}} {{.HostConfig.ReadonlyRootfs}} {{.RestartCount}}"
         facts = subprocess.check_output(["docker", "inspect", "-f", fmt, cid], text=True)
         assert facts.split() == [image_id, "healthy", "true", "0"]
-        assert compose("exec", "-T", "solo", "id", "-u", capture=True).strip() == "1000"
-        permissions = compose("exec", "-T", "solo", "stat", "-c", "%u:%g:%a",
-                              "/data", "/backups", capture=True)
-        assert permissions.split() == ["1000:1000:700"] * 2
+        # The minimal runtime has no shell or coreutils.
+        compose("exec", "-T", "solo", "node", "-e", """
+            const assert = require('node:assert/strict')
+            assert.equal(process.getuid(), 1000)
+            assert.equal(process.getgid(), 1000)
+            for (const dir of ['/data', '/backups']) {
+              const {uid, gid, mode} = require('node:fs').statSync(dir)
+              assert.deepEqual([uid, gid, mode & 0o777], [1000, 1000, 0o700])
+            }
+        """)
         _, cookie = api("login", password=env["OWNER_PASSWORD"])
         assert cookie
 
@@ -107,19 +113,25 @@ def integration():
         assert spec["services"]["solo"]["environment"]["DB_DRIVER"] == invalid
     env["DB_DRIVER"] = "sqlite"
     print("Temporary project:", project, flush=True)
-    subprocess.run(["docker", "build", "--platform", "linux/amd64", "-f", "solo/Dockerfile",
-                    "-t", image, "."], cwd=ROOT, check=True)
+    if not existing_image:
+        subprocess.run(["docker", "build", "--platform", "linux/amd64", "-f", "solo/Dockerfile",
+                        "-t", image, "."], cwd=ROOT, check=True)
     image_id = subprocess.check_output(["docker", "image", "inspect", "-f", "{{.Id}}", image],
                                        text=True).strip()
     print("Local image ID:", image_id, flush=True)
     # Compare with the exact bundle exercised by browser.py in the preceding verification.
     files = sorted(RUNTIME | {"dist/app.js", "dist/licenses.txt", "LICENSE"})
     hashes = subprocess.check_output(["docker", "run", "--rm", "--read-only", "--network", "none",
-                                      "--cap-drop", "ALL", image_id, "sha256sum", *files], text=True)
+                                      "--cap-drop", "ALL", image_id, "node", "-e", """
+        for (const file of process.argv.slice(1)) {
+          const bytes = require('node:fs').readFileSync(file)
+          console.log(require('node:crypto').hash('sha256', bytes))
+        }
+    """, *files], text=True)
     expected = []
     for name in files:
         path = (ROOT if name == "LICENSE" else HERE) / name
-        expected.append(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {name}")
+        expected.append(hashlib.sha256(path.read_bytes()).hexdigest())
     assert hashes.splitlines() == expected, "image differs from local runtime, run node verify.mjs first"
     print("PASS image and local runtime SHA256 match", len(files), flush=True)
     # Only remove uniquely named, test-owned resources after successful verification.
@@ -160,6 +172,10 @@ if __name__ == "__main__":
         sys.exit("Python assertions must be enabled")
     parser = argparse.ArgumentParser()
     parser.add_argument("--run", action="store_true")
+    parser.add_argument("--image", help="test an already built or pulled local image without rebuilding")
+    args = parser.parse_args()
+    if args.image and not args.run:
+        parser.error("--image requires --run")
     static_checks()
-    if parser.parse_args().run:
-        integration()
+    if args.run:
+        integration(args.image)

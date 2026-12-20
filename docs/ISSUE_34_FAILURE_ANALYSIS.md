@@ -15,3 +15,10 @@
 - I34-F03 · AC2·5 · V1 앱에 키보드 회귀를 추가한 python3 browser.py exit 1. Escape 후 AI 버튼이 inactive였다. 모달 제거 뒤 실행되던 close를 DOM 분리 전으로 옮겼다. 재빌드 후 동일 검사와 최종 검사에서 Escape 초점 복원·Enter 재열기·Space 선택·초안 유지 통과. 실제 OS IME 검증과 구분한다.
 - I34-F04 · AC4~5 · 1차 보완본(검증 지문 73740844…e815d)에서 두 runner는 exit 0이었으나 호스트와 이미지 10개 파일의 sha256sum 결과 대조(diff -q)는 exit 1. app.js만 달랐다. 로컬 esbuild가 상위 비교 앱 tsconfig.json의 JSX 설정을 물려받았다. 빈 tsconfig로 이미지 결과를 재현하고 solo/build.mjs에서 독립 JSX·target을 고정했다. 최종 이미지에서 LICENSE 포함 11개 파일 해시 일치 확인을 필수화하고 전체 재검사 통과. 과거 검증 이미지는 사용하지 않는다.
 - I34-N01 후속 · 이번 검증도 합성 모델과 SQLite에 한정한다. 실제 PostgreSQL, 사내 CA·모델·프록시 연결은 NOT TESTED이며 이번 소스 반영 범위에서 제외한다.
+
+## I34-F05 · 2026-12-20 · AC4 후속 정식 게시
+
+- BM Solo linux/amd64, 최초 main `460b864eb4233fde3bfd37c5318595ed253aa94f`, OCI 표기 추가 이미지 `sha256:9ce620f074f043e15e5e2e916b276b110397724d0e67bfb48d7a082accaa3f4a`. 합성 저장·복원과 npm audit 전체/운영 0건 통과 후 이미지 검사에서 게시 중단. Syft 1.58.0 CycloneDX SHA256 `c5c79f6eec0d7b85ba7738420d437fdb0bc1ccb50aa911ab529329979824633a`.
+- Grype 0.124.0, DB v6.1.11(2026-12-20T06:18:31Z), grype sbom:syft.json 스캔 자체는 exit 0이나 292건 일치(Critical 2, High 116). Node 24.22.3과 런타임에 불필요한 Perl·npm 등 기본 이미지 구성요소가 포함됐다. 이 이미지는 게시·배포하지 않았다. #32의 glibc-dynamic 기반 분리 방식을 적용하고 Node 24.24.0으로 갱신해 재검사한다.
+- I34-F05 1차 재검사 · Node 24.24.0 + glibc-dynamic, 이미지 `sha256:ea825610c412db5b668adca071252043b5286fb67e62310199be07c70027a65a`. 전체 제품 및 Docker 검사 exit 0이나 같은 DB에서 glibc 2.44-r38에 2건 일치(High 1, Low 1). 0건을 요구한 로컬 게시 전 대조 exit 1. 해당 패키지의 수정 여부를 확정할 수 없어 게시 보류. 다른 런타임으로 교체해 재검증한다.
+- I34-F05 2차 재검사 · Node 24.24.0 Alpine 및 scratch, 검증 지문 `0156eb987d5884b8ac9d4034fa672502492ec43475e7308ad377f1bfe39b00f8`. npm 감사 2종, verify.mjs, check-docker.py --run exit 0. Syft가 Node와 APK 4개를 식별했다. 동일 Grype DB에서 일치 0건, 게시 전 대조 exit 0. 이 결과는 해당 시점에 식별된 구성요소에 한정한다. 최종 OCI 이미지 및 원격 digest 영수증은 작업 기록에서 추적한다.

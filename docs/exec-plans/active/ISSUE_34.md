@@ -45,3 +45,18 @@
 UI_POLICY_RESULT · 390/768/1024/1440/1920px에서 미리보기와 AI 창 가로 넘침, 저장·요청 버튼 접근 확인. 키보드 저장, 선택, Escape 초점 복원, Enter 재열기, 매 요청 선택 초기화, 원문 보존 통과. UX-09는 비교 평가 전용으로 해당 없음.
 
 DOCUMENTATION_SYNC · README, DESIGN, AGENTS, Solo 안내와 운영 절차, ADR-0034, 원장과 회귀 인덱스를 동기화했다. 원격 사전 확인에서 planner77 admin/push, main 비보호, 적용 규칙 없음, Actions disabled 및 runs 0을 확인했다. 로컬 git diff --cached --check 및 변경 27경로·추가 상대 링크 32개·Solo tree·원장 ID 검사 통과. 최종 커밋·원격 대조는 [#34](https://github.com/planner77/bm_webeditor/issues/34)에 기록한다. 실제 PostgreSQL·사내 모델·프록시·CA, Windows Excel·OS IME 및 운영 반입 전 SBOM·취약점 검토는 미실행이다. NOT PUBLISHED / NOT DEPLOYED / OPEN.
+
+## Owner 후속 승인 · 2026-12-20 · BM Solo 0.1.0
+
+기존 보류 이후 Owner가 latest 태깅·정식 GHCR 게시, 로컬 운영 배포, 문서 갱신과 #34 수동 종료를 명시적으로 위임했다. #32의 비교 앱과 #34의 독립 사이트는 서로 다른 제품이므로 비공개 패키지, Compose 프로젝트, 포트와 데이터 볼륨을 분리한다. 새 SemVer 태그, 기존 비교 앱 교체, 외부 공개와 실제 모델 연결은 제외한다.
+
+- HIGH · LOCAL_ONLY / SINGLE. 위임 0건. 기존 배포 절차를 Manager가 직접 수행하고 토큰·effort는 UNKNOWN이다. 최초 검토한 main은 `460b864eb4233fde3bfd37c5318595ed253aa94f`다.
+- REUSE_DECISION · [#32 운영 기록](ISSUE_32.md)과 [Solo 절차](../../../solo/OPERATIONS.md)를 참조했다. 앱과 lock은 그대로 두고 I34-F05에 따라 실행 이미지를 보완한다. 빌드 시 OCI source, title, version, revision을 부여한다. 기존 제품 0.1.0을 유지한다.
+- TEST_LIFECYCLE_REVIEW · 각 Solo tree에서 verify.mjs 재실행. 최초에는 check-docker.py를 비공개 임시 실행기로 호출해 빌드 단계만 기빌드 이미지 지정으로 교체하고 정적·파일·기동·영속성·복원 검사를 유지한다. 게시 전 이미지와 원격 digest로 가져온 이미지를 각각 검사한다. 운영 DB에는 테스트 문서를 쓰지 않는다.
+
+### 게시 전 보완 · I34-F05
+
+- 최초 및 1차 보완 이미지는 [실패 원장](../../ISSUE_34_FAILURE_ANALYSIS.md)에 보존했다. 최종 빌드는 Node 24.24.0 Alpine, npm 11.21.3과 digest 고정 Alpine 3.25를 사용한다. 실행 이미지에는 Node 및 LICENSE, 버전 고정한 musl·libgcc·libstdc++·CA 인증서 묶음과 APK 목록, 제품·고지를 넣었다. 셸과 npm이 없어 UID/GID·권한·11개 파일의 SHA256을 Node로 대조한다. 기빌드 및 pull한 이미지는 같은 검사기의 --run --image 옵션으로 검증한다.
+- 검증 지문 `0156eb987d5884b8ac9d4034fa672502492ec43475e7308ad377f1bfe39b00f8`. 기존 lock·합성 fixture·브라우저 환경 유지. 최종 node verify.mjs 1회 10,450ms, Node 8/8, Chromium 5개 폭 및 python3 check-docker.py --run 1회 exit 0. 비루트·읽기 전용·복원·회수·재기동 통과. 두 로그 10,945 bytes를 이 절에 요약했다. 앱·UI 변경 없음.
+- npm audit 전체·운영 각각 0건, npm CycloneDX SHA256 `9d60d913bf20ad4b1fd6cc69f3da711ed56f7a151503ebe41b462a8b338fb5a9`. 이미지 CycloneDX SHA256 `959158c07d06717347b4a3081c78eadd767ca4d13c8f0d3637cb7474d0063492`, Grype 일치 0건. 번들 MIT·ISC 고지 SHA256 `4ea86f9d26b67ad75b5c7319b288eb2c5231b89382b23eea94598ee0df7257dc`.
+- 제3자 경계 · APK 메타데이터에서 musl(MIT), ca-certificates-bundle(MPL-2.0 AND MIT), libgcc·libstdc++(GCC 패키지의 GPL/LGPL 표기)를 확인했다. [GCC 런타임 예외](https://gcc.gnu.org/onlinedocs/libstdc++/manual/license.html)와 [라이선스 원문](https://gcc.gnu.org/onlinedocs/gcc/Copying.html)을 참조한다. 수정하지 않은 시스템 라이브러리와 제품 고지를 구분한다. Owner 비공개 저장 및 로컬 실행 범위다. 외부 재배포 전 원문 고지·대응 소스 제공 조건을 별도 검토한다.
