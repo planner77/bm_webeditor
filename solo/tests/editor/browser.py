@@ -277,6 +277,21 @@ def run(browser,url,password,pw):
     expect(p.locator(':fullscreen')).to_have_count(1)
     p.evaluate('document.exitFullscreen()')
     expect(p.locator('.wide')).to_have_count(0)
+    # The native promise may resolve and exit before the first fullscreenchange.
+    p.evaluate('''()=>{
+        const native=HTMLElement.prototype.requestFullscreen
+        HTMLElement.prototype.requestFullscreen=function(){
+            const entered=native.call(this)
+            window.exited=entered.then(()=>document.exitFullscreen())
+            return entered
+        }
+    }''')
+    click('집중 보기')
+    click('전체 화면')
+    p.evaluate('window.exited')
+    expect(p.locator(':fullscreen')).to_have_count(0)
+    expect(p.locator('.wide')).to_have_count(0)
+    expect(button('집중 보기')).to_be_focused()
     p.evaluate("()=>{HTMLElement.prototype.requestFullscreen=()=>Promise.reject(Error())}")
     click('집중 보기')
     click('전체 화면')
