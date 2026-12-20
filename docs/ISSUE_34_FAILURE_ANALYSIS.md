@@ -1,0 +1,17 @@
+# #34 · 미검증 원장
+
+[작업 기록](exec-plans/active/ISSUE_34.md) · [운영 절차](../solo/OPERATIONS.md)
+
+- I34-B01 · 2026-12-20 · AC4~5 · Linux x64 · 합성 입력. python3 check-docker.py --run이 docker compose config --quiet 단계에서 실행 파일 부재로 종료했다. 명시적 도구 발견 검사를 추가한 재시도도 exit 1 BLOCKED다. 정적 검사와 독립 Node 실행 성공이 컨테이너 기동을 입증하지 않는다. Owner 지정 로컬 Codex에서 실제 Docker 엔진·Compose v2로 빌드, 컨테이너 재생성, 권한, 복구, 기존 공유 링크 거부를 재검증한다. 결과를 이 원장에 추가한다.
+- I34-N01 · AC1~2 · 실제 PostgreSQL과 사내 모델·프록시·사내 CA는 미검증이다. 현재 SQLite와 비동기 대역, 내부 모델 모의 응답만 검사했다. PostgreSQL은 후속 구현 사항이다. 실제 모델 연결은 승인된 비민감 문서로 확인한다.
+
+## 2026-12-20 로컬 인수 · WSL2 x64 · BM Solo 합성 fixture
+
+아래 V1은 패치 원본(검증 지문 63a59f3f…aed3f), 최종 수정본은 [작업 기록](exec-plans/active/ISSUE_34.md)의 Solo tree `232f82befb6787467a1ae2f3f91c84b1ef477afb`이다. 앞선 실패와 별도로 재검사 결과를 기록한다.
+
+- I34-B01 후속 · Docker Engine 29.8.0과 Compose 플러그인 5.5.1에서 실행 가능했다. 첫 실기동은 I34-F01로 실패했다. 최종 `python3 check-docker.py --run` exit 0으로 로컬 Docker 차단 해소. 기존 인계 환경에서는 재시도하지 않았다.
+- I34-F01 · AC4~5 · V1에서 위 명령 exit 1. 빌드 후 healthy 기대와 달리 재시작했다. 권한을 제한한 checkout의 0600 파일을 root 소유로 복사해 UID 1000이 /app/server.mjs를 열 때 EACCES가 발생했다. 이미지의 실행 소스와 LICENSE에 COPY --chmod=0644 적용. 같은 checkout에서 재검사 및 최종 검사 통과. /data와 /backups는 1000:1000, 0700 유지. 기존 외부 볼륨은 운영 전 별도 확인한다.
+- I34-F02 · AC1 · V1에서 명시한 빈 DB_DRIVER가 docker compose config --format json(exit 0)에서 sqlite로 변환됐다. 직접 실행과 같은 거부를 기대했으나 기본값 보간이 빈 값도 대체했다. 미지정 때만 기본값을 사용하도록 수정했다. 빈 값과 postgresql 보간, DB 생성 전 거부 및 이미지 복원 CLI의 거부(exit 1) 확인. 실제 DB 전환은 I34-N01로 유지한다.
+- I34-F03 · AC2·5 · V1 앱에 키보드 회귀를 추가한 python3 browser.py exit 1. Escape 후 AI 버튼이 inactive였다. 모달 제거 뒤 실행되던 close를 DOM 분리 전으로 옮겼다. 재빌드 후 동일 검사와 최종 검사에서 Escape 초점 복원·Enter 재열기·Space 선택·초안 유지 통과. 실제 OS IME 검증과 구분한다.
+- I34-F04 · AC4~5 · 1차 보완본(검증 지문 73740844…e815d)에서 두 runner는 exit 0이었으나 호스트와 이미지 10개 파일의 sha256sum 결과 대조(diff -q)는 exit 1. app.js만 달랐다. 로컬 esbuild가 상위 비교 앱 tsconfig.json의 JSX 설정을 물려받았다. 빈 tsconfig로 이미지 결과를 재현하고 solo/build.mjs에서 독립 JSX·target을 고정했다. 최종 이미지에서 LICENSE 포함 11개 파일 해시 일치 확인을 필수화하고 전체 재검사 통과. 과거 검증 이미지는 사용하지 않는다.
+- I34-N01 후속 · 이번 검증도 합성 모델과 SQLite에 한정한다. 실제 PostgreSQL, 사내 CA·모델·프록시 연결은 NOT TESTED이며 이번 소스 반영 범위에서 제외한다.

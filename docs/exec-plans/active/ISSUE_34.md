@@ -1,0 +1,47 @@
+# #34 · BM Solo 저장소·AI 문맥 및 Docker 검증
+
+[Issue](https://github.com/planner77/bm_webeditor/issues/34) · [설계](../../architecture/ADR-0034-storage-context.md) · [운영 절차](../../../solo/OPERATIONS.md) · [미검증 원장](../../ISSUE_34_FAILURE_ANALYSIS.md)
+
+2026-12-20 · base main ba2e60ce339e3f92a2e192605fce695b083a3a76 · HIGH · workflow_mode=local handoff · execution_mode=SINGLE. 단일 제품과 같은 데이터 흐름을 수정해 역할 분리 이익이 작다. 위임 0, effort 및 토큰 실측 UNKNOWN(미제공). Owner는 Docker 검증을 로컬 Codex에서 진행한다. main 반영, 게시, 실배포, 종료는 이 인계 시점에 수행하지 않았다.
+
+- REUSE_DECISION · AGENTS §5~6, DESIGN, #33 소스·검증과 실패 원장, #32 설정 기록, root Dockerfile·Compose의 입력 제한 및 고정 Node 베이스 검토. 기존 저장 형식 및 백업 API를 유지한다. 비교 앱의 설치·기동·후보 검증 경계는 건드리지 않는다.
+- TEST_LIFECYCLE_REVIEW · 기존 6개 서버 회귀와 브라우저 흐름을 보존하고 스키마·문맥·비동기 어댑터와 Docker 검사를 추가했다. 기존 비교 앱 전체 검사는 별도 범위다. 작업 파일은 solo/ 및 정책·문서, 원장이다.
+- UI_POLICY_RESULT · AI 모달에서 안내, 추가 문맥 선택과 미리보기, 요청문, 제안 요청 순서로 배치한다. 체크박스의 레이블과 포인터 높이를 적용하고 AI 창을 다시 열 때 선택을 지운다. 기존 Ctrl+S·표 렌더링 및 5개 화면 폭 검사를 유지했다.
+- 환경 · Linux x64, Node 24.24.0, npm 11.21.3, Chromium 158.0.8127.0, 임시 SQLite, 합성 문서·루프백 모델. 최종 node verify.mjs 1회 exit 0, 6048ms. 소스·검사 지문 63a59f3f65f32d82375ef93258a5690a0dc72d173a47ac1ce7fe0bc84a1aed3f, lock SHA256 859265de574b1e3cabeb68a84a862b5eb0d3f11dfb055094ff78a2dca0f2ee56. 코드 변경 시 재검증한다.
+
+| AC | 결과 |
+|---|---|
+| AC1 | 드라이버 오설정 시 파일 생성 차단, 실제 SQLite 열 목록과 비동기 대역, readiness 200/503 통과. 실제 PostgreSQL 미구현 |
+| AC2 | 선택 전 추가 전송 0건, 두 옵션 선택 시 모의 서버에서 요청 구조와 상위 제목 확인. 다른 본문·추가 필드 배제 및 다시 열 때 선택 초기화 통과 |
+| AC3 | SINGLE 기본 유지. 단순 반복 검사는 스크립트로 실행 |
+| AC4 | Compose YAML·Docker 입력 정적 검사 통과. 비 Docker 실행 묶음으로 별도 E2E 1회 통과 |
+| AC5 | 오프라인 npm 설치·빌드, Node 8/8, Chromium 390/768/1024/1440/1920 폭 통과. 실제 Docker는 I34-B01 BLOCKED |
+
+다음 단계는 로컬 Codex가 패치 적용 전 최신 원격·로컬 변경을 대조하고 solo에서 node verify.mjs와 python3 check-docker.py --run을 재실행하는 것이다. Docker 검증 전 main 반영은 보류한다. 기존 운영 DB, .env, GHCR, #24와 #26~28은 그대로 보존한다.
+
+## 로컬 인수 계획 · 2026-12-20
+
+- [원본 패치](https://github.com/planner77/bm_webeditor/issues/34#issuecomment-7881648408) BM-SOLO-34-V1은 57,070 bytes, SHA256 무결성 확인 `93705197a30280824a29dfec0bbcc6ce6e81523a27173ac189be4146f416e5bc`. 로컬 base `23bbff3f551eeb631541968ecfbd125b672032f6`에 26개 경로 검토와 git apply --check, 적용 완료. #35·#36 변경과 겹치는 AGENTS.md는 상단 Solo 안내만 바뀐다.
+- workflow_mode=LOCAL_ONLY, execution_mode=SINGLE, Manager 단일 작성자, 위임 0. §5.1과 #34 AC3에 따라 저장·검증·문서 흐름을 함께 검토한다. 독립 승인이나 병렬 구현을 요구하는 제품 경계 변경이 없다. 실제 모델·effort·토큰 실측 UNKNOWN(런타임 계측 미제공).
+- HIGH · #33 standalone의 AC1~5를 전체 재검증한다. 기존 테스트와 lock을 유지하고 #23 I23-F01, #33 원장에 따라 실제 권한과 복원, Chromium 증거를 추가 확인한다. 범위는 solo/와 연결 문서다. 공통 앱·후보 계약 변경이 없어 비교 runner는 제외한다. 승인 종료점은 원격 조건 확인 및 일반 fast-forward 후 #34 기록이다. 게시·운영·종료는 보류한다.
+
+## 로컬 인수 결과 · LOCAL_VERIFIED
+
+원본 26개 경로에 I34-F04 대응으로 solo/build.mjs 한 경로를 추가했다. 실제 비교 앱의 tsconfig를 복사하지 않고 독립 빌드 옵션을 고정했다. 최초 인계 단계의 Docker 보류 사유는 아래 결과로 해소됐다.
+
+- WSL2 Linux 6.6.87.2 x86_64, Node 24.22.3, npm 11.19.1, Python 3.12.11(격리 환경), Playwright 1.66.1, PyYAML 6.0.5, Chromium 153.0.8010.12(CHROMIUM 지정), Docker Engine 29.8.0, Compose 플러그인 v5.5.1. Compose v2 계열 명령과 필요한 옵션을 설치된 플러그인으로 실행했다.
+- Solo Git tree `232f82befb6787467a1ae2f3f91c84b1ef477afb`, verify.mjs 소스·fixture 결합 SHA256 `463f6d07ca32c8289ef0b6efdad4db6206f33ffb28755f1988a029461d5bb832`. lock SHA256은 인계와 동일하다. 합성 입력은 test.mjs, browser.py 및 check-docker.py 안에 있다.
+- 로컬 linux/amd64 이미지 ID `sha256:1764b33c894b395ed28ed8e816f4c13aaf6513425b07e27ffd1b94f144360ada`. app.js SHA256 `e1d036e835e542adffe7c79a829b1d90e001f3a2a46e7a8f73e6500d6ed7e054`. 레지스트리 게시나 운영 반입은 하지 않았다.
+- V1, 1차 보완본, 최종본 순으로 standalone 전체 검사를 3회 실행했다. 중간 Docker 직접 재검사 1회, 브라우저 직접 검사 2회. 최초 실패·추가 대조 결과는 [원장](../../ISSUE_34_FAILURE_ANALYSIS.md) 참조. 최종 결과는 이전 PASS 재사용 없이 아래 두 명령을 순서대로 실행했다. 로그 8,440 bytes를 표 5행으로 요약했다. 원문과 합성 화면 10장은 비공개 경로에만 보관한다.
+
+| 조건 | 최종 관측 |
+|---|---|
+| AC1 PASS | 실제 SQLite 3개 테이블 열, 기본 선택, 미지원 드라이버 및 빈 값 거부, 비동기 대역, readiness 200/503. 이미지의 복원 CLI도 잘못된 두 값에서 DB 접근 전 exit 1 |
+| AC2 PASS | Chromium과 루프백 모델 4회 요청. 기본 본문·요청, 두 옵션, 경로만, 스키마만 대조. 상위 제목과 초안 태그 확인, 다른 본문·키 제외. 잘못된 문맥은 HTTP 400으로 매핑할 오류로 거부 |
+| AC3 PASS | SINGLE 유지. 자동 검사는 로컬 결정적 runner만 사용. AGENTS §5.1, #35·#36 정책·설정 보존 |
+| AC4 PASS | solo/에서 `python3 check-docker.py --run` exit 0, 37,795ms. Docker build 내 Node 8/8, 파일 11개 SHA256 일치. Compose 기동 4회 각각 다른 컨테이너, 동일 이미지, healthy, 재시작 0, UID 1000, 읽기 전용 루트. v2 저장 후 재생성 시 v1 공유본 유지. 온라인 백업 → 새 볼륨 복원 → 두 버전 확인 → 과거 키 404 → 새 키 조회·회수 후 404 → 추가 저장·재생성 후 두 키 404 유지. 기존 볼륨 보존 경고 확인 후 임시 볼륨 3개와 프로젝트 정리 |
+| AC5 PASS | solo/에서 `node verify.mjs` exit 0, 11,498ms. npm ci --offline 106개, npm ls, 문법·lock·MIT/ISC 고지, 번들, Node 8/8(skip 0), Chromium 및 Docker 정적 검사. 별도 --network none 이미지 기동 후 /readyz, /, /app.js, /licenses 4개 응답 확인 |
+
+UI_POLICY_RESULT · 390/768/1024/1440/1920px에서 미리보기와 AI 창 가로 넘침, 저장·요청 버튼 접근 확인. 키보드 저장, 선택, Escape 초점 복원, Enter 재열기, 매 요청 선택 초기화, 원문 보존 통과. UX-09는 비교 평가 전용으로 해당 없음.
+
+DOCUMENTATION_SYNC · README, DESIGN, AGENTS, Solo 안내와 운영 절차, ADR-0034, 원장과 회귀 인덱스를 동기화했다. 원격 사전 확인에서 planner77 admin/push, main 비보호, 적용 규칙 없음, Actions disabled 및 runs 0을 확인했다. 로컬 git diff --cached --check 및 변경 27경로·추가 상대 링크 32개·Solo tree·원장 ID 검사 통과. 최종 커밋·원격 대조는 [#34](https://github.com/planner77/bm_webeditor/issues/34)에 기록한다. 실제 PostgreSQL·사내 모델·프록시·CA, Windows Excel·OS IME 및 운영 반입 전 SBOM·취약점 검토는 미실행이다. NOT PUBLISHED / NOT DEPLOYED / OPEN.

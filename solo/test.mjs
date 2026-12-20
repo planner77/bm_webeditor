@@ -102,6 +102,8 @@ test('LLM opt-in, private network restriction, no redirects, local mock',async t
     res.end(JSON.stringify({choices:[{message:{content:'요약 결과'}}]}))
   }))
   await assert.rejects(assist({...config,LLM_URL:url+'/redirect'},input),{status:502})
+  await assert.rejects(assist({...config,LLM_URL:url},{...input,documentContext:null}),{status:400})
+  await assert.rejects(assist({...config,LLM_URL:url},{...input,includeSchema:'yes'}),{status:400})
   assert.equal(captured,undefined)
   assert.equal((await assist({...config,LLM_URL:url},input)).answer,'요약 결과')
   assert.equal(captured[0],'Bearer '+config.LLM_KEY)
@@ -117,9 +119,68 @@ test('online backup, no overwrite, restore invalidates every share',async t=>{
   await copyDatabase(dir+'/source',dir+'/backup')
   await assert.rejects(copyDatabase(dir+'/source',dir+'/backup'),{code:'EEXIST'})
   await copyDatabase(dir+'/backup',dir+'/restored',true)
+  await assert.rejects(copyDatabase(dir+'/backup',dir+'/restored',true),{code:'EEXIST'})
   const copy=library(dir+'/restored')
   t.after(()=>copy.close())
   assert.equal(copy.run('get',a).title,draft.title)
   assert.throws(()=>copy.run('read',link),{status:404})
   assert.equal(db.run('read',link).title,draft.title)
+})
+
+test('storage selection and readiness never silently substitute SQLite',async t=>{
+  const {openDatabase}=await import('./database.mjs')
+  const {existsSync}=await import('node:fs')
+  const folder=fixture(t)
+  assert.throws(()=>openDatabase({DATA_DIR:folder,DB_DRIVER:'postgresql'}),/DB_DRIVER/)
+  assert.throws(()=>openDatabase({DATA_DIR:folder,DB_DRIVER:''}),/DB_DRIVER/)
+  assert.equal(existsSync(folder+'/solo.db'),false)
+  const config={PUBLIC_ORIGIN:'https://example.invalid',OWNER_PASSWORD:token(),DATA_DIR:folder}
+  const base=await listen(t,site(config))
+  const response=await fetch(base+'/readyz')
+  assert.equal(response.status,200)
+  assert.deepEqual(await response.json(),{ready:true})
+  const mock=()=>({
+    ready:async()=>{throw Error('private database error')},
+    run:async()=>({title:'async adapter'}),
+    close:async()=>{}
+  })
+  const other=await listen(t,site(config,mock))
+  const failed=await fetch(other+'/readyz')
+  assert.equal(failed.status,503)
+  assert.deepEqual(await failed.json(),{ready:false})
+  const read=await fetch(other+'/api',{method:'POST',headers:{origin:config.PUBLIC_ORIGIN,'content-type':'application/json'},body:JSON.stringify({op:'read'})})
+  assert.deepEqual(await read.json(),{title:'async adapter'})
+})
+
+test('document context is opt-in and bounded to active ancestors, title and tags',async()=>{
+  const {documentPath,additionalContext,siteSchema}=await import('./context.mjs')
+  const list=[
+    {id:1,title:'공정',parent:null,body:'private'},
+    {id:2,title:'설비',parent:1,shared:1,expires:123},
+    {id:3,title:'다른 문서',parent:1},
+    {id:4,title:'휴지통',parent:null,trashed:1}
+  ]
+  const doc={id:5,parent:2,title:'점검',tags:'일상',body:'draft'}
+  const path=documentPath(doc,list)
+  assert.deepEqual(path,{ancestors:['공정','설비'],title:'점검',tags:'일상'})
+  assert.deepEqual(additionalContext(doc),{})
+  assert.deepEqual(additionalContext({includeSchema:true}),{structure:siteSchema})
+  assert.deepEqual(additionalContext({documentContext:{...path,hash:'secret',body:'private'}}),{document:path})
+  for(const parent of [4,5,9])assert.equal(documentPath({...doc,parent},list),null)
+  assert.throws(()=>additionalContext({documentContext:{...path,ancestors:Array(17).fill('a')}}))
+  assert.throws(()=>additionalContext({includeSchema:'false'}))
+  const {DatabaseSync}=await import('node:sqlite')
+  const dir=mkdtempSync(tmpdir()+'/solo-schema-')
+  try{
+    const file=dir+'/solo.db'
+    library(file).close()
+    const db=new DatabaseSync(file,{readOnly:true})
+    try{
+      for(const [table,fields] of Object.entries({
+        books:['id','parent','rev','trashed'],
+        versions:['id','rev','title','body','tags','updated'],
+        links:['id','rev','hash','expires']
+      }))assert.deepEqual(db.prepare('SELECT name FROM pragma_table_info(?)').all(table).map(x=>x.name),fields)
+    }finally{db.close()}
+  }finally{rmSync(dir,{recursive:true,force:true})}
 })

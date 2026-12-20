@@ -10,5 +10,8 @@ for(const [path,info] of Object.entries(lock.packages)){
   if(!file)throw Error(path)
   notices.push(path+' '+info.version+'\n'+readFileSync(path+'/'+file,'utf8'))
 }
-execFileSync('node_modules/@esbuild/linux-x64/bin/esbuild',['app.jsx','--bundle','--minify','--outfile=dist/app.js','--legal-comments=inline'],{stdio:'inherit'})
+// Keep the standalone bundle independent of any parent workspace tsconfig.
+execFileSync('node_modules/@esbuild/linux-x64/bin/esbuild',[
+  'app.jsx','--tsconfig-raw={}','--jsx=automatic','--target=es2023',
+  '--bundle','--minify','--outfile=dist/app.js','--legal-comments=inline'],{stdio:'inherit'})
 writeFileSync('dist/licenses.txt',notices.join('\n\n'))

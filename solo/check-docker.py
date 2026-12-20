@@ -1,0 +1,165 @@
+"""BM Solo #34. Default is offline static validation. --run uses a disposable Docker project."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import secrets
+import shutil
+import socket
+import subprocess
+import sys
+import urllib.error
+import urllib.request
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+HERE = ROOT / "solo"
+COMPOSE = HERE / "compose.yaml"
+RUNTIME = {"server.mjs", "database.mjs", "store.mjs", "context.mjs", "ai.mjs",
+           "backup.mjs", "index.html", "style.css"}
+
+
+def static_checks():
+    spec = yaml.safe_load(COMPOSE.read_text())
+    app = spec["services"]["solo"]
+    assert app["user"] == "1000:1000" and app["read_only"]
+    assert app["pull_policy"] == "never" and app["cap_drop"] == ["ALL"]
+    assert app["ports"] == ["127.0.0.1:${PORT:-8310}:8310"]
+    assert app["volumes"] == ["data:/data", "backups:/backups"]
+    assert app["environment"]["DATA_DIR"] == "/data"
+    assert app["environment"]["DB_DRIVER"] == "${DB_DRIVER-sqlite}"
+    assert "build" not in app and "env_file" not in app
+    recipe = (HERE / "Dockerfile").read_text()
+    assert recipe.count("@sha256:") == 2 and "/readyz" in recipe
+    allow = (HERE / "Dockerfile.dockerignore").read_text().splitlines()
+    assert allow[:4] == ["**", "!LICENSE", "!solo/", "solo/**"]
+    files = RUNTIME | {"test.mjs", "build.mjs", "package.json", "package-lock.json", "app.jsx"}
+    assert set(allow[4:]) == {"!solo/" + f for f in files}
+    for name in files:
+        assert (HERE / name).is_file()
+    for name in RUNTIME:
+        assert "/build/" + name in recipe
+    print("PASS static Docker inputs and Compose assertions", flush=True)
+
+
+def integration():
+    if not shutil.which('docker'):
+        sys.exit('BLOCKED: Docker CLI unavailable. Run on the local Docker host.')
+    project = "bm-check-" + secrets.token_hex(10)
+    image = "bm-solo:" + project
+    original, restored, backups = [project + s for s in ("-data", "-restored", "-backups")]
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = str(sock.getsockname()[1])
+    origin = "http://127.0.0.1:" + port
+    # Ignore production interpolation, origin, model credentials and override files.
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("COMPOSE_", "SOLO_", "LLM_"))}
+    env.update(SOLO_IMAGE=image, SOLO_DATA_VOLUME=original, SOLO_BACKUP_VOLUME=backups,
+               PUBLIC_ORIGIN=origin, OWNER_PASSWORD=secrets.token_urlsafe(), DB_DRIVER="sqlite", PORT=port)
+    prefix = ["docker", "compose", "--env-file", os.devnull, "-p", project, "-f", str(COMPOSE)]
+
+    def compose(*args, capture=False):
+        return subprocess.run(prefix + list(args), env=env, cwd=ROOT, text=True,
+                              check=True, stdout=subprocess.PIPE if capture else None).stdout
+
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    cookie = ""
+
+    def api(op, **data):
+        req = urllib.request.Request(origin + "/api", json.dumps(dict(op=op, **data)).encode(),
+              {"Content-Type": "application/json", "Origin": origin, "Cookie": cookie})
+        with opener.open(req, timeout=10) as res:
+            return json.load(res), res.headers.get("Set-Cookie", "").split(";")[0]
+
+    def expect_revoked(link):
+        try:
+            api("read", key=link["key"])
+        except urllib.error.HTTPError as exc:
+            assert exc.code == 404
+        else:
+            raise AssertionError("revoked share still accessible")
+
+    containers = set()
+
+    def start():
+        nonlocal cookie
+        compose("up", "-d", "--force-recreate", "--pull", "never", "--wait", "--wait-timeout", "90")
+        cid = compose("ps", "-q", "solo", capture=True).strip()
+        assert cid and cid not in containers
+        containers.add(cid)
+        # Limit inspect to non-sensitive runtime facts. Never collect Config.Env.
+        fmt = "{{.Image}} {{.State.Health.Status}} {{.HostConfig.ReadonlyRootfs}} {{.RestartCount}}"
+        facts = subprocess.check_output(["docker", "inspect", "-f", fmt, cid], text=True)
+        assert facts.split() == [image_id, "healthy", "true", "0"]
+        assert compose("exec", "-T", "solo", "id", "-u", capture=True).strip() == "1000"
+        permissions = compose("exec", "-T", "solo", "stat", "-c", "%u:%g:%a",
+                              "/data", "/backups", capture=True)
+        assert permissions.split() == ["1000:1000:700"] * 2
+        _, cookie = api("login", password=env["OWNER_PASSWORD"])
+        assert cookie
+
+    compose("config", "--quiet")
+    # An explicit empty or unsupported value must reach the same validation as the CLI.
+    for invalid in ("", "postgresql"):
+        env["DB_DRIVER"] = invalid
+        spec = json.loads(compose("config", "--format", "json", capture=True))
+        assert spec["services"]["solo"]["environment"]["DB_DRIVER"] == invalid
+    env["DB_DRIVER"] = "sqlite"
+    print("Temporary project:", project, flush=True)
+    subprocess.run(["docker", "build", "--platform", "linux/amd64", "-f", "solo/Dockerfile",
+                    "-t", image, "."], cwd=ROOT, check=True)
+    image_id = subprocess.check_output(["docker", "image", "inspect", "-f", "{{.Id}}", image],
+                                       text=True).strip()
+    print("Local image ID:", image_id, flush=True)
+    # Compare with the exact bundle exercised by browser.py in the preceding verification.
+    files = sorted(RUNTIME | {"dist/app.js", "dist/licenses.txt", "LICENSE"})
+    hashes = subprocess.check_output(["docker", "run", "--rm", "--read-only", "--network", "none",
+                                      "--cap-drop", "ALL", image_id, "sha256sum", *files], text=True)
+    expected = []
+    for name in files:
+        path = (ROOT if name == "LICENSE" else HERE) / name
+        expected.append(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {name}")
+    assert hashes.splitlines() == expected, "image differs from local runtime, run node verify.mjs first"
+    print("PASS image and local runtime SHA256 match", len(files), flush=True)
+    # Only remove uniquely named, test-owned resources after successful verification.
+    start()
+    doc, _ = api("create", title="fixture", tags="check", parent=None, body="saved")
+    link, _ = api("share", id=doc["id"], rev=doc["rev"])
+    latest, _ = api("save", **{**doc, "body": "second"})
+    start()
+    assert api("get", id=doc["id"])[0] == latest
+    assert api("read", key=link["key"])[0]["body"] == "saved"
+    print("PASS recreation, latest revision and shared snapshot", flush=True)
+    compose("exec", "-T", "solo", "node", "backup.mjs", "backup", "/backups/test.db")
+    compose("down")
+    env["SOLO_DATA_VOLUME"] = restored
+    compose("run", "--rm", "-T", "--no-deps", "solo", "node", "backup.mjs", "restore", "/backups/test.db")
+    start()
+    assert api("get", id=doc["id"])[0] == latest
+    assert len(api("history", id=doc["id"])[0]) == 2
+    assert api("version", id=doc["id"], version=1)[0]["body"] == "saved"
+    expect_revoked(link)
+    new_link, _ = api("share", id=latest["id"], rev=latest["rev"])
+    assert api("read", key=new_link["key"])[0]["body"] == "second"
+    api("revoke", id=doc["id"])
+    expect_revoked(new_link)
+    updated, _ = api("save", **{**latest, "body": "after restore"})
+    start()
+    assert api("get", id=doc["id"])[0] == updated
+    expect_revoked(link)
+    expect_revoked(new_link)
+    print("PASS fresh volume restore, history, revoke, write and recreation", flush=True)
+    compose("down")
+    subprocess.run(["docker", "volume", "rm", original, restored, backups], check=True)
+    print("PASS Docker smoke. Verified local image:", image)
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        sys.exit("Python assertions must be enabled")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--run", action="store_true")
+    static_checks()
+    if parser.parse_args().run:
+        integration()

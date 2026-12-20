@@ -2,6 +2,8 @@
 
 > **먼저 사용할 제품** · [BM Solo 설치·사용·복구](solo/README.md) — 한 명이 작성하고 저장한 버전을 링크로 공유합니다. [단계별 설계](docs/architecture/ADR-0033-solo.md) · [#33](https://github.com/planner77/bm_webeditor/issues/33). 기존 비교 앱과 분리되어 있으며 기존 이미지는 BM Solo를 포함하지 않습니다.
 
+[BM Solo Docker 운영과 인수 검사](solo/OPERATIONS.md) · [사이트와 DB 구조, AI 문맥 및 PostgreSQL 계획](docs/architecture/ADR-0034-storage-context.md)
+
 ## 기존 비교 프로젝트
 
 > P1 Foundation 및 결정적 로컬 검증 Runner 구현·검증 수용 완료. [#3](https://github.com/planner77/bm_webeditor/issues/3), [#4](https://github.com/planner77/bm_webeditor/issues/4) CLOSED; [#5 Owner FINAL](https://github.com/planner77/bm_webeditor/issues/5#issuecomment-7303310411) 수용(2026-12-01). [#5 검증 결과](docs/architecture/VERIFICATION_RUNNER_VALIDATION.md) · [Work Packet](docs/exec-plans/active/ISSUE_5.md). #5 CLOSED. #6 로컬 피드백 큐와 #12 중립 Clipboard Adapter의 공통 기능 OWNER_FINAL 수용 완료(2026-12-01). [#6 Work Packet](docs/exec-plans/active/ISSUE_6.md) · [#12 Work Packet](docs/exec-plans/active/ISSUE_12.md). 실제 종료 상태는 [#6](https://github.com/planner77/bm_webeditor/issues/6) 및 [#12](https://github.com/planner77/bm_webeditor/issues/12) 원본을 따른다. #26~#28 OPEN/편입 Gate 유지. DOC-A의 NATIVE 및 EXTENDED 합성 동작·성능을 로컬에서 관측했다. 실제 Windows Excel·OS IME 및 제품 선정은 대기 중이다.

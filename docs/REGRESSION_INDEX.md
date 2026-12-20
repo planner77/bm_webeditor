@@ -4,6 +4,7 @@
 
 | ID | 원본 | 현재 실행 테스트 |
 | --- | --- | --- |
+| I34-B01 / I34-N01 / I34-F01~04 | [#34 원장](ISSUE_34_FAILURE_ANALYSIS.md) | [Docker 실기동](../solo/check-docker.py) · [키보드·AI](../solo/browser.py) · [번들](../solo/build.mjs) · [제품 회귀](../solo/verify.mjs) · [작업 기록](exec-plans/active/ISSUE_34.md) |
 | I33-F01~05 / I33-N01 | [#33 원장](ISSUE_33_FAILURE_ANALYSIS.md) | [제품 검증](../solo/verify.mjs) · [복원·권한](../solo/test.mjs) · [브라우저](../solo/browser.py) · [현장 확인](exec-plans/active/ISSUE_33.md) |
 | I23-F01 | [#23 원장](ISSUE_23_FAILURE_ANALYSIS.md) | [비루트 컨테이너 Feedback 저장·재시작 smoke](../scripts/container-smoke.mjs), 기존 SQLite 및 Chromium preview 회귀 |
 | I23-F02 | [#23 원장](ISSUE_23_FAILURE_ANALYSIS.md) | [이미지 SBOM 및 취약점 검사](exec-plans/active/ISSUE_23.md), 기존 npm audit 및 SBOM |

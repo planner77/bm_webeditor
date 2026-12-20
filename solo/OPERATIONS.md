@@ -1,0 +1,69 @@
+# BM Solo · Docker 검증 및 운영
+
+[#34 검증 환경과 결과](../docs/exec-plans/active/ISSUE_34.md)를 참조한다. 운영 전 반드시 아래의 실제 Docker 검사를 통과시킨다. 기존 비교 앱의 Compose와 데이터는 별개다.
+
+## 개발 PC에서 검증
+
+WSL2 Linux x64, Docker Engine과 Compose 플러그인(up --wait 및 config --format json 지원, 검증 버전 v5.5.1), Node 24, Python 3, PyYAML, Playwright와 Chromium을 준비한다. 기존 승인된 인증과 프록시·CA만 사용한다. 저장소 루트에서 실행한다.
+
+```bash
+cd solo
+# 최초 npm 캐시가 비어 있을 때만 실행
+npm ci --ignore-scripts --no-audit --no-fund
+node verify.mjs
+python3 check-docker.py --run
+```
+
+첫 검사는 오프라인 재설치·빌드·서버·브라우저와 Docker 입력 및 YAML 정적 검사다. 두 번째는 첫 검사에서 생성한 번들·고지와 런타임 소스 및 LICENSE의 SHA256을 이미지와 대조한다. 두 명령은 순서대로 실행한다. 별도 임시 프로젝트·가상 계정·합성 DB·루프백 포트를 사용한다. Compose 해석, 빌드, 이미지 ID 일치, 비루트 기동, 읽기 전용 루트, 볼륨 권한, 헬스체크, 저장, 강제 재생성, 공유본 유지, 백업, 새 볼륨 복원, 과거 링크 거부, 재발급·회수와 복원 후 저장 및 재기동을 점검한다. 운영 .env와 override를 읽지 않는다. 성공하면 임시 볼륨만 정리하고 검사한 로컬 이미지 이름을 출력한다. 실패하면 임시 프로젝트 이름으로 상태를 확인하고 해당 검사 자원만 정리한다. 운영 환경에서 down -v 또는 전역 prune을 실행하지 않는다.
+
+## 이미지 준비와 반입
+
+루트의 Dockerfile은 비교 앱이다. Solo는 루트에서 `docker build --platform linux/amd64 -f solo/Dockerfile -t bm-solo:local .`로 빌드한다. 빌드 시 base image와 npm이 필요하다. 운영 반입 시 재빌드 없이 앞서 실제 검사한 이미지 ID와 태그를 사용한다. Dockerfile 전용 allowlist로 루트 LICENSE와 Solo 소스만 전송한다. 운영 배포 전 베이스 패치, 라이선스, SBOM과 취약점 검토를 수행한다.
+
+```bash
+# 검증한 정확한 이미지 이름을 IMAGE에 지정한 후 빌드 PC에서 실행
+docker image inspect --format '{{.Id}}' "$IMAGE"
+docker save -o bm-solo.tar "$IMAGE"
+sha256sum bm-solo.tar > bm-solo.tar.sha256
+# 반입 후 운영 PC에서 실행
+sha256sum -c bm-solo.tar.sha256
+docker load -i bm-solo.tar
+docker image inspect --format '{{.Id}}' "$IMAGE"
+```
+
+승인한 원본 해시 및 이미지 ID와 비교해 불일치 시 중단한다. 운영 폴더에는 compose.yaml과 .env.example을 함께 복사한다. .env는 운영 PC에서 소유자가 생성하고 권한을 600으로 제한한다. 전체 compose config 출력, inspect 환경변수, 키가 들어간 로그를 공유하지 않는다. 환경변수는 Docker 관리자에게 노출될 수 있다.
+
+## 최초 기동
+
+1. `cp -n .env.example .env` 후 OWNER_PASSWORD, PUBLIC_ORIGIN, PORT, SOLO_IMAGE, 프로젝트명, 데이터 및 백업 볼륨 이름을 확인한다. 이전에 쓰던 .env는 필요한 키만 추가한다. DB_DRIVER는 sqlite로 유지한다. 생략하면 SQLite를 사용하며 명시한 빈 값과 다른 드라이버는 거부한다. 단일 인스턴스로 기동한다. 데이터와 백업에는 서로 다른 볼륨을 지정한다.
+2. 호스트 127.0.0.1만 노출한다. 다른 PC에서 공유하려면 전용 HTTPS 도메인과 [Nginx 설정](README.md)을 적용한다. 컨테이너의 127.0.0.1은 컨테이너 자신이다. 사내 모델에는 컨테이너에서 접근할 수 있는 사설 HTTPS 주소와 CA가 필요하다.
+3. 필요 시 compose.override.yaml에서 solo 서비스에 CA 파일을 읽기 전용으로 마운트하고 NODE_EXTRA_CA_CERTS를 해당 내부 경로로 설정한다. 인증서 검증을 끄지 않는다.
+4. `docker compose config --quiet`와 `docker compose up -d --pull never --wait`를 실행한다. `docker compose ps`와 기본 포트 기준 `curl -fsS http://127.0.0.1:8310/readyz`로 확인한다. PUBLIC_ORIGIN이 HTTPS라면 인증은 해당 HTTPS 주소에서 검증한다. DB 점검은 LLM 또는 프록시 연결 검사가 아니다.
+5. 기존 파일형 Solo에서 옮길 때는 아래 절차에 따라 빈 볼륨에 복원한 후 기동한다. 호스트 DATA_DIR 경로는 컨테이너에 자동 연결되지 않는다.
+
+## 백업·복원·롤백
+
+- 운영 DB는 로컬 Docker 볼륨 /data에 둔다. /backups도 같은 호스트에 있으므로 암호화한 별도 보관소로 복제한다. DB 및 백업 파일은 Git에 추가하지 않는다.
+- 기존 Solo 파일형 설치에서는 [온라인 백업](README.md)을 만들고, 필요한 경우 아래의 외부 백업 복원 절차를 사용한다.
+- 컨테이너에서 온라인 백업을 수행하는 예시다. 파일명은 중복되지 않게 지정한다.
+
+```bash
+umask 077
+file="solo-$(date +%Y%m%d-%H%M%S).db"
+docker compose exec -T solo node backup.mjs backup "/backups/$file"
+docker compose cp "solo:/backups/$file" "./$file"
+sha256sum "$file"
+```
+
+- 복원 전 원본을 보존하고 `docker compose stop solo`로 쓰기를 중단한다. .env에서 SOLO_DATA_VOLUME만 새 빈 이름으로 바꾼다. 백업 볼륨은 그대로 유지한다. Compose가 기존 데이터 볼륨의 이름 불일치를 경고하면 원래 이름과 새 이름을 대조하고 기존 볼륨을 보존한다. 아래 둘 중 한 가지 방법을 사용한다. 외부 파일은 먼저 해시를 확인하고 컨테이너 UID 1000이 읽을 수 있도록 전용 경로에 준비한다.
+
+```bash
+# 기존 백업 볼륨에서 복원
+docker compose run --rm --no-deps solo node backup.mjs restore "/backups/$file"
+# 또는 별도 보관 파일에서 복원
+docker compose run --rm --no-deps -v "$PWD/$file:/restore.db:ro" solo node backup.mjs restore /restore.db
+```
+
+- 복원 도구는 존재하는 DB를 덮어쓰지 않고 공유 링크를 모두 폐기한다. 기동 후 문서·버전 수, 링크 거부, 로그인, 저장 및 재시작을 확인한다. 새 공유 링크는 필요한 경우에만 발급한다.
+- 업데이트 전 백업, 기존 이미지 ID와 볼륨 이름, .env를 보호된 위치에 보관한다. 읽기·쓰기, 디스크 여유, 최근 백업 성공 시각, 컨테이너 상태와 재시작 수를 점검한다. unhealthy 표시는 자동 재시작을 보장하지 않는다.
+- 실패 시 새 쓰기를 중지하고 양쪽 데이터를 보존한다. 이전 이미지와 호환되는 백업을 새 볼륨에 복구한다. 업데이트 이후 쓰기가 있으면 차이를 확인하고 대조가 끝나기 전 원본으로 전환하지 않는다.

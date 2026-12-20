@@ -68,3 +68,8 @@ dialog textarea{min-height:100px}
  .paper{margin:0 auto}
 }
 @media(pointer:coarse){button,.tools button,.tree button:first-child,select,input{min-height:44px;min-width:44px}}
+dialog fieldset{border:1px solid var(--line);border-radius:8px;min-width:0}
+dialog fieldset label{display:flex;align-items:center;gap:8px;min-height:36px;cursor:pointer}
+dialog fieldset input[type=checkbox]{width:18px;height:18px;min-width:18px;min-height:18px;accent-color:var(--teal)}
+dialog .context{white-space:pre-wrap;color:#36544e;background:#f1f7f6;font-size:13px;padding:10px}
+@media(pointer:coarse){dialog fieldset label{min-height:44px}}

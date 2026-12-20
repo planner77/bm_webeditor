@@ -1,3 +1,4 @@
+import {requireSQLite} from './database.mjs'
 import {DatabaseSync,backup} from 'node:sqlite'
 import {mkdirSync,openSync,closeSync,unlinkSync} from 'node:fs'
 import {join} from 'node:path'
@@ -24,6 +25,7 @@ export async function copyDatabase(source,target,restore=false){
   }finally{db.close()}
 }
 if(import.meta.main){
+  requireSQLite(process.env)
   process.umask(0o077)
   const dir=process.env.DATA_DIR||'./data'
   const file=join(dir,'solo.db')

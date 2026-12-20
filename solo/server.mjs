@@ -1,18 +1,18 @@
 import http from 'node:http'
-import {mkdirSync,readFileSync} from 'node:fs'
+import {readFileSync} from 'node:fs'
 import {timingSafeEqual} from 'node:crypto'
-import {library,digest,token,requireThat} from './store.mjs'
+import {openDatabase} from './database.mjs'
+import {digest,token,requireThat} from './store.mjs'
 import {assist} from './ai.mjs'
 
-export function site(config){
-  const {OWNER_PASSWORD:password,DATA_DIR:folder='./data',PUBLIC_ORIGIN:origin}=config
+export function site(config,connect=openDatabase){
+  const {OWNER_PASSWORD:password,PUBLIC_ORIGIN:origin}=config
   if(!password || password.length<16 || !origin || new URL(origin).origin!==origin ||
     !(/^https:\/\//.test(origin)||/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin)))
     throw Error('OWNER_PASSWORD 16자 이상, PUBLIC_ORIGIN은 HTTPS 또는 로컬 HTTP 주소로 설정하세요.')
   const assets=new Map([['/','index.html'],['/app.js','dist/app.js'],['/style.css','style.css'],['/licenses','dist/licenses.txt']]
     .map(([path,file])=>[path,readFileSync(new URL(file,import.meta.url))]))
-  mkdirSync(folder,{recursive:true,mode:0o700})
-  const db=library(folder+'/solo.db')
+  const db=connect(config)
   const sessions=new Map()
   let attempts=[]
   const secure=origin.startsWith('https:')
@@ -28,6 +28,11 @@ export function site(config){
     }
     try{
       const path=req.url
+      if(req.method==='GET'&&path==='/readyz'){
+        let ready=false
+        try{ready=await db.ready()}catch{}
+        return json(ready?200:503,{ready:!!ready})
+      }
       if(req.method==='GET'&&assets.has(path)){
         const type={'/':'text/html','/app.js':'text/javascript','/style.css':'text/css','/licenses':'text/plain'}[path]
         res.writeHead(200,{'Content-Type':type+'; charset=utf-8'})
@@ -46,7 +51,7 @@ export function site(config){
       try{data=JSON.parse(Buffer.concat(chunks).toString())}catch{requireThat(false)}
       requireThat(data&&typeof data.op==='string')
       const op=data.op
-      if(op==='read') return json(200,db.run(op,data))
+      if(op==='read') return json(200,await db.run(op,data))
       const sid=(req.headers.cookie||'').split('; ').find(v=>v.startsWith(cookie+'='))?.slice(cookie.length+1)
       const setCookie=(s,ttl)=>res.setHeader('Set-Cookie',cookie+'='+s+'; HttpOnly; SameSite=Strict; Path=/; Max-Age='+ttl+(secure?'; Secure':''))
       const now=Date.now()
@@ -70,17 +75,22 @@ export function site(config){
       }
       if(op==='status') return json(200,{model:config.LLM_URL&&config.LLM_MODEL||null})
       if(op==='assist')return json(200,await assist(config,data))
-      return json(200,db.run(op,data))
+      return json(200,await db.run(op,data))
     }catch(e){
       const status=Number.isInteger(e.status)?e.status:500
       json(status,{error:status===500?'서버 처리에 실패했습니다. 저장 여부를 확인하세요.':e.message})
     }
   })
-  server.once('close',()=>db.close())
+  server.once('close',async()=>{
+    try{await db.close()}catch{process.exitCode=1}
+  })
   return server
 }
 
 if(import.meta.main){
   process.umask(0o077)
-  site(process.env).listen(Number(process.env.PORT||8310),process.env.BIND||'127.0.0.1',()=>console.log('BM Solo 준비 완료'))
+  const server=site(process.env).listen(Number(process.env.PORT||8310),process.env.BIND||'127.0.0.1',()=>console.log('BM Solo 준비 완료'))
+  for(const signal of ['SIGTERM','SIGINT']){
+    process.once(signal,()=>server.close())
+  }
 }

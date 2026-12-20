@@ -105,6 +105,11 @@ export function library(path) {
         return result
       } catch(e){db.exec('ROLLBACK'); throw e}
     },
+    ready(){
+      // Compile against all tables without loading any document or shared content.
+      query('SELECT b.id,v.rev,l.expires FROM books b JOIN versions v USING(id,rev) LEFT JOIN links l ON l.id=b.id LIMIT 0').all()
+      return true
+    },
     close:()=>db.close()
   }
 }

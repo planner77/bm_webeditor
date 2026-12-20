@@ -1,0 +1,17 @@
+**
+!LICENSE
+!solo/
+solo/**
+!solo/package.json
+!solo/package-lock.json
+!solo/app.jsx
+!solo/index.html
+!solo/style.css
+!solo/build.mjs
+!solo/test.mjs
+!solo/database.mjs
+!solo/store.mjs
+!solo/ai.mjs
+!solo/server.mjs
+!solo/backup.mjs
+!solo/context.mjs

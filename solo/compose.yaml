@@ -1,0 +1,43 @@
+# BM Solo 전용. 저장소 루트의 벤치마크 Compose와 분리한다.
+name: ${SOLO_PROJECT:-bm-solo}
+services:
+  solo:
+    # 검증하거나 반입한 로컬 이미지만 실행한다.
+    image: "${SOLO_IMAGE:?SOLO_IMAGE is required}"
+    platform: linux/amd64
+    pull_policy: never
+    init: true
+    user: "1000:1000"
+    restart: unless-stopped
+    stop_grace_period: 60s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m
+    ports:
+      - "127.0.0.1:${PORT:-8310}:8310"
+    environment:
+      PUBLIC_ORIGIN: "${PUBLIC_ORIGIN:?PUBLIC_ORIGIN is required}"
+      OWNER_PASSWORD: "${OWNER_PASSWORD:?OWNER_PASSWORD is required}"
+      DB_DRIVER: "${DB_DRIVER-sqlite}"
+      LLM_URL: "${LLM_URL:-}"
+      LLM_MODEL: "${LLM_MODEL:-}"
+      LLM_KEY: "${LLM_KEY:-}"
+      # 컨테이너 내부 경로와 포트는 호스트용 .env와 분리
+      DATA_DIR: /data
+      BIND: 0.0.0.0
+      PORT: "8310"
+    volumes:
+      - data:/data
+      - backups:/backups
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+volumes:
+  data:
+    name: "${SOLO_DATA_VOLUME:?SOLO_DATA_VOLUME is required}"
+  backups:
+    name: "${SOLO_BACKUP_VOLUME:?SOLO_BACKUP_VOLUME is required}"

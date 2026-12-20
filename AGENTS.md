@@ -1,6 +1,8 @@
 # BM Web Editor — Agent 공통 실행 지침
 
-## BM Solo 제품 작업 (#33)
+## BM Solo 제품 작업 (#33, #34)
+
+Codex는 §5.1에 따라 SINGLE로 시작한다. 독립적인 전문 검토나 병렬 구현이 필요한 경우에만 분리 근거와 소유 범위를 작업 기록에 남기고 최소 인원으로 전환한다. 제품 AI의 모델 호출은 개발 에이전트 위임과 별개다. [데이터 구조와 AI 입력](docs/architecture/ADR-0034-storage-context.md), [Docker 절차](solo/OPERATIONS.md)를 참조한다. Docker 변경 시 정적 검사와 실제 컨테이너 검사를 구분한다.
 
 개인 문서 사이트는 [별도 설계](docs/architecture/ADR-0033-solo.md)와 [실행 절차](solo/README.md)를 따른다. solo/ 안에서 제품 검증을 실행한다. 비교 앱과 공통 계약에 영향이 있으면 기존 검사를 함께 수행한다. 제품 DB·백업·.env·링크 키·모델 요청 원문을 커밋하지 않는다. 아래 후보별 편입 규칙과 작업·원격 정책은 유지한다.
 

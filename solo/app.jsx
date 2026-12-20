@@ -1,3 +1,4 @@
+import {documentPath,siteSchema} from './context.mjs'
 import React,{useState,useEffect,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
 import Markdown from 'react-markdown'
@@ -34,7 +35,8 @@ function Login({done,reason}){
 }
 function Modal({title,close,children}){
   const ref=useRef()
-  useEffect(()=>{const el=ref.current;el.showModal();return ()=>el.close()},[])
+  // Close before React detaches the dialog so the browser can restore focus.
+  React.useLayoutEffect(()=>{const el=ref.current;el.showModal();return ()=>el.close()},[])
   return <dialog ref={ref} aria-label={title} onCancel={e=>{e.preventDefault();close()}}>
     <header><strong>{title}</strong><button onClick={close} aria-label="닫기">×</button></header>{children}
   </dialog>
@@ -47,6 +49,8 @@ function Desk(){
   const [q,search]=useState(''),[matches,found]=useState(null),[tag,filter]=useState(''),[trash,bin]=useState(false)
   const [preview,view]=useState(false),[panel,show]=useState(''),[history,versions]=useState([]),[old,inspect]=useState(null)
   const [link,url]=useState(''),[prompt,ask]=useState('핵심 내용을 요약하고 후속 조치를 정리해 주세요.'),[answer,suggest]=useState('')
+  const [usePath,withPath]=useState(false),[schema,withSchema]=useState(false)
+  const context=panel==='AI 도우미'?documentPath(doc,list):null
   const [nav,menu]=useState(window.innerWidth>760),[folded,fold]=useState([])
   const body=useRef(),lock=useRef(false)
   async function run(job){
@@ -57,6 +61,13 @@ function Desk(){
       else if(!login)setLoginError(e.message)
       fail(e.message)
     }finally{lock.current=false;wait(false)}
+  }
+  async function requestSuggestion(){
+    const request={prompt,body:doc.body,includeSchema:schema,documentContext:usePath?context:undefined}
+    suggest('')
+    withPath(false)
+    withSchema(false)
+    suggest((await api('assist',request)).answer)
   }
   function replace(d){
     set(d);mark(false);show('');view(false);url('');suggest('');inspect(null)
@@ -167,7 +178,7 @@ function Desk(){
         <small>{doc.trashed?'휴지통':dirty?'저장 전':doc.id?'v'+doc.rev+' · '+date(doc.updated):'새 문서'}</small>
         <div className="actions">
           {!doc.trashed&&<>
-            <button onClick={()=>show('AI 도우미')}>✦ AI</button>
+            <button onClick={()=>{withPath(false);withSchema(false);suggest('');show('AI 도우미')}}>✦ AI</button>
             <button disabled={!doc.id||dirty} title="저장 후 버전 기록 보기" onClick={()=>run(async()=>{versions(await api('history',{id:doc.id}));inspect(null);show('버전 기록')})}>기록</button>
             <button disabled={!doc.id} onClick={()=>show('링크 공유')}>{shared?'공유 중':'공유'}</button>
             <button className="primary" disabled={!dirty||busy} title="Ctrl+S" onClick={save}>저장</button>
@@ -227,8 +238,16 @@ function Desk(){
       </>}
       {panel==='AI 도우미'&&<>
         <p>{model?'현재 본문 전체와 요청을 '+model+' 모델로 보냅니다.':'서버 .env에 LLM_URL과 LLM_MODEL을 설정하고 재시작하세요.'}</p>
-        <textarea aria-label="AI 요청" value={prompt} maxLength={2000} onChange={e=>ask(e.target.value)}/>
-        <button disabled={!model||busy||!prompt.trim()} className="primary" onClick={()=>run(async()=>{suggest('');suggest((await api('assist',{prompt,body:doc.body})).answer)})}>제안 요청</button>
+        <fieldset disabled={busy||!model}>
+          <legend>이번 요청에 추가할 문맥</legend>
+          <label><input type="checkbox" checked={usePath} disabled={!context} onChange={e=>withPath(e.target.checked)}/>문서 경로·제목·태그</label>
+          {!context&&<small>문서 위치를 확인하세요. 상위 경로는 16단계까지 지원합니다.</small>}
+          {usePath&&context&&<p className="context">{JSON.stringify(context,null,2)}</p>}
+          <label><input type="checkbox" checked={schema} onChange={e=>withSchema(e.target.checked)}/>사이트 구조·문서 스키마 설명</label>
+          {schema&&<p className="context">{Object.values(siteSchema).join('\n')}</p>}
+        </fieldset>
+        <textarea disabled={busy} aria-label="AI 요청" value={prompt} maxLength={2000} onChange={e=>ask(e.target.value)}/>
+        <button disabled={!model||busy||!prompt.trim()||(usePath&&!context)} className="primary" onClick={()=>run(requestSuggestion)}>제안 요청</button>
         {answer&&<><Page doc={{title:'제안',body:answer}}/><button disabled={busy||doc.body.length+answer.length+2>500000} onClick={()=>{edit({body:doc.body+'\n\n'+answer});show('');view(false);suggest('')}}>본문 끝에 추가</button></>}
       </>}
       {message}

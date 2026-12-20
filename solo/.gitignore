@@ -8,3 +8,6 @@ dist/
 *.db*
 *.sqlite*
 __pycache__/
+*.tar
+*.tar.gz
+compose.override.yaml

@@ -2,6 +2,10 @@
 
 한 명이 작성하고 링크를 받은 사람이 특정 버전을 읽는 독립 사이트다. 기존 비교 앱과 계정, 저장소, 포트를 공유하지 않는다. [제품 계획](../docs/architecture/ADR-0033-solo.md) · [검증 기록](../docs/exec-plans/active/ISSUE_33.md)
 
+[Docker 검증·폐쇄망 반입·운영](OPERATIONS.md) · [SQLite 구조와 PostgreSQL 전환 기준](../docs/architecture/ADR-0034-storage-context.md) · [#34](https://github.com/planner77/bm_webeditor/issues/34)
+
+현재 DB_DRIVER는 sqlite만 지원한다. postgresql을 설정하면 기동을 중단한다. 다른 DB로 자동 전환하거나 데이터를 복사하지 않는다.
+
 ## 1. WSL2 Ubuntu 또는 Linux x64에서 처음 실행하기
 
 저장소 루트에서 시작한다. Node 24.24.0, npm 11.21.3으로 검증했다. 빌드 도구는 Linux x64 전용이다. Windows에서는 WSL2 안에서 실행한다. 최초 설치는 패키지 접근이 가능한 환경 또는 사전 준비한 캐시가 필요하다.
@@ -24,7 +28,7 @@ npm start
 빌드 머신에서 위 테스트를 마친 뒤 solo/에서 아래 파일만 묶는다. 실행 머신은 호환되는 Node 24와 압축을 푼 파일만 있으면 된다. npm 설치나 CDN이 필요 없다. 실제 배포 전 사내 반입 정책으로 종속성·라이선스 및 취약점을 검토한다.
 
 ```bash
-tar -czf ../bm-solo-runtime.tar.gz server.mjs store.mjs ai.mjs backup.mjs index.html style.css dist/app.js dist/licenses.txt .env.example package.json -C .. LICENSE
+tar -czf ../bm-solo-runtime.tar.gz server.mjs database.mjs store.mjs ai.mjs context.mjs backup.mjs index.html style.css dist/app.js dist/licenses.txt .env.example package.json -C .. LICENSE
 sha256sum ../bm-solo-runtime.tar.gz
 ```
 
@@ -64,6 +68,8 @@ location / {
 
 **AI → 제안 요청**을 누르면 저장 전 내용까지 포함한 본문 전체(최대 6만 자)와 요청문이 전송된다. 승인된 자료만 사용한다. 결과를 검토하고 **본문 끝에 추가**를 선택한 뒤 저장한다. 자동 실행, 자동 저장 및 다른 문서 검색은 없다.
 
+문서 경로·제목·태그와 사이트 구조·문서 스키마 설명은 각각 선택할 수 있다. 요청을 보낼 때와 AI 창을 다시 열 때 두 선택은 해제된다. 체크하면 추가 정보가 미리 표시되고 **제안 요청**을 누를 때만 전송된다. 경로에는 열어 둔 목록 기준으로 상위 제목 최대 16개가 포함된다. 상위 문서 본문·다른 문서·DB의 실제 행과 공유 키를 자동 전송하지 않는다. 모델은 SQL을 실행할 수 없다.
+
 ## 4. 백업·복구
 
 DB와 백업은 암호화되지 않는다. 디렉터리 접근 권한과 디스크 보호를 적용한다. 운영 데이터는 Git 작업 폴더 밖에 둔다. 백업은 온라인으로 가능하다. 경로에 기존 파일이 있으면 중단한다.
@@ -84,4 +90,4 @@ DATA_DIR=./restored node backup.mjs restore backups/선택한파일.db
 
 ## 5. 개발 검증
 
-`npm test`는 빌드 후 실행한다. 캐시가 채워진 환경에서 Python Playwright와 Chromium을 준비하고 `node verify.mjs`를 실행한다. 기본 브라우저가 없으면 CHROMIUM에 실행 파일 절대경로를 지정한다. 18431 포트를 비워 둔다. 검사는 임시 데이터와 루프백 모델을 사용한다. 실제 비밀번호·문서·모델 키를 테스트 자료로 사용하지 않는다.
+`npm test`는 빌드 후 실행한다. 캐시가 채워진 환경에서 Python Playwright와 Chromium, PyYAML을 준비하고 `node verify.mjs`를 실행한다. 기본 브라우저가 없으면 CHROMIUM에 실행 파일 절대경로를 지정한다. 18431 포트를 비워 둔다. 검사는 임시 데이터와 루프백 모델을 사용한다. 실제 비밀번호·문서·모델 키를 테스트 자료로 사용하지 않는다.
