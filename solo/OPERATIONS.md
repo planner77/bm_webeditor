@@ -289,3 +289,16 @@ python3 diagnostics/input_trace.py "$candidate" --body S1 --startup
 ~~~
 
 각 명령은 [측정 구간](../docs/architecture/SOLO_37_VALIDATION.md#m1s1-첫-표시-진단)에 따라 추적·대조 출력을 분리한다. 각 그룹의 display는 탐색 시작부터 계산한 기존 표시 지표다. 브라우저별 성능을 단정하거나 공식 V12 점검을 대체하는 데 사용하지 않는다. 사용자 문서나 원시 로그를 공유하지 않는다.
+
+### A안 부하와 브라우저 구간 확인
+
+Linux 또는 WSL2에서 같은 검증용 이미지와 합성 데이터만 사용한다. 위 절차에서 확인한 로컬 이미지 ID를 candidate에 둔다. 다른 부하 검사를 동시에 실행하지 않는다.
+
+~~~bash
+test -r /proc/pressure/cpu && test -r /proc/pressure/io && test -r /proc/pressure/memory
+python3 diagnostics/test_input_trace.py -v
+python3 diagnostics/input_trace.py "$candidate" --body M1 --detail
+python3 diagnostics/input_trace.py "$candidate" --body S1 --detail
+~~~
+
+각 문서 길이마다 132회 실행한다. 추적이 없는 control과 추적이 있는 trace를 따로 읽는다. [세부 구간과 PSI](../docs/architecture/SOLO_37_VALIDATION.md#a안-상세-진단)를 함께 확인한다. pressure 파일이 없거나 카운터가 감소하면 상세 진단을 중단하고 환경을 확인한다. 이때 부하를 0으로 기입하지 않는다. 원시 SAMPLES는 비공개로 보관한다.

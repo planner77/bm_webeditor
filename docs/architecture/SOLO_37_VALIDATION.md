@@ -124,3 +124,11 @@ V01 로컬 검증 결과는 [#38 기록](../exec-plans/active/ISSUE_38.md)에서
 | titleToFrame | 위 두 시점의 전체 간격 |
 
 관찰기는 DOM을 읽고 제목 확인 직후 해제한다. 기하 정보는 추적 중 강제로 계산하지 않는다. 프리로드 스캐너가 먼저 요청할 수 있다. 자원 요청·API 대기와 스크립트 실행은 겹치며 지표별 중앙값과 P95도 서로 다른 표본일 수 있다. 구간을 더해 첫 표시 시간을 추정하지 않는다. JS 평가는 백그라운드 파싱과 모든 후속 콜백 시간을 포함하지 않는다.
+
+### A안 상세 진단
+
+`input_trace.py --detail`은 기존 시작 추적을 포함한다. 공식 V12와 같은 문서 생성·탐색·입력·저장 순서에서 대조 2그룹과 CDP 추적 2그룹을 순방향·역방향으로 번갈아 실행한다. 그룹마다 독립 DB에 같은 수의 문서를 만든다. 각 그룹의 첫 3회는 예열, 이후 30회에 중앙값·P95·최대를 구한다. 구판과 후보를 같은 순번으로 비교한다. 세부 계측이 없는 대조에도 표본 경계에서 Linux PSI를 읽는다. [실행 절차](../../solo/OPERATIONS.md#a안-부하와-브라우저-구간-확인)를 따른다.
+
+- backgroundParse는 app.js 요청부터 제목 관찰까지 같은 렌더러의 다른 스레드에 잡힌 v8.parseOnBackground 시간의 합집합이다. 다른 스크립트가 포함될 수 있다. foregroundCompile은 초기 주입~제목 관찰 도중 메인 스레드 v8.compile·v8.compileModule이다. 0은 해당 이벤트가 관찰되지 않은 경우도 포함한다.
+- responseScript는 마지막 API 응답 완료 후 제목 관찰까지 FunctionCall·v8.callFunction 합집합이다. React 이외의 콜백과 브라우저 동작도 포함될 수 있다. titleLayout과 titlePaint는 제목 관찰 후 두 번째 프레임까지의 Layout과 PrePaint·Paint·Layerize·Commit 구간이다. 서로 중첩되는 지표를 합산하지 않는다.
+- windowMs는 합성 문서 생성부터 페이지 정리까지의 경과 시간이며 추적을 켜면 CDP 준비·수집·해석도 포함한다. cpuPressurePct·ioPressurePct·memoryPressurePct는 Linux 전체 some 누적 마이크로초 증가량을 경과 마이크로초로 나눈 백분율이다. 개별 입력의 CPU 사용률이나 Windows 호스트 전체의 부하로 해석할 수 없다. 느린 측정값을 제외하거나 보정하는 데 쓰지 않는다.
