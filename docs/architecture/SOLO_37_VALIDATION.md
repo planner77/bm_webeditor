@@ -77,3 +77,7 @@ V01 로컬 검증 결과는 [#38 기록](../exec-plans/active/ISSUE_38.md)에서
 ## 완료 판정
 
 개별 Issue는 AC별 실행 근거와 실패·재검사 기록을 연결한다. #48에서 고위험 원본 보존·공유 격리·롤백에 대한 읽기 전용 독립 검토를 확보한다. 해당 필수 검사 미실행·불일치·독립 검토 누락은 전환을 차단한다. Owner 수용, GHCR 게시, 운영 적용, SDK 배포, 기존 평가 이슈 종료는 각각 별도 판단한다.
+
+
+## #41 V04/V05 상세 실행 연결
+[이전 도구 설계](SOLO_41_MIGRATION_TOOL.md) · [V04-01~07 및 V05-01~07/AC 매핑](../exec-plans/active/ISSUE_41.md) · [원장](../ISSUE_41_FAILURE_ANALYSIS.md). 실제 CLI 및 registry 등록은 구현 시 수행하며 현재 V04/V05 전체 NOT TESTED. #36 역할 호출 선행, 독립 read-only QA, Solo 전체 V01~V05/격리 Docker 및 오류 주입을 유지한다. #40 종료·운영 교체 보류, #48 전환 Gate 및 기존 후보 평가 조건 불변.

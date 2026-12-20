@@ -98,3 +98,17 @@ docker compose run --rm --no-deps -v "$PWD/$file:/restore.db:ro" solo node backu
 - `backup`은 읽기 스냅샷과 복사본에서 모든 버전의 원본·파생본·지문, 최신 rev·계층·링크·영수증을 대조한다. 일반 복제본에는 유효한 공유 키가 남는다. `restore`는 링크만 삭제하고 검증한 뒤 빈 대상 이름에 완성본을 하드 링크한다. 동일 디렉터리에서 하드 링크를 지원해야 한다. 기존 대상은 덮어쓰지 않는다.
 - 중단 시 `.solo-copy-*` 임시 디렉터리가 남을 수 있다. 공유 정보가 담겼을 수 있으므로 서버에 연결하지 않는다. 작업 종료와 정상 복구본을 확인하고 해당 작업의 임시 자료만 보호 절차에 따라 정리한다. 공간 부족(ENOSPC)은 여유 공간 확보 후 새 경로로 재시도한다. 복구본에서 이력과 고정 링크 거부, 같은 요청의 영수증 재생, 새 저장과 재기동을 점검한다.
 - `python3 check-docker.py --run`은 15개 런타임 파일의 SHA-256 및 파일 목록을 대조한다. 네트워크 없는 별도 기동과 4 KiB 임시 백업 공간 부족, Compose 재생성·전환·복원·영수증·공유를 검사한다. 이전 #39 이미지는 #39 소스의 검사기와 짝지어 사용한다.
+
+
+## #41 v0 → v1 이전 리허설 안내 (구현 예정, 실행 금지)
+[상세 이전 계약](../docs/architecture/SOLO_41_MIGRATION_TOOL.md) · [검증 계획](../docs/exec-plans/active/ISSUE_41.md). 현재 0.1.0 운영 digest 고정, 0.2.0/latest는 기존 v0 볼륨에 연결 금지. 아래는 #41 구현 후 실제 명령·예제를 검증하여 확정할 운영자 절차이며 현재 CLI가 존재한다고 가정하지 않는다. #41은 실제 운영 DB에 실행하지 않는다.
+
+| 순서 | 격리 리허설 | 통과 확인 / 실패 조치 |
+|---|---|---|
+| 1 | 합성 v0 DB, 또는 별도 승인된 clean 격리 백업을 준비한다. private dir(0700)/파일(0600), 원본·독립 백업·staging·후보 경로 모두 분리. 기존 운영 Compose/.env/볼륨 사용 금지. | 해시와 source generation, 권한/공간, 기존 경로 및 symlink alias 없는지 확인. hot journal/wal·실제 운영 파일은 거부. |
+| 2 | inspect → prepare로 v0 읽기 검사 및 independent backup 생성, 데이터·링크·이력 전수 manifest 확보. | integrity/FK/type/encoding/관계/태그 길이 위반시 중단. 원본은 변경하지 않고 백업을 보호한다. |
+| 3 | migrate/resume으로 staging만 배치 변환, 복사 상태와 cursor 확인. | 중단 시 동일한 job/backup/tool에 한해 resume. 원본·도구 drift, 용량 부족/잠금/변조는 실패 기록 후 조치. 파일/marker를 직접 수정하지 않는다. |
+| 4 | verify로 독립 typed-row 전수 대조(본문 byte/hash, id/rev/parent/trash, title/tags/updated, links hash/rev/expires). | 차이 0, 신규 rev/receipts 0, 모든 history markdown content 정확히 1행, verified는 운영 승인 아님. |
+| 5 | rehearsal에서 별도 disposable active clone 및 격리 v1 이미지로 읽기/공유 및 복귀를 검증한다. | 정상 이전은 공유 유지, 재해 restore는 모든 링크 폐기. 합성 키만 사용, 외부 공개·실서비스 연결 금지. |
+
+복귀: 신규 쓰기 전에는 후보 중지 및 원래 v0 복제본과 0.1.0 이미지로 확인한다. 공유 발급/회수·이동·휴지통 등 rev가 바뀌지 않는 쓰기 또한 포함해 변경 0을 입증해야 한다. 신규 JSON 또는 기타 쓰기가 발생한 뒤에는 양쪽을 보존하고 호환 v1 이미지/수정 빌드 및 최신 v1 복제본으로만 복귀한다. 0.1.0을 새 DB에 연결하거나 이전 백업으로 덮어쓰지 않는다. 호환 복귀가 증명되지 않으면 신규 쓰기 허용 금지. 시간과 공간 실측값 및 실패 원인을 기록한다. 실제 운영 읽기 전용 점검/전환/쓰기 허용은 #48과 별도 Owner 승인 후 절차 확정. 임시 경로 삭제는 해당 리허설 소유 자원만 실시한다.

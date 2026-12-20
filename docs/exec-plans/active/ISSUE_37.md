@@ -38,3 +38,7 @@
 - 설계 점검으로 Node 24.24.0과 기존 Solo store/backup을 사용해 임시 SQLite에서 1회 시험했다. 문서 3개(부모·자식·휴지통), 저장본 4개, 과거 버전 링크 1개, BOM·CRLF·결합문자를 포함했다. 제안 DDL에 Markdown 메타데이터를 추가하고 기존 세 테이블 전체 행과 본문 바이트가 일치했다. 트랜잭션 취소 후 재처리, 재실행 추가 0건, 일반 복사 링크 1개·복원 모드 0개, 누락 payload 거부와 고의 훼손 탐지까지 확인했다. 실제 이전 도구·운영 DB·장애 복구 완료 증거로 사용하지 않는다.
 - 문서 검증 범위는 상대 링크, 이슈와 작업 기록, 선행 그래프, 예제 JSON과 DDL, 원격 변경 경로·지문이다. 실행 요약은 [#37](https://github.com/planner77/bm_webeditor/issues/37)에 기록한다. 코드·lock·이미지·DB 변경 없음. 제품 테스트·실환경·게시·배포는 이 문서 변경에 해당하지 않는다.
 - GitHub 기존 연결 planner77 push/admin, main 비보호, rulesets와 기존 Actions 실행 없음 확인. Actions permissions API는 직접 조회할 수 없어 [#34 동일 기준의 설정 검증](ISSUE_34.md)과 기존 Owner 설정 확인을 적용한다. 일반 fast-forward 후 SHA를 대조한다.
+
+
+### #41 상세 설계 및 실행 조건 (2026-12-20)
+[#41 Work Packet](ISSUE_41.md) · [이전 도구 상세](../../architecture/SOLO_41_MIGRATION_TOOL.md). #40 게시·검증된 저장 계약을 사용하되 #40 종료 보류 유지. #41은 #36 실제 역할 호출 확인 후 SINGLE 분석 및 독립 QA로 격리 복제본에서 전수 이전/복귀를 검증한다. #48 V12 전환 Gate는 별도이며 운영 DB·볼륨·digest는 변경하지 않는다. V04/V05 실제 실행은 아직 NOT TESTED.

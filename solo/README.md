@@ -136,3 +136,7 @@ DATA_DIR=./restored node backup.mjs restore backups/선택한파일.db
 | 429 / 503 | 로그인 제한은 잠시 기다린다. 저장소 오류는 준비 상태·잠금·디스크를 확인한 뒤 동일 요청으로 재시도한다. 무결성 오류가 계속되면 쓰기를 중지하고 격리 복구한다. |
 
 [구현 계약과 DDL](../docs/architecture/SOLO_40_PERSISTENCE.md) · [검사 기록](../docs/exec-plans/active/ISSUE_40.md). 개발자는 의존성 설치와 `npm run build` 후 `node --test tests/persistence/v03.test.mjs`로 직접 검사한다. 최종 검증은 `node verify.mjs --check-schema` 후 `python3 check-docker.py --run` 순서다.
+
+
+### 기존 0.1.0 DB의 세대 이전 (#41 계획)
+기존 v0 운영은 [고정 0.1.0 digest 및 리허설 안내](OPERATIONS.md)를 따른다. v0에 0.2.0/latest를 직접 연결하지 않는다. [#41 상세 설계](../docs/architecture/SOLO_41_MIGRATION_TOOL.md)에서 별도 read-only 조사·독립 백업·복제본·전수 비교·재개·복귀 절차를 정했다. 실제 명령은 구현·검증 후 제공하며 운영 전환은 #48 및 별도 승인 전 금지다.
