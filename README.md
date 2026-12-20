@@ -1,8 +1,8 @@
 # BM Web Editor
 
-> **다음 개발 단계** · [공통 문서 모델과 서식 편집 설계](docs/architecture/ADR-0037-document-model.md) · [이력 보존 절차](docs/architecture/SOLO_37_MIGRATION.md) · [구현 이슈와 순서](docs/exec-plans/active/ISSUE_37.md). [#38 JSON v1 독립 모듈](docs/architecture/SOLO_38_MODEL.md) · [#38 검증](docs/exec-plans/active/ISSUE_38.md) · [#39 Markdown 변환·원문 유지](docs/architecture/SOLO_39_MARKDOWN.md). 아래 0.1.0 배포본은 기존 Markdown 방식으로 계속 동작한다.
+> **다음 개발 단계** · [공통 문서 모델과 서식 편집 설계](docs/architecture/ADR-0037-document-model.md) · [이력 보존 절차](docs/architecture/SOLO_37_MIGRATION.md) · [구현 이슈와 순서](docs/exec-plans/active/ISSUE_37.md). [#38 JSON v1 독립 모듈](docs/architecture/SOLO_38_MODEL.md) · [#38 검증](docs/exec-plans/active/ISSUE_38.md) · [#39 Markdown 변환·원문 유지](docs/architecture/SOLO_39_MARKDOWN.md). 현재 운영 중인 0.1.0은 기존 Markdown 방식으로 계속 동작한다.
 
-> **먼저 사용할 제품** · [BM Solo 설치·사용·복구](solo/README.md) — 한 명이 작성하고 저장한 버전을 링크로 공유합니다. [단계별 설계](docs/architecture/ADR-0033-solo.md) · [#33](https://github.com/planner77/bm_webeditor/issues/33). 비공개 GHCR의 `ghcr.io/planner77/bm_webeditor-solo:latest`로 제공합니다. [#39 정식 이미지와 고정 digest](solo/OPERATIONS.md)를 확인하세요. 개발 소스의 [#40 저장 API](docs/architecture/SOLO_40_PERSISTENCE.md)는 새 v1 DB 전용입니다. #39 운영 볼륨과 연결하지 마세요. 아래 비교 앱의 이미지와 운영 데이터는 별도입니다.
+> **먼저 사용할 제품** · [BM Solo 설치·사용·복구](solo/README.md) — 한 명이 작성하고 저장한 버전을 링크로 공유합니다. [단계별 설계](docs/architecture/ADR-0033-solo.md) · [#33](https://github.com/planner77/bm_webeditor/issues/33). 비공개 [GHCR 0.2.0](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1806750464)과 `latest`는 [#40 저장 API](docs/architecture/SOLO_40_PERSISTENCE.md)를 지원하며 새 v1 DB 전용입니다. **기존 v0 운영은 #39의 0.1.0 고정 digest를 유지하세요.** 이전 검증 전에는 운영 이미지를 교체하지 마세요. [버전별 이미지 선택](solo/OPERATIONS.md)과 [#40 게시 기록](docs/exec-plans/active/ISSUE_40.md)을 확인하세요. 비교 앱은 별도입니다.
 
 [BM Solo Docker 운영과 인수 검사](solo/OPERATIONS.md) · [사이트와 DB 구조, AI 문맥 및 PostgreSQL 계획](docs/architecture/ADR-0034-storage-context.md)
 

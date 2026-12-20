@@ -20,3 +20,5 @@
 - I40-F05 · AC4 V03-12 · 구현 211cc1a, 로컬 이미지와 DB 버전은 Work Packet과 동일. Syft/Grype 실행 후 집계에서 파일 6개에도 version을 요구해 KeyError(exit 1, 32.010초). 최초 SBOM SHA-256 `bb8435b64571f39b14b2d20d87b6db0ec675265c04007ada230587e853b28978`. OS·파일·앱·라이브러리를 구분해 원본 대조 exit 0, 0.056초. 동일 이미지 재스캔과 수량·버전·취약점 대조 exit 0, 17.211초. 제품 파일 변경 없음.
 - I40-N01 후속 · 211cc1a에서 직접 26/26, Solo 전체 Node 104/104, 독립 schema, Chromium, Docker 및 QA 결과를 [실행 기록](exec-plans/active/ISSUE_40.md)에 연결했다. 실제 Docker 임시 4 KiB에서 SQLITE_FULL(13)→ENOSPC를 직접 확인(exit 0, 1.023초)하고 전체 격리 검사를 수행했다. 기존 v0 이전·실환경·배포 및 Owner FINAL은 이 결과에 포함하지 않는다.
 - I40-B01 후속 · 이번 로컬 GitHub API 조회는 직접 성공했다. 착수 시 actor admin/push, main 비보호, rulesets·적용 규칙 0, Actions enabled=false, runs 0이었다. 이전 Owner 예외를 재사용하지 않는다. 반영 직전·직후 재확인 결과는 Issue 원본에 남긴다.
+
+- I40-N02 · 2026-12-20 · 후속 릴리스 운영 전환 NOT TESTED / Owner 보류. 0.2.0(c13406c)은 v0 기동을 거부한다. #39의 고정 digest와 설정을 그대로 유지하고 기존 볼륨에 신규 이미지를 연결하지 않았다. v0→v1 실제 이전, 교체 후 운영 smoke 및 수동 종료는 보류했다. 격리 기동과 운영 교체는 별개다. [#41 복제본 검증](exec-plans/active/ISSUE_41.md) 및 [#48 전환 판정](exec-plans/active/ISSUE_48.md) 후 재평가한다. [GHCR 및 기존 서비스 유지 확인](exec-plans/active/ISSUE_40.md).

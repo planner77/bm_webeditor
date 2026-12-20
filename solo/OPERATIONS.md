@@ -2,19 +2,26 @@
 
 [#34 검증 환경과 결과](../docs/exec-plans/active/ISSUE_34.md)를 참조한다. 운영 전 반드시 아래의 실제 Docker 검사를 통과시킨다. 기존 비교 앱의 Compose와 데이터는 별개다.
 
-## 정식 이미지로 시작하기
+## DB 세대에 맞는 정식 이미지 선택
 
-BM Solo 0.1.0은 linux/amd64 전용이다. 비공개 GHCR 읽기 권한과 기존 Docker 인증을 확인한다. `ghcr.io/planner77/bm_webeditor-solo:latest`는 최신 릴리스 확인용이다. 아래 값은 [#39의 검증된 버전](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1806578995)이다. 비교 앱의 `bm_webeditor` 패키지와 구분한다.
+**기존 v0 DB에는 0.2.0이나 latest를 연결하지 않는다.** 기존 운영은 0.1.0의 고정 digest를 유지한다. Owner가 기존 데이터 이전이 가능해질 때까지 운영 교체와 #40 종료를 보류했다. [#41 복제본 이전](https://github.com/planner77/bm_webeditor/issues/41)과 [#48 통합 검증](https://github.com/planner77/bm_webeditor/issues/48)을 거쳐 전환을 결정한다. 운영 데이터 디렉터리나 볼륨을 비워 기동하지 않는다.
+
+| 사용 대상 | 이미지 | 확인 기록 |
+|---|---|---|
+| 기존 Markdown v0 운영·복구 | 0.1.0 · `ghcr.io/planner77/bm_webeditor-solo@sha256:9e89c43222dfd5b99cd02b9207bc14662588a9c9893451e2bcfd1717761fd1e3` | [#39 운영 기록](../docs/exec-plans/active/ISSUE_39.md) · [#39 당시 도구](https://github.com/planner77/bm_webeditor/tree/014dbbeb39188705e3a839318c0a8a945a6ceb79/solo) |
+| 새 전용 v1 DB 또는 격리 검증 | 0.2.0 · `sha-c13406c8165f6c32f22bd12970002115411ee0e7` | [#40 비공개 패키지](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1806750464) · [게시 및 검증 기록](../docs/exec-plans/active/ISSUE_40.md) |
+
+두 이미지는 linux/amd64용이다. 비공개 GHCR 읽기 권한과 기존 Docker 인증을 확인한다. `latest`는 이동할 수 있으므로 재현에는 digest를 쓴다. 비교 앱과 패키지가 다르다.
+
+### 새 v1 환경에서만 0.2.0 받기
 
 ```bash
-IMAGE=ghcr.io/planner77/bm_webeditor-solo@sha256:9e89c43222dfd5b99cd02b9207bc14662588a9c9893451e2bcfd1717761fd1e3
-docker pull "$IMAGE"
-docker image inspect --format '{{.Id}} {{index .Config.Labels "org.opencontainers.image.revision"}}' "$IMAGE"
+IMAGE=ghcr.io/planner77/bm_webeditor-solo@sha256:8bea4af95c1f8881c6862ff5aa3cd3ede258e24e28e08d46bfea64beae4aee9e
+docker pull --platform linux/amd64 "$IMAGE"
+docker image inspect --format '{{.Id}} {{index .Config.Labels "org.opencontainers.image.version"}} {{index .Config.Labels "org.opencontainers.image.revision"}}' "$IMAGE"
 ```
 
-[#39 게시 영수증](../docs/exec-plans/active/ISSUE_39.md)과 이미지 ID 및 revision을 대조한다. 전용 운영 폴더에 solo/compose.yaml과 solo/.env.example을 복사한 뒤 아래 최초 기동 절차에서 .env의 SOLO_IMAGE에 위 IMAGE 값 전체를 지정한다. 기존 폴더가 있으면 설정과 데이터를 먼저 백업한다. 외부 모델은 기본 해제 상태다. 이미지 자체에는 셸이 없으므로 관리 명령은 아래의 Node 도구로 실행한다.
-
-기존 Solo에서 갱신할 때는 아래 백업과 격리 복원 확인을 먼저 마친다. 기존 포트·PUBLIC_ORIGIN·볼륨·인증 설정을 유지하고 SOLO_IMAGE만 고정 digest로 변경한다. `docker compose config --images`로 확인하고 `docker compose up -d --pull never --wait solo`로 적용한다. 이전 [#38 이미지와 복구 기록](../docs/exec-plans/active/ISSUE_38.md)은 롤백 시 참조한다. 이번 운영 이미지는 기존 Markdown 서비스를 실행한다. 개발용 JSON 검증기와 Markdown 변환기는 아직 사이트에 연결되지 않았다.
+기대값은 이미지 ID `sha256:2f8c5de70ea5e44383bd24a91400b27c6ef807ce3194c3747c8e5f45852cf91e`, 버전 `0.2.0`, revision `c13406c8165f6c32f22bd12970002115411ee0e7`다. 검증한 뒤 빈 전용 폴더에 solo/compose.yaml과 solo/.env.example을 복사한다. .env의 SOLO_IMAGE에 위 IMAGE 전체를 지정한다. 기존 운영과 겹치지 않는 프로젝트명, 포트, PUBLIC_ORIGIN, 데이터 및 백업 볼륨 이름을 지정한다. 예시 파일의 기본값을 그대로 사용하면 기존 운영과 충돌할 수 있다. 외부 모델은 기본 해제 상태다.
 
 ## 개발 PC에서 검증
 
@@ -47,15 +54,15 @@ docker image inspect --format '{{.Id}}' "$IMAGE"
 
 승인한 원본 해시 및 이미지 ID와 비교해 불일치 시 중단한다. 운영 폴더에는 compose.yaml과 .env.example을 함께 복사한다. .env는 운영 PC에서 소유자가 생성하고 권한을 600으로 제한한다. 전체 compose config 출력, inspect 환경변수, 키가 들어간 로그를 공유하지 않는다. 환경변수는 Docker 관리자에게 노출될 수 있다.
 
-## 최초 기동
+## 신규 v1 환경 최초 기동
 
-1. `cp -n .env.example .env` 후 OWNER_PASSWORD, PUBLIC_ORIGIN, PORT, SOLO_IMAGE, 프로젝트명, 데이터 및 백업 볼륨 이름을 확인한다. 이전에 쓰던 .env는 필요한 키만 추가한다. DB_DRIVER는 sqlite로 유지한다. 생략하면 SQLite를 사용하며 명시한 빈 값과 다른 드라이버는 거부한다. 단일 인스턴스로 기동한다. 데이터와 백업에는 서로 다른 볼륨을 지정한다.
+1. `cp -n .env.example .env` 후 OWNER_PASSWORD, PUBLIC_ORIGIN, PORT, SOLO_IMAGE, 프로젝트명, 데이터 및 백업 볼륨 이름을 확인한다. 기존 v0 환경의 .env를 재사용하지 않는다. DB_DRIVER는 sqlite로 유지한다. 생략하면 SQLite를 사용하며 명시한 빈 값과 다른 드라이버는 거부한다. 단일 인스턴스로 기동한다. 데이터와 백업에는 서로 다른 볼륨을 지정한다.
 2. 호스트 127.0.0.1만 노출한다. 다른 PC에서 공유하려면 전용 HTTPS 도메인과 [Nginx 설정](README.md)을 적용한다. 컨테이너의 127.0.0.1은 컨테이너 자신이다. 사내 모델에는 컨테이너에서 접근할 수 있는 사설 HTTPS 주소와 CA가 필요하다.
 3. 필요 시 compose.override.yaml에서 solo 서비스에 CA 파일을 읽기 전용으로 마운트하고 NODE_EXTRA_CA_CERTS를 해당 내부 경로로 설정한다. 인증서 검증을 끄지 않는다.
 4. `docker compose config --quiet`와 `docker compose up -d --pull never --wait`를 실행한다. `docker compose ps`와 기본 포트 기준 `curl -fsS http://127.0.0.1:8310/readyz`로 확인한다. PUBLIC_ORIGIN이 HTTPS라면 인증은 해당 HTTPS 주소에서 검증한다. DB 점검은 LLM 또는 프록시 연결 검사가 아니다.
-5. 기존 파일형 Solo에서 옮길 때는 아래 절차에 따라 빈 볼륨에 복원한 후 기동한다. 호스트 DATA_DIR 경로는 컨테이너에 자동 연결되지 않는다.
+5. 같은 세대의 파일형 Solo에서 옮길 때는 아래 절차에 따라 빈 볼륨에 복원한 후 기동한다. 호스트 DATA_DIR 경로는 컨테이너에 자동 연결되지 않는다.
 
-## 백업·복원·롤백
+## 동일 세대 백업·복원·롤백
 
 - 운영 DB는 로컬 Docker 볼륨 /data에 둔다. /backups도 같은 호스트에 있으므로 암호화한 별도 보관소로 복제한다. DB 및 백업 파일은 Git에 추가하지 않는다.
 - 기존 Solo 파일형 설치에서는 [온라인 백업](README.md)을 만들고, 필요한 경우 아래의 외부 백업 복원 절차를 사용한다.
@@ -82,9 +89,9 @@ docker compose run --rm --no-deps -v "$PWD/$file:/restore.db:ro" solo node backu
 - 업데이트 전 백업, 기존 이미지 ID와 볼륨 이름, .env를 보호된 위치에 보관한다. 읽기·쓰기, 디스크 여유, 최근 백업 성공 시각, 컨테이너 상태와 재시작 수를 점검한다. unhealthy 표시는 자동 재시작을 보장하지 않는다.
 - 실패 시 새 쓰기를 중지하고 양쪽 데이터를 보존한다. 이전 이미지와 호환되는 백업을 새 볼륨에 복구한다. 업데이트 이후 쓰기가 있으면 차이를 확인하고 대조가 끝나기 전 원본으로 전환하지 않는다.
 
-### #40 개발용 v1 저장소와 격리 복구
+### #40 정식 이미지의 v1 저장소와 격리 복구
 
-현재 승인된 #39 digest/설정은 그대로 유지한다. [#40 저장 계약](../docs/architecture/SOLO_40_PERSISTENCE.md) 검증은 새 합성/임시 DB와 전용 Docker 프로젝트·볼륨에서만 수행한다. 기존 데이터의 세대 변경은 #41 복제본 이전 및 #48 통합 판정 후 별도 승인 사항이다. 일반 복제본은 링크를 유지하고 재해 복원은 링크를 폐기한다. JSON 버전 쓰기 이후 구형 이미지에 새 DB를 연결하거나 과거 백업으로 덮어쓰지 않는다. 실제 운영 사용 절차는 구현 및 전환 승인 뒤 갱신한다.
+현재 승인된 #39 digest/설정은 그대로 유지한다. [#40 저장 계약](../docs/architecture/SOLO_40_PERSISTENCE.md) 검증은 새 합성/임시 DB와 전용 Docker 프로젝트·볼륨에서만 수행한다. 기존 데이터의 세대 변경은 #41 복제본 이전 및 #48 통합 판정 후 별도 승인 사항이다. 일반 복제본은 링크를 유지하고 재해 복원은 링크를 폐기한다. JSON 버전 쓰기 이후 구형 이미지에 새 DB를 연결하거나 과거 백업으로 덮어쓰지 않는다. 기존 운영 전환 절차는 이전 검증 및 전환 승인 뒤 갱신한다.
 
 - 별도 빈 DATA_DIR과 [개발용 파일 목록](README.md)을 사용한다. 새 파일만 한 트랜잭션으로 생성한다. 기존 빈 파일·v0·부분 복제본·미지원 세대는 기동 거부다. 기존 파일 삭제, pragma 변경이나 수동 marker 수정으로 해결하지 않는다. v0 복구는 #39 도구를 유지한다.
 - v1의 `/readyz`가 503이면 다른 writer와 용량부터 점검한다. 잠금이 풀리지 않거나 검증이 실패하면 쓰기를 멈추고 DB와 저널을 보존한다. 정상 백업을 **새 디렉터리**에 복구한다. 백업과 대상은 암호화되지 않으므로 전용 로컬 파일시스템과 소유자 전용 권한을 사용한다.

@@ -1,12 +1,12 @@
-# BM Solo 0.1.0 · 개인 문서함
+# BM Solo 0.2.0 · 개인 문서함
 
-> **개발 소스와 운영 이미지의 DB 세대가 다르다.** 이 소스는 새 전용 폴더의 v1 DB에서 [버전별 원본과 API](../docs/architecture/SOLO_40_PERSISTENCE.md)를 지원한다. 현재 운영 중인 #39는 Markdown v0다. 기존 운영 경로·볼륨을 이 소스에 연결하지 않는다. 이전과 운영 전환은 [#37 후속 계획](../docs/exec-plans/active/ISSUE_37.md)과 별도 승인을 따른다.
+> **0.2.0과 기존 운영 이미지의 DB 세대가 다르다.** 0.2.0은 새 전용 폴더의 v1 DB에서 [버전별 원본과 API](../docs/architecture/SOLO_40_PERSISTENCE.md)를 지원한다. 현재 운영 중인 #39는 0.1.0이며 Markdown v0를 사용한다. 기존 운영 경로·볼륨을 이 소스에 연결하지 않는다. 이전과 운영 전환은 [#37 후속 계획](../docs/exec-plans/active/ISSUE_37.md)과 별도 승인을 따른다.
 
 한 명이 작성하고 링크를 받은 사람이 특정 버전을 읽는 독립 사이트다. 기존 비교 앱과 계정, 저장소, 포트를 공유하지 않는다. [제품 계획](../docs/architecture/ADR-0033-solo.md) · [검증 기록](../docs/exec-plans/active/ISSUE_33.md)
 
 [Docker 검증·폐쇄망 반입·운영](OPERATIONS.md) · [SQLite 구조와 PostgreSQL 전환 기준](../docs/architecture/ADR-0034-storage-context.md) · [#34](https://github.com/planner77/bm_webeditor/issues/34)
 
-**정식 이미지** · [비공개 GHCR 패키지](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1806578995)의 `latest`와 SHA 태그를 제공합니다. [운영 절차](OPERATIONS.md)에서 고정 digest로 내려받아 사용하세요. [#39 게시·복구 검증 기록](../docs/exec-plans/active/ISSUE_39.md)을 확인할 수 있습니다.
+**정식 이미지** · [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1806750464)의 `0.2.0`, `sha-c13406c8165f6c32f22bd12970002115411ee0e7`, `latest`는 같은 이미지다. [운영 절차](OPERATIONS.md)에서 DB 세대에 맞는 digest를 선택한다. 기존 v0 환경에서는 [#39 이미지와 복구 절차](../docs/exec-plans/active/ISSUE_39.md)를 유지한다. [#40 검증 및 게시 기록](../docs/exec-plans/active/ISSUE_40.md)
 
 현재 DB_DRIVER는 sqlite만 지원한다. postgresql을 설정하면 기동을 중단한다. 다른 DB로 자동 전환하거나 데이터를 복사하지 않는다.
 
@@ -102,7 +102,7 @@ DATA_DIR=./restored node backup.mjs restore backups/선택한파일.db
 
 `npm test`는 빌드 후 실행한다. 캐시가 채워진 환경에서 Python Playwright와 Chromium, PyYAML을 준비하고 `node verify.mjs`를 실행한다. 기본 브라우저가 없으면 CHROMIUM에 실행 파일 절대경로를 지정한다. 18431 포트를 비워 둔다. 검사는 임시 데이터와 루프백 모델을 사용한다. 실제 비밀번호·문서·모델 키를 테스트 자료로 사용하지 않는다.
 
-## 6. #40 개발 서버에서 버전 저장과 복원
+## 6. 0.2.0 서버에서 버전 저장과 복원
 
 현재 화면은 Markdown 전용이다. **서식 문서입니다** 안내가 나오면 문서함에서 Markdown 문서를 선택한다. 서식 문서를 구형 화면의 본문으로 덮어쓸 수 없다. 최신 버전과 선택한 과거 버전이 모두 Markdown일 때만 이 화면에서 복원할 수 있다. 변환 전에 발급한 Markdown 링크는 과거 저장본을 계속 보여 준다. 공개를 끝내려면 소유자가 `revoke`를 요청한다. 서식 문서 공유·AI·파일 내보내기는 제공하지 않는다.
 

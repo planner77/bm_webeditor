@@ -231,3 +231,4 @@ I22-F07 → V08 latest main drift/ancestry/exact verification; [Work Packet](exe
 - [I40-B01](ISSUE_40_FAILURE_ANALYSIS.md) → [Work Packet](exec-plans/active/ISSUE_40.md) 원격 설정/Owner 승인 범위. 이전 설정 확인 기록을 이번 문서에 한해 사용한다.
 - [I40-F01 · I40-F02 · I40-F03 · I40-F04](ISSUE_40_FAILURE_ANALYSIS.md) → [V03 Node](../solo/tests/persistence/v03.test.mjs). F01은 03/04 R1·S1, F02는 04/10 태그·재해 복원·영수증, F03은 04 rich 크기, F04는 01/05/07 중단 저널·잠금. [실제 4 KiB Docker 검사](../solo/check-docker.py)와 [초안·재로그인](../solo/tests/persistence/browser.py) 포함.
 - [I40-F05](ISSUE_40_FAILURE_ANALYSIS.md) → [V03-12](exec-plans/active/ISSUE_40.md) Syft CycloneDX 유형별 대조와 Grype 재스캔.
+- [I40-N02](ISSUE_40_FAILURE_ANALYSIS.md) → [DB 세대와 운영 이미지 선택](../solo/OPERATIONS.md), [V03-01 v0 기동 거부](../solo/tests/persistence/v03.test.mjs). #41·#48을 거친 기존 데이터 이전 가능 시점까지 운영 교체와 #40 종료 보류.

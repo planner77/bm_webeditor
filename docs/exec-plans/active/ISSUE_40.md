@@ -2,7 +2,7 @@
 
 [GitHub 원본](https://github.com/planner77/bm_webeditor/issues/40) · [상위 계획](ISSUE_37.md) · [상세 설계/API/DDL](../../architecture/SOLO_40_PERSISTENCE.md) · [이전](../../architecture/SOLO_37_MIGRATION.md) · [V03](../../architecture/SOLO_37_VALIDATION.md#v03) · [원장](../../ISSUE_40_FAILURE_ANALYSIS.md)
 
-**LOCAL_IMPLEMENTED / LOCAL_VERIFIED · OPEN · HIGH** · 2026-12-20 · 분석 기준 main `6032fce93a536441547521fa723a840fddeadd95`. 원래 설계 기준 b935feb171c3830940c2df2e7e2db62c6c43310a도 보존한다. 선행 #38·#39 CLOSED 확인. #33·#35·#36·#37 OPEN, #34 CLOSED. #26~28 OPEN/미편입 상태 유지. 구현 결과는 아래 실행 기록을 따른다. Owner FINAL 대기.
+**GHCR_DIGEST_VERIFIED · OPEN · HIGH** · 2026-12-20 · 분석 기준 main `6032fce93a536441547521fa723a840fddeadd95`. 원래 설계 기준 b935feb171c3830940c2df2e7e2db62c6c43310a도 보존한다. 선행 #38·#39 CLOSED 확인. #33·#35·#36·#37 OPEN, #34 CLOSED. #26~28 OPEN/미편입 상태 유지. 0.2.0 게시 완료. 기존 데이터 이전 가능 시점까지 운영 교체와 종료 보류. 아래 릴리스 결과를 참조한다.
 
 ## 설계 당시 분석 근거 / 재사용
 
@@ -103,10 +103,32 @@ solo/에서 최종 각 1회, 모두 exit 0. 시간은 로컬 wrapper 기준이�
 
 - npm 106개(MIT 105, ISC 1) 버전 대조, 런타임 고지 105개, audit 전체·운영 0건. npm CycloneDX SHA-256 `a9940c47e868ebac549b0fb375be803854a8a6ff6f905b901efa0409a298bb0c`. app.js `2f2f6da2505b0f7727b5071104b77de0b7f0a69dca10084589ab9d5b252898fd`, codec.mjs `93fe575a21dc3359fb8f9a5f76c59b2610b2070064d40a9ccf77d34a98f437a4`, licenses.txt `4ea86f9d26b67ad75b5c7319b288eb2c5231b89382b23eea94598ee0df7257dc`.
 - 로컬 image ID `sha256:ca1d9963e35a9d6ef264b1167c581b738c3e4b6ebd1d3d2e51ebd9048ebb4639`. Syft 1.58.0 CycloneDX SHA-256 `47255af2c2711613440d23ccd3160f86bf34d564dfa01be894935a44e0497053`, Alpine 3.25.1, Node 24.24.0, APK 4개 고정 버전 일치. [#34 시스템 의존성 검토](ISSUE_34.md) 재사용. Grype 0.124.0 DB v6.1.11 2026-12-20T06:18:31Z 일치 0건. 공급망 결과 파일은 로그 요약 크기에서 제외했다.
-- DOCUMENTATION_SYNC는 본 기록, 상위 #37, 관련 ADR·이전·검증·설계, 루트와 Solo README·OPERATIONS, 원장·회귀 인덱스 및 Issue 대상이다. AGENTS/DESIGN 변경 N/A(정책·공통 계약 불변). 비교 앱 FULL N/A(실행 변경은 solo/에 한정, 비교 소스·lock·fixture·평가 영향 없음). 실제 Windows Excel·OS IME, 사내 LLM·프록시·실운영 DB와 PostgreSQL은 NOT TESTED, 본 AC 밖이다. 이력 증가에 따른 전수 검증 비용·receipt 보존 용량은 후속 측정한다. GHCR NOT PUBLISHED, 운영 NOT DEPLOYED. OPEN, Owner FINAL 대기.
+- DOCUMENTATION_SYNC는 본 기록, 상위 #37, 관련 ADR·이전·검증·설계, 루트와 Solo README·OPERATIONS, 원장·회귀 인덱스 및 Issue 대상이다. AGENTS/DESIGN 변경 N/A(정책·공통 계약 불변). 비교 앱 FULL N/A(실행 변경은 solo/에 한정, 비교 소스·lock·fixture·평가 영향 없음). 실제 Windows Excel·OS IME, 사내 LLM·프록시·실운영 DB와 PostgreSQL은 NOT TESTED, 본 AC 밖이다. 이력 증가에 따른 전수 검증 비용·receipt 보존 용량은 후속 측정한다. 최초 구현 단계는 GHCR NOT PUBLISHED, 운영 NOT DEPLOYED였다. 후속 결과는 아래와 같다.
 
 ## 후속 릴리스 계획 · 2026-12-20
 
 Owner가 버전 지정, 비공개 GHCR 정식 게시와 latest 이동, 로컬 운영 배포, 관련 문서와 불필요한 작업 폴더 정리, 수동 종료를 요청했다. 기준 805b303881fc07209ad253763f708803fb0e932f. 새 DB 세대와 v2 저장 API를 구분하기 위해 Solo 제품 버전 0.2.0을 선택한다. HIGH, LOCAL_ONLY, SINGLE. Manager가 버전 필드·검사·문서와 운영 절차를 담당한다. UI_POLICY_RESULT는 기존 브랜드의 같은 위치에 버전 문자열만 변경하고 Chromium 표시와 너비를 확인한다.
 
 REUSE_DECISION · #39의 격리 검사·OCI·digest pull·복구 확인과 위 독립 QA를 적용한다. 기존 v0 데이터가 있는 볼륨에 새 버전을 연결하지 않는다. #41 이전·#48 통합 범위와 비교 앱은 변경하지 않는다. TEST_LIFECYCLE_REVIEW · 의존성 변경 없이 버전과 표시 검사를 추가한다. clean source의 전체 Solo, SBOM·감사, 게시 전 및 pull 후 동일 이미지의 격리 Docker를 확인한다. 기존 SHA와 복구 자료를 보존하고 운영 호환성이 확인되는 범위만 배포한다.
+
+## 정식 게시 결과 · 2026-12-20 KST
+
+**GHCR_DIGEST_VERIFIED · NOT DEPLOYED · OPEN.** 후속 Owner 결정에 따라 기존 데이터 이전이 가능해질 때까지 운영 교체와 #40 종료를 보류한다. 병행 운영 인스턴스도 만들지 않았다. [#41](https://github.com/planner77/bm_webeditor/issues/41)은 복제본 이전과 검증, [#48](https://github.com/planner77/bm_webeditor/issues/48)은 전환 전 통합 판정 범위다. 선행 저장 계약과 V03은 위 구현에서 충족했다. 기존 운영의 DB 세대를 변경하거나 기동을 시도하지 않았다.
+
+- [릴리스 소스 c13406c](https://github.com/planner77/bm_webeditor/commit/c13406c8165f6c32f22bd12970002115411ee0e7) · clean main `c13406c8165f6c32f22bd12970002115411ee0e7`, linux/amd64, OCI 0.2.0. 버전 필드 이외 package/lock 차이 0개, 기존 UI 버전 표시를 package.json과 대조했다. 앱·저장 코드 변경 0개. 이전과 동일 환경·fixture, verify 입력 SHA-256 `1f47adc5fc52715e5598dfac1d74eb84d438ed85371a6f34e00010d8561a9f1b`, lock `6504fdae458a4b5ec7cf63fc3bcb1b54550d40ab83826de45e0ddacdb0828383`.
+- [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1806750464) · `ghcr.io/planner77/bm_webeditor-solo:sha-c13406c8165f6c32f22bd12970002115411ee0e7`를 신규 게시하고 digest pull 후 격리 기동을 검증했다. 이후 신규 `0.2.0`과 Owner 승인 `latest`를 같은 이미지에 지정했다. 세 태그 digest `sha256:8bea4af95c1f8881c6862ff5aa3cd3ede258e24e28e08d46bfea64beae4aee9e`, 재조회한 이미지 ID `sha256:2f8c5de70ea5e44383bd24a91400b27c6ef807ce3194c3747c8e5f45852cf91e`. 기존 #34·#38·#39 SHA와 비교 앱 latest 불변.
+- V01 41/41, V02 29/29, 기존 8/8, V03 26/26, skip·취소 0. Draft 3/30, 오프라인 설치·빌드, Chromium 5개 폭·버전 표시·다운로드 9개·재로그인 초안 통과. 이미지 두 검사에서 각각 15개 파일 SHA 일치, 4회 healthy, 네트워크 격리, ENOSPC, 문서·이력·영수증·재해 복원 및 공유 폐기 확인. 임시 프로젝트 잔여 0건.
+- npm 106개(MIT 105, ISC 1), 런타임 고지 105개, 감사 전체·운영 탐지 0. npm SBOM SHA-256 `1981a93489749c76a8ef890689efa7467aea8cfa3a64717a980aa602eb4e99dc`, 이미지 SBOM `7f43da1ddaa895a3750c4bd0c28af0243e71fe8551ab43fc8a029c36b6de1a81`. Syft 1.58.0, Grype 0.124.0, DB v6.1.11(2026-12-20T06:18:31Z), Node 24.24.0·Alpine 3.25.1·APK 4개 일치, 탐지 0건.
+- 기존 운영은 [#39](ISSUE_39.md) `sha256:9e89c43222dfd5b99cd02b9207bc14662588a9c9893451e2bcfd1717761fd1e3`에 고정했다. 태그 이동 전후 같은 컨테이너·설정 지문·digest, healthy, ready, 재시작 0을 확인했다. 기존 DB 이전·운영 교체·신규 운영 쓰기·운영 복구 리허설은 미실행이다. 기존 백업과 복구 자료는 보존했다. 미커밋 변경과 누락 커밋이 없는 이전 작업 트리 2개와 중복 checkout 1개를 정리하고 이전 Git 메타데이터는 비공개로 보관했다.
+- 아래 명령은 각 1회 exit 0이다. GHCR SHA 게시와 digest pull을 포함한 검증 묶음은 50.633초(아래 pull 후 검사 포함)다. 원격 반영은 일반 FF, admin/push, 규칙 없음, 비보호, Actions 비활성·runs 0을 재확인했다. 추가 위임 0, 토큰 UNKNOWN. 비교 FULL·실제 Excel·실제 IME·사내 LLM 미실행 사유는 최초 구현과 같다.
+
+| 명령 | 초 | 원문 → 요약 바이트 |
+|---|---:|---:|
+| npm run build 및 python3 browser.py | 16.355 | 398 → 457 |
+| node verify.mjs --check-schema | 47.821 | 9784 → 1054 |
+| docker build --platform linux/amd64 (버전·revision OCI 레이블 지정) | 15.920 | 4242 → 311 |
+| npm audit 전체·운영 및 npm sbom --sbom-format cyclonedx --offline | 3.199 | 469 → 317 |
+| Syft CycloneDX 및 Grype 대조 | 33.025 | 348 → 270 |
+| python3 check-docker.py --run --image (게시 전) | 36.396 | 4519 → 729 |
+| 동일 명령 (GHCR digest pull 후) | 37.371 | 4574 → 839 |
+| 0.2.0 및 latest 각각 push·pull, 이전 SHA와 운영 고정 확인 | 15.887 | 647 → 890 |

@@ -2,7 +2,7 @@
 
 [상위 ADR](ADR-0037-document-model.md) · [이전 계약](SOLO_37_MIGRATION.md) · [V03](SOLO_37_VALIDATION.md#v03) · [Work Packet](../exec-plans/active/ISSUE_40.md)
 
-2026-12-20 · 분석 기준 main `6032fce93a536441547521fa723a840fddeadd95` · 구현 기준 815f50c. [실행 결과와 실패 이력](../exec-plans/active/ISSUE_40.md) 및 [실행 예제](../../solo/README.md)를 함께 참조한다. 개발 소스에 한정한다. 기존 AC 및 #37의 결정과 #24~#28 Gate 불변.
+2026-12-20 · 분석 기준 main `6032fce93a536441547521fa723a840fddeadd95` · 구현 기준 815f50c. [실행 결과와 실패 이력](../exec-plans/active/ISSUE_40.md) 및 [실행 예제](../../solo/README.md)를 함께 참조한다. 이 계약을 포함한 0.2.0은 비공개 GHCR에 게시했다. 기존 운영은 [#39 고정 이미지](../../solo/OPERATIONS.md)를 유지한다. 기존 AC 및 #37의 결정과 #24~#28 Gate 불변.
 
 ## 1. 소스 대조와 설계 결정
 
@@ -67,7 +67,7 @@ status는 인증 후 protocolVersion:2, DB/형식 capability 및 rich UI/공유 
 
 ## 5. 기존 데이터와 패키징
 
-- #41의 전체 이전, 링크 보존/동결/복귀는 별도. #40은 DDL·세대 검증·독립 합성 DB에서의 원본 저장/복원만 제공. 운영 볼륨/기존 DB/백업/이미지/태그 수정 금지. 이전 이미지의 새 v1 DB 접근 금지(구형 이미지가 새 형식을 모름); #48 전환 Gate에서 writer 격리 입증.
+- #41의 전체 이전, 링크 보존/동결/복귀는 별도. #40은 DDL·세대 검증·독립 합성 DB에서의 원본 저장/복원만 제공. 운영 볼륨·기존 DB·백업과 기존 SHA 태그는 보존한다. 후속 Owner 요청으로 latest만 0.2.0으로 이동했다. 이전 이미지의 새 v1 DB 접근 금지(구형 이미지가 새 형식을 모름); #48 전환 Gate에서 writer 격리 입증.
 - 백업: read-only source integrity + 대상 snapshot integrity/의미 검증; 새 파일만 생성, 충돌 및 실패 시 오직 이번 생성 파일만 제거. 복제는 모든 행/영수증/링크 유지, 재해 복원은 links만 폐기하고 문서/버전/receipt 보존. 새로운 v1 DB의 안전한 롤백 경로는 #41/#48.
 - Docker 런타임에서 #38 schema/모델·#39 codec을 호출할 수 있어야 한다. 기존 고정 esbuild와 lock을 사용하여 서버 전용 변환 모듈을 Node 24 ESM bundle로 생성(또는 동등 검증된 최소 런타임 파일 구성). node builtins 외부화, schema JSON 포함, 브라우저 bundle과 분리, 동적 로드/외부 CDN 금지. 빌드/테스트/실행 파일 및 하위 경로 허용 목록, SHA 대조, 법적 고지/SBOM 업데이트. lock/기존 비교 앱 변화 없는 방식을 우선. #34의 Docker 권한/tsconfig 회귀 및 #39 오프라인 cache 오류 재현 방지.
 - 사용자가 참조하는 README/OPERATIONS에는 실제로 구현되고 검증된 v2 요청 예, 오류·재시도·복원, v0/active 세대 구분, 구형 클라이언트 제한, 복제/재해 복원 및 운영 전환 금지 안내를 갱신한다. 운영 적용 승인과 별개다.
