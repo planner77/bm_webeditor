@@ -592,3 +592,11 @@ R1 100회 해제 후 JS 힙 차이는 1920.0 / 20048 / 106712바이트다.
 
 - LOCAL_ONLY / SINGLE, 문서 갱신 LOW. 기준 main `ab029715397d6e6aa0e1298fca3f3721fa2d3109`. 두 Work Packet과 Issue 본문에만 반영한다. 제품·검사·화면·설계·운영 절차·실패 이력 변경이 없어 기존 독립 QA와 검증 결과를 사용했다. 제품 검사는 재실행하지 않았다. 검증 로그와 보관 이미지의 SHA-256을 재확인했다.
 - 문서·범위 대조 0.180초 exit 0. 링크 1,770개, 기존 회귀 82개, 원장 ID 12개, AC 5개와 변경 경로 2개를 확인했다. 반영 전 gh api 직접 조회 13.387초 exit 0. planner77 admin/push, main 비보호, 상속 포함 rulesets와 적용 규칙 0개, Actions 비활성·실행 0건. 반영 SHA와 재조회 결과는 #37·#48 본문에 기록한다.
+
+## BM Solo 0.3.0 정식 게시 계획
+
+2026-12-21 KST, 기준 main 6d88a1df6037bffa1a530ede66fc4d8d5dc16b2b. Owner가 버전 지정, 정식 GHCR 게시, latest 이동과 실행 검증을 승인했다. #48 AC4를 수용한 제품 7c69351에 대해 #40의 0.2.0 이후 서식 편집·초안·참조 목록 및 호환 범위 변경을 구분하기 위해 0.3.0을 선택한다. 기존 비공개 Solo 패키지와 linux/amd64를 유지한다. 비교 앱·Git 태그·운영 전환·실제 DB·.env·Issue 종료는 제외한다.
+
+- HIGH, LOCAL_ONLY. Manager가 SINGLE 분석 후 독립 QA만 MULTI로 의뢰하고 직접 작성·검증·게시한다. UI_POLICY_RESULT는 기존 브랜드 버전만 변경하고 실제 Chromium에서 확인한다.
+- REUSE_DECISION은 #40 OCI 레이블·SHA 게시·digest pull 절차, #48 V01~V13과 격리 Docker 검사를 적용하는 것이다. TEST_LIFECYCLE_REVIEW는 의존성 동일성, 기존 버전 연동 검사, 공급망과 복귀를 유지하고 배포물의 버전과 이미지 ID를 확인한다.
+- clean source에서 검증한 이미지를 일반 fast-forward 후 SHA 태그로 먼저 게시한다. digest로 다시 받아 격리 실행을 확인한 뒤 신규 0.3.0과 이동 승인된 latest를 순차 지정한다. 각 단계에서 기존 0.2.0·구판 SHA 태그, 비교 앱과 운영 0.1.0 고정을 대조한다. 이번 게시로 운영 전환을 승인하지 않는다.
