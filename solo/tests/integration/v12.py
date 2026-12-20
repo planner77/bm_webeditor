@@ -1,11 +1,22 @@
 """An isolated switch rehearsal. Never accepts a data pathname or a production origin."""
 import shutil
+from pathlib import Path
+import urllib.error
 from playwright.sync_api import sync_playwright,expect
-from lab import (lab,folder,serve,docker,image_id,execute,Blocked,dump,seed,fingerprint,
+from lab import (lab,OPENER,version,folder,serve,docker,image_id,execute,Blocked,dump,seed,fingerprint,
                  V0,V1,FALLBACK,KEY,OLD,CURRENT,ALL,EXTRA,R1,sys,os,time,json,SOLO)
 
 def inspect_read_only(api):
-    assert api.v2('status')['readOnly'] is True
+    status=api.v2('status')
+    assert status['readOnly'] is True and not status['richUI'] and not status['richSharing'] and status['model'] is None
+    for path in ['/','/app.js']:
+        try:
+            OPENER.open(api.origin+path,timeout=5)
+        except urllib.error.HTTPError as err:
+            assert err.code==403
+            err.close()
+        else:
+            raise AssertionError('editor exposed during API inspection')
     assert api.call('read',key=KEY)['body']==OLD
     assert api.v2('get',id=1)['content']['source']==CURRENT
     assert len(api.v2('history',id=1))==2
@@ -62,6 +73,22 @@ def run(image,base):
     src=migration/'frozen.v0.db'
     active=migration/'candidate.v1.db'
     job=migration/'job'
+    probe=base/'probe.db'
+    seed(probe)
+    header=probe.read_bytes()
+    for suffix in ['-journal','-wal','-shm','']:
+        target=Path(str(probe)+suffix)
+        target.write_bytes(b'pending' if suffix else header[:18]+bytes([2,2])+header[20:])
+        before={f:f.read_bytes() for f in base.glob('probe.db*')}
+        try:
+            version(probe)
+        except Blocked as err:
+            assert err.reason==('SIDECAR' if suffix else 'HEADER')
+        else:
+            raise AssertionError('unclean source accepted')
+        assert {f:f.read_bytes() for f in base.glob('probe.db*')}==before
+        target.unlink()
+    print('PASS V12 host rejected 4 unclean inputs before mount',flush=True)
     seed(src)
     frozen=fingerprint(src)
     def step(op,**args):

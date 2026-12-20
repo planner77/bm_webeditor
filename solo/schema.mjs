@@ -1,6 +1,6 @@
 import {pathToFileURL} from 'node:url'
 import {DatabaseSync} from 'node:sqlite'
-import {openSync,closeSync} from 'node:fs'
+import {openSync,closeSync,lstatSync,readSync} from 'node:fs'
 import {extended,additions,validateExtensions,assetsFor} from './extensions.mjs'
 import {encode,supported} from './content.mjs'
 import {digest,positive,requestKey,valid} from './protocol.mjs'
@@ -64,6 +64,16 @@ function intact(ok){
 export function connect(path,readOnly=false){
   if(readOnly){
     // A rehearsal may only read a stopped, clean, existing database.
+    const info=lstatSync(path)
+    intact(info.isFile()&&info.nlink===1)
+    for(const suffix of ['-wal','-shm','-journal'])
+      intact(!lstatSync(path+suffix,{throwIfNoEntry:false}))
+    const header=Buffer.alloc(20)
+    const fd=openSync(path,'r')
+    try{
+      intact(readSync(fd,header)===20&&header.subarray(0,16).equals(Buffer.from('SQLite format 3\0'))&&
+        header[18]===1&&header[19]===1)
+    }finally{closeSync(fd)}
     const db=new DatabaseSync(path,{readOnly:true})
     try{
       db.exec('PRAGMA query_only=ON; PRAGMA foreign_keys=ON')

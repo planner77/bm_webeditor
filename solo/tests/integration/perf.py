@@ -47,10 +47,14 @@ def key(page,selector):
     page.evaluate("""selector=>{
       const el=document.querySelector(selector)
       el.focus()
+      if(el instanceof HTMLTextAreaElement)el.setSelectionRange(0,0)
+      else getSelection().collapse(el.querySelector('h1'),0)
       el.addEventListener('keydown',()=>{window.keyTime=performance.now();window.finished=paint()},{once:true})
     }""",selector)
     page.keyboard.press('x')
-    return page.evaluate('async()=>await finished-keyTime')
+    duration=page.evaluate('async()=>await finished-keyTime')
+    assert page.locator(selector).evaluate("el=>(el.value??el.textContent).startsWith('x')")
+    return duration
 
 def trial(browser,api,body,rich):
     title='V12'

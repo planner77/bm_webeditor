@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {existsSync,mkdtempSync,readFileSync,readdirSync,rmSync} from 'node:fs'
+import {existsSync,mkdtempSync,readFileSync,readdirSync,rmSync,statSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {openDatabase} from '../../database.mjs'
@@ -42,4 +42,29 @@ test('V12 on a writable directory both service and SQLite independently forbid w
   }finally{direct.close()}
   assert.deepEqual(readFileSync(file),before)
   assert.deepEqual(readdirSync(path),['solo.db'])
+})
+
+test('V12 inspection rejects WAL headers and adjacent journals before SQLite opens them',t=>{
+  const path=mkdtempSync(join(tmpdir(),'solo-check-'))
+  t.after(()=>rmSync(path,{recursive:true,force:true}))
+  openDatabase({DATA_DIR:path}).close()
+  const file=join(path,'solo.db')
+  const snapshot=()=>readdirSync(path).sort().map(name=>[name,readFileSync(join(path,name)),statSync(join(path,name),{bigint:true}).ctimeNs])
+  const refuse=()=>{
+    const before=snapshot()
+    assert.throws(()=>connect(file,true),/저장소 무결성 오류/)
+    assert.throws(()=>openDatabase({DATA_DIR:path,SOLO_READ_ONLY:'1'}),{status:503})
+    assert.deepEqual(snapshot(),before)
+  }
+  for(const suffix of ['-journal','-wal','-shm']){
+    writeFileSync(file+suffix,'unchanged')
+    refuse()
+    rmSync(file+suffix)
+  }
+  const live=connect(file)
+  assert.equal(live.prepare('PRAGMA journal_mode=WAL').get().journal_mode,'wal')
+  live.close()
+  assert.deepEqual(readdirSync(path),['solo.db'])
+  assert.deepEqual([...readFileSync(file).subarray(18,20)],[2,2])
+  refuse()
 })

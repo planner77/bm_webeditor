@@ -16,8 +16,8 @@ import urllib.request
 
 SOLO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SOLO/'tests/migration'))
-from images import V0, V1
-from fixture import seed, sql, dump, M1, OLD, KEY, CURRENT, ALL, BASE, execute, Blocked
+from images import V0, V1, version
+from fixture import seed, dump, M1, OLD, KEY, CURRENT, ALL, BASE, execute, Blocked
 
 FALLBACK = 'sha256:8c50876a0b79db021bad894c5d264e25a12744cf02087813dad7de0c66b7fd01'
 EXTRA = ('drafts','manifests','rich_grants')
@@ -35,9 +35,6 @@ def image_id(image):
 
 def fingerprint(path):
     return sha256(path.read_bytes()).hexdigest()
-
-def version(path):
-    return sql(path,'PRAGMA user_version')[0][0]
 
 def folder(root,name):
     directory=root/name

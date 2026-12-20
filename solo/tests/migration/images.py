@@ -1,5 +1,6 @@
 """Only mount test-owned directories. Never pass a pre-existing database path."""
 from fixture import *
+from files import clean, database
 import shutil
 import time
 
@@ -7,10 +8,17 @@ V0 = 'ghcr.io/planner77/bm_webeditor-solo@sha256:9e89c43222dfd5b99cd02b9207bc146
 V1 = 'ghcr.io/planner77/bm_webeditor-solo@sha256:8bea4af95c1f8881c6862ff5aa3cd3ede258e24e28e08d46bfea64beae4aee9e'
 
 
+def version(path):
+    # Reject WAL and sidecars on the host before a single-file bind can hide them.
+    clean(path)
+    with database(path) as db:
+        return db.execute('PRAGMA user_version').fetchone()[0]
+
+
 def smoke(directory, image, mode):
     path = directory / 'solo.db'
-    generation = sql(path, 'PRAGMA user_version')
-    if (generation, image == V0) != ([(0,)], True) and (generation, image == V0) != ([(1,)], False):
+    generation = version(path)
+    if (generation, image == V0) != (0, True) and (generation, image == V0) != (1, False):
         raise ValueError('incompatible generation')
     args = ['docker','run','--rm','--pull','never','--network','none','--read-only',
             '--user','1000:1000','--cap-drop','ALL','--security-opt','no-new-privileges',
