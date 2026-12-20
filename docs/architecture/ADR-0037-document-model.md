@@ -166,5 +166,5 @@ Markdown은 상호 교환과 원문 편집에 사용한다. 글꼴·크기·색�
 5. 제목 수정·레벨 변경·이동·삭제·undo·버전 보기 후 갱신한다. 조합 확정 전에는 기존 개요를 유지한다. 삭제된 위치는 가장 가까운 남은 이전 제목 또는 문서 시작으로 복구한다. 공유 버전의 개요는 그 버전의 공개 렌더링 결과만 사용한다.
 
 
-## 8. #41 세대 이전 상세화 (PLAN)
-[이전 도구 계약](SOLO_41_MIGRATION_TOOL.md)에서 동결 v0 백업과 독립 staging, 전수 typed-row 비교, 배치 checkpoint, verified/격리 active 분리와 복귀 조건을 구체화한다. 기존 Markdown은 모든 rev에서 원본 보존만 수행하고 자동 JSON 변환하지 않는다. v0 비호환 행은 차단·별도 결정(절단이나 기존 validator 우회 금지). #40 0.2.0 게시와 기존 0.1.0 운영은 별개이며 운영 변경은 #48 및 별도 Owner 승인을 요구한다.
+## 8. #41 세대 이전 상세화
+[이전 도구 계약](SOLO_41_MIGRATION_TOOL.md)에서 동결 v0 백업과 독립 staging, 전수 typed-row 비교, 배치 checkpoint, verified/격리 active 분리와 복귀 조건을 구체화한다. [구현 및 복귀 증거](../exec-plans/active/ISSUE_41.md)에 따라 Python SQLite 작업과 Node 독립 전수 대조를 분리하고 검증된 출력 묶음만 격리 실습에 사용한다. 기존 Markdown은 모든 rev에서 원본 보존만 수행하고 자동 JSON 변환하지 않는다. v0 비호환 행은 차단·별도 결정(절단이나 기존 validator 우회 금지). #40 0.2.0 게시와 기존 0.1.0 운영은 별개이며 운영 변경은 #48 및 별도 Owner 승인을 요구한다.

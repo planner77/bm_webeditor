@@ -100,15 +100,76 @@ docker compose run --rm --no-deps -v "$PWD/$file:/restore.db:ro" solo node backu
 - `python3 check-docker.py --run`은 15개 런타임 파일의 SHA-256 및 파일 목록을 대조한다. 네트워크 없는 별도 기동과 4 KiB 임시 백업 공간 부족, Compose 재생성·전환·복원·영수증·공유를 검사한다. 이전 #39 이미지는 #39 소스의 검사기와 짝지어 사용한다.
 
 
-## #41 v0 → v1 이전 리허설 안내 (구현 예정, 실행 금지)
-[상세 이전 계약](../docs/architecture/SOLO_41_MIGRATION_TOOL.md) · [검증 계획](../docs/exec-plans/active/ISSUE_41.md). 현재 0.1.0 운영 digest 고정, 0.2.0/latest는 기존 v0 볼륨에 연결 금지. 아래는 #41 구현 후 실제 명령·예제를 검증하여 확정할 운영자 절차이며 현재 CLI가 존재한다고 가정하지 않는다. #41은 실제 운영 DB에 실행하지 않는다.
+## #41 · 합성 v0 백업으로 이전과 복귀 연습하기
 
-| 순서 | 격리 리허설 | 통과 확인 / 실패 조치 |
-|---|---|---|
-| 1 | 합성 v0 DB, 또는 별도 승인된 clean 격리 백업을 준비한다. private dir(0700)/파일(0600), 원본·독립 백업·staging·후보 경로 모두 분리. 기존 운영 Compose/.env/볼륨 사용 금지. | 해시와 source generation, 권한/공간, 기존 경로 및 symlink alias 없는지 확인. hot journal/wal·실제 운영 파일은 거부. |
-| 2 | inspect → prepare로 v0 읽기 검사 및 independent backup 생성, 데이터·링크·이력 전수 manifest 확보. | integrity/FK/type/encoding/관계/태그 길이 위반시 중단. 원본은 변경하지 않고 백업을 보호한다. |
-| 3 | migrate/resume으로 staging만 배치 변환, 복사 상태와 cursor 확인. | 중단 시 동일한 job/backup/tool에 한해 resume. 원본·도구 drift, 용량 부족/잠금/변조는 실패 기록 후 조치. 파일/marker를 직접 수정하지 않는다. |
-| 4 | verify로 독립 typed-row 전수 대조(본문 byte/hash, id/rev/parent/trash, title/tags/updated, links hash/rev/expires). | 차이 0, 신규 rev/receipts 0, 모든 history markdown content 정확히 1행, verified는 운영 승인 아님. |
-| 5 | rehearsal에서 별도 disposable active clone 및 격리 v1 이미지로 읽기/공유 및 복귀를 검증한다. | 정상 이전은 공유 유지, 재해 restore는 모든 링크 폐기. 합성 키만 사용, 외부 공개·실서비스 연결 금지. |
+이 절차는 **격리 실습용**이다. 운영은 위 표의 0.1.0 고정 digest를 유지한다. 운영 DB·볼륨·백업이나 운영 설정을 열지 않는다. #48에서 동결, 두 writer 차단, 실제 복구 창, 읽기 확인과 첫 쓰기를 별도로 승인해야 한다. 도구에는 운영 활성화 기능이 없다. [계약](../docs/architecture/SOLO_41_MIGRATION_TOOL.md)과 [실측 기록](../docs/exec-plans/active/ISSUE_41.md)을 함께 본다.
 
-복귀: 신규 쓰기 전에는 후보 중지 및 원래 v0 복제본과 0.1.0 이미지로 확인한다. 공유 발급/회수·이동·휴지통 등 rev가 바뀌지 않는 쓰기 또한 포함해 변경 0을 입증해야 한다. 신규 JSON 또는 기타 쓰기가 발생한 뒤에는 양쪽을 보존하고 호환 v1 이미지/수정 빌드 및 최신 v1 복제본으로만 복귀한다. 0.1.0을 새 DB에 연결하거나 이전 백업으로 덮어쓰지 않는다. 호환 복귀가 증명되지 않으면 신규 쓰기 허용 금지. 시간과 공간 실측값 및 실패 원인을 기록한다. 실제 운영 읽기 전용 점검/전환/쓰기 허용은 #48과 별도 Owner 승인 후 절차 확정. 임시 경로 삭제는 해당 리허설 소유 자원만 실시한다.
+### 준비
+
+- Linux x86_64 로컬 파일시스템에서 본인 계정으로 실행한다. 디렉터리 잠금, SQLite 잠금, 하드 링크, 파일·디렉터리 동기화가 필요하다. 네트워크 드라이브, 동기화 폴더, 공동 쓰기 경로는 피한다. 동결본과 작업 폴더는 같은 전용 폴더에 둔다. 이 경로가 실제 운영 볼륨인지 도구가 판별할 수 없으므로 격리된 호스트에서만 실행한다.
+- 저장소의 `solo/`에서 Node 24, npm 11, Python 3.12와 내장 SQLite를 사용한다. Python 도구는 서버 이미지에 들어 있지 않다. Git 전체 이력은 v0 모듈 재현 검사에 필요하다. 아래 설치는 lock에 맞는 npm 캐시가 준비된 상태에서 실행한다.
+- 원본은 별도 디렉터리에 보존한 **동결된 v0 단일 파일 백업**이어야 한다. 아래 예제는 합성 파일을 새로 만든다. 서버가 열고 있는 DB를 복사하거나 저널·WAL 파일을 떼어내지 않는다. 원본 파일을 수정하거나 이름만 바꾸어 입력으로 사용하지 않는다. 외부 보관 백업과 복원 검증은 별도다. 작업 폴더 안의 독립 사본은 같은 디스크 장애까지 대비하지 못한다.
+
+```bash
+set -eu
+umask 077
+npm ci --offline --ignore-scripts --no-audit --no-fund
+npm run build
+D=$(mktemp -d)
+python3 - "$D" <<'PY'
+import sys
+from pathlib import Path
+sys.path.insert(0, 'tests/migration')
+from fixture import seed
+seed(Path(sys.argv[1]) / 'frozen.v0.db')
+PY
+J="$D/job"
+S="$D/frozen.v0.db"
+C="$D/candidate.v1.db"
+python3 migration/cli.py inspect --source "$S" --job-dir "$J"
+python3 migration/cli.py prepare --source "$S" --job-dir "$J"
+python3 migration/cli.py migrate --job-dir "$J"
+python3 migration/cli.py resume --job-dir "$J"
+python3 migration/cli.py verify --job-dir "$J"
+python3 migration/cli.py rehearsal --job-dir "$J" --target "$C"
+python3 migration/cli.py rehearsal --job-dir "$J" --target "$C" --check candidate
+```
+
+1. `inspect`는 원본을 읽기 전용으로 열고 세대·DDL·무결성·관계·타입·UTF-8·한도와 공간을 확인한다. 경로에 .. 성분 없이 정규 절대 경로를 사용한다. 폴더 0700, 입력 0400 또는 0600, 단일 링크, 소유자 일치가 필요하다. 시작 시 폴더에는 `frozen.v0.db`만 있어야 한다. `available`과 `required`는 바이트다. 6배 원본 크기 + 버전당 1,024바이트 + 16MiB를 준비 기준으로 잡았다. 실제 최대 사용량은 파일시스템·추가 보관본에 따라 달라진다.
+2. `prepare`는 별도 inode의 `job/backup.db`와 `job/stage.db`를 만들고 `job.json`에 기준을 고정한다. 입력과 백업은 변경하지 않는다. `migrate`는 최대 100개 버전 또는 원문 8MiB씩 체크포인트와 함께 커밋한다. 중단됐다면 동일한 폴더·도구·환경에서 `resume`을 실행한다. 정상 완료 후 예제처럼 다시 실행하면 `inserted=0`이다. 중단된 prepare는 재개 대상이 아니다.
+3. `verify`는 원본 전 행, 키와 저장 타입·바이트, 버전별 Markdown 지문과 빈 영수증을 독립 대조한다. 예제는 문서 3개, 휴지통 1개, 버전 4개, 과거 버전 1개, 링크 2개 중 만료 1개다. `at`은 준비 시각(ms), `retained`는 기존 일반·과거·휴지통 버전 총수다. `reasons`는 버전별 최초 경고 또는 `KEEP_ORIGINAL` 집계다. 분류 결과와 관계없이 모든 원문을 보존한다.
+4. `copying`·`verified` 파일은 서버에서 열지 않는다. `rehearsal`은 전수 대조한 다른 복제본만 active로 만든다. **명령 성공과 해당 `--check` 성공을 모두 확인한 뒤** 격리된 일회용 사본만 연다. 기존 제품은 완료 기록을 읽지 않는다. 파일명이나 active 표지만 믿고 직접 기동하지 않는다. 원래 주소로 공개하거나 외부 방문자를 연결하지 않는다.
+
+### 복귀 경로 결정
+
+후보를 멈추고 쓰기·공유 변경을 모두 차단한다. 기존 동결본과 후보를 동시에 서비스하지 않는다. 아래 두 경로 중 상황에 맞는 한 가지만 실행한다.
+
+**아직 쓰기가 없을 때** 다음 검사가 성공하면 `return.v0.db`의 별도 사본을 위 표의 0.1.0 이미지와 짝지어 격리 확인한다. 후보의 물리 지문과 전체 행이 준비 상태와 같아야 한다. 공유 회수·휴지통 변경만 있었어도 이 경로는 중단한다.
+
+```bash
+python3 migration/cli.py rehearsal --job-dir "$J" --target "$C" --rollback before
+python3 migration/cli.py rehearsal --job-dir "$J" --target "$C" --check before
+```
+
+**쓰기가 한 번이라도 있었다면** 이전 백업으로 덮어쓰지 않는다. 아래는 실습 후보 자체에서 합성 쓰기를 마치고 종료한 경우다. 이 도구가 추적하지 않은 다른 DB에 쓴 경우에는 진행하지 않는다.
+
+```bash
+python3 migration/cli.py rehearsal --job-dir "$J" --target "$C" --rollback after
+python3 migration/cli.py rehearsal --job-dir "$J" --target "$C" --check after
+```
+
+`archive.v0.db`와 `archive.v1.db`를 모두 보존한다. `return.v1.db`는 중지한 최신 v1의 연속 복제본이다. 고정 0.2.0 호환 빌드에서 이 복제본의 사본으로 JSON·과거 원문·최근 위치·영수증 재시도·공유 회수 결과를 확인한다. 구형 0.1.0은 자체 세대 검사가 없으므로 v1에 절대로 연결하지 않는다. 새 데이터 형식이나 향후 초안을 보존할 빌드가 없으면 원본을 봉인하고 쓰기를 계속 중단한다.
+
+**재해 복원**은 위 절차와 목적이 다르다. 일반 이전·연속 복제는 유효 링크와 과거 고정 버전, 만료·회수 상태를 유지한다. 재해 복원은 위의 `backup.mjs restore` 절차를 새 빈 경로에서 사용해 모든 공유를 폐기하고 기존 키 404를 확인한 뒤 필요한 링크만 다시 발급한다.
+
+### 오류 대응과 재실행
+
+| 종료값 | 조치 |
+|---|---|
+| 0 | 해당 단계가 성공했다. 반환된 phase와 건수를 대조하고 출력 세트의 check까지 확인한다. |
+| 2 | 인자, 경로, 소유권, 모드, SQLite 헤더를 확인한다. symlink·hardlink는 사용할 수 없다. |
+| 3 | 원본·도구·이력·커서·완료 기록의 지문(OUTPUT) 또는 쓰기 상태가 다르다. WRITES는 v0 복귀 금지다. 작업물을 격리하고 변경 원인을 확인한다. |
+| 4 | 기존 대상(EXISTS), 완료 기록 파일 누락, 잠금, 남은 저널, 용량, 권한 또는 SQLite 오류다. 작업자와 열린 파일을 확인하고 디스크 공간을 확보한다. 잠금 파일을 지우거나 원본에서 저널 복구를 시도하지 않는다. |
+| 5 | 독립 검사 실패다. TAGS는 기존 태그 한도 초과, GAP은 이력 결손이다. 원문·태그를 자르거나 번호를 고치지 말고 호환성 검토를 요청한다. |
+
+강제 종료 시 SQLite가 복구할 수 있는 경로는 작업용 stage뿐이다. 검증 도중 멈추면 `verify`를 다시 수행한다. 후보·복귀본 생성 중 멈췄거나 파일 일부만 남았거나 완료 기록이 없으면 **기동 금지**다. 기존 출력을 삭제하거나 덮어쓰지 않는다. 원인 조사와 최신 쓰기 보존을 먼저 하고, 쓰기 전 실습은 새 빈 폴더에서 처음부터 수행한다. 쓰기 후에는 중지한 최신 v1과 모든 보관본을 보호하고 별도 복구 검토를 받는다. 지문은 파일 접근 권한과 독립 백업을 대체하지 못한다. 원본·작업 폴더·키·상세 오류를 Git이나 Issue에 올리지 않는다.

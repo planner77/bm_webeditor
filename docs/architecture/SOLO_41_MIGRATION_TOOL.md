@@ -1,6 +1,6 @@
 # #41 · v0 → v1 무손실 이전 도구 상세 설계
 
-**PLAN / DRAFT_NOT_VERIFIED** · 2026-12-20 · 기준 main `96375380b034bbcef24adff912d9786dbb76d379`. [상위 ADR](ADR-0037-document-model.md) · [이전 계약](SOLO_37_MIGRATION.md) · [저장 계약](SOLO_40_PERSISTENCE.md) · [Work Packet 및 V04/V05](../exec-plans/active/ISSUE_41.md). 이 문서는 구현 지시이며 실제 CLI와 운영 전환 승인이 아니다.
+**설계 당시 PLAN / DRAFT_NOT_VERIFIED** · 2026-12-20 · 기준 main `96375380b034bbcef24adff912d9786dbb76d379`. [상위 ADR](ADR-0037-document-model.md) · [이전 계약](SOLO_37_MIGRATION.md) · [저장 계약](SOLO_40_PERSISTENCE.md) · [Work Packet 및 V04/V05](../exec-plans/active/ISSUE_41.md). 이 문서는 구현 지시이며 실제 CLI와 운영 전환 승인이 아니다.
 
 ## 1. 근거와 결정
 - #38 CLOSED: V01 41/41, 독립 schema 정상 3/오류 30. #39 CLOSED: V02 29/29, 원문 다운로드 9건 및 기존 화면/격리 Docker 통과. 원문 보존과 의미 변환은 별개다. [#38](../exec-plans/active/ISSUE_38.md) · [#39](../exec-plans/active/ISSUE_39.md).
@@ -49,3 +49,12 @@ Oracle: 별도 Python sqlite3 read-only snapshot(또는 독립 구현), CAST(TEX
 
 ## 5. 공급망 및 문서 변경 경계
 기존 Node 24 SQLite/crypto/fs 및 Python 독립 검증을 우선; 신규 npm 의존성 불필요. 실제 제품 패키지 변경은 #41 구현에서 scope 결정. CLI는 로컬 도구를 기본으로 하고 컨테이너 내부 제공이 필요하면 Dockerfile COPY/전용 allowlist/check-docker 런타임 파일 목록과 SHA 대조를 함께 변경, 쉘 없는 scratch 런타임·UID 1000·비루트·read-only root·network none 유지. 검증 도구를 production에 불필요하게 포함하지 않는다. 단순 재귀 wildcard로 실데이터 포함 금지. #48에서 제공물 포함 여부와 실제 반입/검증을 재확인한다. 제품 이미지 게시·운영 교체 승인 아님.
+
+## 6. 구현 결정과 검증 경계
+
+앞의 예정 명령 대신 [실제 운영 안내](../../solo/OPERATIONS.md)와 [구현·검증 기록](../exec-plans/active/ISSUE_41.md)을 사용한다. Linux에서 잠금과 backup을 함께 관리하기 위해 [Python CLI](../../solo/migration/cli.py), [파일 경계](../../solo/migration/files.py), [배치와 복귀](../../solo/migration/engine.py)를 선택했다. [독립 Node 대조](../../solo/migration/oracle.mjs)는 Python manifest·hash 구현을 호출하지 않는다. 스키마 계약은 [공통 DDL](../../solo/schema.mjs)에서 가져오며 테스트 입력은 v0 소스와 별도 고정 DDL로 생성한다. 신규 패키지나 서버 API는 없다.
+
+- 동결본과 백업에는 rollback journal 모드의 SQLite RESERVED 바이트에 Linux OFD 공유 잠금을 잡고 읽기 트랜잭션을 연다. 작업 디렉터리 flock은 프로세스 종료 시 커널이 반환한다. stale 파일을 삭제하지 않는다. stage는 BEGIN IMMEDIATE와 data_version으로 외부 변경을 검사한다. journal 복구는 이 파일에만 허용한다.
+- job.json은 입력·백업·stage 식별자와 시각, DDL·도구·빌드 codec·lock SHA-256, 런타임 버전과 배치 크기를 묶는다. marker의 tool_version에 작업 기록 지문을 결합한다. 진행 위치는 SQLite가 결정한다. verified.json은 대조 완료 뒤 별도로 stage 지문을 고정한다. 중단 시 검증을 다시 수행한다.
+- candidate.json과 before.json 또는 after.json으로 출력 세트 전체의 완료를 확인한다. 일반 예외에는 이번 호출의 inode만 회수한다. SIGKILL 뒤 잔여 파일이나 완료 기록 없는 출력은 격리한다. --check를 먼저 수행하는 브라우저·Docker 실습 경로에서만 사용한다. 현행 서버와 0.1.0 자체에는 이 기록에 대한 강제가 없다. 실운영 접근 차단과 프로세스 전환은 #48에서 별도 검증한다.
+- 동일 계정이 모든 파일과 지문을 일괄 다시 쓰는 경우의 진본 인증, 실운영 용량·시간, 하드웨어 장애 또는 디스크 분실 대비는 이 도구가 보장하지 않는다. 보호된 외부 백업과 접근 제한을 유지한다.

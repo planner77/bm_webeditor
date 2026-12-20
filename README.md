@@ -4,7 +4,7 @@
 
 > **먼저 사용할 제품** · [BM Solo 설치·사용·복구](solo/README.md) — 한 명이 작성하고 저장한 버전을 링크로 공유합니다. [단계별 설계](docs/architecture/ADR-0033-solo.md) · [#33](https://github.com/planner77/bm_webeditor/issues/33). 비공개 [GHCR 0.2.0](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1806750464)과 `latest`는 [#40 저장 API](docs/architecture/SOLO_40_PERSISTENCE.md)를 지원하며 새 v1 DB 전용입니다. **기존 v0 운영은 #39의 0.1.0 고정 digest를 유지하세요.** 이전 검증 전에는 운영 이미지를 교체하지 마세요. [버전별 이미지 선택](solo/OPERATIONS.md)과 [#40 게시 기록](docs/exec-plans/active/ISSUE_40.md)을 확인하세요. 비교 앱은 별도입니다.
 
-[BM Solo Docker 운영과 인수 검사](solo/OPERATIONS.md) · [사이트와 DB 구조, AI 문맥 및 PostgreSQL 계획](docs/architecture/ADR-0034-storage-context.md)
+[#41 격리 이전·복귀 실습](solo/OPERATIONS.md#41--합성-v0-백업으로-이전과-복귀-연습하기) · [BM Solo Docker 운영과 인수 검사](solo/OPERATIONS.md) · [사이트와 DB 구조, AI 문맥 및 PostgreSQL 계획](docs/architecture/ADR-0034-storage-context.md)
 
 ## 기존 비교 프로젝트
 

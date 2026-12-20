@@ -2,7 +2,7 @@
 
 [설계](ADR-0037-document-model.md) · [이전](SOLO_37_MIGRATION.md) · [작업 순서](../exec-plans/active/ISSUE_37.md)
 
-V01 로컬 검증 결과는 [#38 기록](../exec-plans/active/ISSUE_38.md)에서 관리한다. V02의 [#39 실행 결과](../exec-plans/active/ISSUE_39.md)와 [변환 계약](SOLO_39_MARKDOWN.md)을 확인한다. V03은 #40에서 격리 검증했다. V04 이후는 별도다. 현재 문서 단계의 소규모 SQLite 시험은 [상위 기록](../exec-plans/active/ISSUE_37.md)에 구분한다. 기존 후보 점수·분모·실측 조건은 바꾸지 않는다.
+V01 로컬 검증 결과는 [#38 기록](../exec-plans/active/ISSUE_38.md)에서 관리한다. V02의 [#39 실행 결과](../exec-plans/active/ISSUE_39.md)와 [변환 계약](SOLO_39_MARKDOWN.md)을 확인한다. V03은 #40에서 격리 검증했다. V04와 V05의 합성 검증은 아래 #41 기록을 따른다. 현재 문서 단계의 소규모 SQLite 시험은 [상위 기록](../exec-plans/active/ISSUE_37.md)에 구분한다. 기존 후보 점수·분모·실측 조건은 바꾸지 않는다.
 
 ## 환경과 증거
 
@@ -80,4 +80,4 @@ V01 로컬 검증 결과는 [#38 기록](../exec-plans/active/ISSUE_38.md)에서
 
 
 ## #41 V04/V05 상세 실행 연결
-[이전 도구 설계](SOLO_41_MIGRATION_TOOL.md) · [V04-01~07 및 V05-01~07/AC 매핑](../exec-plans/active/ISSUE_41.md) · [원장](../ISSUE_41_FAILURE_ANALYSIS.md). 실제 CLI 및 registry 등록은 구현 시 수행하며 현재 V04/V05 전체 NOT TESTED. #36 역할 호출 선행, 독립 read-only QA, Solo 전체 V01~V05/격리 Docker 및 오류 주입을 유지한다. #40 종료·운영 교체 보류, #48 전환 Gate 및 기존 후보 평가 조건 불변.
+[이전 도구 설계](SOLO_41_MIGRATION_TOOL.md) · [V04-01~07 및 V05-01~07/AC 매핑](../exec-plans/active/ISSUE_41.md) · [원장](../ISSUE_41_FAILURE_ANALYSIS.md). [Solo 검사 목록](../../solo/verify.mjs)에 [V04](../../solo/tests/migration/v04.py), [V05](../../solo/tests/migration/v05.py), [Chromium](../../solo/tests/migration/browser_check.py)을 등록했다. [Docker](../../solo/check-docker.py) 실기동은 [두 세대 복귀 검사](../../solo/tests/migration/images.py)를 호출한다. V05-06은 전체 검사와 공급망, V05-07은 별도 독립 검토다. #36 역할 호출 선행, 독립 read-only QA, Solo 전체 V01~V05/격리 Docker 및 오류 주입을 유지한다. #40 종료·운영 교체 보류, #48 전환 Gate 및 기존 후보 평가 조건 불변.

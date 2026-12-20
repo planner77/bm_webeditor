@@ -234,7 +234,12 @@ I22-F07 → V08 latest main drift/ancestry/exact verification; [Work Packet](exe
 - [I40-N02](ISSUE_40_FAILURE_ANALYSIS.md) → [DB 세대와 운영 이미지 선택](../solo/OPERATIONS.md), [V03-01 v0 기동 거부](../solo/tests/persistence/v03.test.mjs). #41·#48을 거친 기존 데이터 이전 가능 시점까지 운영 교체와 #40 종료 보류.
 
 
-## #41 V04/V05 이전·복귀 (2026-12-20 · DRAFT_NOT_VERIFIED)
-- [I41-N01](ISSUE_41_FAILURE_ANALYSIS.md) → [V04-01~07/V05-01~07](exec-plans/active/ISSUE_41.md), [상세 계약](architecture/SOLO_41_MIGRATION_TOOL.md). 예정 solo/tests/migration의 v04/v05/worker/oracle/fixtures와 [Solo registry](../solo/verify.mjs)·[Docker](../solo/check-docker.py) 연결은 구현 후 실제 경로·case ID로 보강한다. V04/05 NOT TESTED.
+## #41 V04/V05 이전·복귀 (2026-12-20)
+- [I41-N01](ISSUE_41_FAILURE_ANALYSIS.md) → [V04-01~07/V05-01~07](exec-plans/active/ISSUE_41.md), [상세 계약](architecture/SOLO_41_MIGRATION_TOOL.md). [Solo 검사 목록](../solo/verify.mjs)과 [Docker 검사](../solo/check-docker.py)에 등록했다.
 - I40-F02/F03 → V04-02/03 태그/원본 타입 및 한도, V05-03/05 링크 폐기·receipt 보존; I40-F04 → V04-04/05,V05-01/02 실제 kill/잠금/hot v0/저널; I40-F05 → V05-06 공급망. I38-F01~03/B01~04, I39-B01/F01~02, I33-F04/I34-B01 → V04-02/06/07, V05-03/06 기존 oracle/codec/backup 및 브라우저/오프라인 회귀. [#40 원장](ISSUE_40_FAILURE_ANALYSIS.md) 변경 없음.
 - [I41-B01](ISSUE_41_FAILURE_ANALYSIS.md) → #36 실제 호출 선행 및 V05-07 [독립 QA](exec-plans/active/ISSUE_36.md); [I41-B02](ISSUE_41_FAILURE_ANALYSIS.md) → 문서 원격 게이트/후속 local 확인. [I41-N02](ISSUE_41_FAILURE_ANALYSIS.md) → [운영 가이드](../solo/OPERATIONS.md) 및 [#48](exec-plans/active/ISSUE_48.md) 전환 Gate. 기존 #24 및 #26~28 유효.
+- [I41-F01](ISSUE_41_FAILURE_ANALYSIS.md) → [V04-01~07](../solo/tests/migration/v04.py), [독립 검증](../solo/migration/oracle.mjs), [D1/M1/M2/S1](../solo/tests/migration/fixture.py).
+- [I41-F02 · I41-F03](ISSUE_41_FAILURE_ANALYSIS.md) → [V05-01/02](../solo/tests/migration/v05.py), [tmpfs](../solo/tests/migration/space.py), [SIGKILL](../solo/tests/migration/worker.py).
+- [I41-F04 · I41-F05](ISSUE_41_FAILURE_ANALYSIS.md) → [V05-02~05](../solo/tests/migration/v05.py), [공유·영수증](../solo/tests/migration/continuity.mjs), [고정 이미지](../solo/tests/migration/images.py), [이전 후 브라우저](../solo/tests/migration/browser_check.py).
+- [I41-F06](ISSUE_41_FAILURE_ANALYSIS.md) → [실습 절차](../solo/OPERATIONS.md), [V05-06](../solo/verify.mjs) 동일 소스 독립 checkout 재검사.
+- [I41-F07](ISSUE_41_FAILURE_ANALYSIS.md) → [단계별 오류 대응](../solo/OPERATIONS.md), [V05-01/02/05](../solo/tests/migration/v05.py) 대상 충돌·기록 누락·출력 변경.

@@ -2,23 +2,23 @@
 
 [GitHub 원본](https://github.com/planner77/bm_webeditor/issues/41) · [상위 계획과 공통 실행 조건](ISSUE_37.md) · [설계](../../architecture/ADR-0037-document-model.md) · [이전 절차](../../architecture/SOLO_37_MIGRATION.md)
 
-**PLAN / NOT TESTED** · HIGH · 설계 기준 b935feb171c3830940c2df2e7e2db62c6c43310a · 착수 시 최신 SHA로 갱신한다. 선행 [#40](ISSUE_40.md).
+**LOCAL_VERIFIED · DOCUMENTATION_SYNC · OPEN** · HIGH · 설계 기준 b935feb171c3830940c2df2e7e2db62c6c43310a · 실제 착수 및 최종 SHA는 아래 실행 기록을 따른다. 선행 [#40](ISSUE_40.md).
 
 읽기 전용 조사, 독립 백업, 새 복제본에만 이전, 전수 대조, 중단 재개, 롤백 절차를 구현한다. 실제 운영 DB 실행은 제외한다.
 
 ## 실행 범위
 
-- 담당은 Solo 단일 작성자다. 예정 범위는 `solo/migration, tests/migration, solo/OPERATIONS.md`이다. 공통 파일 변경은 선행 결과를 병합한 뒤 한 명만 수행한다.
+- 담당은 Solo 단일 작성자다. 실제 구현 경로는 `solo/migration`, `solo/tests/migration`, 공통 DDL helper와 검증 목록 및 사용자 문서다. 공통 파일 변경은 선행 결과를 병합한 뒤 한 명만 수행한다.
 - REUSE_DECISION · #34 backup·restore, I33-F04 및 I34-B01 복구 절차.
 - UI_POLICY_RESULT · 직접 화면 변경 없음. API 변화는 후속 소비자 검증에 연결한다.
-- TEST_LIFECYCLE_REVIEW · 기존 회귀를 유지하고 [V04](../../architecture/SOLO_37_VALIDATION.md#v04) · [V05](../../architecture/SOLO_37_VALIDATION.md#v05)를 검증 목록에 등록한다. 비공개 전수 대조 기록과 정제된 건수·복귀 시간·검토 서명를 남긴다.
+- TEST_LIFECYCLE_REVIEW · 기존 회귀를 유지하고 [V04](../../architecture/SOLO_37_VALIDATION.md#v04) · [V05](../../architecture/SOLO_37_VALIDATION.md#v05)를 검증 목록에 등록한다. 비공개 전수 대조 기록과 정제된 건수·복귀 시간·검토 서명을 남긴다.
 
 ## 인수 조건
 
-- [ ] 현재·과거·휴지통 전 행의 키·저장값·본문 바이트와 관계·공유 지문이 일치한다. 원문 유지 건수와 이유를 별도로 보고한다.
-- [ ] 강제 종료·재실행·원본 변경·디스크 오류·고의 훼손에서 중복 0건과 잘못된 승인 0건을 확인한다.
-- [ ] 일반 이전의 링크 유지와 재해 복구의 전체 폐기, 신규 JSON 쓰기 전후의 서로 다른 복귀 절차를 실증한다.
-- [ ] 검사·실패·재검사·미실행 및 사용자 안내를 실제 결과로 갱신한다.
+- [x] 현재·과거·휴지통 전 행의 키·저장값·본문 바이트와 관계·공유 지문이 일치한다. 원문 유지 건수와 이유를 별도로 보고한다.
+- [x] 강제 종료·재실행·원본 변경·디스크 오류·고의 훼손에서 중복 0건과 잘못된 승인 0건을 확인한다.
+- [x] 일반 이전의 링크 유지와 재해 복구의 전체 폐기, 신규 JSON 쓰기 전후의 서로 다른 복귀 절차를 실증한다.
+- [x] 검사·실패·재검사·미실행 및 사용자 안내를 실제 결과로 갱신한다.
 
 LOCAL_ONLY / SINGLE 시작. 구현·검증 시 환경과 source, 범위별 명령 및 횟수·시간·근거·위임 여부를 이 파일에 기록한다. 실행 전에는 미측정이다. [실패 원장 연결](../../REGRESSION_INDEX.md)과 #37의 별도 승인 조건을 유지한다.
 
@@ -40,7 +40,7 @@ LOCAL_ONLY / SINGLE 시작. 구현·검증 시 환경과 source, 범위별 명�
 
 ### 41-P2 · V04/V05 실행 매트릭스
 
-모든 행의 현재 상태 NOT TESTED(설계). AC1~4는 Issue 원본의 4개 항목 순서이며 AC4는 전항 근거/문서/독립 검토 포함. 신규 예정 파일 `solo/tests/migration/v04.test.mjs`, `v05.test.mjs`, `worker.mjs`, `oracle.py`, `fixtures/`를 실제 경로 확정 후 registry 및 원장에 연결한다.
+설계 당시 모든 행은 NOT TESTED. AC1~4는 Issue 원본의 4개 항목 순서이며 AC4는 전항 근거/문서/독립 검토 포함. 신규 예정 파일 `solo/tests/migration/v04.test.mjs`, `v05.test.mjs`, `worker.mjs`, `oracle.py`, `fixtures/`를 실제 경로 확정 후 registry 및 원장에 연결한다.
 
 | ID / AC | 시나리오·실행 | 기대값 / 필수 증거 |
 |---|---|---|
@@ -89,3 +89,91 @@ LOCAL_ONLY / SINGLE 시작. 구현·검증 시 환경과 source, 범위별 명�
 LOCAL_ONLY / SINGLE 분석 후 MULTI. HIGH 데이터 무결성에 독립 QA 필수. Manager만 작성한다. P0에서 Codex 0.179.0의 기본 홈은 프로젝트 미신뢰였다. 별도 임시 홈에 해당 복제본만 trusted로 지정하고 config/read와 model/list로 Astra 6.3 medium, enabled, 2/1, 7개 역할의 모델을 확인했다. #36의 bm_qa TOML 지침과 같은 이름·모델·강도를 지정해 실제 spawn_agent(gpt-6.2-sol medium) 1회, 합성 rev 1,3에서 누락 2 검출, 읽기 전용 변경 0건. 후속 검토는 동일 검토자에게 맡긴다. Manager 실행 세션의 실제 모델 강도와 토큰은 별도 노출되지 않아 UNKNOWN. 설정값과 실측을 구분한다.
 
 P1의 재사용·회귀 검토를 적용한다. Linux의 파일 잠금과 SQLite backup API를 위해 이관 CLI는 Python 표준 라이브러리, 독립 대조는 Node 24 내장 SQLite·crypto로 분리한다. DDL·일반 validator·분류는 Solo 코드 재사용. 합성 입력과 독립 판정, 실기동은 tests/migration에서 관리한다. 운영 이미지에 도구는 포함하지 않는다. UI_POLICY_RESULT N/A, 공통 앱 영향 없음. 기존 verify.mjs --check-schema 기준 104건 통과(35.314초, exit 0).
+
+## 2026-12-20 격리 구현 및 검증 결과
+
+### 범위와 고정 입력
+
+- 기준 main `0b26236cd5d070fa417279658cc67151cb763f10`. 구현 `a80d4d8021e4292ec38bb9e3ee9b065062931030`, 1차 수정 `06514549267619d254b607094f448b8ccadb8d93`, 최종 실행 코드 [89d0086](https://github.com/planner77/bm_webeditor/commit/89d0086cc90448a0243c1dc35da824eced9368b6). 이후 문서만 동기화했다. [명령](../../../solo/OPERATIONS.md) · [실패와 재검사](../../ISSUE_41_FAILURE_ANALYSIS.md).
+- 검증 입력 SHA-256 `bb70a757103137088da611127c805190822bb367acd401a22032cb39db2a2b32`, Solo lock `6504fdae458a4b5ec7cf63fc3bcb1b54550d40ab83826de45e0ddacdb0828383`. Git tree solo/tests `2ed57e75b41f0703115aef8014ac9c4fdcaa0d75`, tests/migration `e222b9f0eea89c187faa254c8990bb1eb4b39e2a`. 실제 v0 store는 Git 014dbbeb39188705e3a839318c0a8a945a6ceb79에서 추출하고 SHA-256을 검사했다. 검증 시 원격 접근 없이 고정 DDL과 API 양쪽에서 합성 자료를 만들었다.
+- Ubuntu 24.04.4 WSL2 6.6.87.2 x86_64, UID/GID 1000, Node 24.22.3(SQLite 3.54.1), npm 11.19.1, Python 3.12.11(SQLite 3.50.4), jsonschema 4.26.0, PyYAML 6.0.5, Playwright 1.66.1, Chrome for Testing 153.0.8010.12, Docker 29.8.0, Compose 5.5.1. 합성 fixture·로컬 mock만 사용했다. 사용자 경로, DB·작업 기록 원문, 링크·해시, 원시 로그는 비공개 보관한다.
+- REUSE_DECISION · 공통 schema DDL과 active validator, #39 분류기, #34·40 재해 복원 경로를 유지했다. v0 전수 검증은 원본 타입·바이트를 독립적으로 읽어야 하므로 별도 Node 비교기로 구성했다. Python 이관 코드는 원문을 BLOB으로 읽고 JSON을 저장하지 않는다. TEST_LIFECYCLE_REVIEW · 기존 104건 삭제·skip 없음. 신규 검사 파일과 도구는 [Solo registry](../../../solo/verify.mjs) 지문에 포함했다. 런타임 파일 15개 외 CLI·테스트·데이터는 이미지에서 제외했다.
+
+### AC별 판정
+
+| 검증 | 실제 관측 |
+|---|---|
+| AC1 V04-01/02 | 빈 v0와 D1을 비교했다. D1 문서 3, 현재 3, 과거 1, 휴지통 문서 1, 유효 링크 1, 만료 링크 1. 원문 4/4, 최초 배치 4개, 재개 0개. 별도 M1/M2·S1 세트는 12/12 보존, 경고 없음 7, REFERENCE 1, HTML 1, FOOTNOTE 2, ROUND_TRIP 1. 500,000 UTF-16 경계와 1,000,000바이트 본문, BOM·개행·결합자·한글·베트남어·이모지 일치. 정리 후 초과한 실제 v0 태그 차단. |
+| AC1/2 V04-03/06 | NULL·고아·순환·상위 휴지통·잘못된 최신 번호·간격·링크·타입·인코딩·한도·트리거 등 개별 입력 거부. 독립 비교기에 18개 변조를 직접 주입해 본문 1바이트·제목·태그·시각·관계·링크·content·커서·receipt·누락·추가를 모두 검출했다. 정상 대조의 차이와 잘못된 승인은 각각 0건. |
+| AC2 V04-04/05 | 104행을 100+4로 처리하고 8MiB 정확 경계를 별도로 검사했다. 커밋 직전·직후 worker SIGKILL(자식 -9) 후 남은 행 0/100, 재개 104/4. 연속 실행과 동일한 논리 행, 중복·유실 0. prefix·cursor·세대·도구 변경, 이례 행과 영수증 차단. |
+| AC1/3 V04-07 | v0, copying 부분·완료, verified, 미래 세대에서 일반 서버 생성 거부. 읽기 전용 연결 쓰기 거부. check를 통과한 별도 후보로 ready/list/history/version, 실제 Chromium 원문 다운로드와 독립 방문자 과거 rev 조회, 미인증 소유자 접근·만료/없는 키 거부 확인. |
+| AC2 V05-01/02 | 원본·백업·stage 교체와 외부 writer, 잠금 충돌, hot journal/WAL, alias·대상 경쟁, marker·증거 변경을 차단했다. 실제 24MiB tmpfs에서 ENOSPC 및 SQLite FULL 두 단계와 252개 재개, 공개 직전 실제 EACCES, 인위적 fsync·link·unlink 오류와 SIGKILL을 구분했다. 완성 기록 없는 출력과 일부만 남은 복귀 세트는 --check가 거절했다. |
+| AC3 V05-03 | 정상 과거 rev 유지, 만료 직전/정각 경계 확인. 재해 복원은 공유 0개, 구 키 404, 새 키 발급과 회수 확인. 기존 v1 백업 회귀도 재실행했다. |
+| AC3 V05-04/05 | 쓰기 잠금 중 복귀 및 공유만 변경한 후보의 v0 복귀를 거부했다. 쓰기 전 v0 사본과 신규 쓰기 후 v1 사본을 각각 정확한 이미지로 열었다. R1에서 #46 자산 참조 3개만 제외한 rich 저장, 이동·휴지통·복구·회수·재발급 후 총 6개 버전과 receipt 1개를 비교했다. 원래 키와 휴지통 폐기 키 404, 정상 키 유지, 동일 요청을 최초 rev로 재생했다. v0 프로그램을 부르기 전에 세대 검사를 적용했다. |
+| AC4 V05-06/07 | 아래 전체 검사·공급망 및 독립 검토를 적용했다. 운영 데이터 이전, 게시, 배포, 종료는 포함하지 않는다. |
+
+### 검증 실행 기록
+
+모두 solo/에서 실행했다. 설계의 예정 파일명을 [v04.py](../../../solo/tests/migration/v04.py), [v05.py](../../../solo/tests/migration/v05.py), [worker.py](../../../solo/tests/migration/worker.py), [fixture.py](../../../solo/tests/migration/fixture.py), [oracle.mjs](../../../solo/migration/oracle.mjs)로 확정했다. 최초 단계와 정정은 원장에 남겼다. 별도 표기 없는 표의 명령은 각 1회 exit 0이다. 경과는 초, 크기는 stdout/stderr 원문과 JSON 요약 바이트다. 별도 SBOM 등 파일 크기는 제외한다.
+
+| 기준 및 명령 | 시간 | 원문 → 요약 |
+|---|---:|---:|
+| 0b26236 · node verify.mjs --check-schema, 기존 104건 | 35.314 | 9779 → 1053 |
+| a80d4d8 구현 중 · python3 tests/migration/v04.py 7건 | 46.982 | 613 → 187 |
+| a80d4d8 · python3 tests/migration/browser_check.py 1건 | 5.501 | 151 → 196 |
+| a80d4d8 · python3 tests/migration/images.py (기존 0.2.0 이미지 ID) | 10.354 | 95 → 363 |
+| 0651454 구현 중 · V05 직접 재검사 3건 I41-F03 | 16.081 | 317 → 284 |
+| 0651454 구현 중 · v05.py V05.test_04_before V05.test_05_after V05.test_02_io | 15.187 | 961 → 248 |
+| 0651454 · 위 3건과 V05.test_02_kill_after_link_has_no_receipt | 18.448 | 459 → 294 |
+| 0651454 · unshare -Urn 오프라인 설치·빌드 | 3.074 | 191 → 276 |
+| 0651454 · node verify.mjs --check-schema, 기존 104 + 신규 18건 | 116.716 | 11861 → 1084 |
+| 0651454 · npm audit 전체/운영, SBOM·고지 확인 | 1.717 | 469 → 317 |
+| 0651454 · python3 check-docker.py --run | 44.943 | 8622 → 748 |
+| 0651454 · Syft, Grype 및 대조 | 22.303 | 348 → 270 |
+| tree d6256dfb · v05.py V05.test_02_incomplete_return V05.test_02_kill_after_link_has_no_receipt V05.test_04_before V05.test_05_after | 20.253 | 430 → 309 |
+| tree d6256dfb · python3 tests/migration/images.py (로컬 이미지 ID) | 7.282 | 95 → 362 |
+| 89d0086 · 위 v05.py 4개 검사 반복 | 16.491 | 429 → 309 |
+| 89d0086 · 운영 안내 명령 11회, 쓰기·재생 및 12행 대조 | 9.576 | 4941 → 1387 |
+| 89d0086 · unshare -Urn 오프라인 설치·빌드 | 2.533 | 190 → 282 |
+| 89d0086 · node verify.mjs --check-schema, 104 + 19건 | 134.387 | 11939 → 1084 |
+| 89d0086 독립 clone · node verify.mjs --check-schema, 104 + 19건 | 138.177 | 11939 → 1084 |
+| 89d0086 · npm 감사·SBOM·고지 대조 | 2.034 | 475 → 323 |
+| 89d0086 · python3 check-docker.py --run | 45.025 | 7224 → 748 |
+| 89d0086 · Syft CycloneDX 및 Grype 재대조 | 10.753 | 354 → 276 |
+
+두 최종 실행의 세부 명령은 아래와 같다. 각 exit 0, skip·취소 0건이다. 별도 복제본은 동일 지문으로 기존 브라우저 서버가 종료된 뒤 해당 포트를 사용했다.
+
+| 명령 및 건수 | 첫 실행 ms | 독립 복제 ms |
+|---|---:|---:|
+| node --test tests/model/v01.test.mjs · 41 | 684 | 805 |
+| python3 tests/model/check-schema.py · 정상 3, 거부 30 | 345 | 375 |
+| npm ci --offline --ignore-scripts --no-fund --no-audit · 106 | 1467 | 1343 |
+| npm ls --all --offline | 551 | 542 |
+| node --test tests/codec/v02.test.mjs · 29 | 584 | 595 |
+| npm run build | 383 | 392 |
+| node --test test.mjs · 8 | 1322 | 1459 |
+| node --test tests/persistence/v03.test.mjs · 26 | 13968 | 15553 |
+| python3 tests/migration/v04.py · 7 | 42558 | 45878 |
+| python3 tests/migration/v05.py · 11 | 55402 | 53467 |
+| python3 tests/migration/browser_check.py · 1 | 4691 | 4470 |
+| python3 browser.py · 5폭, 원문 9건, 재로그인·초안·키보드 | 11350 | 12048 |
+| python3 check-docker.py · 정적 입력 검사 | 104 | 120 |
+
+- PASS V05-04 isolated 0.1.0 1.921 24576 (초, 별도 사본 바이트)
+
+- PASS V05-05 isolated 0.2.0, receipt replay 2.355 122880 (초, 별도 사본 바이트)
+
+- Docker linux/amd64 로컬 image ID `sha256:b0b57eaaeeb93ab133508b91f37060d606a9e107588c26ae5a5f3aa59543f353`. 검증 런타임 15개 SHA-256 일치, read-only root, UID 1000, cap-drop ALL, 네트워크 none 검사와 격리 임시 Compose 4회 healthy, 4KiB 공간 실패 및 복원. 별도 합성 bind 경로에만 CLI 반환본을 복사해 0.1.0 `sha256:9e89c43222dfd5b99cd02b9207bc14662588a9c9893451e2bcfd1717761fd1e3`, 0.2.0 `sha256:8bea4af95c1f8881c6862ff5aa3cd3ede258e24e28e08d46bfea64beae4aee9e`의 저장 모듈을 실행했다. V05-04/05 시간은 합성 복제·검사·이미지 실행 구간이다. 운영 RTO 및 디스크 최대치로 해석하지 않는다.
+- unshare -Urn에서 외부 연결 ENETUNREACH, 위 offline ci·ls와 build를 확인했다. npm audit --json 및 --omit=dev 탐지 0건, npm sbom --sbom-format cyclonedx --offline 대조 106개(MIT 105, ISC 1), 런타임 고지 105개. syft docker:이미지ID -o cyclonedx-json 및 grype sbom:파일 -o json을 사용했다. Syft 1.58.0, Grype 0.124.0 DB v6.1.11(2026-12-20T06:18:31Z), Node 24.24.0과 Alpine 3.25.1, APK 4개 일치, 매칭 0건.
+- npm-sbom SHA-256 `a72f08da1a385a02550122af995e21125c6f72b55f6c1fef8434362ea40a4019`
+- image-sbom2 SHA-256 `230c47af969ed05ae16bb12456b8c71ecad0dd00e6730fe17ca82b61a55ffeba`
+
+### 독립 검토와 종료 경계
+
+- V05-07 · bm_qa 독립 읽기 전용 검토 서명(2026-12-20 KST, 89d0086). gpt-6.2-sol medium 1명, 최초 smoke 1회 후 검토 3회와 문서 정정 확인 1회. 첫 검토는 공개 후 오류와 경합·회수 증거, 두 번째는 강제 종료 후 묶음별 완료 판정과 정확한 산출물 기동, 세 번째는 코드와 전수 대조, 결과·문서를 검토했다. AC1~3 차단 0, AC4 종료값 표 지적 1건을 정정했다. 기동 전 검사와 세대별 증거를 보강한 뒤 직접 검증과 전체 검증을 반복했다. QA의 테스트 실행·변경·재위임은 0건이다. Manager가 모든 구현·실행을 담당했다. 검토별 정밀 경과와 토큰은 호출 도구 미제공으로 UNKNOWN이다.
+- I41-F07 추가 실측 · D1 신규 작업에서 후보 생성 후 동일 대상 재시도, 완료 기록 이동 후 검사, 기록 복구 후 후보 링크 삭제와 검사를 차례로 실행했다. Python 보조 검사 3/3 exit 0, 2.158초(45 → 267바이트). 기존 대상 4, 기록 누락 4, 지문 불일치 3. 운영 가이드에서 해당 행을 구분했다.
+- DOCUMENTATION_SYNC · 루트 및 Solo README, OPERATIONS, ADR-0037, SOLO_37_MIGRATION/VALIDATION, SOLO_41_MIGRATION_TOOL, #36/37/41 기록, #41 원장과 회귀 인덱스를 동기화했다. AGENTS/DESIGN은 정책 변경이 없어 N/A. 비교 앱 FULL은 공통 모델·UI·후보·평가 fixture·lock 변경이 없어 N/A. 임시 Docker 프로젝트의 컨테이너·네트워크·볼륨 잔여 0, 이번 검사 소유의 임시 이미지 태그 2개만 정리했다.
+- 실행 승인 경계 · 일반 FF와 Issue 본문 기록까지만 허용한다. 실제 권한·보호·rulesets·적용 규칙·Actions 설정과 실행 건수, 전후 정확 SHA는 Issue에 기록한다. 문서 예외 재사용 없음. #41·#40 OPEN, #48 통합·전환/쓰기 승인 별도. 기존 운영 0.1.0 고정 유지. GHCR NOT PUBLISHED, NOT DEPLOYED. 실제 운영 DB·설정·볼륨, 사내 LLM, Windows Excel/IME는 미실행. #24 및 #26~28 조건을 유지한다.
+- 최종 서명 · bm_qa, 2026-12-20 KST, 89d0086, 읽기 전용 독립 검토. 종료값 안내 정정과 서명 반영을 재확인했다. **AC1~4 잔여 차단 0건**. 총 1명, 호출 5회(합성 1회 포함), 중복 구현 0건. 마지막 검토는 21시 29분~31분 KST 사이에 결과와 정정 사항을 확인했다.
+- docs.integrity · 저장소 checkDocumentation과 git diff --check, 실행 코드 동일성 및 원장 ID 대조 exit 0, 0.177초(250 → 218바이트). 상대 링크 1,463개, 기존 회귀 매핑 82개, #5 이력 7개, 제외 경로 4개 및 I41 ID 11개. 최종 문서 commit도 동일 절차로 재검사한다.
+- I41-B02 후속 · 0b26236 최신 main에서 gh api로 actor·admin/push, 비보호와 classic 보호 없음, 상속 포함 rulesets 0, 적용 규칙 0, Actions enabled=false와 runs 0, #40/41 OPEN 직접 확인. exit 0, 6.106초. 전환이나 수동 종료는 Owner 승인 대기다.

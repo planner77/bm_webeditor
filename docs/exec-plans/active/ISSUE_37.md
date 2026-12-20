@@ -41,4 +41,4 @@
 
 
 ### #41 상세 설계 및 실행 조건 (2026-12-20)
-[#41 Work Packet](ISSUE_41.md) · [이전 도구 상세](../../architecture/SOLO_41_MIGRATION_TOOL.md). #40 게시·검증된 저장 계약을 사용하되 #40 종료 보류 유지. #41은 #36 실제 역할 호출 확인 후 SINGLE 분석 및 독립 QA로 격리 복제본에서 전수 이전/복귀를 검증한다. #48 V12 전환 Gate는 별도이며 운영 DB·볼륨·digest는 변경하지 않는다. V04/V05 실제 실행은 아직 NOT TESTED.
+[#41 Work Packet](ISSUE_41.md) · [이전 도구 상세](../../architecture/SOLO_41_MIGRATION_TOOL.md). #40 게시·검증된 저장 계약을 사용하되 #40 종료 보류 유지. #41은 #36 실제 역할 호출 확인 후 SINGLE 분석 및 독립 QA로 격리 복제본에서 전수 이전/복귀를 검증한다. #48 V12 전환 Gate는 별도이며 운영 DB·볼륨·digest는 변경하지 않는다. V04/V05 실행 결과와 실습의 한계는 [#41 결과](ISSUE_41.md)를 따른다.

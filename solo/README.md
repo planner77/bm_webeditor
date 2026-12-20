@@ -138,5 +138,17 @@ DATA_DIR=./restored node backup.mjs restore backups/선택한파일.db
 [구현 계약과 DDL](../docs/architecture/SOLO_40_PERSISTENCE.md) · [검사 기록](../docs/exec-plans/active/ISSUE_40.md). 개발자는 의존성 설치와 `npm run build` 후 `node --test tests/persistence/v03.test.mjs`로 직접 검사한다. 최종 검증은 `node verify.mjs --check-schema` 후 `python3 check-docker.py --run` 순서다.
 
 
-### 기존 0.1.0 DB의 세대 이전 (#41 계획)
-기존 v0 운영은 [고정 0.1.0 digest 및 리허설 안내](OPERATIONS.md)를 따른다. v0에 0.2.0/latest를 직접 연결하지 않는다. [#41 상세 설계](../docs/architecture/SOLO_41_MIGRATION_TOOL.md)에서 별도 read-only 조사·독립 백업·복제본·전수 비교·재개·복귀 절차를 정했다. 실제 명령은 구현·검증 후 제공하며 운영 전환은 #48 및 별도 승인 전 금지다.
+### 기존 0.1.0 이력 보존과 복귀 실습 (#41)
+
+운영은 **0.1.0 고정 digest**를 유지한다. 기존 DB에 0.2.0이나 latest를 연결하지 않는다. Linux x86_64에서 [격리 실습 절차](OPERATIONS.md#41--합성-v0-백업으로-이전과-복귀-연습하기)를 따라 합성 백업을 준비한다. Python 3.12와 Node 24가 필요하다. 도구는 서버 이미지 밖의 [로컬 CLI](migration/cli.py)다.
+
+- inspect로 읽기 전용 검사 후 prepare로 독립 백업과 작업 사본을 만든다. migrate가 멈추면 같은 경로에서 resume하고 verify로 원본 전체를 대조한다. 원문은 모든 버전에서 Markdown으로 유지한다.
+- rehearsal로 일회용 후보를 만들고 완료 기록을 검사한다. 일반 이전은 기존 링크가 가리키는 버전을 그대로 보존한다. 재해 복원은 모든 키를 폐기한다. 추가 쓰기가 있으면 최신 v1과 영수증을 보존하는 경로만 허용한다.
+- [검증 결과](../docs/exec-plans/active/ISSUE_41.md)는 합성 자료 기준이다. #48과 별도 승인 전에는 운영에 적용하지 않는다.
+
+전체 인수 검사는 기존 요구사항 외에 v0 commit 014dbbeb가 있는 Git 이력, Linux 로컬 잠금, util-linux unshare와 사용자·마운트 네임스페이스, 임시 tmpfs가 필요하다. Docker 실기동은 로컬의 두 고정 이미지가 필요하며 자동으로 가져오지 않는다. 아래 명령을 solo/에서 실행한다.
+
+```bash
+node verify.mjs --check-schema
+python3 check-docker.py --run
+```
