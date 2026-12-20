@@ -29,5 +29,7 @@ solo/**
 !solo/document/views/json.mjs
 !solo/editor/adapter.mjs
 !solo/editor/files.mjs
+!solo/editor/screen.jsx
+!solo/editor/start.mjs
 !solo/editor/surface.jsx
 !solo/editor/table.mjs

@@ -86,6 +86,19 @@ export function site(config,connect=openDatabase){
         return json(200,{})
       }
       requireThat(sessions.has(sid),401,'세션이 만료되었습니다. 다시 로그인하세요.')
+      // sync adds a fresh list to the v2 save response. Only save participates
+      // in the receipt hash, including when a client retries via either route.
+      if(op==='sync'){
+        requireThat(data.protocolVersion!==undefined)
+        const input={...data,op:'save'}
+        checkEnvelope('save',input)
+        requireThat(!checking,403,'읽기 전용 점검 중입니다.')
+        const saved=await db.run('save',input)
+        let list=null
+        try{list=await db.run('list',{op:'list',protocolVersion:2})}
+        catch{} // Already committed. The client can retry just the list.
+        return json(200,{saved,list})
+      }
       checkEnvelope(op,data)
       if(op==='logout'){
         sessions.delete(sid)

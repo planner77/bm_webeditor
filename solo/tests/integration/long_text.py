@@ -3,18 +3,19 @@ from playwright.sync_api import expect
 
 
 def check_long_text(browser, origin, password):
-    page = browser.new_page()
+    context = browser.new_context()
+    page = context.new_page()
     page.set_default_timeout(6000)
     errors, operations = [], []
     page.on('pageerror', lambda _: errors.append('page'))
 
-    def route(request):
+    def route(request, log):
         if not request.request.url.startswith(origin+'/'):
             errors.append('external')
             request.abort()
         else:
             if request.request.url == origin+'/api':
-                operations.append(request.request.post_data_json['op'])
+                log.append(request.request.post_data_json['op'])
             request.continue_()
 
     def api(op, **data):
@@ -22,7 +23,7 @@ def check_long_text(browser, origin, password):
         assert result.ok, (op, result.status)
         return result.json()
 
-    page.route('**/*', route)
+    page.route('**/*', lambda r: route(r,operations))
     api('login', password=password)
     source = 'plain paragraph 123\n'*5000
     doc = api('create', title='S1-typing', body=source, parent=None, tags='')
@@ -34,6 +35,15 @@ def check_long_text(browser, origin, password):
     field.evaluate('el=>{el.focus();el.setSelectionRange(0,0)}')
     page.keyboard.press('x')
     assert field.input_value() == 'x'+source
+    # The memoized tree must use the latest dirty state.
+    dialogs=[]
+    def cancel(dialog):
+        dialogs.append(dialog.type)
+        dialog.dismiss()
+    page.once('dialog', cancel)
+    page.locator('.tree').get_by_title('S1-typing', exact=True).click()
+    assert dialogs == ['confirm'] and field.input_value() == 'x'+source
+    field.focus()
     page.keyboard.press('Control+z')
     assert field.input_value() == source
     page.keyboard.press('Control+y')
@@ -41,6 +51,7 @@ def check_long_text(browser, origin, password):
     assert field.evaluate('el=>el.selectionStart===1&&el.selectionEnd===1')
     field.press('Control+s')
     expect(page.get_by_text('저장 완료', exact=True)).to_be_visible()
+    assert operations == ['workspace','sync']
     assert api('get', id=doc['id'])['body'] == 'x'+source
     field.evaluate('el=>el.setSelectionRange(0,1)')
     page.get_by_title('굵게', exact=True).click()
@@ -67,5 +78,14 @@ def check_long_text(browser, origin, password):
     assert field.evaluate('el=>[el.selectionStart,el.selectionEnd]') == [2,3]
     assert len(api('history',id=doc['id'])) == 2
     assert operations.count('workspace') == 2 and not errors
-    page.close()
+    # Open a fixed version with the owner's cookie. Only read may run.
+    key = api('share',id=doc['id'],rev=2)['key']
+    guest = context.new_page()
+    guest_ops=[]
+    guest.route('**/*', lambda r: route(r,guest_ops))
+    guest.goto(origin+'/#read='+key)
+    expect(guest.locator('article h1')).to_have_text('S1-typing')
+    assert guest_ops == ['read'] and not errors
+    guest.close()
+    context.close()
     print('PASS I48-P01 S1 workspace, undo/redo, selection, save, toolbar, recovery and re-login')

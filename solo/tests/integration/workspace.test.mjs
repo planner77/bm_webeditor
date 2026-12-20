@@ -35,7 +35,7 @@ test('I48-P01 workspace opens first live document only, counts pending drafts an
   assert.equal(run('workspace').draftCount,0)
 })
 
-test('I48-P01 workspace requires authenticated v2 with strict fields, no public or inspection access',async t=>{
+test('I48-P01 workspace and sync require authenticated v2 with strict fields, no public or inspection access',async t=>{
   const path=mkdtempSync(join(tmpdir(),'solo-workspace-'))
   t.after(()=>rmSync(path,{recursive:true,force:true}))
   const origin='http://127.0.0.1:8310',password='synthetic-only-password'
@@ -53,10 +53,34 @@ test('I48-P01 workspace requires authenticated v2 with strict fields, no public 
       const cookie=login.headers.get('set-cookie').split(';')[0]
       assert.equal((await call({op:'workspace'},cookie)).status,400)
       assert.equal((await call({...data,id:1},cookie)).status,400)
+      const change={op:'sync',protocolVersion:2,id:1,baseRev:1,requestId:'update',
+        title:'saved',parent:null,tags:'',content:{kind:'markdown',source:'body-only\r\n'}}
+      assert.equal((await call(change)).status,401)
+      assert.equal((await call({...change,protocolVersion:undefined},cookie)).status,400)
+      assert.equal((await call({...change,q:'unexpected'},cookie)).status,400)
+      if(mode==='1')assert.equal((await call(change,cookie)).status,403)
       const result=await call(data,cookie)
       assert.equal(result.status,mode==='1'?403:200)
       if(mode==='0'){
         assert.deepEqual(await result.json(),{list:[],first:null,draftCount:0,model:null})
+        const {id,...create}=change
+        assert.equal((await call({...create,op:'create',requestId:'create',baseRev:0},cookie)).status,200)
+        const saved=await call(change,cookie)
+        assert.equal(saved.status,200)
+        const receipt=await saved.json()
+        assert.equal(receipt.saved.rev,2)
+        assert.deepEqual(receipt.saved.content,change.content)
+        assert.equal(receipt.list[0].rev,2)
+        assert.doesNotMatch(JSON.stringify(receipt.list),/body-only/)
+        assert.deepEqual(await (await call({...change,op:'save'},cookie)).json(),receipt.saved)
+        assert.equal((await call({...change,title:'different'},cookie)).status,409)
+        assert.equal((await call({...change,requestId:'stale'},cookie)).status,409)
+        assert.equal((await call({...change,op:'save',baseRev:2,requestId:'other',title:'newer'},cookie)).status,200)
+        const retry=await (await call(change,cookie)).json()
+        assert.deepEqual(retry.saved,receipt.saved)
+        assert.equal(retry.list[0].title,'newer')
+        assert.equal(retry.list[0].rev,3)
+        assert.equal((await (await call({op:'history',id,protocolVersion:2},cookie)).json()).length,3)
         for(const [encoding,expected] of [['gzip','gzip'],['gzip;q=0, identity',null],['identity',null]]){
           const js=await fetch(url+'/app.js',{headers:{'accept-encoding':encoding}})
           assert.equal(js.headers.get('content-encoding'),expected)
@@ -69,4 +93,29 @@ test('I48-P01 workspace requires authenticated v2 with strict fields, no public 
       await once(server,'close')
     }
   }
+})
+
+test('I48-P01 sync returns the committed receipt if list fails and never replays a write itself',async t=>{
+  const origin='http://127.0.0.1:8310',password='synthetic-only-password'
+  const calls=[]
+  const server=site({PUBLIC_ORIGIN:origin,OWNER_PASSWORD:password},()=>({
+    async run(op,data){
+      calls.push([op,data.op])
+      if(op==='list')throw Error('private diagnostic')
+      return {id:1,rev:2}
+    },
+    close(){}
+  }))
+  server.listen(0,'127.0.0.1')
+  await once(server,'listening')
+  t.after(()=>server.close())
+  const call=(data,cookie='')=>fetch('http://127.0.0.1:'+server.address().port+'/api',{
+    method:'POST',body:JSON.stringify(data),headers:{'Content-Type':'application/json',origin,cookie}})
+  const login=await call({op:'login',password})
+  const result=await call({op:'sync',protocolVersion:2,id:1,baseRev:1,requestId:'update',
+    title:'saved',parent:null,tags:'',content:{kind:'markdown',source:'test'}},
+    login.headers.get('set-cookie').split(';')[0])
+  assert.equal(result.status,200)
+  assert.deepEqual(await result.json(),{saved:{id:1,rev:2},list:null})
+  assert.deepEqual(calls,[['save','save'],['list','list']])
 })

@@ -1,25 +1,33 @@
-import {Surface,Display,Outline,useScreen} from './editor/surface.jsx'
+import {api,key,workspace} from './editor/start.mjs'
+import {useScreen} from './editor/screen.jsx'
 import {importFile,download} from './editor/files.mjs'
 import {uid} from './editor/table.mjs'
-import {readMarkdown,exportFile,reviewMarkdownCopy} from './document/markdown/index.mjs'
 import {plain} from './document/views/index.mjs'
 import {documentPath,siteSchema} from './context.mjs'
 import React,{useState,useEffect,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
-import Markdown from 'react-markdown'
-import gfm from 'remark-gfm'
 import {version} from './package.json'
 
-async function api(op,data={}){
-  const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,op,protocolVersion:2})})
-  const value=await r.json()
-  if(!r.ok)throw Object.assign(Error(value.error),{status:r.status})
-  return value
+// esbuild bundles these modules locally. Initialize them only on first use.
+const markdown=()=>require('./document/markdown/index.mjs')
+function Surface(props){
+  const {Surface:Editor}=require('./editor/surface.jsx')
+  return <Editor {...props}/>
+}
+function Outline(props){
+  const {Outline:Panel}=require('./editor/surface.jsx')
+  return <Panel {...props}/>
+}
+function Display(props){
+  const {Display:View}=require('./editor/surface.jsx')
+  return <View {...props}/>
 }
 const date=t=>new Date(t).toLocaleString('ko-KR',{dateStyle:'short',timeStyle:'short'})
 const tags=s=>s.split(',').map(v=>v.trim()).filter(Boolean)
 const brand=<strong className="brand"><b>BM</b> Solo <small>v{version}</small></strong>
 function Page({doc}){
+  const Markdown=require('react-markdown').default
+  const gfm=require('remark-gfm').default
   return <article><h1>{doc.title}</h1>{doc.display||doc.content?.document?<Display blocks={doc.display||doc.content.document.blocks}/>:<Markdown skipHtml remarkPlugins={[gfm]} components={{
     img:({alt})=><span>{alt}</span>,
     a:({href,children})=>/^https?:\/\//i.test(href)?<a href={href} target="_blank" rel="noreferrer">{children}</a>:<span>{children}</span>
@@ -71,6 +79,29 @@ function MarkdownField({field,text,hidden,busy,onEdit}){
     placeholder="Markdown으로 작성하세요. 제목, 목록, 표를 넣고 미리보기에서 확인할 수 있습니다."
     onChange={e=>{seen.current=e.target.value;onEdit({body:seen.current})}}/>
 }
+
+const Documents=React.memo(function Documents({list,live,q,matches,tag,trash,folded,fold,filter,navigate,selected}){
+  const byParent=new Map()
+  for(const item of live){
+    if(!byParent.has(item.parent))byParent.set(item.parent,[])
+    byParent.get(item.parent).push(item)
+  }
+  function tree(items){
+    return <ul>{items.map(d=>{
+      const children=q||tag||trash?[]:(byParent.get(d.id)||[])
+      const hidden=folded.includes(d.id)
+      return <li key={d.id}><div className={selected===d.id?'active':''}>
+        {children.length?<button aria-label={d.title+' 하위 문서'} aria-expanded={!hidden} onClick={()=>fold(hidden?folded.filter(x=>x!==d.id):folded.concat(d.id))}>{hidden?'›':'⌄'}</button>:<span>▤</span>}
+        <button title={d.title} onClick={()=>navigate.current(d.id)}>{d.title}</button>
+      </div>{!hidden&&children.length>0&&tree(children)}</li>
+    })}</ul>
+  }
+  const visible=list.filter(d=>!!d.trashed===trash&&(!matches||matches.includes(d.id))&&(!tag||tags(d.tags).includes(tag))&&(trash||q||tag||d.parent===null))
+  return <>
+      <section className="tree">{visible.length?tree(visible):<p>표시할 문서가 없습니다.</p>}</section>
+      {!trash&&<section className="tags"><small>태그</small><div>{[...new Set(live.flatMap(d=>tags(d.tags)))].map(t=><button key={t} aria-pressed={tag===t} onClick={()=>filter(tag===t?'':t)}># {t}</button>)}</div></section>}
+  </>
+})
 
 function Desk(){
   const [loginError,setLoginError]=useState('')
@@ -209,7 +240,7 @@ function Desk(){
         setModel((await api('status')).model)
         await refresh()
       }else{
-        const {model,list,first,draftCount}=await api('workspace')
+        const {model,list,first,draftCount}=await workspace()
         setModel(model)
         rows(list)
         replace(first??fresh(null))
@@ -231,14 +262,16 @@ function Desk(){
     run(async()=>{
       w.saving=true
       try{
-        const d=await api(doc.id?'save':'create',{...change(),id:doc.id,baseRev:doc.rev??0,requestId:w.requestId,ticket:t})
+        const input={...change(),id:doc.id,baseRev:doc.rev??0,requestId:w.requestId,ticket:t}
+        const {saved:d,list}=doc.id?await api('sync',input):{saved:await api('create',input)}
         if(w!==work.current)return
         w.draftKey='doc_'+d.id
         w.start=0
         if(w.seq===t.seq){
           set(unpack({...d,parent:doc.parent,assets:doc.assets??d.assets}));mark(false);tell('저장 완료')
         }else set(prev=>({...prev,id:d.id,rev:d.rev,convert:undefined}))
-        await refresh()
+        if(list)rows(list)
+        else await refresh()
       }catch(e){
         if(rich)adapter.current?.focus()
         else requestAnimationFrame(()=>body.current?.focus())
@@ -257,31 +290,19 @@ function Desk(){
     window.addEventListener('keydown',key);window.addEventListener('beforeunload',warn)
     return ()=>{window.removeEventListener('keydown',key);window.removeEventListener('beforeunload',warn)}
   })
+  const live=React.useMemo(()=>list.filter(x=>!x.trashed),[list])
+  const parents=React.useMemo(()=>live.filter(d=>d.id!==doc.id).map(d=><option key={d.id} value={d.id}>{d.title}</option>),[live,doc.id])
+  // Keep the current discard check even when the document tree did not change.
+  const navigate=useRef()
+  React.useLayoutEffect(()=>{navigate.current=open})
   if(!login&&!dirty)return <Login done={start} reason={loginError}/>
   const current=list.find(x=>x.id===doc.id)
-  const live=list.filter(x=>!x.trashed)
   const shared=current?.expires>Date.now()
   const discard=()=>!composing.current&&(!dirty||confirm('미저장 변경을 닫을까요? 서버에 보존된 초안은 별도로 폐기할 수 있습니다.'))
   function open(id){
     if(discard())run(async()=>replace(await api('get',{id})))
   }
   function newDoc(parent){if(!lock.current&&discard()){replace(fresh(parent));bin(false);filter('');search('');fold([]);fail('');tell('')}}
-  const byParent=new Map()
-  for(const item of live){
-    if(!byParent.has(item.parent))byParent.set(item.parent,[])
-    byParent.get(item.parent).push(item)
-  }
-  function tree(items){
-    return <ul>{items.map(d=>{
-      const children=q||tag||trash?[]:(byParent.get(d.id)||[])
-      const hidden=folded.includes(d.id)
-      return <li key={d.id}><div className={doc.id===d.id?'active':''}>
-        {children.length?<button aria-label={d.title+' 하위 문서'} aria-expanded={!hidden} onClick={()=>fold(hidden?folded.filter(x=>x!==d.id):folded.concat(d.id))}>{hidden?'›':'⌄'}</button>:<span>▤</span>}
-        <button title={d.title} onClick={()=>open(d.id)}>{d.title}</button>
-      </div>{!hidden&&children.length>0&&tree(children)}</li>
-    })}</ul>
-  }
-  const visible=list.filter(d=>!!d.trashed===trash&&(!matches||matches.includes(d.id))&&(!tag||tags(d.tags).includes(tag))&&(trash||q||tag||d.parent===null))
   function insert(prefix,suffix='',sample='텍스트'){
     if(lock.current)return
     const el=body.current
@@ -300,7 +321,7 @@ function Desk(){
   }
   function convert(){
     if(composing.current)return
-    compare(readMarkdown(new TextEncoder().encode(doc.body)))
+    compare(markdown().readMarkdown(new TextEncoder().encode(doc.body)))
     show('서식 전환 비교')
   }
   async function readFile(input){
@@ -332,8 +353,7 @@ function Desk(){
       <input aria-label="검색" type="search" placeholder="제목, 본문, 태그 검색" maxLength={200} value={q} onChange={e=>search(e.target.value)}/>
       <nav><button aria-pressed={!trash} onClick={()=>{bin(false);filter('');search('')}}>내 문서 {live.length}</button>
       <button aria-pressed={trash} onClick={()=>{bin(true);filter('');search('')}}>휴지통 {list.length-live.length}</button></nav>
-      <section className="tree">{visible.length?tree(visible):<p>표시할 문서가 없습니다.</p>}</section>
-      {!trash&&<section className="tags"><small>태그</small><div>{[...new Set(live.flatMap(d=>tags(d.tags)))].map(t=><button key={t} aria-pressed={tag===t} onClick={()=>filter(tag===t?'':t)}># {t}</button>)}</div></section>}
+      <Documents {...{list,live,q,matches,tag,trash,folded,fold,filter,navigate}} selected={doc.id}/>
       </>}
       <footer><a href="/licenses" target="_blank" rel="noreferrer">오픈소스 고지</a><button onClick={()=>{if(discard())run(async()=>{await api('logout');mark(false);auth(false);set(fresh(null));rows([]);url('');suggest('');setTimeout(()=>location.reload(),50)})}}>로그아웃</button></footer>
     </aside>}
@@ -355,7 +375,7 @@ function Desk(){
         {blocked?<p>지원되지 않는 서식 문서입니다. 더보기에서 원본을 내려받으세요.</p>:doc.trashed?<><button className="primary" onClick={move}>최상위로 복구</button><Page doc={doc}/></>:<>
         <div className="metadata">
           <select aria-label="상위 문서" disabled={busy} value={doc.parent??''} onChange={e=>edit({parent:Number(e.target.value)||null})}>
-            <option value="">최상위</option>{live.filter(d=>d.id!==doc.id).map(d=><option key={d.id} value={d.id}>{d.title}</option>)}
+            <option value="">최상위</option>{parents}
           </select>
           <input aria-label="태그" disabled={busy} value={doc.tags} placeholder="태그 추가 (쉼표로 구분)" maxLength={500} onChange={e=>edit({tags:e.target.value})}/>
         </div>
@@ -387,8 +407,8 @@ function Desk(){
       {panel==='문서 관리'&&<>
         {blocked?<button onClick={()=>download(doc.title,{type:'application/json',bytes:doc.content.payload??JSON.stringify(doc.content.document),extension:'.json'})}>원본 내려받기</button>:<>
           {!rich?<button onClick={()=>download(doc.title,{type:'text/markdown',bytes:doc.body,extension:'.md'})}>본문 .md 내보내기</button>:
-            <button disabled={!doc.id||dirty} onClick={()=>run(()=>{review(reviewMarkdownCopy(file()));show('Markdown 사본')})}>Markdown 사본 검토</button>}
-          <button disabled={!doc.id||dirty||doc.trashed} onClick={()=>run(()=>download(doc.title,exportFile(file())))}>서식 보존 .bmdoc.json 내보내기</button>
+            <button disabled={!doc.id||dirty} onClick={()=>run(()=>{review(markdown().reviewMarkdownCopy(file()));show('Markdown 사본')})}>Markdown 사본 검토</button>}
+          <button disabled={!doc.id||dirty||doc.trashed} onClick={()=>run(()=>download(doc.title,markdown().exportFile(file())))}>서식 보존 .bmdoc.json 내보내기</button>
           {dirty&&<p>전용 파일은 먼저 저장하세요. 충돌 시 별도 문서로 저장할 수 있습니다.</p>}
           {dirty&&doc.id&&<button onClick={()=>run(()=>{
             const latest=change()
@@ -470,5 +490,4 @@ function Desk(){
   </div></>
 }
 window.addEventListener('hashchange',()=>location.reload())
-const key=location.hash.match(/^#read=(.*)$/)
 createRoot(document.getElementById('root')).render(key?<Shared token={key[1]}/>:<Desk/>)
