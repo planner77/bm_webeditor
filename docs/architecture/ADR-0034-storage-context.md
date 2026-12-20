@@ -1,5 +1,7 @@
 # BM Solo · 저장소와 AI 문맥
 
+다음 단계의 [버전별 원본 저장과 무손실 이전](SOLO_37_MIGRATION.md)은 제안 단계다. 아래 SQLite 표는 배포된 현행 구조를 설명한다.
+
 [제품 계획](ADR-0033-solo.md) · [#34](https://github.com/planner77/bm_webeditor/issues/34) · [운영 절차](../../solo/OPERATIONS.md)
 
 ## 사이트 구조와 입력 경계

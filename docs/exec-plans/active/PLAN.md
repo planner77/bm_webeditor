@@ -1,5 +1,7 @@
 # BM Web Editor — 전체 개발 실행 계획
 
+BM Solo 제품 작업은 [#37의 의존성 및 검증 계획](ISSUE_37.md)에서 관리한다. 아래 비교 프로젝트의 기존 계획과 분리한다.
+
 상태: #2 CLOSED/D1~D10 유지, #3/#4 Foundation CLOSED 및 #5 Runner Foundation [Owner FINAL](https://github.com/planner77/bm_webeditor/issues/5#issuecomment-7303310411) 수용 완료. #5의 실제 CLOSED 확인 후 #6·#12 기존 선행 조건에 따라 착수 가능. #26~#28 편입 gate OPEN 유지. 후보 제품 실측·최종 선정 전.
 관리 원본: [#1](https://github.com/planner77/bm_webeditor/issues/1) (Epic) 및 각 Issue의 최신 본문/댓글/Owner 결정.
 설계 기준: [DESIGN](../../../DESIGN.md), 실행 규칙: [AGENTS](../../../AGENTS.md), 프로젝트 진입: [README](../../../README.md).

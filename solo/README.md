@@ -1,5 +1,7 @@
 # BM Solo 0.1.0 · 개인 문서함
 
+> **개발 예정 사항** · [#37 문서 편집 계획](../docs/exec-plans/active/ISSUE_37.md). 현재는 Markdown으로 작성한다. 차기 설계에서는 기존 저장본을 그대로 보존하고 새 서식 편집본에 전용 JSON을 사용한다. 제목 기반 개요와 편집·보기 전체 화면도 후속 구현에 포함된다. 지금 운영 DB에 별도 변환 작업을 실행할 필요는 없다.
+
 한 명이 작성하고 링크를 받은 사람이 특정 버전을 읽는 독립 사이트다. 기존 비교 앱과 계정, 저장소, 포트를 공유하지 않는다. [제품 계획](../docs/architecture/ADR-0033-solo.md) · [검증 기록](../docs/exec-plans/active/ISSUE_33.md)
 
 [Docker 검증·폐쇄망 반입·운영](OPERATIONS.md) · [SQLite 구조와 PostgreSQL 전환 기준](../docs/architecture/ADR-0034-storage-context.md) · [#34](https://github.com/planner77/bm_webeditor/issues/34)

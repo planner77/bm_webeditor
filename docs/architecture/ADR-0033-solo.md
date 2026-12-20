@@ -1,5 +1,7 @@
 # ADR-0033 · BM Solo를 독립 제품으로 먼저 제공
 
+후속 [ADR-0037](ADR-0037-document-model.md)이 1인용 사이트의 다음 편집 방식과 컴포넌트 경계를 구체화한다. 아래 내용은 0.1.0의 설계 이력으로 유지한다.
+
 2026-12-20 · [#33](https://github.com/planner77/bm_webeditor/issues/33) · 1단계 구현 결정, 2~3단계 제안
 
 ## 목적과 대안

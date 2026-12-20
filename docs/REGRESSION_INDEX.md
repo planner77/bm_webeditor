@@ -1,5 +1,7 @@
 # Regression Index — 회귀 및 차단·미실행 추적
 
+[BM Solo #37 검증 계획](architecture/SOLO_37_VALIDATION.md)은 V01~V13을 정의한다. 이 번호는 계획 식별자이며 현재 통과한 회귀 검사의 수에는 포함하지 않는다. 구현 시 실패별 원장과 실행 검사를 이곳에 연결한다.
+
 실패/차단/미실행 ID는 Issue별 append-only 원장을 원본으로 한다. 임시 호환성 probe와 제품 회귀 검사를 구분한다. 제품 회귀 검사가 생성되면 case 및 경로를 연결한다.
 
 | ID | 원본 | 현재 실행 테스트 |
