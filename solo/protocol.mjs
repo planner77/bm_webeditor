@@ -25,7 +25,7 @@ export function parseRequest(bytes){
 }
 
 const operations={
-  draft:['ticket','baseRev','change'],drafts:[],discard:['ticket'],
+  draft:['ticket','baseRev','change'],drafts:[],claim:['ticket','session'],discard:['ticket'],
   create:['ticket','assets','requestId','baseRev','rev','parent','title','tags','content'],
   save:['ticket','assets','id','baseRev','rev','requestId','parent','title','tags','content','metadataOnly','convert'],
   restore:['id','baseRev','rev','requestId','version'],
@@ -37,7 +37,7 @@ const operations={
 export function checkEnvelope(op,data){
   requireThat(Object.hasOwn(operations,op))
   if(data.protocolVersion===undefined){
-    requireThat(!['draft','drafts','discard'].includes(op)&&!('assets' in data||'ticket' in data))
+    requireThat(!['draft','drafts','discard','claim'].includes(op)&&!('assets' in data||'ticket' in data))
     requireThat(!('content' in data || 'requestId' in data || 'convert' in data || 'metadataOnly' in data))
     if(op==='assist')fields(data,['op',...operations.assist])
   }else{

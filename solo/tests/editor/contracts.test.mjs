@@ -45,6 +45,17 @@ test('V08 100 drafts, two tabs, late arrival, stale base and idempotent commit',
   assert.equal(run('drafts').length,1)
   assert.throws(()=>run('save',{...save,requestId:'c'}))
 })
+test('V08 only one tab may acquire a recovered sequence',t=>{
+  const {run}=setup(t)
+  run('create',{...md,requestId:'a'})
+  run('draft',request(1))
+  run('claim',{ticket:ticket(1),session:'resumed'})
+  assert.throws(()=>run('claim',{ticket:ticket(1),session:'rival'}),{status:409})
+  run('draft',request(2,'resumed'))
+  run('save',{...md,id:1,baseRev:1,requestId:'b',ticket:ticket(2)})
+  assert.equal(run('drafts')[0].session,'resumed')
+  assert.equal(run('drafts')[0].change.title,'PRIVATE2')
+})
 test('V08 atomic draft cleanup, lost acknowledgement, tombstone prevents resurrection',t=>{
   let fault
   const {run}=setup(t,label=>{if(label===fault)throw Error()})

@@ -153,8 +153,8 @@ function markdown(el){
   walk(parser.parse(el.value))
   return items
 }
-export function Outline({root,title,adapter,field,preview,revision,composing,close}){
-  const [items,set]=useState([]),[folded,fold]=useState([]),[active,highlight]=useState(null)
+export function Outline({root,title,adapter,field,preview,revision,composing,close,foldState}){
+  const [items,set]=useState([]),[folded,setFolded]=useState(foldState?.current??[]),[active,highlight]=useState(null)
   useEffect(()=>{
     if(composing.current)return
     const el=root.current
@@ -183,6 +183,10 @@ export function Outline({root,title,adapter,field,preview,revision,composing,clo
     el.addEventListener('pointerup',locate)
     return ()=>{el.removeEventListener('scroll',locate,true);el.removeEventListener('keyup',locate);el.removeEventListener('pointerup',locate)}
   },[items])
+  function fold(next){
+    if(foldState)foldState.current=next
+    setFolded(next)
+  }
   const stack=[],rows=[]
   for(const h of items){
     while(stack.at(-1)?.level>=h.level)stack.pop()

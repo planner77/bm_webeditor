@@ -52,13 +52,19 @@ export function settle(db,t,id,base){
     put(db,t,base,null)
   }
 }
-export function draftOperation(db,op,{ticket:t,baseRev,change}){
+export function draftOperation(db,op,{ticket:t,baseRev,change,session}){
   if(op==='drafts')return extended(db)?db.prepare(select+' AND payload IS NOT NULL ORDER BY updated DESC').all()
     .map(({payload,checksum,...row})=>({...row,change:JSON.parse(payload)})):[]
   enable(db)
   const old=lookup(db,t)
-  if(op==='discard'){
+  if(op==='discard'||op==='claim'){
     requireThat(old?.payload&&old.seq===t.seq,409,stale)
+    if(op==='claim'){
+      // Never share a live sequence counter between the resuming tab and a former writer.
+      const next={...t,session}
+      requireThat(!lookup(db,next),409,stale)
+      put(db,next,old.baseRev,old.payload)
+    }
     put(db,t,old.baseRev,null)
   }else{
     const id=Number(t.draftKey.slice(4))

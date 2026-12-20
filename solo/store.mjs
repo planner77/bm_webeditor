@@ -140,7 +140,7 @@ export function library(path,checkpoint=()=>{}){
   function execute(op,data){
     const {id,version:source}=data
     const v2=data.protocolVersion===2
-    if(['draft','drafts','discard'].includes(op))return draftOperation(db,op,data)
+    if(['draft','drafts','discard','claim'].includes(op))return draftOperation(db,op,data)
     if(op==='read'){
       requireThat(valid(data.key,64))
       const link=query('SELECT l.id,l.rev FROM links l JOIN books b USING(id) WHERE hash=? AND expires>? AND trashed=0')

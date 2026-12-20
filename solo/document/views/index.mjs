@@ -16,7 +16,7 @@ export function plain(blocks){
   return blocks.map(b=>{
     if(b.type==='codeBlock')return b.text
     if(b.content)return b.content.map(r=>r.text??'\n').join('')
-    if(b.rows)return b.rows.map(r=>r.cells.map(c=>plain(c.blocks)).join('\t')).join('\n')
+    if(b.rows)return b.rows.map(r=>r.cells.toSorted((a,b)=>a.col-b.col).map(c=>plain(c.blocks)).join('\t')).join('\n')
     if(b.items)return b.items.map(i=>plain(i.blocks)).join('\n')
     if(b.blocks)return plain(b.blocks)
     return ''

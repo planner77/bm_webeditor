@@ -69,6 +69,7 @@ function Desk(){
   const [nav,menu]=useState(window.innerWidth>760),[folded,fold]=useState([])
   const body=useRef(),lock=useRef(false)
   const adapter=useRef(),root=useRef(),work=useRef(session()),composing=useRef(false)
+  const outlineFold=useRef([])
   const [outline,toggle]=useState(false),[serial,bump]=useState(0),[drafts,showDrafts]=useState([])
   const [comparison,compare]=useState(null),[copy,review]=useState(null),[snapshot,display]=useState(null)
   const [ime,compose]=useState(false)
@@ -128,6 +129,7 @@ function Desk(){
   function replace(d){
     work.current=session(d.id)
     block(false)
+    outlineFold.current=[]
     toggle(false);fail('');tell('');display(null);set(unpack(d));mark(false);show('');view(false);url('');suggest('');inspect(null)
     if(window.innerWidth<=760)menu(false)
   }
@@ -170,8 +172,13 @@ function Desk(){
     const id=clone||!row.baseRev?undefined:Number(row.draftKey.slice(4))
     const original=id?await api('get',{id}):fresh(null)
     if(id&&(original.rev!==row.baseRev||original.trashed))throw Error('기준 버전이 달라졌습니다. 별도 문서로 여세요.')
+    const session=uid()
+    if(!clone){
+      const {draftKey,seq}=row
+      await api('claim',{ticket:{session:row.session,draftKey,seq},session})
+    }
     replace({...original,...row.change,...clone?{parent:null,convert:undefined}:{}})
-    if(!clone)Object.assign(work.current,{session:row.session,draftKey:row.draftKey,seq:row.seq})
+    if(!clone)Object.assign(work.current,{session,draftKey:row.draftKey,seq:row.seq})
     edit()
   }
   async function refresh(){
@@ -294,7 +301,7 @@ function Desk(){
     })
   }
   const message=error?<><p role="alert">{error}</p><span role="status">{note}</span></>:<span role="status">{busy?'처리 중…':note||(dirty?'미보존 변경 · 창을 닫으면 유실될 수 있습니다.':'')}</span>
-  const outlinePanel=<Outline root={root} title={doc.title} adapter={adapter} field={body} preview={preview||doc.trashed}
+  const outlinePanel=<Outline foldState={outlineFold} root={root} title={doc.title} adapter={adapter} field={body} preview={preview||doc.trashed}
     revision={serial+'-'+ime} composing={composing} close={()=>{if(innerWidth<=760)menu(false)}}/>
   return <>{!login&&<Login done={start} reason={loginError}/>}
   <div hidden={!login} ref={root} className={'shell '+(screen.wide?'wide':'')}

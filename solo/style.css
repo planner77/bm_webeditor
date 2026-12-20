@@ -75,7 +75,8 @@ dialog .context{white-space:pre-wrap;color:#36544e;background:#f1f7f6;font-size:
 @media(pointer:coarse){dialog fieldset label{min-height:44px}}
 .kind[role=alert]{margin-inline-end:12px;color:var(--teal)}
 .wide .paper,.public.wide{width:min(94%,1320px)}
-.public.wide{margin:0 auto;height:100dvh;padding:20px}
+.public{margin:0 auto;height:100dvh;padding-block:20px;overflow:auto}
+.public.wide{padding:20px}
 .public nav{position:sticky;top:0;background:white;z-index:1}
 .format select{font-size:13px;padding:4px}
 .format .tools{border:none;background:#f5f8f7;width:100%}

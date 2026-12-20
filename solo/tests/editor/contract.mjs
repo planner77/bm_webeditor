@@ -1,5 +1,6 @@
 import {createAdapter} from '../../editor/adapter.mjs'
 import {canonicalJSON,validateDocument} from '../../document/model/index.mjs'
+import {plain} from '../../document/views/index.mjs'
 import {render} from '../../editor/adapter.mjs'
 import r1 from '../model/r1.json'
 import adr from '../model/adr.json'
@@ -52,6 +53,7 @@ export function contract(){
   const cells=doc.blocks[2].rows[1].cells
   cells[0].blocks[0].content=[{type:'text',text:'right'}]
   cells[1].blocks[0].content=[{type:'text',text:'left'}]
+  check(plain(doc.blocks).includes('left\tright'),'AI coordinates')
   a.load({kind:'rich',document:doc})
   for(const target of [root,render(doc.blocks)])check(target.querySelector('td').textContent==='left','coordinate')
   check(canonicalJSON(a.snapshot().document)===canonicalJSON(doc),'original order')
