@@ -1,6 +1,6 @@
 # BM Web Editor
 
-> [#37 서식 편집기 검증판과 호환 범위](docs/architecture/SOLO_37_EDITOR.md) · [사용 순서](solo/README.md#서식-편집기-사용-순서). 운영 0.1.0 고정, #40 OPEN, #48 통합 및 운영 승인은 별도다.
+> [#37 서식 편집기 검증판과 호환 범위](docs/architecture/SOLO_37_EDITOR.md) · [사용 순서](solo/README.md#서식-편집기-사용-순서). 운영 0.1.0 고정, #40 OPEN, [#48 합성 통합 기록](docs/exec-plans/active/ISSUE_48.md)과 운영 승인은 별도다.
 
 > **다음 개발 단계** · [공통 문서 모델과 서식 편집 설계](docs/architecture/ADR-0037-document-model.md) · [이력 보존 절차](docs/architecture/SOLO_37_MIGRATION.md) · [구현 이슈와 순서](docs/exec-plans/active/ISSUE_37.md). [#38 JSON v1 독립 모듈](docs/architecture/SOLO_38_MODEL.md) · [#38 검증](docs/exec-plans/active/ISSUE_38.md) · [#39 Markdown 변환·원문 유지](docs/architecture/SOLO_39_MARKDOWN.md). 현재 운영 중인 0.1.0은 기존 Markdown 방식으로 계속 동작한다.
 

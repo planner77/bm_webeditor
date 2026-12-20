@@ -92,3 +92,7 @@ solo에서 node verify.mjs --check-schema 1회, exit 0, 내부 194.612초 / 외�
 - gh api 직접 조회 15.543초 exit 0. planner77 admin/push, 최신 main c46510e13f0de2e7362c718432a1af0916017db1 비보호, 상속 포함 rulesets·적용 규칙 0, classic 없음, Actions enabled=false / 실행 0. #38·39 CLOSED, #37 및 #40~49 OPEN. 과거 설정 예외 미사용. 일반 fast-forward 후 정확 원격 SHA를 Issue에 남긴다.
 
 Owner FINAL 대기. #41의 기존 승인과 이번 검증을 구분한다. #40 OPEN과 0.1.0 고정 유지. 이번 작업은 NOT PUBLISHED / NOT DEPLOYED다. #48 V12 통합, 실제 전환 허가와 복귀 경로 승인, #40 종료는 별도다.
+
+## #48 통합 후속 판정
+
+[인수표·실행 근거](ISSUE_48.md) · [발견 사항](../../ISSUE_48_FAILURE_ANALYSIS.md) · [사용자 절차](../../../solo/OPERATIONS.md#v12-통합-검증과-복귀). 기존 선행 결과 위에 V12를 추가했다. 합성 데이터와 호환 로컬 이미지의 복귀 결과를 운영 승인으로 사용할 수 없다. #40 및 #48은 OPEN, 운영 0.1.0 유지. #24 Excel·#25 엔진·#26~28 기존 조건도 유지한다.

@@ -85,3 +85,7 @@ V01 로컬 검증 결과는 [#38 기록](../exec-plans/active/ISSUE_38.md)에서
 ## #48 이전 V06~V11 및 V13
 
 [실행 증거](../exec-plans/active/ISSUE_37.md) · [편집·표·장애별 기대값](SOLO_37_EDITOR.md) · [실패와 재검사](../ISSUE_37_FAILURE_ANALYSIS.md). [등록부](../../solo/verify.mjs)는 [서버 계약](../../solo/tests/editor/contracts.test.mjs), [실제 Chromium](../../solo/tests/editor/browser.py), [가짜 구현·DOC-A·독립 호스트](../../solo/tests/editor/host.py)를 실행한다. IBus 실측은 [격리 절차](../../solo/OPERATIONS.md#서식-편집기-검증용-소스)에서 별도로 실행한다. Windows와 Excel은 [#24](../../tests/manual/windows-excel.md)에 남긴다. #48 V12의 운영 후보, 성능, 승인 및 복귀 판정은 이 항목과 구분한다.
+
+## #48 V12 실행 연결
+
+[등록부](../../solo/verify.mjs)의 `--check-schema --v12 --windows`는 기존 전체 검사와 [점검 모드](../../solo/tests/integration/readonly.test.mjs), [Docker](../../solo/check-docker.py), [세대별 복귀](../../solo/tests/integration/v12.py), [Windows 공개 읽기](../../solo/tests/integration/windows.py), [성능](../../solo/tests/integration/perf.py)을 실행한다. Windows 옵션을 빼면 해당 브라우저는 미실행이다. [한글 IME·재현 조건](../../solo/OPERATIONS.md#서식-편집기-검증용-소스), [측정 전 기준·결과](../exec-plans/active/ISSUE_48.md), [실패 원장](../ISSUE_48_FAILURE_ANALYSIS.md)을 함께 본다. 입력은 같은 위치의 실제 키 이벤트에서 두 번째 애니메이션 프레임까지의 근사 측정이다. 표는 합성 TSV이며 #24 실측과 구분한다.

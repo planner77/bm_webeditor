@@ -255,3 +255,14 @@ I22-F07 → V08 latest main drift/ancestry/exact verification; [Work Packet](exe
 | I37-F02 / I37-B02 / I37-F04 | #43 / #47 | [재로그인·IME](../solo/tests/editor/browser.py) · [서비스 분리·해제](../solo/tests/editor/host.py) |
 | I37-F05 / I37-F09 / I37-N01 | #45 / #46 | [V09·V10 표와 공개](../solo/tests/editor/browser.py) · [셀 좌표](../solo/tests/editor/contract.mjs) · [#24 실측](../tests/manual/windows-excel.md) |
 | I37-F06 / I37-F08 / I37-F10 | #44 / #45 / #49 | [응답 지연·M2·공유 스크롤](../solo/tests/editor/browser.py) · [M2](../solo/tests/model/m2.json) |
+
+## #48 통합 인수
+
+[실패 원장](ISSUE_48_FAILURE_ANALYSIS.md) · [실행과 재검사](exec-plans/active/ISSUE_48.md)
+
+| ID | 범위 | 현재 검사 |
+|---|---|---|
+| I48-F01 | D1 봉인·쓰기 전후 복귀 | [전환과 대조](../solo/tests/integration/v12.py) |
+| I48-F02 / I48-N01 | Windows 공개 표시와 실환경 경계 | [임시 프로필](../solo/tests/integration/windows.py) · [#24](../tests/manual/windows-excel.md) |
+| I48-F03 | WAL·저널 및 API 경계 | [검사 모드](../solo/tests/integration/readonly.test.mjs) · [호스트](../solo/tests/migration/images.py) · [마운트와 거부](../solo/tests/integration/v12.py) |
+| I48-P01 | S1 장문 지연 | [M1·S1·서식·힙](../solo/tests/integration/perf.py) · [판정표](exec-plans/active/ISSUE_48.md#성능-측정-방법) |
