@@ -1,0 +1,16 @@
+{
+  "format": "bm.document",
+  "schemaVersion": 1,
+  "blocks": [
+    {"id":"b1","type":"heading","level":2,"content":[{"type":"text","text":"인수 점검"}]},
+    {"id":"b2","type":"paragraph","content":[{"type":"text","text":"완료","marks":[{"type":"bold"}]}]},
+    {"id":"b3","type":"table","columns":[120,160],"rows":[
+      {"id":"r1","cells":[{"id":"c1","col":0,"rowspan":1,"colspan":2,"header":true,
+        "blocks":[{"id":"b4","type":"paragraph","content":[{"type":"text","text":"공통 조건"}]}]}]},
+      {"id":"r2","cells":[
+        {"id":"c2","col":0,"rowspan":1,"colspan":1,"blocks":[{"id":"b5","type":"paragraph","content":[]}]},
+        {"id":"c3","col":1,"rowspan":1,"colspan":1,"blocks":[{"id":"b6","type":"paragraph","content":[]}]}
+      ]}
+    ]}
+  ]
+}

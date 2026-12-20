@@ -1,0 +1,26 @@
+{
+  "format":"bm.file","fileVersion":1,"title":"서식 보존","tags":["자료","공정"],
+  "content":{"kind":"rich","document":{"format":"bm.document","schemaVersion":1,"blocks":[
+    {"type":"heading","id":"h","level":6,"align":"center","indent":8,"lineHeight":"1.5","content":[
+      {"type":"text","text":"항목","marks":[{"type":"bold"},{"type":"inlineCode"},{"type":"italic"},{"type":"link","href":"https://example.org/test"},{"type":"strike"},{"type":"textStyle","font":"serif","size":16,"color":"#123abc","background":"#ABCDEF"},{"type":"underline"}]},
+      {"type":"hardBreak"}
+    ]},
+    {"type":"list","id":"l","kind":"task","items":[{"id":"i","checked":false,"blocks":[
+      {"type":"quote","id":"q","blocks":[{"type":"codeBlock","id":"cb","language":"text","text":"# 제목 아님\r\n"}]}
+    ]}]},
+    {"type":"table","id":"t","columns":[null,64],"rows":[
+      {"id":"r1","height":40,"cells":[{"id":"c","col":0,"rowspan":2,"colspan":2,"header":true,"align":"end","verticalAlign":"middle","fill":"#FFCC00","border":"thin","blocks":[
+        {"type":"paragraph","id":"p","content":[{"type":"text","text":"=1+1"}]}
+      ]}]},
+      {"id":"r2","cells":[]}
+    ]},
+    {"type":"rule","id":"s"},
+    {"type":"image","id":"im","alt":"설비","caption":"도면","assetId":"a1","width":480,"height":240},
+    {"type":"attachment","id":"a","assetId":"a2","alt":"설명서"},
+    {"type":"tableRef","id":"ref","snapshotId":"ss1","revision":3}
+  ]}},
+  "assets":[
+    {"id":"a1","mediaType":"image/png","byteLength":10,"sha256":"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"},
+    {"id":"a2","mediaType":"application/pdf","byteLength":88,"sha256":"abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"}
+  ]
+}

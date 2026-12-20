@@ -5,6 +5,8 @@ import assert from 'node:assert/strict'
 
 // Standalone product registry. The benchmark runner and candidate allowlist stay untouched.
 const registry=[
+  ['#38 V01','node','--test','tests/model/v01.test.mjs'],
+  ...(process.argv.includes('--check-schema') ? [['#38 Draft 2020-12','python3','tests/model/check-schema.py']] : []),
   ['AC5','npm','ci','--offline','--ignore-scripts','--no-fund','--no-audit'],
   ['AC5','npm','ls','--all','--offline'],
   ['AC5','npm','run','build'],
@@ -21,11 +23,17 @@ for(const [dir,pkg] of Object.entries(lock.packages)){
   assert.ok(['ISC','MIT'].includes(pkg.license))
 }
 const hash=createHash('sha256')
-for(const file of readdirSync('.').sort().filter(f=>/\.(mjs|py|html|css|json|jsx|yaml)$/.test(f)||f.startsWith('Dockerfile')||f==='.env.example')){
+const files=readdirSync('.').filter(f=>/\.(mjs|py|html|css|json|jsx|yaml)$/.test(f)||f.startsWith('Dockerfile')||f==='.env.example')
+for(const dir of ['document/model','document/schema','tests/model']){
+  for(const entry of readdirSync(dir,{recursive:true,withFileTypes:true})){
+    if(entry.isFile() && /\.(mjs|py|json)$/.test(entry.name)) files.push(entry.parentPath+'/'+entry.name)
+  }
+}
+for(const file of files.sort()){
   hash.update(file+'\0').update(readFileSync(file))
   if(file.endsWith('.mjs'))execFileSync('node',['--check',file])
 }
-console.log('#33/#34',hash.digest('hex'),process.version,process.platform,process.arch)
+console.log('#33/#34/#38',hash.digest('hex'),process.version,process.platform,process.arch)
 for(const [ac,cmd,...args] of registry){
   console.log(ac,cmd,...args)
   execFileSync(cmd,args,{stdio:args[0]==='ls'?['ignore','ignore','inherit']:'inherit'})

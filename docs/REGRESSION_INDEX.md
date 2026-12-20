@@ -1,11 +1,12 @@
 # Regression Index — 회귀 및 차단·미실행 추적
 
-[BM Solo #37 검증 계획](architecture/SOLO_37_VALIDATION.md)은 V01~V13을 정의한다. 이 번호는 계획 식별자이며 현재 통과한 회귀 검사의 수에는 포함하지 않는다. 구현 시 실패별 원장과 실행 검사를 이곳에 연결한다.
+[BM Solo #37 검증 계획](architecture/SOLO_37_VALIDATION.md)은 V01~V13을 정의한다. V01의 부분 검증은 #38에서 추적한다. 검증 계획 번호를 통과한 제품 회귀 검사 수에 합산하지 않는다.
 
 실패/차단/미실행 ID는 Issue별 append-only 원장을 원본으로 한다. 임시 호환성 probe와 제품 회귀 검사를 구분한다. 제품 회귀 검사가 생성되면 case 및 경로를 연결한다.
 
 | ID | 원본 | 현재 실행 테스트 |
 | --- | --- | --- |
+| I38-F01 / I38-F02 / I38-B01 / I38-B02 | [#38 원장](ISSUE_38_FAILURE_ANALYSIS.md) | [V01](../solo/tests/model/v01.test.mjs) · [독립 스키마 대조](../solo/tests/model/check-schema.py) · [Solo 검증](../solo/verify.mjs) · [컨테이너](../solo/check-docker.py) · [작업 기록](exec-plans/active/ISSUE_38.md) |
 | I34-B01 / I34-N01 / I34-F01~05 | [#34 원장](ISSUE_34_FAILURE_ANALYSIS.md) | [Docker 실기동](../solo/check-docker.py) · [키보드·AI](../solo/browser.py) · [번들](../solo/build.mjs) · [제품 회귀](../solo/verify.mjs) · [작업 기록](exec-plans/active/ISSUE_34.md) |
 | I33-F01~05 / I33-N01 | [#33 원장](ISSUE_33_FAILURE_ANALYSIS.md) | [제품 검증](../solo/verify.mjs) · [복원·권한](../solo/test.mjs) · [브라우저](../solo/browser.py) · [현장 확인](exec-plans/active/ISSUE_33.md) |
 | I23-F01 | [#23 원장](ISSUE_23_FAILURE_ANALYSIS.md) | [비루트 컨테이너 Feedback 저장·재시작 smoke](../scripts/container-smoke.mjs), 기존 SQLite 및 Chromium preview 회귀 |
