@@ -53,6 +53,7 @@ def check(image):
         """,new,saved,restored],check=True)
         with unittest.TestCase().assertRaises(ValueError):
             smoke(rollback,V0,'legacy')
+        shutil.copyfile(candidate/'synthetic.keys',rollback/'synthetic.keys')
         smoke(rollback,V1,'replay')
         assert dump(new,ALL) == dump(saved,ALL) == dump(restored,ALL)
         assert src.read_bytes() == before and dump(original) == dump(src)

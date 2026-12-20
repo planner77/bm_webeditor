@@ -1,14 +1,15 @@
 // Runs from solo/ on the host or via stdin in an isolated image. Synthetic DB only.
-import {readFileSync} from 'node:fs'
+import {readFileSync,writeFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
-import {resolve} from 'node:path'
+import {resolve,dirname,join} from 'node:path'
 import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
 const [mode,path,fixture,modulePath]=process.argv.slice(2)
-const {library}=await import(pathToFileURL(resolve(modulePath||'store.mjs')))
+
 const sql=new DatabaseSync(path,{readOnly:true})
-assert.equal(sql.prepare('PRAGMA user_version').get().user_version,mode==='legacy'?0:1)
+if(sql.prepare('PRAGMA user_version').get().user_version!==(mode==='legacy'?0:1))process.exit(42)
 sql.close()
+const {library}=await import(pathToFileURL(resolve(modulePath||'store.mjs')))
 const db=library(path)
 const visitor=key=>db.run('read',{key})
 const revoked=key=>assert.throws(()=>visitor(key),{status:404})
@@ -48,6 +49,7 @@ try{
     assert.equal(saved.id,4)
     assert.equal(saved.rev,1)
     assert.deepEqual(saved.content,create.content)
+    const keys=join(dirname(path),'synthetic.keys')
     if(mode==='write'){
       db.run('revoke',{id:1})
       const link=db.run('share',{id:2,rev:1})
@@ -57,7 +59,12 @@ try{
       revoked(link.key)
       db.run('trash',{id:1,rev:2})
       db.run('recover',{id:1,rev:2})
+      const live=db.run('share',{id:1,rev:2})
+      writeFileSync(keys,JSON.stringify([link.key,live.key]),{flag:'wx',mode:0o600})
     }
+    const [removed,live]=JSON.parse(readFileSync(keys))
+    revoked(removed)
+    assert.equal(visitor(live).body,'새 본문\r\n')
     assert.equal(db.run('get',{id:2}).parent,null)
     assert.deepEqual(db.run('get',{id:4,protocolVersion:2}).content,create.content)
     assert.deepEqual(db.run('create',create),saved)

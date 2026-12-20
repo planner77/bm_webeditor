@@ -2,6 +2,8 @@
 from fixture import *
 import errno
 
+if not __debug__ or os.getuid() != 0 or Path('/proc/self/uid_map').read_text().split()[-1] != '1':
+    raise RuntimeError('run under unshare -Urnm only')
 os.umask(0o077)
 with tempfile.TemporaryDirectory() as directory:
     root = Path(directory)

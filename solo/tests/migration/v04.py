@@ -20,7 +20,7 @@ class V04(Case):
                 self.assertEqual(f.stat().st_mode & 0o777, 0o600)
                 self.assertEqual(dump(f), dump(self.src))
             self.assertEqual(self.job.stat().st_mode & 0o777, 0o700)
-            self.assertEqual({f.name for f in self.job.iterdir()}, {'stage.db','backup.db','job.json'})
+            self.assertEqual({f.name for f in self.job.iterdir()}, {'stage.db','backup.db','job.json','verified.json','candidate.json'})
 
     def test_02_originals_and_real_v0_api(self):
         texts = M1 + [M2, '🙂'*250000, 'a[^1]\n\n[^1]: note']

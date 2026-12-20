@@ -112,6 +112,14 @@ os.kill(os.getpid(),9)
         finally:
             self.root.chmod(0o700)
         self.through('verify')
+        def deny(point):
+            if point == 'before-publish':
+                self.root.chmod(0o500)
+        try:
+            self.assertRaises(PermissionError,self.run_op,'rehearsal',event=deny)
+        finally:
+            self.root.chmod(0o700)
+        self.assertFalse(self.target.exists())
         def race(point):
             if point == 'before-publish':
                 self.target.write_bytes(b'keep')
@@ -137,6 +145,48 @@ os.kill(os.getpid(),9)
             self.assertFalse(self.target.exists())
             self.run_op('rehearsal')
 
+    def test_02_publication_errors(self):
+        for failure in ('directory', 'unlink', 'late'):
+            with self.subTest(failure=failure):
+                self.reset()
+                self.through('verify')
+                sync, unlink = os.fsync, Path.unlink
+                def fail_sync(fd):
+                    if failure=='directory' and self.target.exists():
+                        raise OSError('injected directory fsync')
+                    sync(fd)
+                def fail_unlink(path, *args, **kwargs):
+                    if failure=='unlink' and path.name=='copy.db' and self.target.exists():
+                        raise OSError('injected unlink')
+                    unlink(path,*args,**kwargs)
+                def after(point):
+                    if failure=='late' and point=='after-publish':
+                        raise OSError('injected final check')
+                with patch('files.os.fsync',fail_sync),patch.object(Path,'unlink',fail_unlink):
+                    self.assertRaises(OSError,self.run_op,'rehearsal',event=after)
+                self.assertFalse(self.target.exists())
+                self.run_op('rehearsal')
+
+    def test_01_verified_tamper(self):
+        self.through('migrate')
+        sql(self.stage,"UPDATE migration_state SET phase='verified'")
+        self.rejected('rehearsal')
+        self.reset()
+        self.through('verify')
+        sql(self.stage,'PRAGMA application_id=1')
+        self.rejected('rehearsal')
+
+    def test_02_kill_after_link_has_no_receipt(self):
+        self.through('verify')
+        self.crash('rehearsal','after-publish')
+        self.assertFalse((self.job / 'candidate.json').exists())
+        self.assertTrue(self.target.exists())
+        before = self.target.read_bytes()
+        self.cli('rehearsal',False,'before')
+        self.cli('rehearsal',False,'after')
+        self.cli('rehearsal',False)
+        self.assertEqual(self.target.read_bytes(),before)
+
     def test_03_links(self):
         self.through()
         product('before',self.target)
@@ -152,27 +202,35 @@ os.kill(os.getpid(),9)
         product('before',self.target)
         begin = time.monotonic()
         self.assertEqual(dump(self.src),dump(self.target))
-        frozen = self.base / 'previous.db'
-        shutil.copyfile(self.backup,frozen)
+        with closing(sqlite3.connect(self.target)) as writer:
+            writer.execute('BEGIN IMMEDIATE')
+            self.assertEqual(self.cli('rehearsal',False,'before')['exit'],4)
+            self.assertFalse((self.root/'return.v0.db').exists())
+        self.assertEqual(self.cli('rehearsal',True,'before')['phase'],'return-v0')
+        frozen = self.root / 'return.v0.db'
         product('legacy',frozen,legacy(self.base))
         self.assertEqual(dump(self.src),dump(frozen))
         print('PASS v0 return',round(time.monotonic()-begin,3),frozen.stat().st_size,flush=True)
         sql(self.target,'DELETE FROM links')
         self.assertNotEqual(dump(self.src),dump(self.target))
+        self.assertEqual(self.cli('rehearsal',False,'before')['error'],'WRITES')
+        with self.assertRaises(subprocess.CalledProcessError) as denied:
+            product('legacy',self.target,legacy(self.base))
+        self.assertEqual(denied.exception.returncode,42)
 
     def test_05_after(self):
         self.through()
         product('write',self.target)
         begin = time.monotonic()
-        previous, saved, running = [self.base / name for name in ('v0','v1','return')]
-        shutil.copyfile(self.backup,previous)
-        copy(self.target,saved)
-        copy(saved,running)
+        self.assertEqual(self.cli('rehearsal',False,'before')['error'],'WRITES')
+        result = self.cli('rehearsal',True,'after')
+        self.assertEqual((result['phase'],result['currentVersions'],result['receipts']),('return-v1',6,1))
+        previous, saved, running = [self.root / name for name in ('archive.v0.db','archive.v1.db','return.v1.db')]
         self.assertEqual(dump(self.src),dump(previous))
         self.assertNotEqual(dump(previous),dump(saved))
         self.assertEqual(dump(self.target,ALL),dump(saved,ALL))
         self.assertEqual(sql(saved,'SELECT count(*) FROM receipts'),[(1,)])
-        self.assertEqual(sql(saved,'SELECT count(*) FROM links'),[(0,)])
+        self.assertEqual(sql(saved,'SELECT count(*) FROM links'),[(1,)])
         product('replay',running)
         self.assertEqual(dump(saved,ALL),dump(running,ALL))
         print('PASS v1 return',round(time.monotonic()-begin,3),

@@ -99,12 +99,14 @@ class Case(unittest.TestCase):
             if op == end:
                 return result
 
-    def cli(self, op, success=True):
+    def cli(self, op, success=True, recovery=None):
         args = [sys.executable, 'migration/cli.py', op, '--job-dir', self.job]
         if op in ('inspect', 'prepare'):
             args.extend(['--source', self.src])
         if op == 'rehearsal':
             args.extend(['--target', self.target])
+        if recovery:
+            args.extend(['--rollback', recovery])
         p = subprocess.run(args, capture_output=True)
         self.assertEqual(p.stderr, b'')
         self.assertNotIn(str(self.root).encode(), p.stdout)

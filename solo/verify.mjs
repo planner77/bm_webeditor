@@ -40,7 +40,14 @@ for(const file of files.sort()){
 }
 console.log('#33/#34/#38/#39/#40/#41',hash.digest('hex'),process.version,process.platform,process.arch)
 for(const [ac,cmd,...args] of registry){
+  const started=Date.now()
   console.log(ac,cmd,...args)
-  execFileSync(cmd,args,{stdio:args[0]==='ls'?['ignore','ignore','inherit']:'inherit'})
+  try{
+    execFileSync(cmd,args,{stdio:args[0]==='ls'?['ignore','ignore','inherit']:'inherit'})
+    console.log('PASS',ac,Date.now()-started,'ms')
+  }catch(error){
+    console.log('FAIL',ac,error.status,error.signal,Date.now()-started,'ms')
+    throw error
+  }
 }
 console.log('Verified in',Date.now()-start,'ms')

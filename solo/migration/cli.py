@@ -22,9 +22,10 @@ def main():
     parser.add_argument('--job-dir', required=True)
     parser.add_argument('--source')
     parser.add_argument('--target')
+    parser.add_argument('--rollback', choices=('before','after'))
     try:
         args = parser.parse_args()
-        result = execute(args.operation, args.job_dir, args.source, args.target)
+        result = execute(args.operation, args.job_dir, args.source, args.target, recovery=args.rollback)
         code = 0
     except Blocked as exc:
         result, code = {'error': exc.reason}, exc.code

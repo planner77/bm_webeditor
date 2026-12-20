@@ -1,5 +1,5 @@
 """Offline v0 backfill. A batch and its cursor have one SQLite commit."""
-from contextlib import contextmanager
+from contextlib import contextmanager, ExitStack, closing
 import fcntl
 import json
 import os
@@ -10,8 +10,8 @@ import sqlite3
 import subprocess
 import time
 
-from files import (Blocked, absent, canonical, clean, database, digest, fingerprint,
-                   frozen, manifest, private, publish, require, snapshot, sync)
+from files import (Blocked, canonical, clean, database, digest, fingerprint,
+                   frozen, manifest, private, record, require, snapshot, sync)
 
 HERE = Path(__file__).resolve().parent
 LIMIT = 100
@@ -52,7 +52,7 @@ def layout(db):
 
 
 def stage_check(db, job, tool, tables):
-    with sqlite3.connect(':memory:') as ref:
+    with closing(sqlite3.connect(':memory:')) as ref:
         for sql in tables:
             ref.execute(sql)
         require(layout(ref) == layout(db), 'SCHEMA')
@@ -95,7 +95,7 @@ def batch(db, cursor):
     return rows
 
 
-def prepare(root, jobdir, db, job, tables, event):
+def prepare(root, jobdir, db, job, tables, event, rollback):
     jobdir.mkdir(mode=0o700)
     sync(root)
     job['directory'] = private(jobdir, True)
@@ -118,16 +118,45 @@ def prepare(root, jobdir, db, job, tables, event):
                 stage_check(out, job, tool, tables)
             event('before-stage')
     event('after-stage')
-    tmp = jobdir / '.job'
-    with tmp.open('xb') as f:
-        f.write(canonical(job))
-    publish(tmp, jobdir / 'job.json')
+    require(fingerprint(root / 'frozen.v0.db') == job['source'] and tools() == job['tools'])
+    record(jobdir / 'job.json', job, rollback)
 
 
-def advance(op, root, jobdir, job, tables, event):
+def return_copy(mode, root, jobdir, job, tool, rollback):
+    candidate = root / 'candidate.v1.db'
+    receipt = jobdir / 'candidate.json'
+    private(receipt)
+    original = json.loads(receipt.read_bytes())
+    source = root / 'frozen.v0.db'
+    expected = dict(manifest=job['manifest'], tool=tool)
+    fallback = root / ('return.v0.db' if mode == 'before' else 'archive.v0.db')
+    # Requiring a stopped, unchanged file also catches write-then-revert operations.
+    with frozen(candidate) as (active, pin):
+        require(original[:2] == pin[:2], 'CANDIDATE')
+        if mode == 'before':
+            require(pin == original, 'WRITES')
+            oracle(source, job['at'], candidate, phase='active', **expected)
+        with database(jobdir / 'backup.db') as backup, snapshot(backup, fallback, rollback) as tmp:
+            oracle(source, job['at'], tmp)
+        if mode == 'after':
+            saved = root / 'archive.v1.db'
+            with snapshot(active, saved, rollback) as tmp:
+                oracle(source, job['at'], tmp, changed=str(candidate), **expected)
+            with frozen(saved) as (latest, _), snapshot(latest, root / 'return.v1.db', rollback) as tmp:
+                report = oracle(source, job['at'], tmp, changed=str(candidate), **expected)
+                return dict(currentVersions=report['currentVersions'], receipts=report['receipts'])
+    return {}
+
+
+def advance(op, root, jobdir, job, tables, event, rollback):
     source, backup, stage = root / 'frozen.v0.db', jobdir / 'backup.db', jobdir / 'stage.db'
     tool = '41.' + digest(canonical(job))
-    require(clean(stage, recover=True) == job['stage'])
+    proof = jobdir / 'verified.json'
+    sealed = os.path.lexists(proof)
+    require(clean(stage, recover=not sealed) == job['stage'])
+    if sealed:
+        private(proof)
+        require(proof.read_bytes() == canonical(fingerprint(stage)), 'SEAL')
     counts = dict(inserted=0, batches=0)
 
     def unchanged():
@@ -142,6 +171,7 @@ def advance(op, root, jobdir, job, tables, event):
         version = db.execute('PRAGMA data_version').fetchone()
         with transaction(db):
             phase, cursor, complete = stage_check(db, job, tool, tables)
+            require((phase == 'verified') == sealed or (not sealed and op == 'verify'), 'SEAL')
         if op in ('resume', 'migrate') and not complete:
             cursor = cursor if cursor[0] is not None else (0, 0)
             while True:
@@ -164,23 +194,38 @@ def advance(op, root, jobdir, job, tables, event):
                 db.execute("UPDATE migration_state SET phase='verified'")
                 phase = 'verified'
                 event('before-verified')
+            elif op in ('before', 'after'):
+                require(phase == 'verified', 'UNVERIFIED')
+                counts.update(return_copy(op, root, jobdir, job, tool, rollback))
+                phase = 'return-v0' if op == 'before' else 'return-v1'
             elif op == 'rehearsal':
                 require(phase == 'verified', 'UNVERIFIED')
                 # The writer reservation stays with db while a separate reader backs up.
-                with database(stage) as reader, snapshot(reader, root / 'candidate.v1.db') as tmp:
+                with database(stage) as reader, snapshot(reader, root / 'candidate.v1.db', rollback) as tmp:
                     with database(tmp, True) as out, transaction(out):
                         out.execute("UPDATE migration_state SET phase='active'")
-                    compare(tmp, 'active')
                     event('before-publish')
+                    compare(tmp, 'active')
                     unchanged()
+                event('after-publish')
+                candidate = root / 'candidate.v1.db'
+                with frozen(candidate) as (_, pin):
+                    compare(candidate, 'active')
+                    record(jobdir / 'candidate.json', pin, rollback)
             unchanged()
         if op == 'verify':
             event('after-verified')
+    if op == 'verify' and not sealed:
+        with frozen(stage) as (_, pin):
+            compare(stage, 'verified')
+            record(proof, pin, rollback)
+    if sealed:
+        require(proof.read_bytes() == canonical(fingerprint(stage)), 'SEAL')
     sync(jobdir)
     return dict(phase='candidate' if op == 'rehearsal' else phase, **counts)
 
 
-def execute(op, jobdir, source=None, target=None, event=lambda _: None):
+def execute(op, jobdir, source=None, target=None, event=lambda _: None, recovery=None):
     require(op in OPS, 'OPERATION', 2)
     jobdir = Path(jobdir).absolute()
     root = jobdir.parent
@@ -192,41 +237,53 @@ def execute(op, jobdir, source=None, target=None, event=lambda _: None):
     require((Path(source).absolute() if source else None) == (path if initial else None), 'SOURCE', 2)
     require((Path(target).absolute() if target else None) ==
             (root / 'candidate.v1.db' if op == 'rehearsal' else None), 'TARGET', 2)
+    if recovery is not None:
+        require(op == 'rehearsal' and recovery in ('before','after'), 'ARGUMENT', 2)
+        op = recovery
     # A kernel-owned lock, no stale PID files and no takeover timeout.
     fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
-        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        if initial:
-            require(set(os.listdir(root)) == {path.name}, 'WORKSPACE', 2)
-            job = dict(id=secrets.token_hex(16), root=str(root), at=time.time_ns()//1000000,
-                       tools=tools(), batch=[LIMIT, BYTES], sqlite=sqlite3.sqlite_version)
-        else:
-            identity = private(jobdir, True)
-            private(jobdir / 'job.json')
-            job = json.loads((jobdir / 'job.json').read_bytes())
-            require(identity == job['directory'] and job['root'] == str(root) and
-                    job['batch'] == [LIMIT, BYTES] and job['tools'] == tools() and
-                    job['sqlite'] == sqlite3.sqlite_version)
-        with frozen(path, None if initial else job['source']) as (db, pin):
-            report = oracle(path, job['at'], classify=initial)
-            tables, node = report.pop('tables'), report.pop('node')
-            schema = digest(canonical(tables))
-            available = shutil.disk_usage(root).free
-            required = 6*pin[2] + 1024*report['versions'] + 16*1024**2
-            report.update(available=available, required=required, sourceBytes=pin[2], at=job['at'])
-            logical = manifest(db)
-            if initial:
-                job.update(source=pin, manifest=logical, node=node, schema=schema, stats=report)
-                if op == 'prepare':
-                    require(available >= required, 'SPACE', 4)
-                    prepare(root, jobdir, db, job, tables, event)
-                report.update(phase='inspected' if op == 'inspect' else 'copying')
-            else:
-                require(job['manifest'] == logical and job['node'] == node and job['schema'] == schema)
-                report['reasons'] = job['stats']['reasons']
-                with frozen(jobdir / 'backup.db', job['backup']) as (backup, _):
-                    require(manifest(backup) == logical)
-                    report.update(advance(op, root, jobdir, job, tables, event))
-            return report
+        with ExitStack() as rollback:
+            result = locked(op, root, jobdir, path, initial, event, rollback, fd)
+            rollback.pop_all()
+            return result
     finally:
         os.close(fd)
+
+
+def locked(op, root, jobdir, path, initial, event, rollback, fd):
+    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    if initial:
+        require(set(os.listdir(root)) == {path.name}, 'WORKSPACE', 2)
+        job = dict(id=secrets.token_hex(16), root=str(root), at=time.time_ns()//1000000,
+                   tools=tools(), batch=[LIMIT, BYTES], sqlite=sqlite3.sqlite_version)
+    else:
+        identity = private(jobdir, True)
+        private(jobdir / 'job.json')
+        job = json.loads((jobdir / 'job.json').read_bytes())
+        require(identity == job['directory'] and job['root'] == str(root) and
+                job['batch'] == [LIMIT, BYTES] and job['tools'] == tools() and
+                job['sqlite'] == sqlite3.sqlite_version)
+    with frozen(path, None if initial else job['source']) as (db, pin):
+        report = oracle(path, job['at'], classify=initial)
+        tables, node = report.pop('tables'), report.pop('node')
+        schema = digest(canonical(tables))
+        available = shutil.disk_usage(root).free
+        required = 6*pin[2] + 1024*report['versions'] + 16*1024**2
+        report.update(available=available, required=required, sourceBytes=pin[2], at=job['at'])
+        logical = manifest(db)
+        if initial:
+            job.update(source=pin, manifest=logical, node=node, schema=schema, stats=report)
+            if op == 'prepare':
+                require(available >= required, 'SPACE', 4)
+                prepare(root, jobdir, db, job, tables, event, rollback)
+            report.update(phase='inspected' if op == 'inspect' else 'copying')
+        else:
+            require(job['manifest'] == logical and job['node'] == node and job['schema'] == schema)
+            report['reasons'] = job['stats']['reasons']
+            with frozen(jobdir / 'backup.db', job['backup']) as (backup, _):
+                require(manifest(backup) == logical)
+                report.update(advance(op, root, jobdir, job, tables, event, rollback))
+        report.update(retained=report['versions'], activeLinks=report['links']-report['expired'],
+                      past=report['versions']-report['books'])
+        return report

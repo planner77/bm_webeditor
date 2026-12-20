@@ -117,15 +117,46 @@ function compare(source,copy,{phase,manifest,tool,at,classify}){
   }
   return stats
 }
+// After new writes the mutable hierarchy and links may legitimately differ.
+// Require the entire v0 history and compare every v1 column to the stopped DB.
+function continuity(source,changed,restored,{manifest,tool}){
+  for(const db of [changed,restored]){
+    shape(db,1)
+    validateDatabase(db)
+    const marker=db.prepare('SELECT * FROM migration_state').get()
+    check(marker.source_manifest===manifest&&marker.tool_version===tool,'MARKER')
+  }
+  const old=stream(source,'versions')
+  let pending=old.next()
+  for(const row of stream(changed,'versions')){
+    if(!pending.done&&pending.value.id===row.id&&pending.value.rev===row.rev){
+      check(isDeepStrictEqual(pending.value,row),'HISTORY')
+      pending=old.next()
+    }
+  }
+  check(pending.done,'HISTORY')
+  for(const name of [...Object.keys(columns),'version_content','receipts','migration_state']){
+    const names=changed.prepare('PRAGMA table_info('+name+')').all().map(r=>r.name)
+    const projection=names.flatMap(n=>['typeof('+n+')','CAST('+n+' AS BLOB)'])
+    const sql='SELECT '+projection+' FROM '+name+' ORDER BY rowid'
+    const rhs=restored.prepare(sql).iterate()
+    for(const row of changed.prepare(sql).iterate())check(isDeepStrictEqual(row,rhs.next().value),'CONTINUITY')
+    check(rhs.next().done,'EXTRA')
+  }
+  return {currentVersions:changed.prepare('SELECT count(*) n FROM versions').get().n,
+    receipts:changed.prepare('SELECT count(*) n FROM receipts').get().n}
+}
 if(import.meta.main){
-  let source,copy
+  let source,copy,changed
   try{
     const args=JSON.parse(readFileSync(0,'utf8'))
     source=open(args.source)
     if(args.copy)copy=open(args.copy)
-    console.log(JSON.stringify({...compare(source,copy,args),tables,node:process.version}))
+    if(args.changed)changed=open(args.changed)
+    const result=changed?continuity(source,changed,copy,args):compare(source,copy,args)
+    console.log(JSON.stringify({...result,tables,node:process.version}))
   }catch(e){
     console.log(JSON.stringify({error:/^[A-Z_]+$/.test(e.message)?e.message:'INVALID'}))
     process.exitCode=5
-  }finally{copy?.close();source?.close()}
+  }finally{changed?.close();copy?.close();source?.close()}
 }

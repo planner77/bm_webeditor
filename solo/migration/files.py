@@ -89,7 +89,7 @@ def frozen(path, expected=None):
     # process locks it survives closing other descriptors in this process.
     identity = clean(path)
     with path.open('rb') as handle:
-        require(os.uname()[:1] == ('Linux',) and os.uname().machine == 'x86_64', 'PLATFORM', 2)
+        require(os.uname().sysname == 'Linux' and os.uname().machine == 'x86_64', 'PLATFORM', 2)
         # Linux x86_64 UAPI. Some Python distributions omit the constant.
         fcntl.fcntl(handle, getattr(fcntl, 'F_OFD_SETLK', 37),
                     struct.pack('hhqqi', fcntl.F_RDLCK, os.SEEK_SET, 0x40000001, 1, 0))
@@ -108,16 +108,39 @@ def sync(path):
         os.close(fd)
 
 
-def publish(tmp, target):
+def withdraw(target, identity):
+    # If a later step fails never unlink a competing publisher's file.
+    if os.path.lexists(target) and os.path.samestat(identity, target.lstat()):
+        target.unlink()
+        sync(target.parent)
+
+
+def publish(tmp, target, rollback=None):
     absent(target)
     sync(tmp)
+    identity = tmp.lstat()
     os.link(tmp, target)
-    tmp.unlink()
-    sync(target.parent)
+    if rollback is not None:
+        rollback.callback(withdraw, target, identity)
+    try:
+        tmp.unlink()
+        sync(target.parent)
+    except BaseException:
+        if rollback is None:
+            withdraw(target, identity)
+        raise
+
+
+def record(target, data, rollback):
+    with tempfile.TemporaryDirectory(prefix='.record-', dir=target.parent) as name:
+        tmp = Path(name) / 'record'
+        with tmp.open('xb') as f:
+            f.write(canonical(data))
+        publish(tmp, target, rollback)
 
 
 @contextmanager
-def snapshot(db, target):
+def snapshot(db, target, rollback=None):
     absent(target)
     with tempfile.TemporaryDirectory(prefix='.copy-', dir=target.parent) as name:
         tmp = Path(name) / 'copy.db'
@@ -126,7 +149,7 @@ def snapshot(db, target):
             db.backup(out)
         yield tmp
         clean(tmp)
-        publish(tmp, target)
+        publish(tmp, target, rollback)
 
 
 def manifest(db):
