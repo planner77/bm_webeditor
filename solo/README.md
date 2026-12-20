@@ -6,7 +6,7 @@
 
 [Docker 검증·폐쇄망 반입·운영](OPERATIONS.md) · [SQLite 구조와 PostgreSQL 전환 기준](../docs/architecture/ADR-0034-storage-context.md) · [#34](https://github.com/planner77/bm_webeditor/issues/34)
 
-**정식 이미지** · [비공개 GHCR 패키지](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1806431511)의 `latest`와 SHA 태그를 제공합니다. [운영 절차](OPERATIONS.md)에서 고정 digest로 내려받아 사용하세요. [#38 게시·복구 검증 기록](../docs/exec-plans/active/ISSUE_38.md)을 확인할 수 있습니다.
+**정식 이미지** · [비공개 GHCR 패키지](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1806578995)의 `latest`와 SHA 태그를 제공합니다. [운영 절차](OPERATIONS.md)에서 고정 digest로 내려받아 사용하세요. [#39 게시·복구 검증 기록](../docs/exec-plans/active/ISSUE_39.md)을 확인할 수 있습니다.
 
 현재 DB_DRIVER는 sqlite만 지원한다. postgresql을 설정하면 기동을 중단한다. 다른 DB로 자동 전환하거나 데이터를 복사하지 않는다.
 

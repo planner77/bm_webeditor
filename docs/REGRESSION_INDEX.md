@@ -1,6 +1,6 @@
 # Regression Index — 회귀 및 차단·미실행 추적
 
-[BM Solo #37 검증 계획](architecture/SOLO_37_VALIDATION.md)은 V01~V13을 정의한다. V01은 #38에서 로컬 검증을 완료했다. [#38 정식 이미지와 복원 검사](exec-plans/active/ISSUE_38.md)는 기존 Markdown 서비스의 운영 검증이다. 검증 계획 번호를 통과한 제품 회귀 검사 수에 합산하지 않는다.
+[BM Solo #37 검증 계획](architecture/SOLO_37_VALIDATION.md)은 V01~V13을 정의한다. [#38 V01](exec-plans/active/ISSUE_38.md)과 [#39 V02](exec-plans/active/ISSUE_39.md)는 독립 모듈에서 검증했다. 정식 이미지의 배포와 복원 검사는 기존 Markdown 서비스를 대상으로 한다. 검증 계획 번호를 통과한 제품 회귀 검사 수에 합산하지 않는다.
 
 실패/차단/미실행 ID는 Issue별 append-only 원장을 원본으로 한다. 임시 호환성 probe와 제품 회귀 검사를 구분한다. 제품 회귀 검사가 생성되면 case 및 경로를 연결한다.
 

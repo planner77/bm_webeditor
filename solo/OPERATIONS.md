@@ -4,17 +4,17 @@
 
 ## 정식 이미지로 시작하기
 
-BM Solo 0.1.0은 linux/amd64 전용이다. 비공개 GHCR 읽기 권한과 기존 Docker 인증을 확인한다. `ghcr.io/planner77/bm_webeditor-solo:latest`는 최신 릴리스 확인용이다. 아래 값은 [#38의 검증된 버전](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1806431511)이다. 비교 앱의 `bm_webeditor` 패키지와 구분한다.
+BM Solo 0.1.0은 linux/amd64 전용이다. 비공개 GHCR 읽기 권한과 기존 Docker 인증을 확인한다. `ghcr.io/planner77/bm_webeditor-solo:latest`는 최신 릴리스 확인용이다. 아래 값은 [#39의 검증된 버전](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1806578995)이다. 비교 앱의 `bm_webeditor` 패키지와 구분한다.
 
 ```bash
-IMAGE=ghcr.io/planner77/bm_webeditor-solo@sha256:ee4d4ddf29c8f141e86ba74a5521e0fcb2f6b2abb329f1d1c04afa8dc5576191
+IMAGE=ghcr.io/planner77/bm_webeditor-solo@sha256:9e89c43222dfd5b99cd02b9207bc14662588a9c9893451e2bcfd1717761fd1e3
 docker pull "$IMAGE"
 docker image inspect --format '{{.Id}} {{index .Config.Labels "org.opencontainers.image.revision"}}' "$IMAGE"
 ```
 
-[#38 게시 영수증](../docs/exec-plans/active/ISSUE_38.md)과 이미지 ID 및 revision을 대조한다. 전용 운영 폴더에 solo/compose.yaml과 solo/.env.example을 복사한 뒤 아래 최초 기동 절차에서 .env의 SOLO_IMAGE에 위 IMAGE 값 전체를 지정한다. 기존 폴더가 있으면 설정과 데이터를 먼저 백업한다. 외부 모델은 기본 해제 상태다. 이미지 자체에는 셸이 없으므로 관리 명령은 아래의 Node 도구로 실행한다.
+[#39 게시 영수증](../docs/exec-plans/active/ISSUE_39.md)과 이미지 ID 및 revision을 대조한다. 전용 운영 폴더에 solo/compose.yaml과 solo/.env.example을 복사한 뒤 아래 최초 기동 절차에서 .env의 SOLO_IMAGE에 위 IMAGE 값 전체를 지정한다. 기존 폴더가 있으면 설정과 데이터를 먼저 백업한다. 외부 모델은 기본 해제 상태다. 이미지 자체에는 셸이 없으므로 관리 명령은 아래의 Node 도구로 실행한다.
 
-기존 Solo에서 갱신할 때는 아래 백업과 격리 복원 확인을 먼저 마친다. 기존 포트·PUBLIC_ORIGIN·볼륨·인증 설정을 유지하고 SOLO_IMAGE만 고정 digest로 변경한다. `docker compose config --images`로 확인하고 `docker compose up -d --pull never --wait solo`로 적용한다. 이전 [#34 이미지와 복구 기록](../docs/exec-plans/active/ISSUE_34.md)은 롤백 시 참조한다. 이번 이미지에는 개발용 JSON 검증기가 포함되지 않는다.
+기존 Solo에서 갱신할 때는 아래 백업과 격리 복원 확인을 먼저 마친다. 기존 포트·PUBLIC_ORIGIN·볼륨·인증 설정을 유지하고 SOLO_IMAGE만 고정 digest로 변경한다. `docker compose config --images`로 확인하고 `docker compose up -d --pull never --wait solo`로 적용한다. 이전 [#38 이미지와 복구 기록](../docs/exec-plans/active/ISSUE_38.md)은 롤백 시 참조한다. 이번 운영 이미지는 기존 Markdown 서비스를 실행한다. 개발용 JSON 검증기와 Markdown 변환기는 아직 사이트에 연결되지 않았다.
 
 ## 개발 PC에서 검증
 
