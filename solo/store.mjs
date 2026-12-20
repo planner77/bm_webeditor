@@ -48,9 +48,9 @@ function parentCheck(query,id,parent){
   }
 }
 
-export function library(path,checkpoint=()=>{}){
+export function library(path,checkpoint=()=>{},readOnly=false){
   let db
-  try{db=connect(path)}catch{requireThat(false,503,unavailable)}
+  try{db=connect(path,readOnly)}catch{requireThat(false,503,unavailable)}
   const query=sql=>db.prepare(sql)
   let validated,failed=false
   function check(){
@@ -222,6 +222,7 @@ export function library(path,checkpoint=()=>{}){
   return {
     run(op,data){
       checkEnvelope(op,data)
+      if(readOnly)requireThat(['read','list','history','version','get','drafts'].includes(op),403,'읽기 전용 점검 중입니다.')
       if(['create','save','restore'].includes(op)){
         const cmd=command(op,data)
         return transaction(true,()=>append(op,cmd))

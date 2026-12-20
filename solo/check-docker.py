@@ -29,6 +29,7 @@ def static_checks():
     assert app["volumes"] == ["data:/data", "backups:/backups"]
     assert app["environment"]["DATA_DIR"] == "/data"
     assert app["environment"]["DB_DRIVER"] == "${DB_DRIVER-sqlite}"
+    assert app["environment"]["SOLO_READ_ONLY"] == "${SOLO_READ_ONLY-0}"
     assert "build" not in app and "env_file" not in app
     recipe = (HERE / "Dockerfile").read_text()
     assert recipe.count("@sha256:") == 2 and "/readyz" in recipe
@@ -49,7 +50,7 @@ def static_checks():
     print("PASS static Docker inputs and Compose assertions", flush=True)
 
 
-def integration(existing_image):
+def integration(existing_image, v12=False, windows=False):
     if not shutil.which('docker'):
         sys.exit('BLOCKED: Docker CLI unavailable. Run on the local Docker host.')
     project = "bm-check-" + secrets.token_hex(10)
@@ -221,6 +222,10 @@ def integration(existing_image):
     print("PASS fresh volume restore, history, revoke, write and recreation", flush=True)
     compose("down")
     subprocess.run(["docker", "volume", "rm", original, restored, backups], check=True)
+    if v12:
+        scripts = ["v12.py", *(["windows.py"] if windows else []), "perf.py"]
+        for script in scripts:
+            subprocess.run([sys.executable, "tests/integration/"+script, image_id], cwd=HERE, check=True)
     print("PASS Docker smoke. Verified local image:", image)
 
 
@@ -230,9 +235,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--run", action="store_true")
     parser.add_argument("--image", help="test an already built or pulled local image without rebuilding")
+    parser.add_argument("--v12", action="store_true", help="also rehearse both rollbacks and measure 3+30")
+    parser.add_argument("--windows", action="store_true", help="use isolated Chrome and Edge profiles on Windows via WSL")
     args = parser.parse_args()
+    if (args.windows and not args.v12) or (args.v12 and not args.run):
+        parser.error("--windows requires --v12 and --v12 requires --run")
     if args.image and not args.run:
         parser.error("--image requires --run")
     static_checks()
     if args.run:
-        integration(args.image)
+        integration(args.image, args.v12, args.windows)

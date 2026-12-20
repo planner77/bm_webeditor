@@ -61,7 +61,16 @@ function intact(ok){
 }
 
 // Never let sqlite create or initialize a pre-existing file, even an empty one.
-export function connect(path){
+export function connect(path,readOnly=false){
+  if(readOnly){
+    // A rehearsal may only read a stopped, clean, existing database.
+    const db=new DatabaseSync(path,{readOnly:true})
+    try{
+      db.exec('PRAGMA query_only=ON; PRAGMA foreign_keys=ON')
+      intact(db.prepare('PRAGMA query_only').get().query_only===1)
+      return db
+    }catch(e){db.close();throw e}
+  }
   let fresh=path===':memory:'
   if(!fresh){
     try{

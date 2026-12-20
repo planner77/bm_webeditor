@@ -77,7 +77,9 @@ export function site(config,connect=openDatabase){
         setCookie('',0)
         return json(200,{})
       }
-      if(op==='status') return json(200,{protocolVersion:2,databaseGeneration:1,formats:['markdown','rich'],richUI:data.protocolVersion===2,richSharing:data.protocolVersion===2,model:config.LLM_URL&&config.LLM_MODEL||null})
+      const checking=config.SOLO_READ_ONLY==='1'
+      if(checking)requireThat(['status','list','history','version','get','drafts'].includes(op),403,'읽기 전용 점검 중입니다.')
+      if(op==='status') return json(200,{...checking?{readOnly:true}:{},protocolVersion:2,databaseGeneration:1,formats:['markdown','rich'],richUI:data.protocolVersion===2,richSharing:data.protocolVersion===2,model:!checking&&config.LLM_URL&&config.LLM_MODEL||null})
       if(op==='assist')return json(200,await assist(config,data))
       return json(200,await db.run(op,data))
     }catch(e){

@@ -21,6 +21,7 @@ services:
       PUBLIC_ORIGIN: "${PUBLIC_ORIGIN:?PUBLIC_ORIGIN is required}"
       OWNER_PASSWORD: "${OWNER_PASSWORD:?OWNER_PASSWORD is required}"
       DB_DRIVER: "${DB_DRIVER-sqlite}"
+      SOLO_READ_ONLY: "${SOLO_READ_ONLY-0}"
       LLM_URL: "${LLM_URL:-}"
       LLM_MODEL: "${LLM_MODEL:-}"
       LLM_KEY: "${LLM_KEY:-}"
