@@ -112,3 +112,4 @@ main .outline{max-height:33vh;background:#f5f8f7;padding:12px}
 .ai-model small{color:#42615b}
 dialog summary{cursor:pointer;color:var(--teal);padding-block:6px}
 dialog details .context{max-height:28vh;overflow:auto;overflow-wrap:anywhere}
+.ai-docs{max-height:12rem;overflow:auto;margin-block:8px}

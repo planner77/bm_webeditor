@@ -70,7 +70,8 @@ export function material(request,options){
     if(!options.schema||!Array.isArray(schemaParts)||new Set(schemaParts).size!==schemaParts.length)throw Error()
     for(const part of schemaParts){
       if(typeof part!=='string'||!Object.hasOwn(schemaLabels,part))throw Error()
-      if(part==='site')data.structure=description(part,kind)
+      if(request.retrieval)(data.schemaParts??=[]).push(part)
+      else if(part==='site')data.structure=description(part,kind)
       else (data.descriptions??={})[part]=description(part,kind)
     }
   }

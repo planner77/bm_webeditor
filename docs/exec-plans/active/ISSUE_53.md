@@ -57,3 +57,11 @@ offset은 0 이상 정수, limit은 1~설정 상한이다. 검색은 최신 수�
 - workflow_mode=LOCAL_ONLY · execution_mode=SINGLE. 정형 등록과 결합된 계획 문서의 단일 작성자 1명, 위임 0건. 제품 구현 위험 HIGH이며 구현 시 별도 독립 QA를 적용한다. 계획 단계의 제품 테스트·모델·토큰·경과 실측은 NOT TESTED 또는 UNKNOWN(미구현)이다.
 - 현재 단계는 PLAN / DOCUMENTATION_SYNC 대상이다. 구현 시 최신 SHA·승인 범위와 선행 증거부터 확인한다. 새 의존성은 OSS·라이선스·고지·오프라인 검토 후 도입한다. 문서 전용 변경에 제품 빌드·GHCR·운영 배포는 N/A다.
 - 검증과 운영을 구분한다. 미검증을 성공으로 기록하지 않는다. 기존 #24·#26~28과 평가 기준 유지, 자동 게시·배포·종료 없음.
+
+## P0 구현 승인 · 2026-12-21
+
+Owner가 #51 → #52 → #53 → #54 순차 구현, 직접 검사와 통합 검증, 문서·Issue 갱신 및 조건부 일반 fast-forward를 승인했다. 기준 main 0bc7b4977eea3be2d1b57c4716cabe40b30afd64. 앞의 PLAN은 등록 당시 기록이다. HIGH, LOCAL_ONLY, SINGLE 분석 후 MULTI. 공통 계약·Solo 통합·검증은 Manager, 별도 Compose 합성 CA/복귀 검사는 gpt-6.2-sol medium이 담당한다. 운영·게시·종료·P1 이후는 제외한다. 위 REUSE_DECISION과 TEST_LIFECYCLE_REVIEW를 적용하고 기존 검사를 유지한다.
+
+UI 계획은 기존 대화상자 안에 사용 모델 → 전송 범위 → 추가 문맥 → 저장본 조회 → 미리보기와 예산 → 질문·요청/취소 → 검토용 제안을 세로로 배치한다. 키보드와 ESC 복귀, 390~1920px 가로 넘침, IME 및 편집 상태를 확인한다. 변경 전 합성 Chromium 화면은 비공개 before/ai-{width}.png에 기록했다.
+
+AI03-01~04 합성 직접 검사 PASS. 세션·버전·허용 범위는 Manager, 독립적으로 비정상 모델 응답·중복·누적 바이트·취소 경쟁 테스트 설계는 gpt-6.2-sol medium(negative.test.mjs) 담당. [실패와 재검사](../../ISSUE_53_FAILURE_ANALYSIS.md). #54 통합 전 서버 도구는 Node 테스트 프로세스에서만 허용했다.

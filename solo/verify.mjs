@@ -15,6 +15,7 @@ const registry=[
   ['#51 AI01','node','--test','tests/ai/profiles.test.mjs'],
   ['#51 AI01 UI','python3','tests/ai/browser.py'],
   ['#52 AI02','node','--test','tests/ai/context.test.mjs'],
+  ['#53 AI03','node','--test','tests/ai/tools.test.mjs','tests/ai/negative.test.mjs'],
   ['#40 V03-01–10','node','--test','tests/persistence/v03.test.mjs'],
   ['#41 V04','python3','tests/migration/v04.py'],
   ['#41 V05-01–05','python3','tests/migration/v05.py'],

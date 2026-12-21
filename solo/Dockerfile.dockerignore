@@ -13,6 +13,8 @@ solo/**
 !solo/database.mjs
 !solo/store.mjs
 !solo/ai.mjs
+!solo/tool-schema.mjs
+!solo/tools.mjs
 !solo/profiles.mjs
 !solo/server.mjs
 !solo/backup.mjs

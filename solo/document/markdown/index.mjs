@@ -111,3 +111,21 @@ export function reviewMarkdownCopy(file) {
     }
   })
 }
+
+// Read-only projection. Preserve heading order and table boundaries, drop link
+// destinations and raw HTML. Unsupported Markdown never needs a rich round trip.
+export function markdownBlocks(source){
+  const blocks=[]
+  function text(n){
+    if(['html','definition','image','imageReference'].includes(n.type))return ''
+    if(n.type==='break')return '\n'
+    return n.value??n.children?.map(text).join(n.type==='table'?'\n':n.type==='tableRow'?'\t':'')??''
+  }
+  function visit(n){
+    if(['paragraph','heading','table','code'].includes(n.type)){
+      blocks.push({type:n.type,text:text(n),level:n.depth})
+    }else n.children?.forEach(visit)
+  }
+  visit(markdown.parse(source))
+  return blocks
+}

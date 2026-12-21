@@ -45,6 +45,13 @@ services:
       # 구조 설명과 문서 경로의 선택 허용 여부입니다. 자동으로 포함하지 않습니다.
       AI_CONTEXT_SCHEMA: "${AI_CONTEXT_SCHEMA:-}"
       AI_CONTEXT_DOCUMENT_PATH: "${AI_CONTEXT_DOCUMENT_PATH:-}"
+      # 이번 요청에 허용한 저장본만 읽습니다. 쓰기는 지원하지 않습니다.
+      AI_TOOLS_ENABLED: "${AI_TOOLS_ENABLED:-}"
+      AI_TOOLS_READ_ONLY: "${AI_TOOLS_READ_ONLY:-}"
+      AI_SEARCH_ENABLED: "${AI_SEARCH_ENABLED:-}"
+      AI_TOOLS_MAX_ROUNDS: "${AI_TOOLS_MAX_ROUNDS:-}"
+      AI_TOOLS_MAX_RESULTS: "${AI_TOOLS_MAX_RESULTS:-}"
+      AI_LOG_TOOL_CALLS: "${AI_LOG_TOOL_CALLS:-}"
       # 컨테이너 내부 경로와 포트는 호스트용 .env와 분리
       DATA_DIR: /data
       BIND: 0.0.0.0

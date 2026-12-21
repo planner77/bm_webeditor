@@ -19,6 +19,16 @@ export function number(value,min,max,fallback,fraction=false){
   return n
 }
 
+function toolPolicy(env){
+  try{
+    if(flag(env.AI_TOOLS_ENABLED)&&flag(env.AI_TOOLS_READ_ONLY,true))return {
+      search:flag(env.AI_SEARCH_ENABLED),log:flag(env.AI_LOG_TOOL_CALLS),
+      rounds:number(env.AI_TOOLS_MAX_ROUNDS,1,5,5),limit:number(env.AI_TOOLS_MAX_RESULTS,1,10,10)
+    }
+  }catch{} // Invalid tool settings must never enable access.
+  return null
+}
+
 export function profiles(env){
   try{
     if(!flag(env.LLM_ENABLED,true))return null
@@ -26,6 +36,7 @@ export function profiles(env){
     const legacy=!env.LLM_PROFILES
     const output=number(env.LLM_MAX_OUTPUT_TOKENS,1,32768,legacy?undefined:4096)
     const settings={
+      tools:toolPolicy(env),
       contextOptions:{schema:flag(env.AI_CONTEXT_SCHEMA,true),path:flag(env.AI_CONTEXT_DOCUMENT_PATH,true)},
       output,timeout:number(env.LLM_TIMEOUT_MS,1000,180000,45000),
       temperature:number(env.LLM_TEMPERATURE,0,2,undefined,true),
@@ -70,6 +81,6 @@ export function published(config,v2){
   if(!config)return {model:null}
   const {models,defaultProfileId}=config
   const model=models.find(p=>p.id===defaultProfileId).label
-  return v2?{model,defaultProfileId,contextOptions:config.contextOptions,profiles:models.map(({id,label,supportsStream,supportsTools})=>
+  return v2?{model,defaultProfileId,contextOptions:{...config.contextOptions,tools:!!config.tools,search:!!config.tools?.search,limit:config.tools?.limit},profiles:models.map(({id,label,supportsStream,supportsTools})=>
     ({id,label,supportsStream,supportsTools}))}:{model}
 }

@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HERE = ROOT / "solo"
 COMPOSE = HERE / "compose.yaml"
 AI_CASES = runpy.run_path(str(HERE / "tests/ai/compose.py"))
-RUNTIME = {"server.mjs", "database.mjs", "store.mjs", "context.mjs", "ai.mjs", "profiles.mjs",
+RUNTIME = {"server.mjs", "database.mjs", "store.mjs", "context.mjs", "ai.mjs", "tool-schema.mjs", "tools.mjs", "profiles.mjs",
            "backup.mjs", "extensions.mjs", "content.mjs", "schema.mjs", "protocol.mjs", "index.html", "style.css"}
 
 

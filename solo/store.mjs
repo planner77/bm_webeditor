@@ -239,6 +239,21 @@ export function library(path,checkpoint=()=>{},readOnly=false){
       }
       return transaction(!['workspace','drafts','read','list','get','history','version'].includes(op),()=>execute(op,data))
     },
+    // Internal capability only. No arbitrary query or HTTP operation.
+    aiRead(documents,includeBody=false){
+      requireThat(!readOnly,403)
+      return transaction(false,()=>{
+        const columns=includeBody?',tags,body,payload':''
+        const find=query(`SELECT title,updated,kind,schema_version${columns}
+          FROM books JOIN versions USING(id,rev) JOIN version_content USING(id,rev)
+          WHERE books.id=? AND books.rev=? AND trashed=0`)
+        return documents.map(({id,rev})=>{
+          const row=find.get(id,rev)
+          requireThat(row&&supported(row),409,'조회할 저장본이 변경되었습니다. 다시 선택하세요.')
+          return {id,rev,...row}
+        })
+      })
+    },
     ready,close:()=>db.close()
   }
 }
