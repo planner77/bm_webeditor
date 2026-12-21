@@ -1,6 +1,40 @@
 # BM Solo · Docker 검증 및 운영
 
-> **2026-12-22 · Compose 후속 계획** · [#61 상세 설계/검증](../docs/exec-plans/active/ISSUE_61.md) · [P0 통합 검증](../docs/architecture/SOLO_61_65_P0.md). 더 간단한 새 설치 안내와 폐쇄망/충돌/복원 검증을 계획한다. 현재 배포 이미지·운영 제어 파일·볼륨 및 DB는 그대로이며 아래 실제 0.4.0/#60 절차를 유지한다.
+## 0.5.0 신규 설치와 폐쇄망 반입
+
+신규 v1 전용이다. 기존 설치에는 아래 예제를 적용하지 않는다. 운영자는 기존 제어 파일과 프로젝트, 포트, .env, 데이터·백업 볼륨, DB 세대, 현재 이미지 ID를 먼저 대조한다. 미저장 작업을 보존하고 쓰기를 중지한 뒤 최신 백업을 별도 볼륨에 복원해 검증한다. 전환 시 기존 설정에서 승인된 이미지 참조만 바꾼다. 장애 시 쓰기를 차단하고 최신 DB·저널을 보존한다. 변경이 없고 호환성이 확인된 경우에만 직전 이미지로 복귀한다.
+
+1. 발행 후 연결망에서 정식 릴리스의 digest, revision, 이미지 ID를 신뢰할 수 있는 경로로 확보한다. 아래 명령은 기존 인증을 사용한다. 불일치하거나 버전이 아직 게시되지 않았다면 중단한다. 0.4.0은 [기존 이미지와 검증값](#040-받기와-실행-검증)을 사용한다.
+
+~~~bash
+repo=ghcr.io/planner77/bm_webeditor-solo
+docker pull --platform linux/amd64 "$repo@${DIGEST:?}"
+docker image inspect "$repo@$DIGEST" --format '{{.Id}} {{.Os}}/{{.Architecture}} {{json .Config.Labels}}'
+# 로컬 태그가 비어 있는지 먼저 확인한다. 기존 태그를 덮어쓰지 않는다.
+docker tag "$repo@$DIGEST" bm-solo:import-050
+docker save -o solo-050.tar bm-solo:import-050
+sha256sum solo-050.tar > solo-050.tar.sha256
+~~~
+
+2. 반입 파일과 별도 전달받은 SHA256을 대조한다. 폐쇄망에서도 같은 태그가 이미 있으면 덮어쓰지 않는다. 반입 후 ID, linux/amd64, OCI version 0.5.0 및 revision을 원본과 대조한다. tar 해시와 이미지 ID는 registry digest와 각각 다르다.
+
+~~~bash
+sha256sum -c solo-050.tar.sha256 && docker load -i solo-050.tar
+docker image inspect bm-solo:import-050 --format '{{.Id}} {{.Os}}/{{.Architecture}} {{json .Config.Labels}}'
+~~~
+
+3. 전용 빈 폴더에 **solo/compose.yaml과 solo/.env.example**만 복사한다. 저장소 루트 Compose 사용 금지. 셸에 같은 이름의 변수가 있으면 먼저 해제한다. `umask 077` 후 `cp -n .env.example .env`로 준비하고 OWNER_PASSWORD에 긴 무작위 값을 넣는다(0.4.0 최소 16자, #60 및 0.5.0 최소 12자). SOLO_IMAGE는 검증한 저장소@digest 또는 반입한 bm-solo:import-050으로 바꾼다. PORT와 PUBLIC_ORIGIN의 주소·포트를 맞춘다. 기본 바인딩은 로컬 전용이며 외부 서비스는 아래 프록시 정책을 따른다.
+4. `docker compose ls -a`, `docker ps -a`, `docker network ls`, `docker volume ls`와 호스트의 수신 포트를 확인한다. SOLO_PROJECT와 두 볼륨 이름은 미사용이어야 하며 서로 다른 볼륨을 지정한다. 중복·누락·다른 프로젝트의 볼륨·점유 포트·이미지 부재 시 **기동하지 않는다**. Compose가 기존 볼륨을 자동 거부한다고 가정하지 않는다. 비밀이 포함되는 config 출력과 로그는 로컬에서만 확인한다.
+
+~~~bash
+docker compose --env-file .env -f compose.yaml config --quiet &&
+docker compose --env-file .env -f compose.yaml up -d --pull never --no-build --wait solo
+docker compose --env-file .env -f compose.yaml ps solo
+docker compose --env-file .env -f compose.yaml logs --tail 10 solo
+~~~
+
+5. 지정한 주소의 /readyz, 로그인, 합성 문서 저장과 기록을 확인한다. 같은 폴더에서 `docker compose stop solo`, `docker compose start --wait solo` 후 재확인한다. 재생성은 위 up에 `--force-recreate`를 추가한다. 같은 볼륨에서 재로그인·재열기와 아래 백업·격리 복원을 확인한다. 운영에서 볼륨 삭제 명령을 사용하지 않는다.
+
 
 [#34 검증 환경과 결과](../docs/exec-plans/active/ISSUE_34.md)를 참조한다. 운영 전 반드시 아래의 실제 Docker 검사를 통과시킨다. 기존 비교 앱의 Compose와 데이터는 별개다.
 

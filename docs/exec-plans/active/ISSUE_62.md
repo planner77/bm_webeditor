@@ -30,3 +30,7 @@ REUSE_DECISION: existing model/factory/API and draft contract. TEST_LIFECYCLE_RE
 ## 완료 경계
 
 새 문서는 rich 기본. 기존 모든 rev 원문과 이미 저장된 Markdown 원형 유지. 일괄 변환/DB migration/새 format/운영 배포 금지.
+
+## 0.5.0 실행 기록
+
+2026-12-22 Owner 승인으로 위 종료 경계를 확장한다. 기준 main `0a2f70345fbdf8a17d45986c2450f3b47c603fe3`, #61 주관, #62 → #63 → #65 순차, LOCAL_ONLY. 기존 구현·검증 결과가 없어 위 REUSE_DECISION과 TEST_LIFECYCLE_REVIEW에 따라 Solo 기존 코드와 회귀를 확장한다. SINGLE 구현 후 고위험 설치·데이터·UI 경계는 독립 read-only QA로 분리한다. 검증 후에만 FF main, GHCR SHA·0.5.0·latest, v0.5.0 Release, 백업·격리 복원 후 운영 전환 및 AC별 수동 종료가 허용된다. #60과 비교 Gate는 유지한다.

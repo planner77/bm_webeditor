@@ -24,3 +24,7 @@
 | I65-V04 | AC3 | Chromium 5개 폭 screenshot 정렬/간격/버튼/접근성, Windows Chrome/Edge 실제 환경에서 fullscreen 보고 재현·수정 확인. 장문/표·한영베트남어, 화면 좁힘/확장·개요 이동. 미실행은 별도 NOT TESTED/BLOCKED. |
 
 REUSE_DECISION: useScreen, outline, Surface, Host UI 및 v13 브라우저 회귀. TEST_LIFECYCLE_REVIEW: #49/#48 I48-F04 및 기존 화면 측정 유지. UI_POLICY_RESULT: UX-01~09, 실제 폭/색상/선택/scroll/focus 증거. 시스템 강제 색상 무시 및 문서 원문 변경 금지.
+
+## 0.5.0 실행 기록
+
+2026-12-22 Owner 승인으로 위 종료 경계를 확장한다. 기준 main `0a2f70345fbdf8a17d45986c2450f3b47c603fe3`, #61 주관, #62 → #63 → #65 순차, LOCAL_ONLY. 기존 구현·검증 결과가 없어 위 REUSE_DECISION과 TEST_LIFECYCLE_REVIEW에 따라 Solo 기존 코드와 회귀를 확장한다. SINGLE 구현 후 고위험 설치·데이터·UI 경계는 독립 read-only QA로 분리한다. 검증 후에만 FF main, GHCR SHA·0.5.0·latest, v0.5.0 Release, 백업·격리 복원 후 운영 전환 및 AC별 수동 종료가 허용된다. #60과 비교 Gate는 유지한다.

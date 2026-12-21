@@ -26,3 +26,7 @@
 | I63-V05 | AC1~3 | Chromium 및 React/Custom Element 양 호스트, 가능하면 실제 Windows Chrome/Edge와 한글 IME. 합성 clipboard와 실제 Excel #24 분리. |
 
 REUSE_DECISION: 기존 ProseMirror transaction, schema, paragraph factory, model/selection/history. TEST_LIFECYCLE_REVIEW: #43/#46/#49 회귀 및 V07/V10/V13 포함, 실제 입력으로 판정. UI_POLICY_RESULT: 명령/선택/focus, IME·read-only·키보드 접근. 미재현 시 원장에 최초 환경과 사실 기록, 추정만으로 PASS 처리 금지.
+
+## 0.5.0 실행 기록
+
+2026-12-22 Owner 승인으로 위 종료 경계를 확장한다. 기준 main `0a2f70345fbdf8a17d45986c2450f3b47c603fe3`, #61 주관, #62 → #63 → #65 순차, LOCAL_ONLY. 기존 구현·검증 결과가 없어 위 REUSE_DECISION과 TEST_LIFECYCLE_REVIEW에 따라 Solo 기존 코드와 회귀를 확장한다. SINGLE 구현 후 고위험 설치·데이터·UI 경계는 독립 read-only QA로 분리한다. 검증 후에만 FF main, GHCR SHA·0.5.0·latest, v0.5.0 Release, 백업·격리 복원 후 운영 전환 및 AC별 수동 종료가 허용된다. #60과 비교 Gate는 유지한다.
