@@ -1,5 +1,7 @@
 # BM Web Editor
 
+> [BM Solo AI #50 · 8개 구현 계획](docs/exec-plans/active/ISSUE_50.md) · [P0 검증](docs/architecture/SOLO_50_AI_VALIDATION.md). 설계 단계이며 운영 0.3.0의 사용법은 그대로다.
+
 > [#37 서식 편집기와 호환 범위](docs/architecture/SOLO_37_EDITOR.md) · [사용 순서](solo/README.md#서식-편집기-사용-순서). [0.3.0 운영 전환 결과](docs/exec-plans/active/ISSUE_48.md#030-운영-전환) · #40·#48 OPEN.
 
 > **다음 개발 단계** · [공통 문서 모델과 서식 편집 설계](docs/architecture/ADR-0037-document-model.md) · [이력 보존 절차](docs/architecture/SOLO_37_MIGRATION.md) · [구현 이슈와 순서](docs/exec-plans/active/ISSUE_37.md). [#38 JSON v1 독립 모듈](docs/architecture/SOLO_38_MODEL.md) · [#38 검증](docs/exec-plans/active/ISSUE_38.md) · [#39 Markdown 변환·원문 유지](docs/architecture/SOLO_39_MARKDOWN.md). 기존 모든 버전은 Markdown 원문을 그대로 유지한다.

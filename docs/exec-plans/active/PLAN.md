@@ -1,5 +1,7 @@
 # BM Web Editor — 전체 개발 실행 계획
 
+BM Solo AI는 [별도 Epic #50](ISSUE_50.md)에서 관리한다. [모델 설정](ISSUE_51.md)부터 [P0 통합 검증](../../architecture/SOLO_50_AI_VALIDATION.md)까지 순차 진행한다.
+
 BM Solo 제품 작업은 [#37의 의존성 및 검증 계획](ISSUE_37.md)에서 관리한다. 아래 비교 프로젝트의 기존 계획과 분리한다.
 
 상태: #2 CLOSED/D1~D10 유지, #3/#4 Foundation CLOSED 및 #5 Runner Foundation [Owner FINAL](https://github.com/planner77/bm_webeditor/issues/5#issuecomment-7303310411) 수용 완료. #5의 실제 CLOSED 확인 후 #6·#12 기존 선행 조건에 따라 착수 가능. #26~#28 편입 gate OPEN 유지. 후보 제품 실측·최종 선정 전.

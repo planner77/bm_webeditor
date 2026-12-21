@@ -339,3 +339,36 @@ python3 diagnostics/input_trace.py "$candidate" --body S1 --detail
 ~~~
 
 각 문서 길이마다 132회 실행한다. 추적이 없는 control과 추적이 있는 trace를 따로 읽는다. [세부 구간과 PSI](../docs/architecture/SOLO_37_VALIDATION.md#a안-상세-진단)를 함께 확인한다. pressure 파일이 없거나 카운터가 감소하면 상세 진단을 중단하고 환경을 확인한다. 이때 부하를 0으로 기입하지 않는다. 원시 SAMPLES는 비공개로 보관한다.
+
+## AI 설정 변경 리허설 계획
+
+**설계 단계**. 0.3.0에는 현재의 LLM_URL, LLM_MODEL, 선택 LLM_KEY만 적용한다. 아래 신규 설정은 구현과 검증을 마친 별도 시험 빌드용이다. 운영 .env나 실행 명령을 변경하지 않는다.
+
+1. 전용 시험 폴더·새 볼륨·합성 문서와 모의 서버 2개를 준비한다. 기존 단일 설정의 기동·저장·제안을 먼저 확인한다. 새 설정 파일은 소유자만 읽게 하고 셸의 같은 이름 변수를 점검한다. 구형 URL·MODEL·KEY는 새 목록과 함께 사용하지 않는다.
+2. 예시의 .invalid 주소는 접속할 수 없는 설명용 값이다. 실제 시험은 별도로 승인된 내부 시험 주소와 테스트 키로 진행한다. 필요한 CA는 기존 override 지침을 따른다. 키와 인증서 원문은 형상 관리하지 않는다.
+
+```dotenv
+# 신규 목록 방식. 표시명과 모델 식별자를 분리한다.
+LLM_ENABLED=true
+LLM_DEFAULT_PROFILE=writer
+LLM_PROFILES='[{"id":"writer","label":"문서 작성","url":"https://writer.invalid/v1/chat/completions","model":"sample-a","contextWindow":32768,"supportsTools":true,"supportsStream":false,"keySlot":1},{"id":"review","label":"검토","url":"https://review.invalid/v1/chat/completions","model":"sample-b","contextWindow":8192,"supportsTools":false,"supportsStream":false}]'
+# LLM_KEY_1은 시험 환경에서만 별도로 채운다.
+LLM_TIMEOUT_MS=45000
+LLM_MAX_OUTPUT_TOKENS=4096
+LLM_STREAM=false
+AI_CONTEXT_MAX_TOKENS=16000
+# 조회는 초기 비활성. 통합 시험에서만 명시적으로 켠다.
+AI_TOOLS_ENABLED=false
+AI_TOOLS_READ_ONLY=true
+AI_SEARCH_ENABLED=false
+AI_TOOLS_MAX_ROUNDS=5
+AI_TOOLS_MAX_RESULTS=10
+AI_LOG_TOKEN_USAGE=false
+AI_LOG_TOOL_CALLS=false
+```
+
+3. 시험 프로젝트인지 확인한 후 `docker compose config --quiet`로 문법을 확인하고 `docker compose up -d --pull never --force-recreate --wait solo`로 시험 컨테이너를 재생성한다. 원문 config, inspect 환경변수, 전체 요청 로그는 공유하지 않는다. /readyz는 모델 접속을 검사하지 않는다.
+4. 로그인 후 두 모델의 선택과 짧은 제안을 확인한다. 도구와 검색을 켠 시험에서는 지원 모델로 지정한 저장본 하나만 조회하고 미지원 모델에서 재선택 안내를 확인한다. 인증 오류·CA 오류·기한 초과 시 다른 모델로 전송되지 않는지 확인한다.
+5. 이상 시 시험 설정을 비활성화하거나 이전 단일 설정을 복원하고 같은 프로젝트와 볼륨으로 재생성한다. 문서·버전·초안·공유 유지, 모델 목록, 실패 시 무호출을 대조한다. DB 다운그레이드나 볼륨 삭제는 하지 않는다.
+
+[설계 및 설정 계약](../docs/exec-plans/active/ISSUE_51.md) · [통합 검증](../docs/architecture/SOLO_50_AI_VALIDATION.md)

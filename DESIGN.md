@@ -1,5 +1,7 @@
 # BM Web Editor — Design & Benchmark Specification
 
+> [BM Solo AI #50 화면 계획](docs/architecture/ADR-0050-solo-ai.md) · 전송 전 모델·편집 범위·조회할 저장본을 구분해 보여준다. 추가 문맥·검색은 요청별 선택이며 기한 초과와 취소 시 초안을 보존한다. 0.3.0 이후 적용할 설계다.
+
 > [#37 서식 편집기 검증판과 호환 범위](docs/architecture/SOLO_37_EDITOR.md) · [사용 순서](solo/README.md#서식-편집기-사용-순서). [0.3.0 운영 전환 기록](docs/exec-plans/active/ISSUE_48.md#030-운영-전환) · #40·#48 OPEN.
 
 > **BM Solo #37 설계 기준** · [공통 모델과 편집기](docs/architecture/ADR-0037-document-model.md)에서 버전별 원본 형식, 서식 보존 파일, 제목 개요, 편집·보기 전체 화면 및 React·Custom Element 경계를 정한다. [이전 절차](docs/architecture/SOLO_37_MIGRATION.md)와 [검증 계획](docs/architecture/SOLO_37_VALIDATION.md)을 함께 적용한다. 기존 비교 점수와 엔진 선정 절차는 변경하지 않는다.
