@@ -6,6 +6,7 @@
 
 | ID | 원본 | 현재 실행 테스트 |
 | --- | --- | --- |
+| I60-F01 | [#60 원장](ISSUE_60_FAILURE_ANALYSIS.md) | [소유자 인증 경계](../solo/test.mjs) |
 | I39-B01 | [#39 원장](ISSUE_39_FAILURE_ANALYSIS.md) | [고정 lock](../solo/package-lock.json) · [오프라인 설치와 의존성](../solo/verify.mjs) |
 | I39-F01 / I39-F02 | [#39 원장](ISSUE_39_FAILURE_ANALYSIS.md) | [V02](../solo/tests/codec/v02.test.mjs) · [원문](../solo/tests/codec/originals.json) · [M2](../solo/tests/model/m2.json) · [R1](../solo/tests/model/r1.json) · [다운로드](../solo/tests/codec/downloads.py) · [작업 기록](exec-plans/active/ISSUE_39.md) |
 | I38-F03 | [#38 원장](ISSUE_38_FAILURE_ANALYSIS.md) | [링크 오류 자료](../solo/tests/model/invalid.json) · [V01 의미 검사](../solo/tests/model/v01.test.mjs) · [Draft 2020-12](../solo/tests/model/check-schema.py) |

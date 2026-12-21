@@ -70,6 +70,18 @@ async function listen(t,server){
   t.after(()=>new Promise(done=>server.close(done)))
   return 'http://127.0.0.1:'+server.address().port
 }
+test('owner password requires at least 12 characters before opening the database',async t=>{
+  const origin='https://example.invalid'
+  for(const password of [undefined,'','x'.repeat(11)]){
+    assert.throws(()=>site({PUBLIC_ORIGIN:origin,OWNER_PASSWORD:password},()=>assert.fail('opened database')),
+      /OWNER_PASSWORD 12자 이상/)
+  }
+  const password=token().slice(0,12)
+  const base=await listen(t,site({PUBLIC_ORIGIN:origin,OWNER_PASSWORD:password,DATA_DIR:fixture(t)}))
+  const response=await fetch(base+'/api',{method:'POST',headers:{origin,'content-type':'application/json'},
+    body:JSON.stringify({op:'login',password})})
+  assert.equal(response.status,200)
+})
 test('authentication, origin, cookie, share reader, no direct DB, logout',async t=>{
   const password=token(),origin='https://example.invalid'
   const base=await listen(t,site({PUBLIC_ORIGIN:origin,OWNER_PASSWORD:password,DATA_DIR:fixture(t)}))

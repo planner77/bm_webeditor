@@ -377,7 +377,7 @@ docker image inspect --format '{{.Id}}' "$image"
 printf 'SOLO_IMAGE=%s\n' "$image"
 ~~~
 
-새 시험 폴더에 solo/compose.yaml과 solo/.env.example을 복사한다. 그 폴더에서 예제 파일을 .env로 복사하고 접근 권한을 제한한다. SOLO_IMAGE에 위에서 확인한 시험 이미지 이름을 넣는다. 운영 환경과 겹치지 않는 새 SOLO_PROJECT, SOLO_DATA_VOLUME, SOLO_BACKUP_VOLUME, PORT를 정하고 PUBLIC_ORIGIN을 해당 포트의 루프백 주소로 맞춘다. OWNER_PASSWORD에 16자 이상의 별도 시험 비밀번호를 설정한다. Compose 명령은 이 폴더에서 실행한다. 기존 .env와 운영 볼륨은 그대로 둔다.
+새 시험 폴더에 solo/compose.yaml과 solo/.env.example을 복사한다. 그 폴더에서 예제 파일을 .env로 복사하고 접근 권한을 제한한다. SOLO_IMAGE에 위에서 확인한 시험 이미지 이름을 넣는다. 운영 환경과 겹치지 않는 새 SOLO_PROJECT, SOLO_DATA_VOLUME, SOLO_BACKUP_VOLUME, PORT를 정하고 PUBLIC_ORIGIN을 해당 포트의 루프백 주소로 맞춘다. OWNER_PASSWORD에 두 빌드에서 쓸 수 있는 16자 이상의 별도 시험 비밀번호를 설정한다. #60 적용 빌드의 하한은 12자다. 정식 0.4.0으로 되돌릴 때는 16자 이상의 설정도 함께 복원한다. Compose 명령은 이 폴더에서 실행한다. 기존 .env와 운영 볼륨은 그대로 둔다.
 
 1. 합성 문서와 시험용 모의 서버 2개를 준비한다. 컨테이너의 127.0.0.1은 해당 컨테이너 내부다. 외부 시험 서버에는 사설 IPv4로 해석되는 HTTPS 이름을 사용한다. 기존 단일 설정의 기동·저장·제안을 먼저 확인한다. 새 설정 파일은 소유자만 읽게 하고 셸의 같은 이름 변수를 점검한다. 구형 URL·MODEL·KEY는 새 목록과 함께 사용하지 않는다.
 2. 예시의 .invalid 주소는 접속할 수 없는 설명용 값이다. 실제 시험은 별도로 승인된 내부 시험 주소와 테스트 키로 진행한다. 필요한 CA는 아래 override 지침을 따른다. 키와 인증서 원문은 형상 관리하지 않는다.

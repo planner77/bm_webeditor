@@ -11,9 +11,9 @@ import {suggest} from './ai.mjs'
 
 export function site(config,connect=openDatabase){
   const {OWNER_PASSWORD:password,PUBLIC_ORIGIN:origin}=config
-  if(!password || password.length<16 || !origin || new URL(origin).origin!==origin ||
+  if(!password || password.length<12 || !origin || new URL(origin).origin!==origin ||
     !(/^https:\/\//.test(origin)||/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin)))
-    throw Error('OWNER_PASSWORD 16자 이상, PUBLIC_ORIGIN은 HTTPS 또는 로컬 HTTP 주소로 설정하세요.')
+    throw Error('OWNER_PASSWORD 12자 이상, PUBLIC_ORIGIN은 HTTPS 또는 로컬 HTTP 주소로 설정하세요.')
   const assets=new Map([['/','index.html'],['/app.js','dist/app.js'],['/style.css','style.css'],['/licenses','dist/licenses.txt']]
     .map(([path,file])=>[path,readFileSync(new URL(file,import.meta.url))]))
   const ai=profiles(config)
