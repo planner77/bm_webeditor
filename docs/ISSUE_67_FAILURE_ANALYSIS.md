@@ -12,3 +12,7 @@ I67-N01 · 2026-12-22 기준 25d2c01, 신규 범위 NOT TESTED. [Work Packet](ex
 - I67-F04 · 기존 오프라인 목록과 외부 백업 예시에는 새 모듈과 이미지가 빠져 있었다. 실행 패키지 목록을 보완하고 DB와 이미지 파일을 같은 폴더에 보관하도록 문서를 수정했다. README 파일 목록만 풀어 실행한 격리 검사는 exit 0, 8623ms.
 
 [환경·합성 fixture와 공통 증거](exec-plans/active/ISSUE_64.md) · [직접 검사](../solo/tests/integration/organize.py). Windows Excel과 한글 IME는 #24에서 별도 추적한다.
+
+## 0.6.0 · 2026-12-22
+
+I67-R01 · 파일 교환·삭제·회수, 복원과 고아 자산을 격리 검사했다. 이전판으로 자동 복귀할 수 없는 이미지 동반 백업의 주의사항을 운영 안내에 명시했다. [공통 근거](exec-plans/active/ISSUE_64.md#060-검증과-운영-전환).

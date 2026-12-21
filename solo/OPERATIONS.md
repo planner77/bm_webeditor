@@ -1,12 +1,14 @@
 # BM Solo · Docker 검증 및 운영
 
-## 0.5.0 신규 설치와 폐쇄망 반입
+## 0.6.0 신규 설치와 폐쇄망 반입
 
-[정식 0.5.0](https://github.com/planner77/bm_webeditor/releases/tag/v0.5.0) · [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1814431617) · linux/amd64 · `sha-b46f479533eb0a94cd60f562c188cee4f4ca7f67` · `ghcr.io/planner77/bm_webeditor-solo@sha256:77c0cccd754fbe0869b2bde2efc6efa0609155b4a1c5a3fdb2e494795a2f5a5d`
+[정식 0.6.0](https://github.com/planner77/bm_webeditor/releases/tag/v0.6.0) · [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1816581018) · linux/amd64 · `sha-6c7f7fe6a76db2e8cbcdc0bb8fa4dad07b29f288` · `ghcr.io/planner77/bm_webeditor-solo@sha256:e4c89bb10ae4387c62e8df6869d741a3d551ba5d4aa469ee987e80737d1f2cdb`
 
-이미지 ID `sha256:99225cdaf2b0a3b52554e9b4e4f46567696bf6f59232150e1616412000a1dd55`. 아래 연결망에서는 `DIGEST=sha256:77c0cccd754fbe0869b2bde2efc6efa0609155b4a1c5a3fdb2e494795a2f5a5d`로 설정한다. 반입 tar는 전송할 때마다 따로 해시를 확인한다.
+이미지 ID `sha256:fdf6b9212dd08525a83061beecce6f77a2489c86e6739dbd38854bc8126df4ae`. 연결망에서 `DIGEST=sha256:e4c89bb10ae4387c62e8df6869d741a3d551ba5d4aa469ee987e80737d1f2cdb`로 지정한다. 별도 경로로 받은 전송 파일 해시와 실제 반입본을 대조한다.
 
-신규 v1 전용이다. 기존 설치에는 아래 예제를 적용하지 않는다. 운영자는 기존 제어 파일과 프로젝트, 포트, .env, 데이터·백업 볼륨, DB 세대, 현재 이미지 ID를 먼저 대조한다. 미저장 작업을 보존하고 쓰기를 중지한 뒤 최신 백업을 별도 볼륨에 복원해 검증한다. 전환 시 기존 설정에서 승인된 이미지 참조만 바꾼다. 장애 시 쓰기를 차단하고 최신 DB·저널을 보존한다. 변경이 없고 호환성이 확인된 경우에만 직전 이미지로 복귀한다.
+**기존 v1 설치**에서는 새 프로젝트나 새 데이터 볼륨을 만들지 않는다. 전환 전 운영 이미지와 제어 파일을 보존하고, 단독 소유자의 쓰기 중지와 격리 복원 검증을 마친 뒤 기존 설정에서 이미지 참조만 교체한다. 이미지 파일이 생긴 뒤에는 DB와 파일을 모두 보존해야 한다. 기존 0.5.0으로 직접 복귀하지 않고 0.6.0 호환 복구본에서 점검한다.
+
+아래 예제는 신규 v1 전용이다. 기존 설치에는 적용하지 않는다. 운영자는 기존 제어 파일과 프로젝트, 포트, .env, 데이터·백업 볼륨, DB 세대, 현재 이미지 ID를 먼저 대조한다. 미저장 작업을 보존하고 쓰기를 중지한 뒤 최신 백업을 별도 볼륨에 복원해 검증한다. 전환 시 기존 설정에서 승인된 이미지 참조만 바꾼다. 장애 시 쓰기를 차단하고 최신 DB·저널을 보존한다. 변경이 없고 호환성이 확인된 경우에만 직전 이미지로 복귀한다.
 
 1. 연결망에서 정식 릴리스의 digest, revision, 이미지 ID를 신뢰할 수 있는 경로로 확보한다. 아래 명령은 기존 인증을 사용한다. 불일치하거나 버전이 아직 게시되지 않았다면 중단한다. 0.4.0은 [기존 이미지와 검증값](#040-받기와-실행-검증)을 사용한다.
 
@@ -15,19 +17,19 @@ repo=ghcr.io/planner77/bm_webeditor-solo
 docker pull --platform linux/amd64 "$repo@${DIGEST:?}"
 docker image inspect "$repo@$DIGEST" --format '{{.Id}} {{.Os}}/{{.Architecture}} {{json .Config.Labels}}'
 # 로컬 태그가 비어 있는지 먼저 확인한다. 기존 태그를 덮어쓰지 않는다.
-docker tag "$repo@$DIGEST" bm-solo:import-050
-docker save -o solo-050.tar bm-solo:import-050
-sha256sum solo-050.tar > solo-050.tar.sha256
+docker tag "$repo@$DIGEST" bm-solo:import-060
+docker save -o solo-060.tar bm-solo:import-060
+sha256sum solo-060.tar > solo-060.tar.sha256
 ~~~
 
-2. 반입 파일과 별도 전달받은 SHA256을 대조한다. 폐쇄망에서도 같은 태그가 이미 있으면 덮어쓰지 않는다. 반입 후 ID, linux/amd64, OCI version 0.5.0 및 revision을 원본과 대조한다. tar 해시와 이미지 ID는 registry digest와 각각 다르다.
+2. 반입 파일과 별도 전달받은 SHA256을 대조한다. 폐쇄망에서도 같은 태그가 이미 있으면 덮어쓰지 않는다. 반입 후 ID, linux/amd64, OCI version 0.6.0 및 revision을 원본과 대조한다. tar 해시와 이미지 ID는 registry digest와 각각 다르다.
 
 ~~~bash
-sha256sum -c solo-050.tar.sha256 && docker load -i solo-050.tar
-docker image inspect bm-solo:import-050 --format '{{.Id}} {{.Os}}/{{.Architecture}} {{json .Config.Labels}}'
+sha256sum -c solo-060.tar.sha256 && docker load -i solo-060.tar
+docker image inspect bm-solo:import-060 --format '{{.Id}} {{.Os}}/{{.Architecture}} {{json .Config.Labels}}'
 ~~~
 
-3. 전용 빈 폴더에 **solo/compose.yaml과 solo/.env.example**만 복사한다. 저장소 루트 Compose 사용 금지. 셸에 같은 이름의 변수가 있으면 먼저 해제한다. `umask 077` 후 `cp -n .env.example .env`로 준비하고 OWNER_PASSWORD에 긴 무작위 값을 넣는다(0.4.0 최소 16자, #60 및 0.5.0 최소 12자). SOLO_IMAGE는 검증한 저장소@digest 또는 반입한 bm-solo:import-050으로 바꾼다. PORT와 PUBLIC_ORIGIN의 주소·포트를 맞춘다. 기본 바인딩은 로컬 전용이며 외부 서비스는 아래 프록시 정책을 따른다.
+3. 전용 빈 폴더에 **solo/compose.yaml과 solo/.env.example**만 복사한다. 저장소 루트 Compose 사용 금지. 셸에 같은 이름의 변수가 있으면 먼저 해제한다. `umask 077` 후 `cp -n .env.example .env`로 준비하고 OWNER_PASSWORD에 긴 무작위 값을 넣는다(0.4.0 최소 16자, #60, 0.5.0 및 0.6.0 최소 12자). SOLO_IMAGE는 검증한 저장소@digest 또는 반입한 bm-solo:import-060으로 바꾼다. PORT와 PUBLIC_ORIGIN의 주소·포트를 맞춘다. 기본 바인딩은 로컬 전용이며 외부 서비스는 아래 프록시 정책을 따른다.
 4. `docker compose ls -a`, `docker ps -a`, `docker network ls`, `docker volume ls`와 호스트의 수신 포트를 확인한다. SOLO_PROJECT와 두 볼륨 이름은 미사용이어야 하며 서로 다른 볼륨을 지정한다. 중복·누락·다른 프로젝트의 볼륨·점유 포트·이미지 부재 시 **기동하지 않는다**. Compose가 기존 볼륨을 자동 거부한다고 가정하지 않는다. 비밀이 포함되는 config 출력과 로그는 로컬에서만 확인한다.
 
 ~~~bash
@@ -40,21 +42,30 @@ docker compose --env-file .env -f compose.yaml logs --tail 10 solo
 5. 지정한 주소의 /readyz, 로그인, 합성 문서 저장과 기록을 확인한다. 같은 폴더에서 `docker compose stop solo`, `docker compose start --wait solo` 후 재확인한다. 재생성은 위 up에 `--force-recreate`를 추가한다. 같은 볼륨에서 재로그인·재열기와 아래 백업·격리 복원을 확인한다. 운영에서 볼륨 삭제 명령을 사용하지 않는다.
 
 
+## 0.5.0 신규 설치와 폐쇄망 반입
+
+[정식 0.5.0](https://github.com/planner77/bm_webeditor/releases/tag/v0.5.0) · [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1814431617) · linux/amd64 · `sha-b46f479533eb0a94cd60f562c188cee4f4ca7f67` · `ghcr.io/planner77/bm_webeditor-solo@sha256:77c0cccd754fbe0869b2bde2efc6efa0609155b4a1c5a3fdb2e494795a2f5a5d`
+
+이미지 ID `sha256:99225cdaf2b0a3b52554e9b4e4f46567696bf6f59232150e1616412000a1dd55`. 0.5.0을 반입할 때는 `DIGEST=sha256:77c0cccd754fbe0869b2bde2efc6efa0609155b4a1c5a3fdb2e494795a2f5a5d`로 설정한다. 반입 tar는 전송할 때마다 따로 해시를 확인한다.
+
+0.5.0 전용 절차는 [당시 설치 문서](https://github.com/planner77/bm_webeditor/blob/v0.5.0/solo/OPERATIONS.md#050-신규-설치와-폐쇄망-반입)에 보존한다. 이전 이미지는 별도 태그로 보관한다.
+
 [#34 검증 환경과 결과](../docs/exec-plans/active/ISSUE_34.md)를 참조한다. 운영 전 반드시 아래의 실제 Docker 검사를 통과시킨다. 기존 비교 앱의 Compose와 데이터는 별개다.
 
 ## DB 세대에 맞는 정식 이미지 선택
 
-**기존 v0 DB에는 0.5.0·0.2.0·0.3.0·0.4.0·latest를 연결하지 않는다.** 2026-12-21 Owner 승인으로 [0.3.0 전환과 전수 대조](../docs/exec-plans/active/ISSUE_48.md#030-운영-전환)를 마쳤다. 기존 v0 원본과 중지한 0.1.0은 보관한다. 운영 데이터 디렉터리나 볼륨을 비워 기동하지 않는다.
+**기존 v0 DB에는 0.6.0·0.5.0·0.2.0·0.3.0·0.4.0·latest를 연결하지 않는다.** 2026-12-21 Owner 승인으로 [0.3.0 전환과 전수 대조](../docs/exec-plans/active/ISSUE_48.md#030-운영-전환)를 마쳤다. 기존 v0 원본과 중지한 0.1.0은 보관한다. 운영 데이터 디렉터리나 볼륨을 비워 기동하지 않는다.
 
 | 사용 대상 | 이미지 | 확인 기록 |
 |---|---|---|
 | 동결 Markdown v0 격리 점검 | 0.1.0 · `ghcr.io/planner77/bm_webeditor-solo@sha256:9e89c43222dfd5b99cd02b9207bc14662588a9c9893451e2bcfd1717761fd1e3` | [#39 운영 기록](../docs/exec-plans/active/ISSUE_39.md) · [#39 당시 도구](https://github.com/planner77/bm_webeditor/tree/014dbbeb39188705e3a839318c0a8a945a6ceb79/solo) |
-| 운영 v1 및 새 전용 v1 DB | 0.5.0 · `sha-b46f479533eb0a94cd60f562c188cee4f4ca7f67` | [운영 전환 기록](../docs/exec-plans/active/ISSUE_61.md) |
-| 직전 정식 v1 | 0.4.0 · `sha-c8b09748e90f0014dea2df045eee82d583d75a93` | [비공개 패키지](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1810834704) · [검증과 전환 기록](../docs/exec-plans/active/ISSUE_59.md) |
+| 운영 v1 및 새 전용 v1 DB | 0.6.0 · `sha-6c7f7fe6a76db2e8cbcdc0bb8fa4dad07b29f288` | [운영 전환 기록](../docs/exec-plans/active/ISSUE_64.md#060-검증과-운영-전환) |
+| 직전 정식 v1 | 0.5.0 · `sha-b46f479533eb0a94cd60f562c188cee4f4ca7f67` | [운영 전환 기록](../docs/exec-plans/active/ISSUE_61.md) |
+| 이전 정식 v1 | 0.4.0 · `sha-c8b09748e90f0014dea2df045eee82d583d75a93` | [비공개 패키지](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1810834704) · [검증과 전환 기록](../docs/exec-plans/active/ISSUE_59.md) |
 | 구판 v1 호환성 확인 | 0.3.0 · `sha-637bee8c569444424548ce37af9009c43879043b` | [비공개 패키지](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1809187572) · [게시 결과](../docs/exec-plans/active/ISSUE_48.md#030-게시-및-실행-결과) |
 | #40 전용 v1 기본 테이블 검증 | 0.2.0 · `sha-c13406c8165f6c32f22bd12970002115411ee0e7` | [#40 비공개 패키지](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1806750464) · [게시 및 검증 기록](../docs/exec-plans/active/ISSUE_40.md) |
 
-다섯 이미지는 linux/amd64용이다. 비공개 GHCR 읽기 권한과 기존 Docker 인증을 확인한다. `latest`는 이동할 수 있으므로 재현에는 digest를 쓴다. 비교 앱과 패키지가 다르다.
+위 이미지는 linux/amd64용이다. 비공개 GHCR 읽기 권한과 기존 Docker 인증을 확인한다. `latest`는 이동할 수 있으므로 재현에는 digest를 쓴다. 비교 앱과 패키지가 다르다.
 
 ### 전환 후 운영 점검
 
@@ -165,9 +176,9 @@ docker image inspect --format '{{.Id}}' "$IMAGE"
 
 ## 동일 세대 백업·복원·롤백
 
-**#67 개발판 주의사항** · 이 소스의 서버는 /data/solo.db.images/ 아래에 변경하지 않는 PNG 파일을 둔다. DB 저장본·휴지통·과거 버전·보존 초안에 연결된 이미지를 백업한다. 저장하기 전 탭 안에만 남은 변경은 별도로 보관한다. 실행 취소와 오래된 이력을 지키기 위해 업로드 직후 중단하거나 편집기에서 지운 파일도 자동 삭제하지 않는다. 파일이 어떤 저장본이나 초안에도 연결되지 않으면 백업에서 제외된다. 디스크 여유를 확인하고 운영 디렉터리에서 개별 파일을 삭제하지 않는다.
+**0.6.0 이미지 보관** · 이 소스의 서버는 /data/solo.db.images/ 아래에 변경하지 않는 PNG 파일을 둔다. DB 저장본·휴지통·과거 버전·보존 초안에 연결된 이미지를 백업한다. 저장하기 전 탭 안에만 남은 변경은 별도로 보관한다. 실행 취소와 오래된 이력을 지키기 위해 업로드 직후 중단하거나 편집기에서 지운 파일도 자동 삭제하지 않는다. 파일이 어떤 저장본이나 초안에도 연결되지 않으면 백업에서 제외된다. 디스크 여유를 확인하고 운영 디렉터리에서 개별 파일을 삭제하지 않는다.
 
-이미지를 사용한 뒤에는 해당 파일을 인식하는 같은 소스의 백업·복원 도구를 사용한다. 0.5.0 이전 방식으로 DB만 복사하거나 구형 백업 도구를 혼용하면 그림을 잃을 수 있다. 파일이 없거나 길이·해시·PNG 검증이 실패하면 작업을 중단하고 보관본을 보존한다. 복원 중에는 서버를 기동하지 않는다. 중단 후 대상에 파일이 남았다면 원인을 조사하고 새 빈 경로에서 재시도한다.
+이미지를 사용한 뒤에는 해당 파일을 인식하는 같은 소스의 백업·복원 도구를 사용한다. 0.5.0 이하의 방식으로 DB만 복사하거나 구형 백업 도구를 혼용하면 그림을 잃을 수 있다. 파일이 없거나 길이·해시·PNG 검증이 실패하면 작업을 중단하고 보관본을 보존한다. 복원 중에는 서버를 기동하지 않는다. 중단 후 대상에 파일이 남았다면 원인을 조사하고 새 빈 경로에서 재시도한다.
 
 - 운영 DB는 로컬 Docker 볼륨 /data에 둔다. /backups도 같은 호스트에 있으므로 암호화한 별도 보관소로 복제한다. DB 및 백업 파일은 Git에 추가하지 않는다.
 - 기존 Solo 파일형 설치에서는 [온라인 백업](README.md)을 만들고, 필요한 경우 아래의 외부 백업 복원 절차를 사용한다.

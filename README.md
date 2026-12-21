@@ -1,8 +1,10 @@
 # BM Web Editor
 
-> **로컬 개발판** · [문서 트리와 경계선](docs/exec-plans/active/ISSUE_64.md), [간결한 제목과 서식 메뉴](docs/exec-plans/active/ISSUE_66.md), [개인 이미지와 캡션](docs/exec-plans/active/ISSUE_67.md). [사용법](solo/README.md#개발판에서-문서와-이미지-관리하기)과 [이미지 포함 백업](solo/OPERATIONS.md#동일-세대-백업복원롤백)을 참고한다. 이 기능들은 게시된 0.5.0에 포함되지 않는다.
+> [정식 0.6.0](https://github.com/planner77/bm_webeditor/releases/tag/v0.6.0) · [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1816581018) · linux/amd64 · `sha-6c7f7fe6a76db2e8cbcdc0bb8fa4dad07b29f288` · `ghcr.io/planner77/bm_webeditor-solo@sha256:e4c89bb10ae4387c62e8df6869d741a3d551ba5d4aa469ee987e80737d1f2cdb` · [설치와 반입](solo/OPERATIONS.md#060-신규-설치와-폐쇄망-반입) · [인수와 운영 전환](docs/exec-plans/active/ISSUE_64.md#060-검증과-운영-전환)
 
-> **2026-12-22 · BM Solo 0.5.0 소스** · [P0 설계](docs/architecture/SOLO_61_65_P0.md) 및 [검증·게시 기록](docs/exec-plans/active/ISSUE_61.md). [Compose 설치](solo/OPERATIONS.md#050-신규-설치와-폐쇄망-반입), [새 서식 문서와 명시적 Markdown, 표 아래 문단, 편집 폭 및 전체 화면](solo/README.md)을 지원한다. 기존 문서의 원본과 저장 계약은 유지한다. 비교 평가는 별도 Owner 요청까지 중단하며 #24 및 #26~28 Gate를 유지한다.
+> **BM Solo 0.6.0** · [문서 트리와 경계선](docs/exec-plans/active/ISSUE_64.md), [간결한 제목과 서식 메뉴](docs/exec-plans/active/ISSUE_66.md), [개인 이미지와 캡션](docs/exec-plans/active/ISSUE_67.md). [사용법](solo/README.md#문서와-이미지-관리하기)과 [이미지 포함 백업](solo/OPERATIONS.md#동일-세대-백업복원롤백)을 참고한다.
+
+> **기존 BM Solo 0.5.0** · [P0 설계](docs/architecture/SOLO_61_65_P0.md) 및 [검증·게시 기록](docs/exec-plans/active/ISSUE_61.md). [Compose 설치](solo/OPERATIONS.md#050-신규-설치와-폐쇄망-반입), [새 서식 문서와 명시적 Markdown, 표 아래 문단, 편집 폭 및 전체 화면](solo/README.md)을 지원한다. 기존 문서의 원본과 저장 계약은 유지한다. 비교 평가는 별도 Owner 요청까지 중단하며 #24 및 #26~28 Gate를 유지한다.
 
 > [BM Solo AI #50~58 · 구현과 검증](docs/exec-plans/active/ISSUE_50.md) · [P0 검증](docs/architecture/SOLO_50_AI_VALIDATION.md). 통합 소스는 #51~54의 모델 선택·문맥·입력 예산과 [#55~58의 편집 제안·버전별 근거·관련 문서 검색](solo/README.md#편집-제안과-근거-확인), [호스트 서비스 및 MCP](solo/hosts/README.md#서버-내부-mcp-어댑터)를 지원한다. [사용법](solo/README.md#040에서-ai-제안-받기)과 [운영자 설정](solo/OPERATIONS.md#040-모델-연결)을 확인한다. [AI 통합판의 최초 전환 결과](docs/exec-plans/active/ISSUE_50.md#owner-수용과-로컬-전환)도 확인할 수 있다.
 
@@ -10,7 +12,7 @@
 
 > **문서 모델과 이력 보존** · [공통 문서 모델과 서식 편집 설계](docs/architecture/ADR-0037-document-model.md) · [이력 보존 절차](docs/architecture/SOLO_37_MIGRATION.md) · [구현 이슈와 순서](docs/exec-plans/active/ISSUE_37.md). [#38 JSON v1 독립 모듈](docs/architecture/SOLO_38_MODEL.md) · [#38 검증](docs/exec-plans/active/ISSUE_38.md) · [#39 Markdown 변환·원문 유지](docs/architecture/SOLO_39_MARKDOWN.md). 이전한 Markdown 버전은 원문을 보존하고 새 서식 버전은 JSON을 원본으로 저장한다.
 
-> **BM Solo** · [정식 0.5.0](https://github.com/planner77/bm_webeditor/releases/tag/v0.5.0) · [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1814431617) · linux/amd64 · `sha-b46f479533eb0a94cd60f562c188cee4f4ca7f67` · `ghcr.io/planner77/bm_webeditor-solo@sha256:77c0cccd754fbe0869b2bde2efc6efa0609155b4a1c5a3fdb2e494795a2f5a5d`. [설치·반입](solo/OPERATIONS.md#050-신규-설치와-폐쇄망-반입) · [사용법](solo/README.md) · [검증과 운영 전환](docs/exec-plans/active/ISSUE_61.md). 운영은 기존 v1 볼륨과 인증을 유지한다. 0.5.0 비밀번호 하한은 12자이며 [0.4.0](docs/exec-plans/active/ISSUE_59.md)은 16자다.
+> **직전 버전** · [정식 0.5.0](https://github.com/planner77/bm_webeditor/releases/tag/v0.5.0) · [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1814431617) · linux/amd64 · `sha-b46f479533eb0a94cd60f562c188cee4f4ca7f67` · `ghcr.io/planner77/bm_webeditor-solo@sha256:77c0cccd754fbe0869b2bde2efc6efa0609155b4a1c5a3fdb2e494795a2f5a5d`. [설치·반입](solo/OPERATIONS.md#050-신규-설치와-폐쇄망-반입) · [사용법](solo/README.md) · [검증과 운영 전환](docs/exec-plans/active/ISSUE_61.md). 0.5.0과 0.6.0의 비밀번호 하한은 12자이며 [0.4.0](docs/exec-plans/active/ISSUE_59.md)은 16자다.
 
 [#41 격리 이전·복귀 실습](solo/OPERATIONS.md#41--합성-v0-백업으로-이전과-복귀-연습하기) · [BM Solo Docker 운영과 인수 검사](solo/OPERATIONS.md) · [사이트와 DB 구조, AI 문맥 및 PostgreSQL 계획](docs/architecture/ADR-0034-storage-context.md)
 

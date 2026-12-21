@@ -337,3 +337,7 @@ I22-F07 → V08 latest main drift/ancestry/exact verification; [Work Packet](exe
 | [I64-N01·F01~02](ISSUE_64_FAILURE_ANALYSIS.md) | [#64](exec-plans/active/ISSUE_64.md) · [계층과 이동](../solo/tests/integration/organize.py) · [다섯 폭과 경계선](../solo/tests/integration/p0.py) |
 | [I66-N01](ISSUE_66_FAILURE_ANALYSIS.md) | [#66](exec-plans/active/ISSUE_66.md) · [제목과 팝오버](../solo/tests/integration/organize.py) · [표](../solo/tests/editor/browser.py) · [호스트](../solo/tests/editor/host.py) |
 | [I67-N01·F01~04](ISSUE_67_FAILURE_ANALYSIS.md) | [#67](exec-plans/active/ISSUE_67.md) · [파일·공유·복원](../solo/tests/integration/organize.py) · [격리 Compose](../solo/check-docker.py) · [오프라인 반입](../solo/README.md) |
+
+## 0.6.0 정식 전환
+
+[I64-R01](ISSUE_64_FAILURE_ANALYSIS.md) · [I66-F01](ISSUE_66_FAILURE_ANALYSIS.md) · [I67-R01](ISSUE_67_FAILURE_ANALYSIS.md) · [결과 및 잔여 범위](exec-plans/active/ISSUE_64.md#060-검증과-운영-전환). [IBus 검사](../solo/tests/editor/browser.py)는 다른 편집기 검사와 포트를 분리한다. [그림·트리 검사](../solo/tests/integration/organize.py), [상태·복원](../solo/check-docker.py), [통합 검사](../solo/verify.mjs).

@@ -1,8 +1,10 @@
 # BM Web Editor — Design & Benchmark Specification
 
-> **Solo 후속 개발판** · [#64 화면 계획](docs/exec-plans/active/ISSUE_64.md#화면-계획)과 [#66 서식](docs/exec-plans/active/ISSUE_66.md). 폴더는 설명과 이력이 있는 문서다. parent 관계와 폴더 태그를 사용한다. 경계선과 서식 팝오버는 편집 상태와 선택을 보존한다. [#67 로컬 이미지](docs/exec-plans/active/ISSUE_67.md)는 저장본과 초안의 참조 목록으로 복원하고 공개 화면에서는 비공개 첨부로 표시한다. 호스트가 제공한 참조를 개인 파일 경로로 해석하지 않는다.
+> [정식 0.6.0](https://github.com/planner77/bm_webeditor/releases/tag/v0.6.0) · [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1816581018) · linux/amd64 · `sha-6c7f7fe6a76db2e8cbcdc0bb8fa4dad07b29f288` · `ghcr.io/planner77/bm_webeditor-solo@sha256:e4c89bb10ae4387c62e8df6869d741a3d551ba5d4aa469ee987e80737d1f2cdb` · [설치와 반입](solo/OPERATIONS.md#060-신규-설치와-폐쇄망-반입) · [인수와 운영 전환](docs/exec-plans/active/ISSUE_64.md#060-검증과-운영-전환)
 
-> **2026-12-22 · BM Solo 0.5.0 소스** · [P0 설계](docs/architecture/SOLO_61_65_P0.md) 및 [검증·게시 기록](docs/exec-plans/active/ISSUE_61.md). [Compose 설치](solo/OPERATIONS.md#050-신규-설치와-폐쇄망-반입), [새 서식 문서와 명시적 Markdown, 표 아래 문단, 편집 폭 및 전체 화면](solo/README.md)을 지원한다. 기존 문서의 원본과 저장 계약은 유지한다. 비교 평가는 별도 Owner 요청까지 중단하며 #24 및 #26~28 Gate를 유지한다.
+> **Solo 0.6.0** · [#64 화면 계획](docs/exec-plans/active/ISSUE_64.md#화면-계획)과 [#66 서식](docs/exec-plans/active/ISSUE_66.md). 폴더는 설명과 이력이 있는 문서다. parent 관계와 폴더 태그를 사용한다. 경계선과 서식 팝오버는 편집 상태와 선택을 보존한다. [#67 로컬 이미지](docs/exec-plans/active/ISSUE_67.md)는 저장본과 초안의 참조 목록으로 복원하고 공개 화면에서는 비공개 첨부로 표시한다. 호스트가 제공한 참조를 개인 파일 경로로 해석하지 않는다.
+
+> **기존 BM Solo 0.5.0** · [P0 설계](docs/architecture/SOLO_61_65_P0.md) 및 [검증·게시 기록](docs/exec-plans/active/ISSUE_61.md). [Compose 설치](solo/OPERATIONS.md#050-신규-설치와-폐쇄망-반입), [새 서식 문서와 명시적 Markdown, 표 아래 문단, 편집 폭 및 전체 화면](solo/README.md)을 지원한다. 기존 문서의 원본과 저장 계약은 유지한다. 비교 평가는 별도 Owner 요청까지 중단하며 #24 및 #26~28 Gate를 유지한다.
 
 > [BM Solo AI #50 화면 계획](docs/architecture/ADR-0050-solo-ai.md) · 전송 전 모델·편집 범위·조회할 저장본을 구분해 보여준다. 추가 문맥·검색은 요청별 선택이며 기한 초과와 취소 시 초안을 보존한다. [정식 0.4.0 이미지](solo/OPERATIONS.md#040-받기와-실행-검증)에서 LLM 연결이 설정된 경우에 사용한다. [후속 계약](docs/architecture/ADR-0050-solo-ai.md#p1과-p2-구현-계약)에 따라 변경 전후 검토, 이전 버전과 그림 설명의 별도 동의, 서버가 검증한 근거 버튼과 서비스 회수를 지원한다. 선택이 있으면 범위 확대에 동의해야 전체를 보낼 수 있다. 미리보기에서 작성 탭으로 돌아와 선택하고, 대화상자를 닫으면 선택을 보존한다. 도구 사용 시 결과를 읽기 자료로만 취급하고 답변은 사용자가 검토한 후 초안에 추가한다. 공유 화면과 점검 모드에 AI를 노출하지 않는다. 비교 앱의 UX-09 피드백·선정 Gate에는 변경이 없다.
 
