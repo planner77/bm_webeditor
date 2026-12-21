@@ -42,7 +42,13 @@ def check(page, origin, secret):
     click("✦ AI")
     model = page.get_by_role("combobox", name="사용 모델", exact=True)
     expect(model).to_have_value("writer")
+    path, structure = label("문서 경로·제목·태그"), label("표·병합 규칙")
+    path.check()
+    structure.check()
     model.press("ArrowDown")
+    expect(path).not_to_be_checked()
+    expect(structure).not_to_be_checked()
+    structure.check()
     expect(model).to_have_value("review")
     assert "sample-private" not in page.content()
     click("제안 요청")
@@ -55,6 +61,7 @@ def check(page, origin, secret):
     assert len(Mock.calls) == 1 and Mock.calls[0]["model"] == "sample-private-b"
     click("요청 취소")
     expect(model).to_be_enabled()
+    expect(structure).not_to_be_checked()
     Mock.hold.set()
     page.keyboard.press("Escape")
     expect(button("✦ AI")).to_be_focused()
@@ -66,6 +73,21 @@ def check(page, origin, secret):
     assert len(Mock.calls) == 2 and Mock.calls[-1]["model"] == "sample-private-a"
     page.keyboard.press("Escape")
     expect(body).to_have_value("현재 편집 중")
+    click("✦ AI")
+    path.check()
+    structure.check()
+    page.get_by_text("전송 내용 미리보기", exact=True).click()
+    preview = json.loads(page.locator("dialog details .context").inner_text())
+    click("제안 요청")
+    expect(button("본문 끝에 추가")).to_be_visible()
+    assert preview == json.loads(Mock.calls[-1]["messages"][1]["content"])
+    expect(path).not_to_be_checked()
+    expect(structure).not_to_be_checked()
+    click("제안 요청")
+    expect(button("본문 끝에 추가")).to_be_visible()
+    assert set(json.loads(Mock.calls[-1]["messages"][1]["content"])) == {"prompt", "body"}
+    page.keyboard.press("Escape")
+    print("PASS AI02-04 preview and consent reset")
     assert not errors and hosts == {origin.split('/')[2]}
     print("PASS AI01-04 keyboard, cancel, selection, focus and draft")
 

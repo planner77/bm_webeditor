@@ -26,6 +26,7 @@ export function profiles(env){
     const legacy=!env.LLM_PROFILES
     const output=number(env.LLM_MAX_OUTPUT_TOKENS,1,32768,legacy?undefined:4096)
     const settings={
+      contextOptions:{schema:flag(env.AI_CONTEXT_SCHEMA,true),path:flag(env.AI_CONTEXT_DOCUMENT_PATH,true)},
       output,timeout:number(env.LLM_TIMEOUT_MS,1000,180000,45000),
       temperature:number(env.LLM_TEMPERATURE,0,2,undefined,true),
       stream:flag(env.LLM_STREAM),legacy
@@ -69,6 +70,6 @@ export function published(config,v2){
   if(!config)return {model:null}
   const {models,defaultProfileId}=config
   const model=models.find(p=>p.id===defaultProfileId).label
-  return v2?{model,defaultProfileId,profiles:models.map(({id,label,supportsStream,supportsTools})=>
+  return v2?{model,defaultProfileId,contextOptions:config.contextOptions,profiles:models.map(({id,label,supportsStream,supportsTools})=>
     ({id,label,supportsStream,supportsTools}))}:{model}
 }

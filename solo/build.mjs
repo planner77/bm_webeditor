@@ -1,3 +1,9 @@
+import {describe} from './describe.mjs'
+import schema from './document/schema/bm-v1.schema.json' with {type:'json'}
+import {limits} from './document/model/index.mjs'
+import {mkdirSync} from 'node:fs'
+mkdirSync('dist',{recursive:true})
+writeFileSync('dist/ai-schema.mjs','export default '+JSON.stringify(describe(schema,limits))+'\n')
 import {execFileSync} from 'node:child_process'
 import {readFileSync,readdirSync,writeFileSync} from 'node:fs'
 const lock=JSON.parse(readFileSync('package-lock.json'))

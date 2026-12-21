@@ -39,7 +39,7 @@ def static_checks():
     assert recipe.count("@sha256:") == 2 and "/readyz" in recipe
     allow = (HERE / "Dockerfile.dockerignore").read_text().splitlines()
     assert allow[:4] == ["**", "!LICENSE", "!solo/", "solo/**"]
-    files = RUNTIME | {"test.mjs", "build.mjs", "package.json", "package-lock.json", "app.jsx"}
+    files = RUNTIME | {"test.mjs", "build.mjs", "describe.mjs", "package.json", "package-lock.json", "app.jsx"}
     files |= {"editor/" + name for name in ("adapter.mjs", "assistant.jsx", "files.mjs", "labels.mjs", "screen.jsx", "start.mjs", "surface.jsx", "table.mjs")}
     assert "COPY solo/editor ./editor" in recipe
     files |= {"document/" + name for name in (
@@ -138,7 +138,7 @@ def integration(existing_image, v12=False, windows=False):
                                        text=True).strip()
     print("Local image ID:", image_id, flush=True)
     # Compare with the exact bundle exercised by browser.py in the preceding verification.
-    files = sorted(RUNTIME | {"dist/app.js", "dist/codec.mjs", "dist/licenses.txt", "LICENSE"})
+    files = sorted(RUNTIME | {"dist/app.js", "dist/codec.mjs", "dist/ai-schema.mjs", "dist/licenses.txt", "LICENSE"})
     hashes = subprocess.check_output(["docker", "run", "--rm", "--read-only", "--network", "none",
                                       "--cap-drop", "ALL", image_id, "node", "-e", """
         const fs = require('node:fs')

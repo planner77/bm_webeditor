@@ -122,7 +122,7 @@ function Desk(){
   const [preview,view]=useState(false),[panel,show]=useState(''),[history,versions]=useState([]),[old,inspect]=useState(null)
   const [link,url]=useState('')
   const pending=useRef()
-  function setAI({profiles,defaultProfileId}){configure({profiles,defaultProfileId})}
+  function setAI({profiles,defaultProfileId,contextOptions}){configure({profiles,defaultProfileId,contextOptions})}
   const [nav,menu]=useState(window.innerWidth>760),[folded,fold]=useState([])
   const body=useRef(),lock=useRef(false)
   const adapter=useRef(),root=useRef(),work=useRef(null),composing=useRef(false)
@@ -183,6 +183,7 @@ function Desk(){
     if(window.innerWidth<=760)menu(false)
   }
   function edit(patch){
+    if(panel==='AI 도우미'){pending.current?.abort();show('')}
     const w=work.current
     w.seq++
     w.start||=Date.now()
@@ -476,7 +477,7 @@ function Desk(){
         {link&&<><input readOnly aria-label="공유 주소" value={link} onFocus={e=>e.target.select()}/><button onClick={()=>run(async()=>{await navigator.clipboard.writeText(link);tell('복사 완료')})}>링크 복사</button></>}
         {(shared||link)&&<button className="danger" onClick={()=>run(async()=>{await api('revoke',{id:doc.id});url('');await refresh();tell('공유 해제 완료')})}>공유 해제</button>}
       </>}
-      {panel==='AI 도우미'&&<Assistant Page={Page} {...{ai,doc,list,busy,pending,run,rich,content}}
+      {panel==='AI 도우미'&&<Assistant Page={Page} {...{ai,doc,list,busy,pending,run,rich,content,dirty}}
         append={answer=>{
           if(rich)adapter.current.command('append',answer)
           else edit({body:doc.body+'\n\n'+answer})

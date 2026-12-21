@@ -8,6 +8,7 @@ solo/**
 !solo/index.html
 !solo/style.css
 !solo/build.mjs
+!solo/describe.mjs
 !solo/test.mjs
 !solo/database.mjs
 !solo/store.mjs

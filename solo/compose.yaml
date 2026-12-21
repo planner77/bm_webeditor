@@ -42,6 +42,9 @@ services:
       LLM_MAX_OUTPUT_TOKENS: "${LLM_MAX_OUTPUT_TOKENS:-}"
       LLM_TEMPERATURE: "${LLM_TEMPERATURE:-}"
       LLM_STREAM: "${LLM_STREAM:-}"
+      # 구조 설명과 문서 경로의 선택 허용 여부입니다. 자동으로 포함하지 않습니다.
+      AI_CONTEXT_SCHEMA: "${AI_CONTEXT_SCHEMA:-}"
+      AI_CONTEXT_DOCUMENT_PATH: "${AI_CONTEXT_DOCUMENT_PATH:-}"
       # 컨테이너 내부 경로와 포트는 호스트용 .env와 분리
       DATA_DIR: /data
       BIND: 0.0.0.0

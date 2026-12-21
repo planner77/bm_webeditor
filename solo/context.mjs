@@ -34,3 +34,45 @@ export function additionalContext({includeSchema=false,documentContext}){
   }
   return output
 }
+
+import descriptions from './dist/ai-schema.mjs'
+
+export const schemaLabels={site:'사이트 구조·문서 스키마 설명',document:'문서 블록·목록',table:'표·병합 규칙',asset:'이미지·첨부 참조'}
+export function description(part,kind){
+  if(part==='site')return siteSchema
+  const value=descriptions[part]
+  if(value?.schemaVersion!==1)throw Error('unsupported schema')
+  return {...value,format:kind==='markdown'?'Markdown 원문 유지, 서식 구조는 참고용':'서식 원본에서 추출한 평문'}
+}
+
+function only(value,keys){
+  if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(k=>!keys.includes(k)))throw Error()
+}
+
+// This is the only projection used for both the preview and the model message.
+export function material(request,options){
+  const {body,prompt,context}=request
+  if(!request.aiVersion){
+    if((request.includeSchema&&!options.schema)||(request.documentContext&&!options.path))throw Error()
+    return {prompt,body,...additionalContext(request)}
+  }
+  const data={prompt,body}
+  if(context===undefined)return data
+  only(context,['kind','source','mode','metadata','schemaParts'])
+  const {kind,source,mode,metadata,schemaParts}=context
+  if(!['markdown','rich'].includes(kind)||!['draft','saved'].includes(source)||mode!=='document')throw Error()
+  if(metadata!==undefined){
+    if(!options.path)throw Error()
+    only(metadata,['ancestors','title','tags'])
+    data.document=additionalContext({documentContext:metadata}).document
+  }
+  if(schemaParts!==undefined){
+    if(!options.schema||!Array.isArray(schemaParts)||new Set(schemaParts).size!==schemaParts.length)throw Error()
+    for(const part of schemaParts){
+      if(typeof part!=='string'||!Object.hasOwn(schemaLabels,part))throw Error()
+      if(part==='site')data.structure=description(part,kind)
+      else (data.descriptions??={})[part]=description(part,kind)
+    }
+  }
+  return data
+}
