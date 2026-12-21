@@ -49,6 +49,7 @@ function Tools({adapter,onError,readOnly,inTable}){
       {[1,2,3,4,5,6].map(n=><option key={n} value={n}>제목 {n}</option>)}<option value="codeBlock">코드</option></select>
     {button('B','굵게','bold')}{button('I','기울임','italic')}{button('U','밑줄','underline')}
     {button('목록','목록','list')}{button('인용','인용','quote')}{button('표','표 삽입','table')}
+    {inTable&&button('표 위 문단','표 위 문단','aboveTable')}
     {inTable&&button('표 아래 문단','표 아래 문단','belowTable')}
     {button('↶','실행 취소','undo')}{button('↷','다시 실행','redo')}
     <button aria-expanded={options} onClick={()=>set(!options)}>글자·셀 {options?'−':'＋'}</button>

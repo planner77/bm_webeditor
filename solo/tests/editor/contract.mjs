@@ -48,6 +48,12 @@ export function contract(){
     check(!root.firstChild&&count===1,'destroy')
   }
   const a=createAdapter(root)
+  const full=structuredClone(r1.content.document.blocks[2])
+  full.rows[0].cells[0].blocks[0].content[0].text='a'.repeat(500000)
+  const atLimit={kind:'rich',document:{format:'bm.document',schemaVersion:1,blocks:[full]}}
+  a.load(atLimit)
+  check(!a.command('belowTable')&&!a.command('aboveTable'),'projection length')
+  check(canonicalJSON(a.snapshot().document)===canonicalJSON(atLimit.document),'unchanged at limit')
   const doc=structuredClone(adr)
   doc.blocks[2].rows[1].cells.reverse()
   const cells=doc.blocks[2].rows[1].cells

@@ -225,16 +225,19 @@ function insertTable(state,dispatch,value){
   }
   dispatch(tr.setMeta('checkTable',true).scrollIntoView())
 }
-function belowTable(state,dispatch){
+function leaveTable(state,dispatch,before=false){
   const range=activeTable(state)
   if(!range)return false
   const tr=closeHistory(state.tr)
-  if(!tr.doc.nodeAt(range.end)?.isTextblock)addParagraph(tr,range.end)
-  tr.setSelection(TextSelection.create(tr.doc,range.end+1))
+  const pos=before?range.start:range.end
+  const adjacent=before?tr.doc.resolve(pos).nodeBefore:tr.doc.nodeAt(pos)
+  if(!adjacent?.isTextblock)addParagraph(tr,pos)
+  const cursor=before&&adjacent?.isTextblock?pos-1:pos+1
+  tr.setSelection(TextSelection.create(tr.doc,cursor))
   dispatch(tr.setMeta('checkTable',true).scrollIntoView())
   return true
 }
-const actions=['belowTable',...marks,'undo','redo','heading','paragraph','align','list','quote','codeBlock','table',
+const actions=['aboveTable','belowTable',...marks,'undo','redo','heading','paragraph','align','list','quote','codeBlock','table',
   'split','right','down','header','dimension','copy','append']
 export function createAdapter(element,onError=()=>{},tableContext=()=>{}){
   const listeners=new Set()
@@ -252,10 +255,12 @@ export function createAdapter(element,onError=()=>{},tableContext=()=>{}){
       state:EditorState.create({doc,plugins:[identities,history(),keys,keymap(baseKeymap)]}),
       editable:()=>!readOnly,attributes:{role:'textbox','aria-label':'서식 본문','aria-multiline':'true',spellcheck:'false'},
       dispatchTransaction(tr){
-        const state=this.state.apply(tr)
+        let state=this.state.apply(tr)
         if(tr.getMeta('checkTable')&&tr.docChanged){
           state.doc.check()
-          documentOf(state.doc)
+          if(searchProjection(documentOf(state.doc),()=>{}).length>limits.text)throw Error('TEXT')
+          // Keep the first keystroke after leaving the table independently undoable.
+          state=state.apply(closeHistory(state.tr))
         }
         const changed=state.doc!==this.state.doc
         this.updateState(state)
@@ -267,7 +272,7 @@ export function createAdapter(element,onError=()=>{},tableContext=()=>{}){
         const range=activeTable(v.state)
         const {selection}=v.state
         if(!range||!selection.empty||selection.from!==range.start+1+TextSelection.atEnd(range.table).from)return false
-        try{return belowTable(v.state,v.dispatch)}catch{onError('표 아래 문단을 만들 수 없습니다.');return true}
+        try{return leaveTable(v.state,v.dispatch)}catch{onError('표 아래 문단을 만들 수 없습니다.');return true}
       },
       handleDOMEvents:{
         copy:(v,e)=>{
@@ -312,7 +317,7 @@ export function createAdapter(element,onError=()=>{},tableContext=()=>{}){
         return toggleMark(schema.marks[action],{meta})(s,d)
       }
       if(action==='list'||action==='quote')return wrapIn(schema.nodes[action],{meta:{id:uid(),...action==='list'?{kind:'bullet'}:{}}})(s,d)
-      if(action==='belowTable')return belowTable(s,d)
+      if(action==='belowTable'||action==='aboveTable')return leaveTable(s,d,action==='aboveTable')
       if(action==='table'){
         if(ancestor(s,'cell'))return false
         insertTable(s,d,grid([['',''],['','']]))

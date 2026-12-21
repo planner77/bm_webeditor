@@ -75,6 +75,14 @@ def author(browser, api):
     expect(tail).to_have_count(1)
     last = editor.locator('td p').last
     last.click()
+    click('표 위 문단')
+    page.keyboard.insert_text('above')
+    expect(editor.locator(':scope > p').first).to_have_text('above')
+    page.keyboard.press('Control+z')
+    expect(editor.locator(':scope > p').first).to_have_text('')
+    page.keyboard.press('Control+z')
+    expect(editor.locator(':scope > p')).to_have_count(1)
+    last.click()
     page.keyboard.press('End')
     assert not last.evaluate("""el=>!el.dispatchEvent(new KeyboardEvent('keydown',
         {key:'ArrowDown',bubbles:true,cancelable:true,isComposing:true}))""")
@@ -119,6 +127,9 @@ def author(browser, api):
     assert api.v2('get',id=saved['id'])['content']==only
     page.keyboard.press('ArrowDown')
     expect(tail).to_have_count(1)
+    page.keyboard.insert_text('first')
+    page.keyboard.press('Control+z')
+    expect(tail).to_have_text('')
     page.keyboard.press('Control+z')
     expect(tail).to_have_count(0)
     page.keyboard.press('Control+y')
