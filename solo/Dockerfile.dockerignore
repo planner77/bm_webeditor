@@ -41,3 +41,7 @@ solo/**
 !solo/editor/start.mjs
 !solo/editor/surface.jsx
 !solo/editor/table.mjs
+!solo/related.mjs
+!solo/editor/proposal-preview.jsx
+!solo/editor/proposal.mjs
+!solo/editor/evidence.jsx
