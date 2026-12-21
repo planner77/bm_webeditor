@@ -8,7 +8,7 @@
 
 > **문서 모델과 이력 보존** · [공통 문서 모델과 서식 편집 설계](docs/architecture/ADR-0037-document-model.md) · [이력 보존 절차](docs/architecture/SOLO_37_MIGRATION.md) · [구현 이슈와 순서](docs/exec-plans/active/ISSUE_37.md). [#38 JSON v1 독립 모듈](docs/architecture/SOLO_38_MODEL.md) · [#38 검증](docs/exec-plans/active/ISSUE_38.md) · [#39 Markdown 변환·원문 유지](docs/architecture/SOLO_39_MARKDOWN.md). 이전한 Markdown 버전은 원문을 보존하고 새 서식 버전은 JSON을 원본으로 저장한다.
 
-> **[BM Solo 0.4.0](https://github.com/planner77/bm_webeditor/releases/tag/v0.4.0)** · [사용자 가이드](solo/README.md) · [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1810834704) · [받기와 실행 검증](solo/OPERATIONS.md#040-받기와-실행-검증) · [릴리스 기록](docs/exec-plans/active/ISSUE_59.md). 게시 시점의 `latest`는 0.4.0이다. 로컬 운영은 [#60 적용 빌드](docs/exec-plans/active/ISSUE_60.md)와 기존 v1 전용 볼륨을 사용한다. 소유자 비밀번호 하한은 이 빌드에서 12자, 배포된 0.4.0에서 16자다. 동결 v0 원본에는 연결하지 않는다. 비교 앱은 별도 패키지다.
+> **BM Solo** · [정식 0.5.0](https://github.com/planner77/bm_webeditor/releases/tag/v0.5.0) · [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1814431617) · linux/amd64 · `sha-b46f479533eb0a94cd60f562c188cee4f4ca7f67` · `ghcr.io/planner77/bm_webeditor-solo@sha256:77c0cccd754fbe0869b2bde2efc6efa0609155b4a1c5a3fdb2e494795a2f5a5d`. [설치·반입](solo/OPERATIONS.md#050-신규-설치와-폐쇄망-반입) · [사용법](solo/README.md) · [검증과 운영 전환](docs/exec-plans/active/ISSUE_61.md). 운영은 기존 v1 볼륨과 인증을 유지한다. 0.5.0 비밀번호 하한은 12자이며 [0.4.0](docs/exec-plans/active/ISSUE_59.md)은 16자다.
 
 [#41 격리 이전·복귀 실습](solo/OPERATIONS.md#41--합성-v0-백업으로-이전과-복귀-연습하기) · [BM Solo Docker 운영과 인수 검사](solo/OPERATIONS.md) · [사이트와 DB 구조, AI 문맥 및 PostgreSQL 계획](docs/architecture/ADR-0034-storage-context.md)
 

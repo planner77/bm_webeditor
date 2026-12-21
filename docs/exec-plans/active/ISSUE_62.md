@@ -1,6 +1,6 @@
 # Issue #62 — 새 문서 기본 서식 원본
 
-- 상태: PLAN / OPEN · 2026-12-22 Owner 상세 설계 승인 범위 · 기준 main `b6d388399f895ca1eaf087b4bc04bda6a70e4f40`.
+- 최초 상태: PLAN / OPEN · 2026-12-22 Owner 상세 설계 승인 범위 · 기준 main `b6d388399f895ca1eaf087b4bc04bda6a70e4f40`.
 - 원격 이슈: [#62](https://github.com/planner77/bm_webeditor/issues/62) · 위험 HIGH · 선행/연계: #38~#45, #47; #63 후속.
 - 관리: workflow_mode=LOCAL_ONLY, execution_mode=SINGLE. 담당은 로컬 Codex 단일 writer. 분리 검토가 필요한 경우에만 실제 모델·effort·범위·호출 수·근거 기록. HIGH 경계 및 최종 통합은 독립 read-only 전문 검토 필요성을 기록하고 수행한다.
 - [공통 설계·통합 검증](../../architecture/SOLO_61_65_P0.md) · [AGENTS](../../../AGENTS.md) · [DESIGN](../../../DESIGN.md) · [회귀 인덱스](../../REGRESSION_INDEX.md) · [실패/미검증 원장](../../ISSUE_62_FAILURE_ANALYSIS.md).
@@ -34,3 +34,13 @@ REUSE_DECISION: existing model/factory/API and draft contract. TEST_LIFECYCLE_RE
 ## 0.5.0 실행 기록
 
 2026-12-22 Owner 승인으로 위 종료 경계를 확장한다. 기준 main `0a2f70345fbdf8a17d45986c2450f3b47c603fe3`, #61 주관, #62 → #63 → #65 순차, LOCAL_ONLY. 기존 구현·검증 결과가 없어 위 REUSE_DECISION과 TEST_LIFECYCLE_REVIEW에 따라 Solo 기존 코드와 회귀를 확장한다. SINGLE 구현 후 고위험 설치·데이터·UI 경계는 독립 read-only QA로 분리한다. 검증 후에만 FF main, GHCR SHA·0.5.0·latest, v0.5.0 Release, 백업·격리 복원 후 운영 전환 및 AC별 수동 종료가 허용된다. #60과 비교 Gate는 유지한다.
+
+### Owner FINAL · AC별 인수 결과
+
+[정식 0.5.0](https://github.com/planner77/bm_webeditor/releases/tag/v0.5.0) · [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1814431617) · linux/amd64 · `sha-b46f479533eb0a94cd60f562c188cee4f4ca7f67` · `ghcr.io/planner77/bm_webeditor-solo@sha256:77c0cccd754fbe0869b2bde2efc6efa0609155b4a1c5a3fdb2e494795a2f5a5d`
+
+- AC1 · I62-V01/V05. 빈 문서함과 루트·하위 서식 원본에 단락 하나와 서로 다른 ID를 확인했다. 빈 상태에서 초안·저장본 0건. 기존 Markdown 전용 검사는 명시적인 루트 및 하위 Markdown 생성을 사용한다.
+- AC2 · I62-V02/V03. 제목만 저장, 제목 없는 본문 거부 및 입력 보존, 미저장 전환 취소, 새 하위 초안 claim·부모·rev 1, Markdown 초안 복제와 원본 불변, 변환 승인 후 양방향 버전 복원, 고정 공유·회수, 충돌과 강제종료 복구를 확인했다. 검색·모의 AI·호스트는 기존 runner를 유지했다. 직접 Node 63건 15,075ms, AI 브라우저 16,227ms.
+- AC3 · I62-V04. 0.4.0 합성 v1 DB의 빈 원문·CRLF·다국어 3개 rev를 #60과 0.5.0에서 UTF-8 전수 대조하고 고정 공유를 확인했다. R1 원본·ID·첨부와 bmdoc 교환, Markdown 손실 경고·취소·승인 및 unknown read-only 회귀를 유지했다.
+
+[공통 검증 및 전환 기록](ISSUE_61.md#통합-검증과-운영-전환) · [실패·재검사](../../ISSUE_62_FAILURE_ANALYSIS.md). UI_POLICY_RESULT는 UX-01~09 적용, 합성 UI·키보드 및 브라우저 결과 참조. Owner의 이번 명시적 위임 범위에서 AC1~3 수용. 이슈 종료는 GitHub에서 수동 처리한다.

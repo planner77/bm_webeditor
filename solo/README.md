@@ -1,10 +1,10 @@
 # BM Solo 0.5.0 · 개인 문서함
 
-> **0.5.0 소스** · [신규 Compose 설치와 폐쇄망 반입](OPERATIONS.md#050-신규-설치와-폐쇄망-반입) · [검증 및 게시 상태](../docs/exec-plans/active/ISSUE_61.md). **새 문서**와 **하위 문서 만들기**는 빈 서식 문서로 시작한다. Markdown은 **새 Markdown 문서** 또는 **하위 Markdown 문서 만들기**를 선택한다. 기존 Markdown은 명시적인 전환과 저장 전까지 유지된다.
+> **0.5.0** · [신규 Compose 설치와 폐쇄망 반입](OPERATIONS.md#050-신규-설치와-폐쇄망-반입) · [검증 및 게시 상태](../docs/exec-plans/active/ISSUE_61.md). **새 문서**와 **하위 문서 만들기**는 빈 서식 문서로 시작한다. Markdown은 **새 Markdown 문서** 또는 **하위 Markdown 문서 만들기**를 선택한다. 기존 Markdown은 명시적인 전환과 저장 전까지 유지된다.
 
 표를 문서 끝에 넣으면 바로 아래 문단을 클릭해 본문을 이어 쓸 수 있다. 표 앞에 글을 넣으려면 **표 위 문단**을 누른다. 기존 표 안에서는 **표 아래 문단**을 누르거나 마지막 셀의 글 끝에서 ↓를 누른다. 읽기만 해서는 문단이 추가되지 않는다. 작성 화면에서는 **패널 너비**를 조절하거나 문서함을 접는다. **집중 보기 → 전체 화면**에서는 브라우저와 운영체제의 강제 색상 설정을 존중한다.
 
-> **로컬 운영 · 2026-12-21** · [정식 0.4.0](OPERATIONS.md#040-받기와-실행-검증) 이후 [#60 로컬 빌드](../docs/exec-plans/active/ISSUE_60.md)를 적용했다. 기존 탭에서 미저장 내용을 별도 보관한 뒤 같은 주소에서 새로고침하고 다시 로그인한다. LLM을 연결하지 않은 상태에서는 AI 제안을 쓸 수 없다. 기존 문서 편집과 저장은 계속 사용한다. 사용 중 문제가 생기면 발생 시각, 브라우저 버전과 재현 순서, 예상·실제 동작을 알려 준다. 원문, 화면, 인증값과 내부 주소는 공개 이슈에 첨부하지 않는다.
+> **로컬 운영 · 2026-12-22** · 0.5.0으로 전환해 #60의 인증과 v1 데이터를 유지했다. 기존 탭은 미저장 내용을 보관한 뒤 새로고침하고 다시 로그인한다.
 
 > **#48 통합 리허설** · [격리 실행법](OPERATIONS.md#v12-통합-검증과-복귀)과 [검증 결과](../docs/exec-plans/active/ISSUE_48.md)를 확인한다. [장문 편집 확인](OPERATIONS.md#ac4-장문-편집-확인)과 Owner 승인 후 [0.3.0 운영 전환](../docs/exec-plans/active/ISSUE_48.md#030-운영-전환)을 마쳤다. 전환 전에 열어 둔 탭의 미저장 내용을 먼저 안전하게 보관한다. 기존 주소에서 새로고침 후 다시 로그인한다.
 
@@ -12,7 +12,7 @@
 
 > **#48 추가 최적화** · Markdown을 열고 처음 포커스하면 커서와 스크롤이 글머리에 있어야 한다. [장문 입력 진단](OPERATIONS.md#s1-장문-입력-지연-진단)은 검증용 PC에서 실행한다. 기존 문서는 저장과 목록 갱신을 한 번에 요청한다. [저장 후 목록 오류 대응](OPERATIONS.md#저장-후-목록-오류와-windows-피드백)을 확인한다. Windows Excel과 Windows 한글 IME는 구현 후 승인된 운영 환경에서 Owner가 [확인 후 피드백](../tests/manual/windows-excel.md#48-solo-운영-환경-피드백)한다. 두 항목은 개발 환경에서 미검증이다.
 
-> **기존 v0 DB에 0.5.0·0.4.0·0.3.0·0.2.0·latest를 연결하지 않는다.** 기존 0.1.0은 중지하고 원본과 함께 보관한다. 0.4.0은 새 전용 v1 DB 또는 [이전과 전수 대조](../docs/exec-plans/active/ISSUE_41.md)를 마친 별도 후보용이다. [운영 점검과 복구](OPERATIONS.md#전환-후-운영-점검)를 확인한다.
+> **기존 v0 DB에 0.5.0·0.4.0·0.3.0·0.2.0·latest를 연결하지 않는다.** 기존 0.1.0은 중지하고 원본과 함께 보관한다. 0.5.0과 0.4.0은 새 전용 v1 DB 또는 [이전과 전수 대조](../docs/exec-plans/active/ISSUE_41.md)를 마친 별도 후보용이다. [운영 점검과 복구](OPERATIONS.md#전환-후-운영-점검)를 확인한다.
 
 > **0.3.0 서식 편집기** · [서식 전환·표·개요·초안 복구](#서식-편집기-사용-순서)를 지원한다. v1 부가 테이블이 생긴 후에는 0.2.0으로 직접 되돌릴 수 없다. [호환성과 테스트](OPERATIONS.md#서식-편집기-검증용-소스)를 먼저 확인한다.
 
@@ -20,7 +20,7 @@
 
 [Docker 검증·폐쇄망 반입·운영](OPERATIONS.md) · [SQLite 구조와 PostgreSQL 전환 기준](../docs/architecture/ADR-0034-storage-context.md) · [#34](https://github.com/planner77/bm_webeditor/issues/34)
 
-**정식 이미지** · [v0.4.0](https://github.com/planner77/bm_webeditor/releases/tag/v0.4.0) · [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1810834704). linux/amd64의 `0.4.0`, `sha-c8b09748e90f0014dea2df045eee82d583d75a93`, 게시 시점의 `latest`는 같은 이미지다. 고정 참조는 `ghcr.io/planner77/bm_webeditor-solo@sha256:b70b1285d3d9f5fcc4f44877dadc5c5cd1a9ad20763f3ecbcd1d72bc711421be`이다. [설치 및 검증](OPERATIONS.md#040-받기와-실행-검증) · [0.3.0 보존 기록](OPERATIONS.md#030-받기와-실행-검증)
+[정식 0.5.0](https://github.com/planner77/bm_webeditor/releases/tag/v0.5.0) · [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1814431617) · linux/amd64 · `sha-b46f479533eb0a94cd60f562c188cee4f4ca7f67` · `ghcr.io/planner77/bm_webeditor-solo@sha256:77c0cccd754fbe0869b2bde2efc6efa0609155b4a1c5a3fdb2e494795a2f5a5d` · 발행 시점의 0.5.0과 latest도 동일하다. [직전 0.4.0](OPERATIONS.md#040-받기와-실행-검증)도 보존한다.
 
 현재 DB_DRIVER는 sqlite만 지원한다. postgresql을 설정하면 기동을 중단한다. 다른 DB로 자동 전환하거나 데이터를 복사하지 않는다.
 

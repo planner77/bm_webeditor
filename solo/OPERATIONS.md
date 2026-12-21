@@ -2,9 +2,13 @@
 
 ## 0.5.0 신규 설치와 폐쇄망 반입
 
+[정식 0.5.0](https://github.com/planner77/bm_webeditor/releases/tag/v0.5.0) · [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1814431617) · linux/amd64 · `sha-b46f479533eb0a94cd60f562c188cee4f4ca7f67` · `ghcr.io/planner77/bm_webeditor-solo@sha256:77c0cccd754fbe0869b2bde2efc6efa0609155b4a1c5a3fdb2e494795a2f5a5d`
+
+이미지 ID `sha256:99225cdaf2b0a3b52554e9b4e4f46567696bf6f59232150e1616412000a1dd55`. 아래 연결망에서는 `DIGEST=sha256:77c0cccd754fbe0869b2bde2efc6efa0609155b4a1c5a3fdb2e494795a2f5a5d`로 설정한다. 반입 tar는 전송할 때마다 따로 해시를 확인한다.
+
 신규 v1 전용이다. 기존 설치에는 아래 예제를 적용하지 않는다. 운영자는 기존 제어 파일과 프로젝트, 포트, .env, 데이터·백업 볼륨, DB 세대, 현재 이미지 ID를 먼저 대조한다. 미저장 작업을 보존하고 쓰기를 중지한 뒤 최신 백업을 별도 볼륨에 복원해 검증한다. 전환 시 기존 설정에서 승인된 이미지 참조만 바꾼다. 장애 시 쓰기를 차단하고 최신 DB·저널을 보존한다. 변경이 없고 호환성이 확인된 경우에만 직전 이미지로 복귀한다.
 
-1. 발행 후 연결망에서 정식 릴리스의 digest, revision, 이미지 ID를 신뢰할 수 있는 경로로 확보한다. 아래 명령은 기존 인증을 사용한다. 불일치하거나 버전이 아직 게시되지 않았다면 중단한다. 0.4.0은 [기존 이미지와 검증값](#040-받기와-실행-검증)을 사용한다.
+1. 연결망에서 정식 릴리스의 digest, revision, 이미지 ID를 신뢰할 수 있는 경로로 확보한다. 아래 명령은 기존 인증을 사용한다. 불일치하거나 버전이 아직 게시되지 않았다면 중단한다. 0.4.0은 [기존 이미지와 검증값](#040-받기와-실행-검증)을 사용한다.
 
 ~~~bash
 repo=ghcr.io/planner77/bm_webeditor-solo
@@ -45,11 +49,12 @@ docker compose --env-file .env -f compose.yaml logs --tail 10 solo
 | 사용 대상 | 이미지 | 확인 기록 |
 |---|---|---|
 | 동결 Markdown v0 격리 점검 | 0.1.0 · `ghcr.io/planner77/bm_webeditor-solo@sha256:9e89c43222dfd5b99cd02b9207bc14662588a9c9893451e2bcfd1717761fd1e3` | [#39 운영 기록](../docs/exec-plans/active/ISSUE_39.md) · [#39 당시 도구](https://github.com/planner77/bm_webeditor/tree/014dbbeb39188705e3a839318c0a8a945a6ceb79/solo) |
-| 운영 v1 및 새 전용 v1 DB | 0.4.0 · `sha-c8b09748e90f0014dea2df045eee82d583d75a93` | [비공개 패키지](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1810834704) · [검증과 전환 기록](../docs/exec-plans/active/ISSUE_59.md) |
+| 운영 v1 및 새 전용 v1 DB | 0.5.0 · `sha-b46f479533eb0a94cd60f562c188cee4f4ca7f67` | [운영 전환 기록](../docs/exec-plans/active/ISSUE_61.md) |
+| 직전 정식 v1 | 0.4.0 · `sha-c8b09748e90f0014dea2df045eee82d583d75a93` | [비공개 패키지](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1810834704) · [검증과 전환 기록](../docs/exec-plans/active/ISSUE_59.md) |
 | 구판 v1 호환성 확인 | 0.3.0 · `sha-637bee8c569444424548ce37af9009c43879043b` | [비공개 패키지](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1809187572) · [게시 결과](../docs/exec-plans/active/ISSUE_48.md#030-게시-및-실행-결과) |
 | #40 전용 v1 기본 테이블 검증 | 0.2.0 · `sha-c13406c8165f6c32f22bd12970002115411ee0e7` | [#40 비공개 패키지](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1806750464) · [게시 및 검증 기록](../docs/exec-plans/active/ISSUE_40.md) |
 
-네 이미지는 linux/amd64용이다. 비공개 GHCR 읽기 권한과 기존 Docker 인증을 확인한다. `latest`는 이동할 수 있으므로 재현에는 digest를 쓴다. 비교 앱과 패키지가 다르다.
+다섯 이미지는 linux/amd64용이다. 비공개 GHCR 읽기 권한과 기존 Docker 인증을 확인한다. `latest`는 이동할 수 있으므로 재현에는 digest를 쓴다. 비교 앱과 패키지가 다르다.
 
 ### 전환 후 운영 점검
 

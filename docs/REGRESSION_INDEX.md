@@ -1,6 +1,17 @@
 # Regression Index — 회귀 및 차단·미실행 추적
 
-## 2026-12-22 Solo P0 신규 미검증 추적
+## 2026-12-22 Solo P0 0.5.0 검증
+
+| 기존 항목 및 추가 사건 | 원장 | 검증 경로 |
+|---|---|---|
+| I61-N01, I61-F01/F02 | [#61](ISSUE_61_FAILURE_ANALYSIS.md) | [신규 설치](../solo/tests/integration/install.py) · [통합](../solo/verify.mjs) |
+| I62-N01, I62-F01 | [#62](ISSUE_62_FAILURE_ANALYSIS.md) | [초안과 생성](../solo/tests/integration/p0.py) · [원본](../solo/tests/persistence/v03.test.mjs) |
+| I63-N01, I63-F01/F02 | [#63](ISSUE_63_FAILURE_ANALYSIS.md) | [표 탈출](../solo/tests/integration/p0.py) · [한도](../solo/tests/editor/contract.mjs) |
+| I65-N01, I65-F01 | [#65](ISSUE_65_FAILURE_ANALYSIS.md) | [실측](../solo/tests/integration/p0.py) · [두 호스트](../solo/tests/editor/host.py) |
+
+[공통 환경과 결과](exec-plans/active/ISSUE_61.md). Windows IME·실제 Excel 및 #26~28 Gate 유지.
+
+### 최초 계획과 미검증 추적
 
 아래는 계획 연결이며 실제 실행/검사 생성 결과가 아니다. 기존 실패 및 #24/#26~28 Gate 보존.
 

@@ -1,6 +1,6 @@
 # Issue #63 — 표 다음 문단 접근 오류
 
-- 상태: PLAN / OPEN · 2026-12-22 Owner 상세 설계 승인 범위 · 기준 main `b6d388399f895ca1eaf087b4bc04bda6a70e4f40`.
+- 최초 상태: PLAN / OPEN · 2026-12-22 Owner 상세 설계 승인 범위 · 기준 main `b6d388399f895ca1eaf087b4bc04bda6a70e4f40`.
 - 원격 이슈: [#63](https://github.com/planner77/bm_webeditor/issues/63) · 위험 MEDIUM · 선행/연계: #62 이후 구현; 기준 0.4.0에서 사전 재현 가능.
 - 관리: workflow_mode=LOCAL_ONLY, execution_mode=SINGLE. 담당은 로컬 Codex 단일 writer. 분리 검토가 필요한 경우에만 실제 모델·effort·범위·호출 수·근거 기록. HIGH 경계 및 최종 통합은 독립 read-only 전문 검토 필요성을 기록하고 수행한다.
 - [공통 설계·통합 검증](../../architecture/SOLO_61_65_P0.md) · [AGENTS](../../../AGENTS.md) · [DESIGN](../../../DESIGN.md) · [회귀 인덱스](../../REGRESSION_INDEX.md) · [실패/미검증 원장](../../ISSUE_63_FAILURE_ANALYSIS.md).
@@ -30,3 +30,13 @@ REUSE_DECISION: 기존 ProseMirror transaction, schema, paragraph factory, model
 ## 0.5.0 실행 기록
 
 2026-12-22 Owner 승인으로 위 종료 경계를 확장한다. 기준 main `0a2f70345fbdf8a17d45986c2450f3b47c603fe3`, #61 주관, #62 → #63 → #65 순차, LOCAL_ONLY. 기존 구현·검증 결과가 없어 위 REUSE_DECISION과 TEST_LIFECYCLE_REVIEW에 따라 Solo 기존 코드와 회귀를 확장한다. SINGLE 구현 후 고위험 설치·데이터·UI 경계는 독립 read-only QA로 분리한다. 검증 후에만 FF main, GHCR SHA·0.5.0·latest, v0.5.0 Release, 백업·격리 복원 후 운영 전환 및 AC별 수동 종료가 허용된다. #60과 비교 Gate는 유지한다.
+
+### Owner FINAL · AC별 인수 결과
+
+[정식 0.5.0](https://github.com/planner77/bm_webeditor/releases/tag/v0.5.0) · [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1814431617) · linux/amd64 · `sha-b46f479533eb0a94cd60f562c188cee4f4ca7f67` · `ghcr.io/planner77/bm_webeditor-solo@sha256:77c0cccd754fbe0869b2bde2efc6efa0609155b4a1c5a3fdb2e494795a2f5a5d`
+
+- AC1 · I63-V01/V02. 0.4.0과 기준 main과 같은 UI의 #60에서 빈 문서/끝/중간 × 일반 삽입/병합 붙여넣기 각 6개를 비교했다. 수정 후 새 서식 및 변환 문서에서 위·사이·아래 입력, 클릭·버튼·마지막 셀 끝 ↓, 중복 단락 없음, 표만 있는 원본 로드 시 무변경을 확인했다.
+- AC2 · I63-V03. 병합 표 다중 문단 셀의 Tab·Shift+Tab 및 방향키를 세 이미지에서 대조했다. 기존 Tab은 셀 이동이 아닌 브라우저 포커스 순회를 유지한다. 조합 중 명령 차단, 삽입 단위와 탈출 직후의 텍스트 입력을 분리한 undo/redo, 검색 본문 한도 초과 시 무변경 검사를 추가했다.
+- AC3 · I63-V04/V05. 저장·재열기·초안 복구, 표 전용 버전 복원 및 고정 공유에서 내용·병합·표시 색상과 원본 ID를 대조했다. React와 Custom Element 별도 인스턴스에서 표 탈출과 격리를 확인했다. 최종 수정 직접 P0 9,875ms, 호스트 7,375ms.
+
+[공통 검증 및 전환 기록](ISSUE_61.md#통합-검증과-운영-전환) · [실패·재검사](../../ISSUE_63_FAILURE_ANALYSIS.md). UI_POLICY_RESULT는 UX-01~09 적용, 합성 UI·키보드 및 브라우저 결과 참조. Owner의 이번 명시적 위임 범위에서 AC1~3 수용. 이슈 종료는 GitHub에서 수동 처리한다.
