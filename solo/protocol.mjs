@@ -44,7 +44,11 @@ export function checkEnvelope(op,data){
     requireThat(data.protocolVersion===2,422,'지원하지 않는 API 버전입니다.')
     if(op==='assist'&&'aiVersion' in data){
       requireThat(data.aiVersion===1,422,'지원하지 않는 AI 버전입니다.')
-      fields(data,['op','protocolVersion','aiVersion','profileId','prompt','body','context','retrieval'])
+      fields(data,['op','protocolVersion','aiVersion','profileId','prompt','body','context','retrieval','base'])
+      if('base' in data){
+        fields(data.base,['id','rev'])
+        requireThat(positive(data.base.id)&&positive(data.base.rev))
+      }
       requireThat(!('profileId' in data)||valid(data.profileId,32))
     }else fields(data,['op','protocolVersion',...operations[op]])
   }

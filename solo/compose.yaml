@@ -52,6 +52,10 @@ services:
       AI_TOOLS_MAX_ROUNDS: "${AI_TOOLS_MAX_ROUNDS:-}"
       AI_TOOLS_MAX_RESULTS: "${AI_TOOLS_MAX_RESULTS:-}"
       AI_LOG_TOOL_CALLS: "${AI_LOG_TOOL_CALLS:-}"
+      # 입력 예산과 선택 우선 설정입니다. 로그는 원문 없이 수치만 허용합니다.
+      AI_CONTEXT_MAX_TOKENS: "${AI_CONTEXT_MAX_TOKENS:-}"
+      AI_CONTEXT_SELECTION_FIRST: "${AI_CONTEXT_SELECTION_FIRST:-}"
+      AI_LOG_TOKEN_USAGE: "${AI_LOG_TOKEN_USAGE:-}"
       # 컨테이너 내부 경로와 포트는 호스트용 .env와 분리
       DATA_DIR: /data
       BIND: 0.0.0.0

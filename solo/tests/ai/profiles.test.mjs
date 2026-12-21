@@ -85,3 +85,23 @@ test('AI01-03 exact bytes/chars, errors, split SSE, timeout and cancellation',as
   await assert.rejects(assist(stream,input),{status:504})
   await assert.rejects(suggest(profiles(stream),input,{cancel:AbortSignal.timeout(50)}),{status:504})
 })
+
+test('AI01-02 no reflected credentials or mixed error envelopes in 200 JSON or SSE',async t=>{
+  const m=await mock(t)
+  const env={...settings({...profile,url:m.url,keySlot:1}),LLM_KEY_1:'synthetic-reflected-key'}
+  for(const stream of [false,true]){
+    const {post}=await app(t,{...env,LLM_STREAM:String(stream)})
+    for(const content of [m.url,env.LLM_KEY_1,'mixed']){
+      m.reply=(_,r)=>{
+        const error=content==='mixed'?{message:'unexpected'}:undefined
+        if(!stream)return {...answer(content),error}
+        for(const part of [content.slice(0,3),content.slice(3)]){
+          r.write('data: '+JSON.stringify({choices:[{delta:{content:part}}],error})+'\n\n')
+        }
+        r.end('data: [DONE]\n\n')
+      }
+      const result=await post(input,502)
+      assert.doesNotMatch(JSON.stringify(result),/127\.0|synthetic|unexpected/)
+    }
+  }
+})

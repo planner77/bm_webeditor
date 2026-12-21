@@ -16,7 +16,6 @@ export function site(config,connect=openDatabase){
   const assets=new Map([['/','index.html'],['/app.js','dist/app.js'],['/style.css','style.css'],['/licenses','dist/licenses.txt']]
     .map(([path,file])=>[path,readFileSync(new URL(file,import.meta.url))]))
   const ai=profiles(config)
-  if(ai&&!process.env.NODE_TEST_CONTEXT)ai.tools=null // #53 isolated until #54 budgets
   const checking=config.SOLO_READ_ONLY==='1'
   // Only compress the static bundle. Never mix owner data with compressed output.
   const bundle=checking?null:gzipSync(assets.get('/app.js'))

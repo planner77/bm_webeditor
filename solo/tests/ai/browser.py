@@ -1,6 +1,9 @@
 """Isolated P0 UI. Run from solo after build."""
 import json, os, secrets, socket, subprocess, tempfile, threading, time, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from perf import benchmark
+from selection import check_selection
+from integration import reply, integrate
 from playwright.sync_api import sync_playwright, expect
 
 
@@ -11,7 +14,7 @@ class Mock(BaseHTTPRequestHandler):
     def do_POST(self):
         data = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
         self.calls.append(data)
-        result = {"choices": [{"message": {"content": "제안 완료"}}]}
+        result = reply(data)
         self.hold.wait(5)
         self.send_response(200)
         self.end_headers()
@@ -104,6 +107,7 @@ with tempfile.TemporaryDirectory() as folder, ThreadingHTTPServer(("127.0.0.1", 
               for k, name, suffix, tools in [('writer', '문서 작성', 'a', True), ('review', '검토', 'b', False)]]
     env = {k: v for k, v in os.environ.items() if not k.startswith(('LLM_', 'AI_', 'SOLO_'))}
     env.update(PUBLIC_ORIGIN=origin, OWNER_PASSWORD=secret, PORT=port, BIND='127.0.0.1', DATA_DIR=folder,
+               AI_CONTEXT_MAX_TOKENS='70000', AI_TOOLS_ENABLED='true', AI_SEARCH_ENABLED='true',
                LLM_PROFILES=json.dumps(models), LLM_DEFAULT_PROFILE='writer', LLM_KEY_1='sample-private-key')
     proc = subprocess.Popen(['node', 'server.mjs'], env=env)
     try:
@@ -117,6 +121,10 @@ with tempfile.TemporaryDirectory() as folder, ThreadingHTTPServer(("127.0.0.1", 
         with sync_playwright() as driver:
             browser = driver.chromium.launch(executable_path=os.getenv('CHROMIUM'), args=['--disable-gpu'])
             check(browser.new_page(), origin, secret)
+            page = browser.new_page()
+            integrate(page, origin, secret, Mock)
+            benchmark(page, Mock)
+            check_selection(browser.new_page(), origin, secret, Mock)
             browser.close()
     finally:
         proc.terminate()

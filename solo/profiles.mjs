@@ -1,3 +1,4 @@
+import {allowance} from './budget.mjs'
 import {decode} from './dist/codec.mjs'
 
 function check(ok){if(!ok)throw Error('설정 오류')}
@@ -36,8 +37,9 @@ export function profiles(env){
     const legacy=!env.LLM_PROFILES
     const output=number(env.LLM_MAX_OUTPUT_TOKENS,1,32768,legacy?undefined:4096)
     const settings={
-      tools:toolPolicy(env),
-      contextOptions:{schema:flag(env.AI_CONTEXT_SCHEMA,true),path:flag(env.AI_CONTEXT_DOCUMENT_PATH,true)},
+      tools:toolPolicy(env),logUsage:flag(env.AI_LOG_TOKEN_USAGE),
+      cap:number(env.AI_CONTEXT_MAX_TOKENS,512,1048576,16000),
+      contextOptions:{selectionFirst:flag(env.AI_CONTEXT_SELECTION_FIRST,true),schema:flag(env.AI_CONTEXT_SCHEMA,true),path:flag(env.AI_CONTEXT_DOCUMENT_PATH,true)},
       output,timeout:number(env.LLM_TIMEOUT_MS,1000,180000,45000),
       temperature:number(env.LLM_TEMPERATURE,0,2,undefined,true),
       stream:flag(env.LLM_STREAM),legacy
@@ -70,7 +72,7 @@ export function profiles(env){
         key=text(env['LLM_KEY_'+keySlot],16384)
       }
       if(key)text(key,16384)
-      return {id,label,model:text(model),key,url,contextWindow,supportsTools,supportsStream}
+      return {budget:allowance(contextWindow,output,settings.cap),id,label,model:text(model),key,url,contextWindow,supportsTools,supportsStream}
     })
     check(ids.has(defaultProfileId))
     return {...settings,models,defaultProfileId}
@@ -81,6 +83,6 @@ export function published(config,v2){
   if(!config)return {model:null}
   const {models,defaultProfileId}=config
   const model=models.find(p=>p.id===defaultProfileId).label
-  return v2?{model,defaultProfileId,contextOptions:{...config.contextOptions,tools:!!config.tools,search:!!config.tools?.search,limit:config.tools?.limit},profiles:models.map(({id,label,supportsStream,supportsTools})=>
+  return v2?{model,defaultProfileId,contextOptions:{...config.contextOptions,budgets:Object.fromEntries(models.map(m=>[m.id,m.budget])),tools:!!config.tools,search:!!config.tools?.search,limit:config.tools?.limit},profiles:models.map(({id,label,supportsStream,supportsTools})=>
     ({id,label,supportsStream,supportsTools}))}:{model}
 }

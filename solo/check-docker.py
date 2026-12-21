@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HERE = ROOT / "solo"
 COMPOSE = HERE / "compose.yaml"
 AI_CASES = runpy.run_path(str(HERE / "tests/ai/compose.py"))
-RUNTIME = {"server.mjs", "database.mjs", "store.mjs", "context.mjs", "ai.mjs", "tool-schema.mjs", "tools.mjs", "profiles.mjs",
+RUNTIME = {"server.mjs", "database.mjs", "store.mjs", "context.mjs", "ai.mjs", "budget.mjs", "tool-schema.mjs", "tools.mjs", "profiles.mjs",
            "backup.mjs", "extensions.mjs", "content.mjs", "schema.mjs", "protocol.mjs", "index.html", "style.css"}
 
 
@@ -40,7 +40,7 @@ def static_checks():
     allow = (HERE / "Dockerfile.dockerignore").read_text().splitlines()
     assert allow[:4] == ["**", "!LICENSE", "!solo/", "solo/**"]
     files = RUNTIME | {"test.mjs", "build.mjs", "describe.mjs", "package.json", "package-lock.json", "app.jsx"}
-    files |= {"editor/" + name for name in ("adapter.mjs", "assistant.jsx", "files.mjs", "labels.mjs", "screen.jsx", "start.mjs", "surface.jsx", "table.mjs")}
+    files |= {"editor/" + name for name in ("adapter.mjs", "assistant.jsx", "selection.mjs", "files.mjs", "labels.mjs", "screen.jsx", "start.mjs", "surface.jsx", "table.mjs")}
     assert "COPY solo/editor ./editor" in recipe
     files |= {"document/" + name for name in (
         "views/index.mjs", "views/json.mjs", "model/index.mjs", "model/structure.mjs", "schema/bm-v1.schema.json",

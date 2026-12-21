@@ -1,8 +1,10 @@
+import {plain} from './document/views/index.mjs'
 import {api,key,workspace} from './editor/start.mjs'
 import {shortDate as date,characterCount} from './editor/labels.mjs'
 import {useScreen} from './editor/screen.jsx'
 import {importFile,download} from './editor/files.mjs'
 import {uid} from './editor/table.mjs'
+import {markdownSelection,around} from './editor/selection.mjs'
 import {Assistant} from './editor/assistant.jsx'
 import React,{useState,useEffect,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
@@ -121,7 +123,28 @@ function Desk(){
   const [q,search]=useState(''),[matches,found]=useState(null),[tag,filter]=useState(''),[trash,bin]=useState(false)
   const [preview,view]=useState(false),[panel,show]=useState(''),[history,versions]=useState([]),[old,inspect]=useState(null)
   const [link,url]=useState('')
-  const pending=useRef()
+  const pending=useRef(),capture=useRef()
+  function openAI(){
+    if(preview)return fail('작성 탭에서 전송할 본문을 다시 선택하세요.')
+    if(composing.current||busy)return
+    try{
+      const range=rich?adapter.current.selection():markdownSelection(body.current,doc.body)
+      const w=work.current,seq=w.seq
+      const full=rich?plain(content().document.blocks):doc.body
+      capture.current={range,full,valid:()=>work.current===w&&w.seq===seq,
+        surrounding:()=>around(rich?adapter.current.contextBlocks():markdown().markdownBlocks(doc.body),range)}
+      fail('');show('AI 도우미')
+    }catch{fail('본문 크기와 선택 위치를 확인하고 다시 선택하세요.')}
+  }
+  function closePanel(){
+    if(busy&&!pending.current)return
+    pending.current?.abort()
+    show('');fail('');tell('')
+    if(panel==='AI 도우미'&&rich&&capture.current?.range&&!preview){
+      const saved=capture.current
+      setTimeout(()=>{if(saved.valid())adapter.current?.focus()},0)
+    }
+  }
   function setAI({profiles,defaultProfileId,contextOptions}){configure({profiles,defaultProfileId,contextOptions})}
   const [nav,menu]=useState(window.innerWidth>760),[folded,fold]=useState([])
   const body=useRef(),lock=useRef(false)
@@ -368,7 +391,7 @@ function Desk(){
         <small>{doc.trashed?'휴지통':dirty?'저장 전':doc.id?'v'+doc.rev+' · '+date(doc.updated):'새 문서'}</small>
         <div className="actions">
           {!doc.trashed&&!blocked&&<>
-            {!screen.wide&&<button onClick={()=>{if(!composing.current&&!busy)show('AI 도우미')}}>✦ AI</button>}
+            {!screen.wide&&<button onClick={openAI}>✦ AI</button>}
             <button disabled={!doc.id||dirty} title="저장 후 버전 기록 보기" onClick={()=>run(async()=>{versions(await api('history',{id:doc.id}));inspect(null);show('버전 기록')})}>기록</button>
             <button disabled={!doc.id} onClick={()=>show('링크 공유')}>{shared?'공유 중':'공유'}</button>
             <button className="primary" disabled={!dirty||busy||ime} title="Ctrl+S" onClick={save}>저장</button>
@@ -409,7 +432,7 @@ function Desk(){
         </>}
       </div>
     </main>
-    {panel&&<Modal title={panel} close={()=>{if(pending.current)pending.current.abort();if(!busy||pending.current){show('');fail('');tell('')}}}>
+    {panel&&<Modal title={panel} close={closePanel}>
       {panel==='문서 관리'&&<>
         {blocked?<button onClick={()=>download(doc.title,{type:'application/json',bytes:doc.content.payload??JSON.stringify(doc.content.document),extension:'.json'})}>원본 내려받기</button>:<>
           {!rich?<button onClick={()=>download(doc.title,{type:'text/markdown',bytes:doc.body,extension:'.md'})}>본문 .md 내보내기</button>:
@@ -477,9 +500,11 @@ function Desk(){
         {link&&<><input readOnly aria-label="공유 주소" value={link} onFocus={e=>e.target.select()}/><button onClick={()=>run(async()=>{await navigator.clipboard.writeText(link);tell('복사 완료')})}>링크 복사</button></>}
         {(shared||link)&&<button className="danger" onClick={()=>run(async()=>{await api('revoke',{id:doc.id});url('');await refresh();tell('공유 해제 완료')})}>공유 해제</button>}
       </>}
-      {panel==='AI 도우미'&&<Assistant Page={Page} {...{ai,doc,list,busy,pending,run,rich,content,dirty}}
+      {panel==='AI 도우미'&&<Assistant capture={capture.current} Page={Page} {...{ai,doc,list,busy,pending,run,rich,dirty}}
         append={answer=>{
-          if(rich)adapter.current.command('append',answer)
+          if(rich){
+            if(!adapter.current.command('append',answer))return fail('제안을 추가할 수 없습니다. 본문 크기와 서식을 확인하세요.')
+          }
           else edit({body:doc.body+'\n\n'+answer})
           show('');view(false)
         }}/>}

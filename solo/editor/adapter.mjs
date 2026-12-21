@@ -233,7 +233,9 @@ export function createAdapter(element,onError=()=>{}){
         if(ancestor(s,'cell'))return false
         d(s.tr.replaceSelectionWith(schema.nodeFromJSON(node(grid([['',''],['','']]))),false))
       }else if(action==='append'){
-        d(s.tr.insert(s.doc.content.size,schema.nodeFromJSON(node(paragraph(arg)))))
+        const tr=s.tr.insert(s.doc.content.size,schema.nodeFromJSON(node(paragraph(arg))))
+        documentOf(tr.doc)
+        d(tr)
       }else if(['heading','paragraph','align','codeBlock'].includes(action)){
         if(!p.parent.isTextblock)return false
         const {id,level,language,...rest}=p.parent.attrs.meta
@@ -269,6 +271,38 @@ export function createAdapter(element,onError=()=>{}){
   }
   return {
     load,command,capabilities:Object.freeze([...actions]),
+    selection(){
+      const {doc,selection:{empty,from,to}}=view.state
+      if(empty)return null
+      let text='',previous
+      doc.nodesBetween(from,to,(node,pos)=>{
+        if(!node.isTextblock)return
+        const start=pos+1
+        const point=doc.resolve(start)
+        let cell,row
+        for(let d=point.depth;d;d--){
+          if(point.node(d).type.name==='row')row=point.before(d)
+          if(point.node(d).type.name==='cell')cell=point.before(d)
+        }
+        if(previous)text+=row!==undefined&&row===previous.row&&cell!==previous.cell?'\t':'\n'
+        text+=node.textBetween(Math.max(0,from-start),Math.min(to-start,node.content.size),'',
+          n=>n.type.name==='hardBreak'?'\n':'')
+        previous={cell,row}
+        return false
+      })
+      if(!text||!text.isWellFormed())throw Error()
+      return {text,from,to}
+    },
+    contextBlocks(){
+      const blocks=[]
+      view.state.doc.descendants((node,pos)=>{
+        if(!node.isTextblock)return
+        blocks.push({type:node.type.name,start:pos+1,end:pos+1+node.content.size,
+          text:node.textBetween(0,node.content.size,'','\n')})
+        return false
+      })
+      return blocks
+    },
     snapshot(){
       if(dead||!view)throw Error('CLOSED')
       if(view.state.doc.eq(initial))return structuredClone(original)

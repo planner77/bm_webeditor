@@ -58,9 +58,18 @@ export function material(request,options){
   }
   const data={prompt,body}
   if(context===undefined)return data
-  only(context,['kind','source','mode','metadata','schemaParts'])
+  only(context,['kind','source','mode','metadata','schemaParts','excerpts'])
   const {kind,source,mode,metadata,schemaParts}=context
-  if(!['markdown','rich'].includes(kind)||!['draft','saved'].includes(source)||mode!=='document')throw Error()
+  if(!['markdown','rich'].includes(kind)||!['draft','saved'].includes(source)||!['document','selection'].includes(mode))throw Error()
+  if(mode==='selection'&&(!body||typeof body!=='string'))throw Error()
+  if(context.excerpts!==undefined){
+    if(mode!=='selection'||!Array.isArray(context.excerpts)||context.excerpts.length>8)throw Error()
+    data.excerpts=context.excerpts.map(item=>{
+      only(item,['kind','text'])
+      if(!['heading','paragraph'].includes(item.kind)||typeof item.text!=='string'||!item.text)throw Error()
+      return {kind:item.kind,text:item.text}
+    })
+  }
   if(metadata!==undefined){
     if(!options.path)throw Error()
     only(metadata,['ancestors','title','tags'])

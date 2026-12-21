@@ -116,6 +116,7 @@ export function reviewMarkdownCopy(file) {
 // destinations and raw HTML. Unsupported Markdown never needs a rich round trip.
 export function markdownBlocks(source){
   const blocks=[]
+  const bom=Number(source.charCodeAt(0)===0xfeff)
   function text(n){
     if(['html','definition','image','imageReference'].includes(n.type))return ''
     if(n.type==='break')return '\n'
@@ -123,7 +124,7 @@ export function markdownBlocks(source){
   }
   function visit(n){
     if(['paragraph','heading','table','code'].includes(n.type)){
-      blocks.push({type:n.type,text:text(n),level:n.depth})
+      blocks.push({type:n.type,text:text(n),level:n.depth,start:n.position.start.offset+bom,end:n.position.end.offset+bom})
     }else n.children?.forEach(visit)
   }
   visit(markdown.parse(source))

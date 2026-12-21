@@ -13,9 +13,10 @@ const registry=[
   ['AC5','npm','run','build'],
   ['AC1–4','node','--test','test.mjs'],
   ['#51 AI01','node','--test','tests/ai/profiles.test.mjs'],
-  ['#51 AI01 UI','python3','tests/ai/browser.py'],
+  ['#50–54 AI01–04 UI I2–3','python3','tests/ai/browser.py'],
   ['#52 AI02','node','--test','tests/ai/context.test.mjs'],
   ['#53 AI03','node','--test','tests/ai/tools.test.mjs','tests/ai/negative.test.mjs'],
+  ['#54 AI04','node','--test','tests/ai/budget.test.mjs'],
   ['#40 V03-01–10','node','--test','tests/persistence/v03.test.mjs'],
   ['#41 V04','python3','tests/migration/v04.py'],
   ['#41 V05-01–05','python3','tests/migration/v05.py'],
@@ -51,7 +52,7 @@ for(const file of files.sort()){
   hash.update(file+'\0').update(readFileSync(file))
   if(file.endsWith('.mjs'))execFileSync('node',['--check',file])
 }
-console.log('#33/#34/#38/#39/#40/#41/#42–49',hash.digest('hex'),process.version,process.platform,process.arch)
+console.log('#33/#34/#38/#39/#40/#41/#42–54',hash.digest('hex'),process.version,process.platform,process.arch)
 for(const [ac,cmd,...args] of registry){
   const started=Date.now()
   console.log(ac,cmd,...args)
