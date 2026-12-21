@@ -15,7 +15,12 @@ export class BMElement extends HTMLElement{
   attributeChangedCallback(){this.#paint()}
   disconnectedCallback(){this.destroy()}
   #paint(){
-    if(!this.#root||!this.#host||this.#key===undefined)return
+    if(!this.#root)return
+    if(!this.#host||this.#key==null){
+      this.#api.current?.destroy()
+      this.#root.render(null)
+      return
+    }
     this.#root.render(<BMEditor host={this.#host} documentKey={this.#key} ref={this.#api}
       readOnly={this.hasAttribute('readonly')}
       onEvent={(name,detail)=>this.dispatchEvent(new CustomEvent(name,{detail}))}/>)
