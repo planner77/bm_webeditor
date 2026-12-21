@@ -6,6 +6,7 @@ import {openDatabase} from './database.mjs'
 import {digest,token,requireThat} from './store.mjs'
 import {checkEnvelope,parseRequest} from './protocol.mjs'
 import {profiles,published} from './profiles.mjs'
+import {openEvidence} from './tools.mjs'
 import {suggest} from './ai.mjs'
 
 export function site(config,connect=openDatabase){
@@ -20,7 +21,9 @@ export function site(config,connect=openDatabase){
   // Only compress the static bundle. Never mix owner data with compressed output.
   const bundle=checking?null:gzipSync(assets.get('/app.js'))
   const db=connect(config)
-  const sessions=new Map()
+  const sessions=new Map(),evidence=new Map()
+  function forget(sid){sessions.delete(sid);evidence.delete(sid)}
+  const observing=new Set()
   let attempts=[]
   const secure=origin.startsWith('https:')
   const cookie=secure?'__Host-bmsolo':'bmsolo'
@@ -74,14 +77,14 @@ export function site(config,connect=openDatabase){
       const sid=(req.headers.cookie||'').split('; ').find(v=>v.startsWith(cookie+'='))?.slice(cookie.length+1)
       const setCookie=(s,ttl)=>res.setHeader('Set-Cookie',cookie+'='+s+'; HttpOnly; SameSite=Strict; Path=/; Max-Age='+ttl+(secure?'; Secure':''))
       const now=Date.now()
-      for(const [key,until] of sessions) if(until<=now) sessions.delete(key)
+      for(const [key,until] of sessions) if(until<=now)forget(key)
       if(op==='login'){
         checkEnvelope(op,data)
         attempts=attempts.filter(t=>t>now-60000)
         requireThat(attempts.length<12,429,'잠시 후 다시 시도하세요.')
         attempts.push(now)
         requireThat(typeof data.password==='string' && timingSafeEqual(Buffer.from(digest(password)),Buffer.from(digest(data.password))),401,'비밀번호를 확인하세요.')
-        sessions.delete(sid)
+        forget(sid)
         const s=token()
         sessions.set(s,now+28800000)
         setCookie(s,28800)
@@ -103,20 +106,57 @@ export function site(config,connect=openDatabase){
       }
       checkEnvelope(op,data)
       if(op==='logout'){
-        sessions.delete(sid)
+        forget(sid)
         setCookie('',0)
         return json(200,{})
       }
       if(checking)requireThat(['status','list','history','version','get','drafts'].includes(op),403,'읽기 전용 점검 중입니다.')
       if(op==='workspace')return json(200,{...await db.run(op,data),...published(ai,true)})
       if(op==='status') return json(200,{...checking?{readOnly:true}:{},protocolVersion:2,databaseGeneration:1,formats:['markdown','rich'],richUI:!checking&&data.protocolVersion===2,richSharing:!checking&&data.protocolVersion===2,...published(!checking&&ai,data.protocolVersion===2)})
+      if(op==='evidence'){
+        const entry=evidence.get(sid)?.get(data.ref)
+        requireThat(entry&&entry.until>now,403,'조회 권한이 만료되었습니다. 다시 요청하세요.')
+        return json(200,openEvidence(db.aiRead,entry.pin,entry.order))
+      }
       if(op==='assist'){
+        const grants=new Map()
+        evidence.set(sid,grants)
         const controller=new AbortController()
         res.once('close',()=>controller.abort())
         const authorize=()=>requireThat(sessions.get(sid)>Date.now(),401,'세션이 만료되었습니다. 다시 로그인하세요.')
-        return json(200,await suggest(ai,data,{cancel:controller.signal,authorize,read:db.aiRead}))
+        const watch={controller,documents:data.retrieval?.documents,base:data.base}
+        observing.add(watch)
+        let result
+        try{result=await suggest(ai,data,{cancel:controller.signal,authorize,read:db.aiRead})}
+        catch(error){
+          requireThat(!watch.trashed,409,'조회할 저장본이 변경되었습니다. 다시 선택하세요.')
+          throw error
+        }finally{observing.delete(watch)}
+        if(result.evidence){
+          authorize()
+          requireThat(evidence.get(sid)===grants,409,'이후 요청이 있습니다. 다시 조회하세요.')
+          result.evidence=result.evidence.map(({pin,order})=>{
+            const ref=token()
+            const [{title}]=db.aiRead([pin])
+            grants.set(ref,{pin,order,until:Date.now()+300000})
+            return {ref,title,rev:pin.version,order}
+          })
+        }
+        return json(200,result)
       }
-      return json(200,await db.run(op,data))
+      const response=await db.run(op,data)
+      if(op==='trash'){
+        for(const grants of evidence.values())for(const [ref,entry] of grants){
+          if(entry.pin.id===data.id)grants.delete(ref)
+        }
+        for(const watch of observing){
+          if(watch.base?.id===data.id||Array.isArray(watch.documents)&&watch.documents.some(d=>d?.id===data.id)){
+            watch.trashed=true
+            watch.controller.abort()
+          }
+        }
+      }
+      return json(200,response)
     }catch(e){
       const status=Number.isInteger(e.status)?e.status:500
       json(status,{error:status===500?'서버 처리에 실패했습니다. 저장 여부를 확인하세요.':e.message})

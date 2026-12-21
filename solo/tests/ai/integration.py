@@ -10,7 +10,14 @@ def reply(payload):
         return {"choices": [{"message": {"content": "제안 완료"}}]}
     ref = user["documents"][0]["docRef"]
     turn = len(payload["messages"]) // 2
-    if turn == 1:
+    extended = user['documents'][0].get('past')
+    if extended and turn == 1:
+        name, args = 'compare_versions', dict(docRef=ref,offset=0,limit=2)
+    elif extended and turn == 2:
+        name, args = 'get_related_documents', dict(query='근거',limit=2)
+    elif extended:
+        return {"choices":[{"message":{"content":"[위조](https://example.invalid)"}}]}
+    elif turn == 1:
         name, args = 'search_documents', dict(query='근거', limit=1)
     elif turn == 2:
         name, args = 'get_document_outline', dict(docRef=ref, offset=0, limit=1)
@@ -87,6 +94,40 @@ def integrate(page, origin, secret, mock):
     page.keyboard.press('Escape')
     print('PASS I2 selected draft, A only, 4 turns, DB history, draft, share unchanged and plain switch')
 
+    button('✦ AI').click()
+    label('이번 요청에서 조회 허용').check()
+    page.get_by_role('checkbox', name='목록 2 · 같은 제목 · v2').check()
+    label('문서 관계·표 구조·버전 조회와 근거 확인').check()
+    version = dialog.get_by_role('spinbutton')
+    expect(version).to_have_accessible_name('목록 2. 같은 제목 · v2와 비교할 이전 버전')
+    version.fill('2')
+    expect(button('제안 요청')).to_be_disabled()
+    version.fill('1')
+    label('제목·본문·태그 검색 허용').check()
+    label('관련 문서 검색 허용').check()
+    start = len(mock.calls)
+    button('제안 요청').click()
+    expect(dialog).to_contain_text('위조')
+    expect(dialog.locator('a')).to_have_count(0)
+    assert len(mock.calls) == start+3
+    wire=json.dumps(mock.calls[start:],ensure_ascii=False)
+    assert 'D-OLD' in wire and 'A-ONLY' in wire and 'B-PRIVATE' not in wire
+    dialog.get_by_text('조회한 근거 확인',exact=False).click()
+    source_button=dialog.get_by_role('button',name='같은 제목 · v1 · 블록 1')
+    source_button.press('Enter')
+    expect(dialog).to_contain_text('D-OLD')
+    for width in [390,1440]:
+        page.set_viewport_size({"width":width,"height":850})
+        assert dialog.evaluate("el=>el.scrollWidth<=el.clientWidth")
+        if os.environ.get('BM_SHOTS'):
+            dialog.screenshot(path=os.path.join(os.environ['BM_SHOTS'],f'evidence-{width}.png'))
+    api('trash',id=a['id'],rev=2)
+    source_button.click()
+    expect(dialog).to_contain_text('접근할 수 없거나')
+    expect(dialog).not_to_contain_text('D-OLD')
+    page.keyboard.press('Escape')
+    expect(field).to_have_value(source)
+    print('PASS AI06/07 opt-in version, local related, verified evidence, forged link, trash, focus')
     field.fill('# 승인 제목\n\n앞 문단\n\n선택\n\n제외 문단')
     field.evaluate("el=>el.setSelectionRange(el.value.indexOf('선택'),el.value.indexOf('선택')+2)")
     button('✦ AI').click()

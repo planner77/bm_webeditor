@@ -144,5 +144,5 @@ export async function suggest(config,request,{cancel,authorize=()=>{},read}={}){
       requireThat(e.upstream!==429,502,'모델 요청이 많습니다. 잠시 후 다시 시도하세요.')
     }
     requireThat(false,502,'모델 주소, 인증서, 응답 형식 또는 연결 상태를 확인하세요.')
-  }
+  }finally{session?.dispose()}
 }

@@ -244,13 +244,14 @@ export function library(path,checkpoint=()=>{},readOnly=false){
       requireThat(!readOnly,403)
       return transaction(false,()=>{
         const columns=includeBody?',tags,body,payload':''
-        const find=query(`SELECT title,updated,kind,schema_version${columns}
-          FROM books JOIN versions USING(id,rev) JOIN version_content USING(id,rev)
-          WHERE books.id=? AND books.rev=? AND trashed=0`)
-        return documents.map(({id,rev})=>{
-          const row=find.get(id,rev)
+        // Even historical reads require a live, unchanged head.
+        const find=query(`SELECT parent,title,updated,kind,schema_version${columns}
+          FROM versions v JOIN version_content USING(id,rev) JOIN books b ON b.id=v.id
+          WHERE b.id=? AND b.rev=? AND b.trashed=0 AND v.rev=?`)
+        return documents.map(({id,rev,version=rev})=>{
+          const row=find.get(id,rev,version)
           requireThat(row&&supported(row),409,'조회할 저장본이 변경되었습니다. 다시 선택하세요.')
-          return {id,rev,...row}
+          return {id,rev:version,...row}
         })
       })
     },
