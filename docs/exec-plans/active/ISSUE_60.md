@@ -8,3 +8,13 @@
 - REUSE_DECISION · 서버의 기존 기동 조건과 환경 변수, Compose 제어 파일을 재사용한다. 설정 우회나 별도 인증 경로를 추가하지 않는다.
 - TEST_LIFECYCLE_REVIEW · [회귀 목록](../../REGRESSION_INDEX.md)과 #33·34·59 이력 확인. 기존 긴 값 인증·로그아웃·권한·복구 검사를 유지하고 [서버 테스트](../../../solo/test.mjs)에 합성 경계값만 추가한다.
 - AC1 누락·빈 값·11자 거부, 12자 허용. AC2 기존 긴 값과 인증 보호 확인, 정적·오프라인 빌드·회귀·Chromium 및 격리 Docker 복원 검사. AC3 일반 fast-forward 이후 백업·복구 확인, 동일 이미지로 로컬 전환, 이전 인증 거부와 새 로그인·준비 상태 확인. 데이터·스키마·버전·의존성 변경 없음.
+
+## 로컬 검증
+
+구현 `a5a2be2e25384731818f4dfce73a74621cd2c7b3`, Linux x64, Node 24.22.3, npm 11.19.1, Python 3.12.11, Chromium 153.0.8010.12, Compose 5.5.1. [기존 검증기](../../../solo/verify.mjs) 지문 `c2aa95342e1d6401d77e6e98002b71a2b05f95b753fe3b3f157046f24ef8da7a`, lock SHA-256 `9e571cf1509d58a69665a2dd494be547e92de96e7d0973811e7303ec77a14f95`.
+
+- AC1 PASS. [처음 실패와 재검사](../../ISSUE_60_FAILURE_ANALYSIS.md). 기존 인증 검사 유지. 로그인 비교·쿠키·시도 횟수·Origin 및 DB 코드 차이 없음.
+- AC2 PASS. solo에서 `node verify.mjs --check-schema` exit 0. 오프라인 ci, 라이선스·구문·schema·빌드·Node 181건(제외 0), Python 이전 20건 및 Chromium 회귀 통과. 별도 Solo lint·typecheck 명령 없음. 저장 형식·성능·외부 호스트 변경이 없어 선택적 V12 성능 및 Windows 추가 실측은 범위 밖이다.
+- `docker build --platform linux/amd64 --provenance=false --load -f solo/Dockerfile` 및 `python3 check-docker.py --run --image <로컬 태그>` exit 0. 이미지 ID `sha256:b35719aace5174453d5c5d85d455a0a0cedcd89b4cd5f20723548f28b178b4b5`, 런타임 22개 파일 일치, 격리 백업·복원 및 재생성 통과. 같은 이미지에 임시 DB와 합성 값을 사용해 11자 기동 거부, 12자 기동, Chromium 오입력 401·로그인 200·로그아웃 확인. npm audit 및 Syft SBOM 기반 Grype(DB 2026-12-20) 보고 0건, exit 0.
+- AC3 사전 점검 PASS. 기존 0.4.0과 로컬 빌드에서 암호화 백업의 복제·복원과 링크 폐기를 격리 검증했다. 원본과 복제본 테이블 6개 일치. 운영 적용은 main 반영 후 진행한다.
+- 문서 · Solo README·운영 안내·설정 예시·회귀 원장 동기화. DESIGN, AGENTS는 제품 구조와 실행 정책 변경이 없어 N/A. 기존 로컬 gh 계정 planner77의 push 및 초과 admin 권한 확인, 설정 변경 없음. Actions 비활성, 규칙 집합 없음, classic 보호 없음.
