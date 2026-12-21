@@ -30,6 +30,7 @@ def check(page, browser, url, secret):
     click = lambda s: button(s).click()
     field("소유자 비밀번호").fill(secret)
     click("로그인")
+    click("새 Markdown 문서")
     title = '설비 운영 가이드'
     field("제목").fill(title)
     field("태그").fill("설비, 운영")
@@ -80,7 +81,7 @@ def check(page, browser, url, secret):
     expect(guest.get_by_text("유효하지 않거나 만료된 링크입니다.")).to_be_visible()
     click("닫기")
     click("더보기")
-    click("하위 문서 만들기")
+    click("하위 Markdown 문서 만들기")
     field("제목").fill("Hướng dẫn · "+"검증"*60)
     field("태그").fill("초안, sample")
     field("본문").fill("fixture")

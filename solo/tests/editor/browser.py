@@ -48,6 +48,9 @@ def run(browser,url,password,pw):
         button(name).click()
     def label(name):
         return p.get_by_label(name,exact=True)
+    expect(p.locator('.ProseMirror > p')).to_have_count(1)
+    assert not api('drafts') and not api('list')
+    click('새 Markdown 문서')
     label('제목').fill('문서')
     label('본문').fill('# 하나\n\n본문')
     click('저장')
@@ -85,7 +88,7 @@ def run(browser,url,password,pw):
         expect(p.get_by_text('저장 완료',exact=True)).to_be_visible()
         assert api('get',id=1)['rev']==2 and not errors,errors
         print('PASS V07/V13 IBus Hangul, X11 composition, undo redo, Ctrl+S, guarded transition')
-        click('＋ 새 문서')
+        click('새 Markdown 문서')
         label('제목').fill('IME-MD')
         field=label('본문')
         field.click()
@@ -324,7 +327,7 @@ def run(browser,url,password,pw):
     expect(guest.locator('article table')).to_have_count(1)
     print('PASS V10 split, merge, inert HTML and TSV, saved structure and fixed guest')
     click('문서함 열기')
-    click('＋ 새 문서')
+    click('새 Markdown 문서')
     label('제목').fill('M2')
     label('본문').fill(m2['content']['source'])
     click('문서 개요')

@@ -3,7 +3,7 @@ import {api,key,workspace} from './editor/start.mjs'
 import {shortDate as date,characterCount} from './editor/labels.mjs'
 import {useScreen} from './editor/screen.jsx'
 import {importFile,download} from './editor/files.mjs'
-import {uid} from './editor/table.mjs'
+import {paragraph,uid} from './editor/table.mjs'
 import {markdownSelection,around} from './editor/selection.mjs'
 import {markdownScope,parseProposal,replaceMarkdown,textareaValue,textareaEdit,proposalError,staleProposal} from './editor/proposal.mjs'
 import {Assistant} from './editor/assistant.jsx'
@@ -74,6 +74,11 @@ function Modal({title,close,children}){
   </dialog>
 }
 const fresh=parent=>({title:'',body:'',tags:'',parent})
+function createNew(parent,kind='rich'){
+  const content=kind==='markdown'?{kind,source:''}:
+    {kind,document:{format:'bm.document',schemaVersion:1,blocks:[paragraph('')]}}
+  return {...fresh(parent),content}
+}
 const unpack=d=>({...d,body:d.content?.source??d.body??''})
 const session=id=>({session:uid(),draftKey:id?'doc_'+id:'new_'+uid(),seq:0,start:0})
 // Let the textarea own typing and undo. Only replace its value for external edits
@@ -152,7 +157,7 @@ const Documents=React.memo(function Documents({list,live,q,matches,tag,trash,fol
 
 function Desk(){
   const [loginError,setLoginError]=useState('')
-  const [login,auth]=useState(null),[ai,configure]=useState({}),[list,rows]=useState([]),[doc,set]=useState(fresh(null))
+  const [login,auth]=useState(null),[ai,configure]=useState({}),[list,rows]=useState([]),[doc,set]=useState(()=>fresh(null))
   const [dirty,mark]=useState(false),[busy,wait]=useState(false),[error,fail]=useState(''),[note,tell]=useState('')
   const [q,search]=useState(''),[matches,found]=useState(null),[tag,filter]=useState(''),[trash,bin]=useState(false)
   const [preview,view]=useState(false),[panel,show]=useState(''),[history,versions]=useState([]),[old,inspect]=useState(null)
@@ -330,7 +335,7 @@ function Desk(){
         const {list,first,draftCount,...settings}=await workspace()
         setAI(settings)
         rows(list)
-        replace(first??fresh(null))
+        replace(first??createNew(null))
         if(draftCount)tell('서버 초안 '+draftCount+'개 · 더보기에서 복구하세요.')
       }
       auth(true)
@@ -392,7 +397,7 @@ function Desk(){
   function open(id){
     if(discard())run(async()=>replace(await api('get',{id})))
   }
-  function newDoc(parent){if(!lock.current&&discard()){replace(fresh(parent));bin(false);filter('');search('');fold([]);fail('');tell('')}}
+  function newDoc(parent,kind){if(!lock.current&&discard()){replace(createNew(parent,kind));bin(false);filter('');search('');fold([]);fail('');tell('')}}
   function insert(prefix,suffix='',sample='텍스트'){
     if(lock.current)return
     const el=body.current
@@ -426,7 +431,7 @@ function Desk(){
     if(!doc.trashed&&!confirm('문서를 휴지통으로 보내고 공유를 해제할까요?'))return
     run(async()=>{
       await api(doc.trashed?'recover':'trash',{id:doc.id,rev:doc.rev})
-      replace(doc.trashed?await api('get',{id:doc.id}):fresh(null));bin(false);await refresh()
+      replace(doc.trashed?await api('get',{id:doc.id}):createNew(null));bin(false);await refresh()
     })
   }
   const message=error?<><p role="alert">{error}</p><span role="status">{note}</span></>:<span role="status" data-reserve={draftWarning}>{busy?'처리 중…':note||(dirty?draftWarning:'')}</span>
@@ -439,7 +444,8 @@ function Desk(){
     {nav&&!screen.wide&&<aside>
       <header>{brand}<button aria-label="문서함 접기" onClick={()=>menu(false)}>«</button></header>
       <nav><button aria-pressed={!outline} onClick={()=>toggle(false)}>문서함</button><button aria-pressed={outline} onClick={()=>toggle(true)}>개요</button></nav>
-      {outline?outlinePanel:<><button className="primary" onClick={()=>newDoc(null)}>＋ 새 문서</button>
+      {outline?outlinePanel:<><button className="primary" disabled={busy||ime} onClick={()=>newDoc(null)}>＋ 새 문서</button>
+      <button disabled={busy||ime} onClick={()=>newDoc(null,'markdown')}>새 Markdown 문서</button>
       <input aria-label="검색" type="search" placeholder="제목, 본문, 태그 검색" maxLength={200} value={q} onChange={e=>search(e.target.value)}/>
       <nav><button aria-pressed={!trash} onClick={()=>{bin(false);filter('');search('')}}>내 문서 {live.length}</button>
       <button aria-pressed={trash} onClick={()=>{bin(true);filter('');search('')}}>휴지통 {list.length-live.length}</button></nav>
@@ -511,7 +517,8 @@ function Desk(){
           if(input)run(()=>readFile(input))
         }}/></label>
         <button onClick={()=>run(recovery)}>초안 복구</button>
-        {doc.id&&!doc.trashed&&<><button disabled={dirty} onClick={()=>newDoc(doc.id)}>하위 문서 만들기</button>
+        {doc.id&&!doc.trashed&&<><button disabled={dirty||busy||ime} onClick={()=>newDoc(doc.id)}>하위 문서 만들기</button>
+        <button disabled={dirty||busy||ime} onClick={()=>newDoc(doc.id,'markdown')}>하위 Markdown 문서 만들기</button>
         <button className="danger" disabled={dirty||busy} onClick={move}>휴지통으로 이동</button></>}
       </>}
       {panel==='초안 복구'&&<>

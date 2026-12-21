@@ -49,7 +49,7 @@ def integrate(page, origin, secret, mock):
     page.goto(origin)
     button = lambda name: page.get_by_role('button', name=name, exact=True)
     label = lambda name: page.get_by_label(name, exact=True)
-    button('＋ 새 문서').click()
+    button('새 Markdown 문서').click()
     label('제목').fill('비공개 작성')
     field = label('본문')
     source = 'OUTSIDE\n\n선택한 문단\n\nSECRET'
@@ -160,7 +160,7 @@ def manual_scope(page, origin, secret, mock):
     button = lambda name: page.get_by_role('button', name=name, exact=True)
     page.get_by_label('소유자 비밀번호').fill(secret)
     button('로그인').click()
-    button('＋ 새 문서').click()
+    button('새 Markdown 문서').click()
     field = page.get_by_label('본문', exact=True)
     field.fill("keep OUTSIDE")
     field.evaluate("el=>el.setSelectionRange(0,4)")

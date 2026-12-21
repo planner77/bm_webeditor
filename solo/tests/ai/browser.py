@@ -39,6 +39,7 @@ def check(page, origin, secret):
     click = lambda s: button(s).click()
     label("소유자 비밀번호").fill(secret)
     click("로그인")
+    click("새 Markdown 문서")
     label("제목").fill("검토 초안")
     body = label("본문")
     body.fill("현재 편집 중")
