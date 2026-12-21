@@ -1,6 +1,6 @@
 # BM Web Editor
 
-> **2026-12-22 · BM Solo 작업 집중** · [P0 후속 계획](docs/architecture/SOLO_61_65_P0.md) (#61/#62/#63/#65)과 [Codex 실행 프롬프트](docs/exec-plans/active/SOLO_P0_CODEX_PROMPT.md). 기존 비교 평가 작업은 별도 Owner 요청 전까지 중단/보류하고 규칙·이력·미검증 Gate는 보존한다. 현재 운영판 및 정식 이미지의 기능은 변경되지 않았다.
+> **2026-12-22 · BM Solo 0.5.0 소스** · [P0 설계](docs/architecture/SOLO_61_65_P0.md) 및 [검증·게시 기록](docs/exec-plans/active/ISSUE_61.md). [Compose 설치](solo/OPERATIONS.md#050-신규-설치와-폐쇄망-반입), [새 서식 문서와 명시적 Markdown, 표 아래 문단, 편집 폭 및 전체 화면](solo/README.md)을 지원한다. 기존 문서의 원본과 저장 계약은 유지한다. 비교 평가는 별도 Owner 요청까지 중단하며 #24 및 #26~28 Gate를 유지한다.
 
 > [BM Solo AI #50~58 · 구현과 검증](docs/exec-plans/active/ISSUE_50.md) · [P0 검증](docs/architecture/SOLO_50_AI_VALIDATION.md). 통합 소스는 #51~54의 모델 선택·문맥·입력 예산과 [#55~58의 편집 제안·버전별 근거·관련 문서 검색](solo/README.md#편집-제안과-근거-확인), [호스트 서비스 및 MCP](solo/hosts/README.md#서버-내부-mcp-어댑터)를 지원한다. [사용법](solo/README.md#040에서-ai-제안-받기)과 [운영자 설정](solo/OPERATIONS.md#040-모델-연결)을 확인한다. [AI 통합판의 최초 전환 결과](docs/exec-plans/active/ISSUE_50.md#owner-수용과-로컬-전환)도 확인할 수 있다.
 

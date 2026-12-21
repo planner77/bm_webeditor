@@ -7,7 +7,7 @@ import shutil
 import socket
 import subprocess
 from tempfile import TemporaryDirectory
-import urllib.request
+from playwright.sync_api import sync_playwright, expect
 
 from lab import Client, OPENER, SOLO, docker, image_id
 
@@ -91,6 +91,39 @@ def check(image):
             api = Client(origin,cid)
             api.call('login',password=password+'x',expected=401)
             api.call('login',password=password)
+            with sync_playwright() as pw:
+                browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM'),args=['--disable-gpu'])
+                page = browser.new_page()
+                page.goto(origin)
+                def click(label):
+                    page.get_by_role('button',name=label,exact=True).click()
+                def save():
+                    page.keyboard.press('Control+s')
+                    expect(page.get_by_text('저장 완료',exact=True)).to_be_visible()
+                page.get_by_label('소유자 비밀번호').fill(password)
+                click('로그인')
+                title = page.get_by_label('제목',exact=True)
+                title.fill('Parent')
+                save()
+                click('더보기')
+                click('하위 문서 만들기')
+                title.fill('Child')
+                click('표 삽입')
+                editor = page.locator('.ProseMirror')
+                editor.locator('td p').last.click()
+                page.keyboard.insert_text('cell')
+                page.keyboard.press('ArrowDown')
+                page.keyboard.insert_text('tail')
+                expect(editor.locator('table + p')).to_have_text('tail')
+                click('집중 보기')
+                click('전체 화면')
+                expect(page.locator('.shell:fullscreen')).to_have_css('background-color','rgb(255, 255, 255)')
+                page.evaluate('document.exitFullscreen()')
+                expect(page.locator('.wide')).to_have_count(0)
+                save()
+                child = api.v2('get',id=2)
+                assert child['rev']==1 and child['parent']==1 and child['content']['kind']=='rich'
+                browser.close()
             doc = api.call('create',title='Install',tags='',parent=None,body='old\r\n')
             saved = api.call('save',**{**doc,'body':'new'})
             run('logs','--tail','10','solo')
@@ -101,6 +134,7 @@ def check(image):
                     run('up','-d','--force-recreate','--pull','never','--no-build','--wait','solo')
                     assert cid != run('ps','-q','solo')
                 api.call('login',password=password)
+                assert api.v2('get',id=2) == child
                 assert api.call('get',id=doc['id']) == saved
                 assert api.call('version',id=doc['id'],version=1)['body'] == doc['body']
         finally:
