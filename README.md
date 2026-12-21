@@ -234,3 +234,8 @@ DOC-A에서 현재 문서의 JSON snapshot과 HTML fragment를 내보내고, 파
 실제 Windows Excel 검증은 최종 구현 후 Owner가 [테스트 목록](tests/manual/windows-excel.md#owner-실행-목록)에 따라 진행하고 결과를 #24에 기록합니다.
 
 DOC-A 출력·발표 실증의 형식별 관측, 사용 제약과 실제 Windows 수동 절차는 [#22 출력 결과](docs/benchmark/output/RESULTS.md)에서 확인할 수 있습니다.
+
+
+## BM Solo 0.7.0 후속 계획
+
+[#66/#68 상세 설계와 검증](docs/architecture/SOLO_66_68_070.md) · [로컬 Codex 실행](docs/exec-plans/active/SOLO_070_CODEX_PROMPT.md). 제품 0.6.0 유지, 신규 계획은 아직 미검증·미게시. 비교 평가 중단 및 기존 Gate 유지.

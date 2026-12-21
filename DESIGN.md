@@ -514,3 +514,8 @@ R12/R07 구현과 형식별 비교는 [#20 Work Packet](docs/exec-plans/active/I
 ### #22 DOC-A 출력 실증
 
 R14의 수동 경계는 EXTENDED 출력 세션에 적용하며 원본 snapshot에 쓰지 않는다. A4 PDF, 읽기 전용 발표와 SVG feasibility의 관측·손실은 [#22 결과](docs/benchmark/output/RESULTS.md)를 따른다. W10의 가중치 및 기존 비교 Gate는 유지한다.
+
+
+## BM Solo 0.7.0 편집 UI·문서 모델 후속 계획
+
+[표와 컨텍스트 메뉴, 첨자·노트의 화면·호환·검증 계획](docs/architecture/SOLO_66_68_070.md). UX-01~09 적용, 기존 평가 중단 유지. 현재 제품 상태는 0.6.0이며 0.7.0은 미구현 계획이다.

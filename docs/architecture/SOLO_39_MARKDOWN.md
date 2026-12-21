@@ -64,3 +64,8 @@ if (review.available) {
 | IMAGE, ATTACHMENT, CAPTION, TABLE_REF | 이미지·첨부는 대체 문구와 설명으로 표시하고 외부 표는 안내 문구로 바꾼다. 원시 경로나 내부 키를 내보내지 않는다. |
 | ROUND_TRIP, BLOCK_COUNT | 재입력 시 의미가 달라지는 최상위 블록 또는 블록 수 차이를 추가로 알린다. |
 | LINK_CHANGE, TEXT, CONVERSION, 재파싱 오류 | 주소·링크 문구가 달라지거나 자동 링크가 생긴 경우, 한도 초과 또는 파싱 실패 시 사본 제공을 차단한다. 보존 파일은 별도로 받을 수 있다. |
+
+
+## 0.7.0 서식 후속 계획
+
+[첨자 및 노트 사본 정책](../exec-plans/active/ISSUE_68.md). 기존 Markdown FOOTNOTE/HTML 원문 보존을 유지하고 Markdown으로 표현하기 어려운 v2 서식은 원본 파일과 손실 안내에 의존한다. 구현 전 계획.

@@ -55,3 +55,8 @@ const serialized = canonicalJSON(file)
 - `node --test tests/model/v01.test.mjs`로 [설계 예제](../../solo/tests/model/adr.json), M1·M2·R1, [오류 기대값](../../solo/tests/model/invalid.json), 한도와 재직렬화를 확인한다.
 - 별도 검사 도구인 Python jsonschema 4.26.0 환경에서 `python3 tests/model/check-schema.py`로 표준 스키마와 공통 사례를 교차 검증한다. 배포 이미지나 앱 의존성에는 추가하지 않는다.
 - #38 전체 검사는 `node verify.mjs --check-schema`로 두 검사를 먼저 실행한 뒤 기존 오프라인 제품 검사를 수행한다. 별도 Docker 호스트에서 `python3 check-docker.py --run`을 실행한다. 이 단계에서 모델은 제품 번들·Docker 입력에 포함하지 않는다. 최초 소비자가 생길 때 허용 목록과 빌드 및 런타임 검증을 함께 변경한다.
+
+
+## 0.7.0 모델 후속 계획
+
+[첨자 및 노트 모델 v2 계획](../exec-plans/active/ISSUE_68.md). 현재 v1 계약은 그대로 유지하며 신규 기능만 v2로 승격하는 방식은 구현·검증 전 계획이다.

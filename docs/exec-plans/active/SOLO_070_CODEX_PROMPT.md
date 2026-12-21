@@ -1,0 +1,14 @@
+# 로컬 Codex 실행 프롬프트 · BM Solo 0.7.0
+
+저장소 `planner77/bm_webeditor`의 Solo 제품만 대상으로 #66 → #68을 순차 구현, 각 AC 및 통합 검증, 0.7.0 정식 릴리스·운영 전환까지 수행하라. 이전 비교 평가 중단, #24 실제 Excel/Windows IME/사내 LLM·CA 및 #26~28 Gate를 그대로 유지한다. #60 최종 수용/종료 상태와 기존 0.6.0 기록은 재사용하며 재구현하지 않는다.
+
+1. 현재 저장소/root, 실제 작업 폴더/인접 worktree, git status/branch/remote/log, `git fetch origin` 후 최신 main과 AGENTS.md/DESIGN.md/.codex 설정, #60/#66/#68 이슈·댓글, [#66](ISSUE_66.md), [#68](ISSUE_68.md), [공통 설계·검증 계획](../../architecture/SOLO_66_68_070.md), [실패/회귀](../../REGRESSION_INDEX.md), [0.6.0 검증/운영 전환](ISSUE_64.md#060-검증과-운영-전환), [운영 가이드](../../../solo/OPERATIONS.md)를 조사하라. 계획 기준 main c458244, 0.6.0 소스 6c7f7fe. 최신 main과 기존 구현/evidence가 다른 경우 찾은 실제 SHA/path를 기록하고 미확인 구현 가정 금지. 기존 미병합 및 운영 파일/.env/볼륨 삭제 금지.
+2. SINGLE 우선, HIGH 독립 read-only QA 1명 필요 근거 및 실제 모델/effort 기록. #66 기존 table/adapter/surface/host 재사용해 표 명령·선택·상단/컨텍스트 메뉴, 안전 clipboard, Tab/keyboard/IME/undo, 기능/제약 표를 구현하고 I66-V01~06 실행, 직접 검증 커밋. #63·#65와 0.6.0 변경 보존.
+3. #68 첨자 상호 배타/해제, Owner가 승인한 문서 끝 미주(각주·페이지 조판 제외), 참조·정의 원자 변경 및 번호/왕복, v1/v2 model/codec/persistence/share/search/AI/host 구현. v1 schema/bytes/hash 보존, v2 새 기능만 승격, 기존 Markdown bytes/FOOTNOTE 제한 유지, 손실 경고 및 원본 export, unsupported 버전 읽기 전용. I68-V01~06 및 혼재 복합 문서 통합. 직접 검증 커밋. 각 단계 실제 변경·테스트·원장/AC 반영.
+4. 기존 solo/verify.mjs registry의 신규/확장 검사와 지문 포함 확인. 0.7.0 package/lock/version/OCI 일치, 정확 소스 linux/amd64 로컬 이미지 build 후 solo에서 `BM_VERIFY_IMAGE=<검증된-로컬-태그> node verify.mjs --check-schema --v12 --windows`, IBus 독립 빈 포트, Windows 헤드리스 5폭, host, performance, npm audit·SBOM/Grype·OSS/NOTICE·offline install/import, isolated Docker restore 및 QA. 기존 검사 skip/삭제 금지, source/lock/fixture/env drift 시 재실행, raw private. 필수 gate 실패면 게시/배포/종료 중단. 기존 #24 미검증은 별도 추적.
+5. 로컬에서 기존 인증만 사용해 actor/repo/write, main/tag rule/protection, Actions disabled 직접 확인. 설정 조회 불가 시 새 Owner 확인 없이 원격 쓰지 말 것. 정상 main fast-forward만, PR/Actions/강제 push 금지. exact 원격 SHA를 검증한 뒤 SHA GHCR 태그 게시·digest pull·smoke 재검사, 0.7.0 및 latest 동일 digest 확인, v0.7.0 annotated tag/정식 GitHub Release. 기존 release 태그 보존. 0.6.0 digest는 기준선.
+6. 운영 전환은 실제 Owner 승인과 저장/편집 중단 확인 조건으로만 실행. DB+images+설정 암호화 online/동결 백업, 격리 복원/복귀 리허설, 기존 설정/권한/볼륨/포트/LLM 유지, exact digest recreate, readyz/login, 9개 테이블 및 전 버전/자산·hash 대조, 합성 smoke와 저장/재열기/restart/복원. v2 쓰기 후 0.6.0 direct rollback 금지. 실패 시 쓰기 중지하고 최신 백업 보존, 무단 복귀 금지.
+7. README/DESIGN/solo README·OPERATIONS/host 안내/Work Packet/실패 원장/회귀 인덱스/Issue 본문을 실제 상태로 동기화하고 문서만 FF, 원격 SHA/태그/digest/issue 재조회. #68→#66: Owner FINAL 또는 명시적 종료 위임과 AC/필수 검증·게시·운영 gate 충족 후 수동 종료. 최종 수용 승인 미확인 시 OPEN 유지 및 요청. 정리 작업도 병합/보존 확인 후만 수행.
+8. 최종 결과: AC별 PASS/FAIL/BLOCKED/NOT TESTED, 실제 명령/exit/count/time/env/지문, source/문서 SHA, tag/digest, latest, 배포 후 비교 및 복구 결과, 이슈 상태와 잔여 문제. 추정·이전 결과로 완료를 주장하지 않는다.
+
+이번 설계 문서 반영용 Actions 예외는 로컬 구현/릴리스에 승계하지 않는다. 제품 테스트가 실패하거나 환경이 다를 경우 정확히 어떤 gate가 남았는지 알려주고 안전한 완료 단계부터 진행한다.

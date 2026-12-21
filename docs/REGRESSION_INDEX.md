@@ -341,3 +341,8 @@ I22-F07 → V08 latest main drift/ancestry/exact verification; [Work Packet](exe
 ## 0.6.0 정식 전환
 
 [I64-R01](ISSUE_64_FAILURE_ANALYSIS.md) · [I66-F01](ISSUE_66_FAILURE_ANALYSIS.md) · [I67-R01](ISSUE_67_FAILURE_ANALYSIS.md) · [결과 및 잔여 범위](exec-plans/active/ISSUE_64.md#060-검증과-운영-전환). [IBus 검사](../solo/tests/editor/browser.py)는 다른 편집기 검사와 포트를 분리한다. [그림·트리 검사](../solo/tests/integration/organize.py), [상태·복원](../solo/check-docker.py), [통합 검사](../solo/verify.mjs).
+
+
+## 0.7.0 Solo 후속 검증 계획
+
+[공통 계획](architecture/SOLO_66_68_070.md) · [#66 I66-V01~06](exec-plans/active/ISSUE_66.md) · [#68 I68-V01~06](exec-plans/active/ISSUE_68.md) · [#68 신규 원장](ISSUE_68_FAILURE_ANALYSIS.md). I60-F01 기존 [Owner FINAL 수용 근거](exec-plans/active/ISSUE_60.md), I66-N01/F01 보존. 신규 검증은 NOT TESTED. 실제 #24 및 #26~28 미검증 유지.

@@ -218,3 +218,8 @@ DATA_DIR=./restored node backup.mjs restore backups/선택한파일.db
 node verify.mjs --check-schema
 python3 check-docker.py --run
 ```
+
+
+## 0.7.0 준비 (계획)
+
+현재 정식 버전은 0.6.0이다. [표 명령·컨텍스트 메뉴](../docs/exec-plans/active/ISSUE_66.md)와 [첨자·노트](../docs/exec-plans/active/ISSUE_68.md)를 계획했다. 아직 사용 가능 기능으로 안내하지 않으며 최종 검증된 지원 및 제약은 릴리스 시 갱신한다.
