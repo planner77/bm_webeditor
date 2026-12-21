@@ -2,6 +2,10 @@
 
 [GitHub 원본](https://github.com/planner77/bm_webeditor/issues/52) · [공통 설계](../../architecture/ADR-0050-solo-ai.md) · [검증 계획](../../architecture/SOLO_50_AI_VALIDATION.md) · [Epic](ISSUE_50.md)
 
+**2026-12-21 · P0 개발 소스 · OPEN**  |  [구현 승인과 결과](#p0-구현-승인--2026-12-21) · [통합 검증](../../architecture/SOLO_50_AI_VALIDATION.md#p0-실행-결과)
+
+## 최초 계획 기록
+
 **2026-12-21 · PLAN · OPEN**  |  BM Solo 0.3.0 · 기준 main `3265b753e064d6e82cc05a97610964b40d1d4eb8`
 
 Owner가 8개 구현 단위의 로드맵과 1~4번 우선 상세 설계·검증 계획을 승인했다. 이번 변경은 이슈·문서까지다. 세부 기본값과 한도는 구현 시 검증할 설계안이다. 코드 구현, 실서버 호출, DB 변경, 패키지 게시, 배포, 기존 이슈 변경 및 종료는 포함하지 않는다.
@@ -14,10 +18,12 @@ Owner가 8개 구현 단위의 로드맵과 1~4번 우선 상세 설계·검증 
 
 ## 인수 조건
 
-- [ ] AC1 · 기존 요청을 유지하고 AI 확장 필드를 버전별로 엄격하게 검증한다.
-- [ ] AC2 · 원본 JSON v1·의미 제약과 설명 간 불일치를 검출하고 Markdown 원문을 보존한다.
-- [ ] AC3 · 선택 항목 미리보기와 실제 추가 자료가 일치하며 선택하지 않은 정보가 전송되지 않는다.
-- [ ] AC4 · 편집 세대 변경과 재요청 시 동의를 초기화하고 공유·초안·저장 회귀를 통과한다.
+체크는 합성 환경의 구현·검증 결과이며 최종 수용은 별도다.
+
+- [x] AC1 · 기존 요청을 유지하고 AI 확장 필드를 버전별로 엄격하게 검증한다.
+- [x] AC2 · 원본 JSON v1·의미 제약과 설명 간 불일치를 검출하고 Markdown 원문을 보존한다.
+- [x] AC3 · 선택 항목 미리보기와 실제 추가 자료가 일치하며 선택하지 않은 정보가 전송되지 않는다.
+- [x] AC4 · 편집 세대 변경과 재요청 시 동의를 초기화하고 공유·초안·저장 회귀를 통과한다.
 
 ## 상세 설계와 구현 순서
 
@@ -50,8 +56,21 @@ Owner가 8개 구현 단위의 로드맵과 1~4번 우선 상세 설계·검증 
 
 ## P0 구현 승인 · 2026-12-21
 
-Owner가 #51 → #52 → #53 → #54 순차 구현, 직접 검사와 통합 검증, 문서·Issue 갱신 및 조건부 일반 fast-forward를 승인했다. 기준 main 0bc7b4977eea3be2d1b57c4716cabe40b30afd64. 앞의 PLAN은 등록 당시 기록이다. HIGH, LOCAL_ONLY, SINGLE 분석 후 MULTI. 공통 계약·Solo 통합·검증은 Manager, 별도 Compose 합성 CA/복귀 검사는 gpt-6.2-sol medium이 담당한다. 운영·게시·종료·P1 이후는 제외한다. 위 REUSE_DECISION과 TEST_LIFECYCLE_REVIEW를 적용하고 기존 검사를 유지한다.
+Owner가 #51 → #52 → #53 → #54 순차 구현, 직접 검사와 통합 검증, 문서·Issue 갱신 및 조건부 일반 fast-forward를 승인했다. 기준 main 0bc7b4977eea3be2d1b57c4716cabe40b30afd64. 앞의 PLAN은 등록 당시 기록이다. HIGH, LOCAL_ONLY, SINGLE 분석 후 MULTI. 공통 계약·Solo 통합·검증은 Manager가 담당한다. 위임 범위와 독립 QA는 [Epic 기록](ISSUE_50.md#p0-실행-기록)에 정리했다. 운영·게시·종료·P1 이후는 제외한다. 위 REUSE_DECISION과 TEST_LIFECYCLE_REVIEW를 적용하고 기존 검사를 유지한다.
 
 UI 계획은 기존 대화상자 안에 사용 모델 → 전송 범위 → 추가 문맥 → 저장본 조회 → 미리보기와 예산 → 질문·요청/취소 → 검토용 제안을 세로로 배치한다. 키보드와 ESC 복귀, 390~1920px 가로 넘침, IME 및 편집 상태를 확인한다. 변경 전 합성 Chromium 화면은 비공개 before/ai-{width}.png에 기록했다.
 
 AI02-01~04 직접 검사 PASS. 버전·변형 스키마·64개 전송 대조 3/3, test.mjs·AI01·모델·저장 78/78, 합성 UI, browser.py와 tests/editor/browser.py 통과. 원본·버전·공유 형식 변경 없음.
+
+## 인수 조건별 구현과 검증
+
+[구현 8f26fe3](https://github.com/planner77/bm_webeditor/commit/8f26fe3c59142e6646fe1709dc91f0cf252ca087) · [통합과 재검증](../../architecture/SOLO_50_AI_VALIDATION.md#p0-실행-결과) · [원장](../../ISSUE_52_FAILURE_ANALYSIS.md) · [Epic](ISSUE_50.md)
+
+| 조건 | AI02 검사 | 합성 환경 결과 |
+|---|---|---|
+| AC1 | 01 | PASS · 무버전·v2를 유지하고 aiVersion 1의 추가·중복·혼합·미지원 필드를 호출 전에 거절했다. |
+| AC2 | 02 | PASS · JSON v1에서 설명을 생성하고 필드·타입 변형을 검출했다. Markdown 원문과 서식 평문을 구분했다. |
+| AC3 | 03 | PASS · 구조 16종 × 메타 선택 2종 × 형식 2종을 대조해 미리보기 불일치·제외 표식 0건을 확인했다. |
+| AC4 | 04 | PASS · 요청·모델·초안 변경 후 선택을 초기화했다. 기존 저장·복원·공유를 재검사했다. |
+
+직접 검사 모두 최종 exit 0. Node 78건 16829 ms 및 문맥 3건 715 ms, AI 화면 3613 ms, 일반·서식 화면 17458·22480 ms. 최초 실패 및 제외는 원장에 유지한다. 최종 통합 소스는 93926a7이다. UI_POLICY_RESULT와 실행 지문, 역할·검토, 원격 반영 절차는 Epic의 공통 기록을 따른다. 운영 0.3.0 유지, 실환경 NOT TESTED, Owner FINAL 전 OPEN.

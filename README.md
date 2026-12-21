@@ -1,6 +1,6 @@
 # BM Web Editor
 
-> [BM Solo AI #50 · 8개 구현 계획](docs/exec-plans/active/ISSUE_50.md) · [P0 검증](docs/architecture/SOLO_50_AI_VALIDATION.md). 설계 단계이며 운영 0.3.0의 사용법은 그대로다.
+> [BM Solo AI #50 · 8개 구현 계획](docs/exec-plans/active/ISSUE_50.md) · [P0 검증](docs/architecture/SOLO_50_AI_VALIDATION.md). 개발 소스는 #51~54의 모델 선택·문맥 미리보기·허용 저장본 조회·입력 예산을 지원한다. [사용법](solo/README.md#p0-개발-소스에서-제안-받기)과 [운영자 설정](solo/OPERATIONS.md#p0-시험-빌드의-모델-연결)을 확인한다. 기존 운영 0.3.0에는 적용되지 않는다.
 
 > [#37 서식 편집기와 호환 범위](docs/architecture/SOLO_37_EDITOR.md) · [사용 순서](solo/README.md#서식-편집기-사용-순서). [0.3.0 운영 전환 결과](docs/exec-plans/active/ISSUE_48.md#030-운영-전환) · #40·#48 OPEN.
 

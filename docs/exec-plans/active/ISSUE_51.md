@@ -2,6 +2,10 @@
 
 [GitHub 원본](https://github.com/planner77/bm_webeditor/issues/51) · [공통 설계](../../architecture/ADR-0050-solo-ai.md) · [검증 계획](../../architecture/SOLO_50_AI_VALIDATION.md) · [Epic](ISSUE_50.md)
 
+**2026-12-21 · P0 개발 소스 · OPEN**  |  [구현 승인과 결과](#p0-구현-승인--2026-12-21) · [통합 검증](../../architecture/SOLO_50_AI_VALIDATION.md#p0-실행-결과)
+
+## 최초 계획 기록
+
 **2026-12-21 · PLAN · OPEN**  |  BM Solo 0.3.0 · 기준 main `3265b753e064d6e82cc05a97610964b40d1d4eb8`
 
 Owner가 8개 구현 단위의 로드맵과 1~4번 우선 상세 설계·검증 계획을 승인했다. 이번 변경은 이슈·문서까지다. 세부 기본값과 한도는 구현 시 검증할 설계안이다. 코드 구현, 실서버 호출, DB 변경, 패키지 게시, 배포, 기존 이슈 변경 및 종료는 포함하지 않는다.
@@ -14,10 +18,12 @@ Owner가 8개 구현 단위의 로드맵과 1~4번 우선 상세 설계·검증 
 
 ## 인수 조건
 
-- [ ] AC1 · 기존 단일 설정과 비활성 모드가 유지되고 명시한 프로필·기본값·키 슬롯만 사용한다.
-- [ ] AC2 · 서버 검증과 화면 선택이 일치한다. 키·접속 주소 노출 및 다른 서버 자동 호출 0건이다.
-- [ ] AC3 · 기한, 취소, 응답 한도와 모델별 스트리밍·도구 지원 차이를 처리한다.
-- [ ] AC4 · Compose 재생성 및 복귀를 검증하고 .env.example과 운영 지침을 한글로 갱신한다.
+체크는 합성 환경의 구현·검증 결과이며 최종 수용은 별도다.
+
+- [x] AC1 · 기존 단일 설정과 비활성 모드가 유지되고 명시한 프로필·기본값·키 슬롯만 사용한다.
+- [x] AC2 · 서버 검증과 화면 선택이 일치한다. 키·접속 주소 노출 및 다른 서버 자동 호출 0건이다.
+- [x] AC3 · 기한, 취소, 응답 한도와 모델별 스트리밍·도구 지원 차이를 처리한다.
+- [x] AC4 · Compose 재생성 및 복귀를 검증하고 .env.example과 운영 지침을 한글로 갱신한다.
 
 ## 상세 설계와 구현 순서
 
@@ -49,8 +55,21 @@ Owner가 8개 구현 단위의 로드맵과 1~4번 우선 상세 설계·검증 
 
 ## P0 구현 승인 · 2026-12-21
 
-Owner가 #51 → #52 → #53 → #54 순차 구현, 직접 검사와 통합 검증, 문서·Issue 갱신 및 조건부 일반 fast-forward를 승인했다. 기준 main 0bc7b4977eea3be2d1b57c4716cabe40b30afd64. 앞의 PLAN은 등록 당시 기록이다. HIGH, LOCAL_ONLY, SINGLE 분석 후 MULTI. 공통 계약·Solo 통합·검증은 Manager, 별도 Compose 합성 CA/복귀 검사는 gpt-6.2-sol medium이 담당한다. 운영·게시·종료·P1 이후는 제외한다. 위 REUSE_DECISION과 TEST_LIFECYCLE_REVIEW를 적용하고 기존 검사를 유지한다.
+Owner가 #51 → #52 → #53 → #54 순차 구현, 직접 검사와 통합 검증, 문서·Issue 갱신 및 조건부 일반 fast-forward를 승인했다. 기준 main 0bc7b4977eea3be2d1b57c4716cabe40b30afd64. 앞의 PLAN은 등록 당시 기록이다. HIGH, LOCAL_ONLY, SINGLE 분석 후 MULTI. 공통 계약·Solo 통합·검증은 Manager가 담당한다. 위임 범위와 독립 QA는 [Epic 기록](ISSUE_50.md#p0-실행-기록)에 정리했다. 운영·게시·종료·P1 이후는 제외한다. 위 REUSE_DECISION과 TEST_LIFECYCLE_REVIEW를 적용하고 기존 검사를 유지한다.
 
 UI 계획은 기존 대화상자 안에 사용 모델 → 전송 범위 → 추가 문맥 → 저장본 조회 → 미리보기와 예산 → 질문·요청/취소 → 검토용 제안을 세로로 배치한다. 키보드와 ESC 복귀, 390~1920px 가로 넘침, IME 및 편집 상태를 확인한다. 변경 전 합성 Chromium 화면은 비공개 before/ai-{width}.png에 기록했다.
 
 AI01-01~04 직접 검사 PASS. Node 24.22.3 test.mjs + profiles.test.mjs 11/11 (1996 ms), browser.py 20390 ms, [오류와 재검사](../../ISSUE_51_FAILURE_ANALYSIS.md). 운영 0.3.0 불변.
+
+## 인수 조건별 구현과 검증
+
+[구현 72cd43a](https://github.com/planner77/bm_webeditor/commit/72cd43abd1f26558bc4d81c4f4c3613bc6b742ad) · [통합과 재검증](../../architecture/SOLO_50_AI_VALIDATION.md#p0-실행-결과) · [원장](../../ISSUE_51_FAILURE_ANALYSIS.md) · [Epic](ISSUE_50.md)
+
+| 조건 | AI01 검사 | 합성 환경 결과 |
+|---|---|---|
+| AC1 | 01·04 | PASS · 단일·비활성·1~8개 목록, 기본 모델과 키 슬롯을 구분했다. 설정 오류 때도 문서 작업을 유지했다. |
+| AC2 | 02·04 | PASS · 두 모의 서버 중 선택한 곳만 호출했다. 주소·키 반사, 리디렉션, 미신뢰 CA를 차단했다. |
+| AC3 | 03 | PASS · 401·429·500, 기한·취소, 응답 200만 바이트·50만 자 경계, SSE 분할과 종료 누락을 검사했다. |
+| AC4 | 01·04 | PASS · Compose 26개 설정과 실제 재생성·단일 복귀, 볼륨 보존을 확인하고 한글 예시와 운영 절차를 반영했다. |
+
+직접 검사 모두 최종 exit 0. Node 11건 1996 ms, 일반 화면 20390 ms, AI 화면 4337 ms, Docker 재검사 99975 ms. 최초 실패 및 제외는 원장에 유지한다. 최종 통합 소스는 93926a7이다. UI_POLICY_RESULT와 실행 지문, 역할·검토, 원격 반영 절차는 Epic의 공통 기록을 따른다. 운영 0.3.0 유지, 실환경 NOT TESTED, Owner FINAL 전 OPEN.

@@ -13,6 +13,10 @@
 - 사용자가 선택한 문맥만 추가한다. 본문·도구 결과는 신뢰하지 않는 자료다. 원문, 공유 키, 인증값, 운영 환경은 공개하지 않는다.
 - P0는 AI의 읽기와 제안까지다. 구조 변경은 P1의 검토·적용 단계에서만 다룬다. 임베딩·MCP는 별도 승인된 호스트와 모델에서 검증한다.
 
+**2026-12-21 · P0 개발 소스 · OPEN**  |  [구현 승인과 결과](#p0-구현-승인--2026-12-21) · [통합 검증](../../architecture/SOLO_50_AI_VALIDATION.md#p0-실행-결과)
+
+## 최초 계획 기록
+
 **2026-12-21 · PLAN · OPEN**  |  BM Solo 0.3.0 · 기준 main `3265b753e064d6e82cc05a97610964b40d1d4eb8`
 
 Owner가 8개 구현 단위의 로드맵과 1~4번 우선 상세 설계·검증 계획을 승인했다. 이번 변경은 이슈·문서까지다. 세부 기본값과 한도는 구현 시 검증할 설계안이다. 코드 구현, 실서버 호출, DB 변경, 패키지 게시, 배포, 기존 이슈 변경 및 종료는 포함하지 않는다.
@@ -54,3 +58,28 @@ Owner가 8개 구현 단위의 로드맵과 1~4번 우선 상세 설계·검증 
 Owner가 #51 → #52 → #53 → #54 순차 구현, 직접 검사와 통합 검증, 문서·Issue 갱신 및 조건부 일반 fast-forward를 승인했다. 기준 main 0bc7b4977eea3be2d1b57c4716cabe40b30afd64. 앞의 PLAN은 등록 당시 기록이다. HIGH, LOCAL_ONLY, SINGLE 분석 후 MULTI. 공통 계약·Solo 통합·검증은 Manager, 별도 Compose 합성 CA/복귀 검사는 gpt-6.2-sol medium이 담당한다. 운영·게시·종료·P1 이후는 제외한다. 위 REUSE_DECISION과 TEST_LIFECYCLE_REVIEW를 적용하고 기존 검사를 유지한다.
 
 UI 계획은 기존 대화상자 안에 사용 모델 → 전송 범위 → 추가 문맥 → 저장본 조회 → 미리보기와 예산 → 질문·요청/취소 → 검토용 제안을 세로로 배치한다. 키보드와 ESC 복귀, 390~1920px 가로 넘침, IME 및 편집 상태를 확인한다. 변경 전 합성 Chromium 화면은 비공개 before/ai-{width}.png에 기록했다.
+
+## P0 실행 기록
+
+LOCAL_IMPLEMENTED · [#51](ISSUE_51.md) → [#52](ISSUE_52.md) → [#53](ISSUE_53.md) → [#54](ISSUE_54.md) 순서로 직접 검사를 통과한 뒤 다음 단계로 진행했다. [통합 소스](https://github.com/planner77/bm_webeditor/commit/93926a76ee0fd836f8959d9015257003532ae8fc)에서 [16개 검사 그룹과 I1~4](../../architecture/SOLO_50_AI_VALIDATION.md#p0-실행-결과)를 확인했다. [통합 원장](../../ISSUE_50_FAILURE_ANALYSIS.md)과 각 작업 원장에 초기 실패와 미검증을 분리했다.
+
+| 역할 | 실행 모델·강도 | 범위와 위임 이유 |
+|---|---|---|
+| Manager | GPT-6, 세부 식별자·강도 미제공 | 초기 SINGLE 분석, 공통 계약과 제품 코드 단독 작성, 통합·정식 검사·문서와 원격 확인 |
+| 구현 지원 3회 | gpt-6.2-sol medium | 서로 다른 전문 검증을 분리했다. 격리된 CA와 Compose 복귀는 compose.py, 비정상 도구 응답과 경합은 negative.test.mjs, 브라우저의 실제 선택·이력 검증은 selection.py에 한정했다. |
+| 독립 QA | gpt-6.3-astra high | 구현에 참여하지 않고 인증·키·권한·버전, 예산과 회귀 누락을 읽기 전용 검토했다. 수정 후 통합 소스 재검토 PASS. 실행 결과는 Manager가 별도 확인했다. |
+
+도구가 제공하지 않은 역할별 실제 토큰 사용량은 UNKNOWN이다. 독립 검토에서 응답에 인증 정보가 반사되는 경우와 혼합 오류, 기존 오류 코드, 표 내부 제목, 동일 제목 구분, 전체 범위 동의의 수명, 미리보기의 선택 좌표, 서식 삽입 전 저장용 길이 검사를 보강했다. 최초 발견과 재검사는 I51-F03, I53-F02, I54-F05~09에서 추적한다.
+
+- REUSE_DECISION · #34의 전송 제한과 소유자 경계, #37~40의 스키마·변환기·저장본, #43~49의 편집기·초안·공유·개요와 V12를 유지했다. 사용자 동의와 Tool Calling은 같은 assist 안에서만 확장했다.
+- TEST_LIFECYCLE_REVIEW · 기존 Solo 등록 검사를 유지하고 신규 Node·Chromium·Docker 검사를 추가했다. 비교 앱·후보 계약·평가 기준에 영향이 없어 비교 FULL은 N/A다. 잠금 파일과 패키지, 고지 대상 변경 없음.
+- UI_POLICY_RESULT · UX-01~09 적용. 합성 전후 화면 5개 폭, 키보드·포커스·ESC와 실제 한글 조합, 초안·이력·방문자 격리, 취소 후 복귀를 확인했다.
+- DOCUMENTATION_SYNC · README, DESIGN, Solo 사용자·운영 가이드, ADR-0034·0050과 편집기·저장·검증 문서, 회귀 색인·원장을 동기화했다. 실행 정책과 v1 원본은 그대로여서 AGENTS 및 ADR-0037 변경은 N/A다.
+- 반영은 실제 actor 권한, main SHA, 보호·규칙과 Actions 비활성 상태를 다시 확인한 후 일반 fast-forward만 허용한다. 최종 SHA와 대조 결과는 [Epic #50](https://github.com/planner77/bm_webeditor/issues/50)에 기록한다. GHCR NOT PUBLISHED, 운영 NOT DEPLOYED. #50~54 OPEN, Owner FINAL과 #55~58 구현은 후속 승인 대상이다.
+
+지원 역할은 단계별로 분리했다. Compose 대조에서 달러 기호 표기 차이를, 실제 선택 검사에서 초점 복귀와 병합 셀 구분자 결함을 확인했다. 독립적인 비정상 호출 23건을 정식 검사로 편입했다. 제품 구현을 중복 배정하지 않았으며 직접 검사와 통합 재검사에서 같은 회귀를 반복했다.
+
+LOCAL_VERIFIED · 93926a7에서 세 최종 명령 exit 0, 228773·111375·497887 ms. AI01~04 16/16, I1~4 4/4, V12 p95 조사선 초과 0/6. 독립 QA PASS. 실환경 수용·운영 전환 판단은 포함하지 않는다. 원격 쓰기에 앞서 §6을 이번 소스 기준으로 직접 확인한다.
+
+- 문서 검사 exit 0. git diff --check, checkDocumentation과 API·프로필 JSON 및 환경변수 30개 대조 307 ms. 상대 링크 1929개, 기존 회귀 연결 82개, #5 이력 7개, 제외 경로 4개를 확인했다.
+- 원격 사전 확인 5570 ms exit 0. planner77의 admin·push 권한, 기본 브랜치 main 0bc7b49, protected=false, classic 보호 없음, 상속 포함 rulesets 및 main 유효 규칙 0건, Actions enabled=false, 실행 이력 0건을 직접 조회했다. 이전 문서 예외는 사용하지 않았다.

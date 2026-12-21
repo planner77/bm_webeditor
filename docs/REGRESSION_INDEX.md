@@ -276,3 +276,13 @@ I22-F07 → V08 latest main drift/ancestry/exact verification; [Work Packet](exe
 | I48-F08 | 최초 표시 계측과 다중 스레드 합성 | [#48 원장](ISSUE_48_FAILURE_ANALYSIS.md#i48-f08--시작-구간-단위-검사-데이터-생성-오류) · [시작 구간 검사](../solo/diagnostics/test_input_trace.py) |
 | I48-F09 / I48-P01 | 첫 표시 지역화·파싱과 부하 진단 | [#48 원장](ISSUE_48_FAILURE_ANALYSIS.md#i48-f09--a안-예비-계측-도구의-인자-및-모듈-충돌) · [계측](../solo/diagnostics/test_input_trace.py) · [지역화](../solo/tests/integration/workspace.test.mjs) · [입력 전후](../solo/tests/integration/long_text.py) |
 | I48-F10 | 보관본 복호화 및 복귀 이미지별 읽기 경계 | [실패와 재검사](ISSUE_48_FAILURE_ANALYSIS.md#i48-f10--운영-전환-사전-보관과-복귀-점검) · [운영 대조](exec-plans/active/ISSUE_48.md#030-운영-전환) · [격리 V12](../solo/tests/integration/v12.py) |
+
+## #50 BM Solo AI P0
+
+| 원장 | 검사·fixture와 Issue |
+|---|---|
+| [I51-F01~03](ISSUE_51_FAILURE_ANALYSIS.md) | [#51](exec-plans/active/ISSUE_51.md) · [모델과 전송](../solo/tests/ai/profiles.test.mjs) · [키보드](../solo/tests/ai/browser.py) · [Compose와 CA](../solo/tests/ai/compose.py) |
+| [I52-N01](ISSUE_52_FAILURE_ANALYSIS.md) | [#52](exec-plans/active/ISSUE_52.md) · [버전·문맥 64조합과 스키마 변형](../solo/tests/ai/context.test.mjs) |
+| [I53-F01~02](ISSUE_53_FAILURE_ANALYSIS.md) | [#53](exec-plans/active/ISSUE_53.md) · [저장본·세션 경합](../solo/tests/ai/tools.test.mjs) · [호출·결과 한도](../solo/tests/ai/negative.test.mjs) |
+| [I54-F01~09](ISSUE_54_FAILURE_ANALYSIS.md) | [#54](exec-plans/active/ISSUE_54.md) · [범위와 적용](../solo/tests/ai/selection.py) · [한도](../solo/tests/ai/budget.test.mjs) · [비용](../solo/tests/ai/perf.py) |
+| [I50-N01](ISSUE_50_FAILURE_ANALYSIS.md) | [Epic](exec-plans/active/ISSUE_50.md) · [통합](../solo/tests/ai/integration.py) · [검증 매트릭스](architecture/SOLO_50_AI_VALIDATION.md) |
