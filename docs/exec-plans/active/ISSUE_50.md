@@ -27,10 +27,10 @@ Owner가 8개 구현 단위의 로드맵과 1~4번 우선 상세 설계·검증 
 | [#52](ISSUE_52.md) | P0 | AI용 문서 스키마와 문맥 전달 계약 | #51 | AI02-01~04 |
 | [#53](ISSUE_53.md) | P0 | 읽기 전용 문서 조회 API와 Tool Calling | #51 · #52 | AI03-01~04 |
 | [#54](ISSUE_54.md) | P0 | 토큰 예산 관리와 선택 영역 중심 문맥 최적화 | #51 · #52 · #53 | AI04-01~04 |
-| [#55](ISSUE_55.md) | P1 | 구조화된 문서 편집 제안과 변경점 미리보기 | #52 · #54 | AC1~4 · 후속 상세화 |
-| [#56](ISSUE_56.md) | P1 | 문서 검색·버전 비교와 답변 출처 표시 | #53 · #54 | AC1~4 · 후속 상세화 |
-| [#57](ISSUE_57.md) | P2 | RAG 및 멀티모달 검색 확장 | #56 | AC1~4 · 후속 상세화 |
-| [#58](ISSUE_58.md) | P2 | 외부 시스템 재사용과 MCP 연동 | #53 · #54 · #56 | AC1~4 · 후속 상세화 |
+| [#55](ISSUE_55.md) | P1 | 구조화된 문서 편집 제안과 변경점 미리보기 | #52 · #54 | AC1~4 · 합성 검증 |
+| [#56](ISSUE_56.md) | P1 | 문서 검색·버전 비교와 답변 출처 표시 | #53 · #54 | AC1~4 · 합성 검증 |
+| [#57](ISSUE_57.md) | P2 | RAG 및 멀티모달 검색 확장 | #56 | AC1~4 · 합성 검증 |
+| [#58](ISSUE_58.md) | P2 | 외부 시스템 재사용과 MCP 연동 | #53 · #54 · #56 | AC1~4 · 합성 검증 |
 
 ## 단계별 완료 조건
 
@@ -87,3 +87,22 @@ LOCAL_VERIFIED · 93926a7에서 세 최종 명령 exit 0, 228773·111375·497887
 ## P1·P2 및 운영 후속 승인
 
 2026-12-21 KST · 이전 승인과 별도로 Owner가 후속 #55~58, GHCR, 운영 전환, Owner FINAL·수동 종료를 요청했다. main d5435e5에서 Issue #50~58의 본문과 댓글 상태, 종속성, 기존 실패 기록과 #48 배포 절차를 확인했다. HIGH, LOCAL_ONLY, SINGLE 분석 후 MULTI. Manager가 계약·서비스·저장소와 통합을 담당한다. #55의 편집기 트랜잭션과 #58의 호스트 경계는 별도 파일에서 전문 구현 담당자가 관리한다. #56에 맞춰 통합한 후 #57의 평가와 검색 확장을 확인한다. 독립 검토는 구현에 참여하지 않는 읽기 전용 QA로 분리한다. 배포 시 확인된 버전·백업·복원·registry digest·운영 점검은 각기 별도로 기록한다. 기존 정식 태그와 latest는 유지한다.
+
+### 위임 결과
+
+공통 계약·통합·최종 검증은 Manager(GPT-6, 세부 모델과 강도 UNKNOWN) 담당이다. 별도 지원 역할은 gpt-6.2-sol medium으로 진행했다. 편집기 선택·실행 취소(#55), 독립 다국어 평가·순위 계산(#57), 서비스 호환과 서버 MCP(#58)의 전문 검증 범위가 달라 세 역할을 분리했다. #55 담당자는 초기 공통 화면을 작성하고 #56 UI 통합 전 Manager에게 넘겼다. 단일 제품 파일을 동시 편집하지 않았다. 작성자와 분리한 gpt-6.3-astra high가 정적 독립 QA를 맡았다. 단계별로 참여해 같은 범위를 중복 위임하지 않았다. 역할별 토큰 실측은 UNKNOWN이다.
+
+독립 QA에서 중복 JSON, 위치와 CRLF, 조회 근거의 실제 버전·태그·그림 순서, 위조 링크와 동명 목록, 서비스 회수 결함을 발견했다. 수정 후 PASS. 추가 권고인 근거 50건 초과 안내도 51건 fixture로 확인했다. 각 Issue 원장과 [검증 기록](../../architecture/SOLO_50_AI_VALIDATION.md#후속-구현-검증)을 참조한다.
+
+### P0 GHCR 게시
+
+- d5435e5ff874ca5be8d1caa4a3a3f791a67baa89의 깨끗한 소스에서 linux/amd64 OCI revision·version(sha-전체 SHA)을 지정했다. 빌드 3104 ms, Docker 재검사 91062 ms exit 0. 이미지 ID sha256:44c250f7517d3d57b62edb03b99c30340bbae687aae8b28e0d5d981050cd15b9.
+- npm audit 전체·prod 0건, MIT 123·ISC 1, 고지 123개. npm CycloneDX SHA-256 d2c7d3e873a07797bd4ca84061aa625818996d45696fde234926cee3f4e5d2dd. Syft 1.58.0·Grype 0.124.0, 2026-12-20 DB. 이미지 SBOM ae75c8f032876bd792052f69fa4cebe102a83e4437e7bf6348c1df1c1b45f981, 일치 취약점 0건.
+- [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1810056523)에 sha-d5435e5ff874ca5be8d1caa4a3a3f791a67baa89 최초 게시 7193 ms. manifest sha256:b2379148fc9de8b0ab6dfaf0a0960d09cf2756b1c739fcbdfdc36642fb5bc666, digest pull 1398 ms, 같은 ID의 check-docker.py --run --image 95388 ms exit 0. latest·0.3.0 유지.
+- 운영 상태와 Compose 설정을 읽기 전용으로 대조했다. 이후 Owner가 운영 전환을 보류했다. 운영 백업·재시작·배포 및 실환경 모델 검증을 하지 않았다. 운영 DB·볼륨·.env 변경 없음. NOT DEPLOYED.
+
+### 후속 통합 검사와 반영 조건
+
+LOCAL_VERIFIED · 2945d6adeaa3e3f2bf11aaff218d58b02d0046f2 · 전체 Solo V12와 Windows exit 0, 520096 ms. 고정 source에서 Node 180건(신규 20건)과 Python 이전 20건, Chromium·Docker, 독립 QA 및 [성능 조사선](../../architecture/SOLO_50_AI_VALIDATION.md#후속-v12-성능) 통과. 기등록 공통 비교 후보·평가 기준과 #24·#26~28 변경 없음. 비교 FULL은 영향이 없어 N/A. AGENTS 정책은 변경하지 않았다. README·DESIGN·Solo 가이드·호스트 계약·ADR-0050·검증 결과·원장·색인을 동기화했다.
+
+반영 전 직접 조회 5974 ms exit 0. planner77 admin·push, main d5435e5 비보호, classic 보호 없음, 활성 규칙과 상속 ruleset 0건. Actions 비활성·실행 0건. GHCR 비공개·후속 SHA 태그 미존재·latest 불변을 확인했다. 수동 fast-forward 이후 원격 대조 및 실제 게시 결과는 [Epic #50](https://github.com/planner77/bm_webeditor/issues/50)에서 관리한다. 운영은 별도 보류 상태다.

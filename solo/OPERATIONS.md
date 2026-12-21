@@ -451,3 +451,19 @@ node verify.mjs --check-schema --v12 --windows
 ~~~
 
 현장 확인은 별도 승인받은 시험망과 비민감 문서에서 한다. CA를 적용하기 전후의 인증서 검증, 프록시 시간 제한, 모델별 짧은 답변·도구·스트림·사용량·취소, 허용 모델 외 연결 차단을 확인한다. 연결이 끊긴 후 다른 모델로 자동 전송되거나 범위 밖 문서가 보이면 즉시 중단하고 설정을 비활성화한다. 운영 DB·볼륨을 시험에 연결하지 않는다.
+
+## AI 개발 이미지와 운영 경계
+
+Owner가 운영 전환을 보류했다. 현재 운영 0.3.0과 latest, 기존 Compose 실행 파일과 .env를 유지한다. 아래 P0 개발 이미지는 별도 시험용이다. P1·P2가 포함된 소스와 구분한다. 비공개 패키지에 로그인한 시험용 Docker 호스트에서만 다음 절차를 사용한다.
+
+~~~sh
+image=ghcr.io/planner77/bm_webeditor-solo@sha256:b2379148fc9de8b0ab6dfaf0a0960d09cf2756b1c739fcbdfdc36642fb5bc666
+docker pull --platform linux/amd64 "$image"
+docker image inspect --format '{{.Id}} {{index .Config.Labels "org.opencontainers.image.revision"}}' "$image"
+~~~
+
+위 P0의 revision은 d5435e5ff874ca5be8d1caa4a3a3f791a67baa89다. 이미지 검사는 **해당 revision의** solo/에서 실행한다. 실행 파일 지문은 후보마다 다르다. 각 SHA의 검증·게시 digest는 [Epic #50](https://github.com/planner77/bm_webeditor/issues/50)에서 확인한다. 버전 라벨은 SHA 태그로 관리한다. 새 정식 버전을 발급하지 않았다.
+
+후속 #55~58 소스는 P0와 같은 환경변수 30개를 사용한다. 추가 데몬이나 DB 이전 작업은 없다. 편집 제안은 일반 모델로도 요청할 수 있으며 구조화된 응답이 필요하다. 버전 조회에는 supportsTools와 AI_TOOLS_ENABLED, AI_TOOLS_READ_ONLY가 필요하다. 관련 검색은 AI_SEARCH_ENABLED도 켠 시험 환경에서만 노출된다. 사용자는 범위와 검색·그림 설명을 별도 승인한다. 미승인 상태에서 서버가 자동으로 색인하지 않는다. 검색·비교 결과가 크면 저장본 수를 줄여 다시 요청한다. 오류 시 도구를 끄고 기본 제안으로 복귀할 수 있다.
+
+[호스트 주입과 MCP](hosts/README.md#서버-내부-mcp-어댑터)는 소스 통합용이다. 독립 사이트의 Docker 이미지가 공개 MCP 서비스를 시작하지 않는다. 외부 호스트의 인증과 세션 회수는 연결 측이 담당한다. 승인 누락·버전 불일치 시 해당 서비스를 중단한다. 호스트에서 부가 서비스를 제거하고 독립 편집기로 복귀할 수 있다.

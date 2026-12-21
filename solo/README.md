@@ -40,7 +40,7 @@ npm start
 빌드 머신에서 위 테스트를 마친 뒤 solo/에서 아래 파일만 묶는다. 실행 머신은 호환되는 Node 24와 압축을 푼 파일만 있으면 된다. npm 설치나 CDN이 필요 없다. 실제 배포 전 사내 반입 정책으로 종속성·라이선스 및 취약점을 검토한다.
 
 ```bash
-tar -czf ../bm-solo-runtime.tar.gz server.mjs database.mjs store.mjs schema.mjs protocol.mjs content.mjs extensions.mjs ai.mjs context.mjs profiles.mjs budget.mjs tools.mjs tool-schema.mjs backup.mjs index.html style.css dist/app.js dist/codec.mjs dist/ai-schema.mjs dist/licenses.txt .env.example package.json -C .. LICENSE
+tar -czf ../bm-solo-runtime.tar.gz server.mjs database.mjs store.mjs schema.mjs protocol.mjs content.mjs extensions.mjs ai.mjs context.mjs profiles.mjs budget.mjs related.mjs tools.mjs tool-schema.mjs backup.mjs index.html style.css dist/app.js dist/codec.mjs dist/ai-schema.mjs dist/licenses.txt .env.example package.json -C .. LICENSE
 sha256sum ../bm-solo-runtime.tar.gz
 ```
 
@@ -105,6 +105,19 @@ location / {
 7. 재전송·모델 변경 시 추가 자료와 조회 동의는 초기화된다. 인증 만료 시 탭을 유지하고 다시 로그인한다. 다른 창의 저장·삭제로 버전이 달라지면 편집 내용을 먼저 보관한 후 목록을 새로 읽고 다시 선택한다. 미지원 모델은 조회를 해제하고 기본 제안을 요청한다. 연결이 없어도 일반 편집·저장·복구를 사용할 수 있다.
 
 [모델·CA·예산 설정 및 장애 대응](OPERATIONS.md#p0-시험-빌드의-모델-연결) · [요청과 응답](../docs/architecture/ADR-0050-solo-ai.md)
+
+### 편집 제안과 근거 확인
+
+아래 기능은 #55~58이 포함된 개발 소스에서 사용한다. 기존 0.3.0 및 #51~54만 포함한 SHA 이미지에서는 제공하지 않는다.
+
+1. 편집할 대목을 선택하고 AI 창의 **변경점 검토용 구조화 제안 요청**을 선택한다. 선택한 부분과 형식 안내까지 미리보기에서 확인한다. 전체 요청문은 2천 자까지다.
+2. 제안의 이전·이후 글자와 표 셀 여부를 비교한다. 필요한 행만 체크하고 **선택한 변경 적용**을 누른다. **제안 버리기**로 취소할 수 있다. 한 번의 Ctrl+Z로 적용을 되돌린다. 정식 버전을 만들려면 검토 후 저장한다.
+3. 서식 문서에서 구조·첨부·셀 병합은 유지된다. 편집기가 안전하게 위치를 찾지 못하거나 타 창에서 저장한 경우 다시 선택해 요청한다. 모델이 지정한 형식을 지키지 않으면 일반 제안 방식으로 직접 재요청한다.
+4. 저장본 조회를 지원하는 모델에서 **이번 요청에서 조회 허용**과 대상 문서를 고른 뒤 **문서 관계·표 구조·버전 조회와 근거 확인**을 선택한다. 현재 버전과 비교할 이전 버전을 문서별로 입력할 수 있다. 동명 문서는 목록 번호와 시각으로 구분한다. 빈칸은 과거 본문 조회를 허용하지 않는다.
+5. **제목·본문·태그 검색 허용**을 선택하면 **관련 문서 검색 허용**을 추가할 수 있다. 그림 대체 텍스트와 설명은 따로 선택한다. 표와 제목을 포함해 저장본의 앞 256개 블록과 최대 12,000 코드 포인트에서 찾는다. 검색 결과의 일부 평문은 선택한 모델로 전송된다. 공개해도 되는 내용인지 먼저 확인한다.
+6. **조회한 근거 확인**에서 문서·버전·위치를 눌러 원문과 답변을 대조한다. 모델이 꾸며낸 링크는 열리지 않는다. 근거는 5분 이내에 확인한다. 다음 요청이나 로그아웃, 삭제·버전 변경 후에는 자료를 다시 선택한다. 근거가 없거나 접근이 거부되면 답변을 검증된 사실로 사용하지 않는다.
+
+외부 호스트 개발자는 [부가 서비스 협상과 MCP 연결](hosts/README.md#ai-서비스-인터페이스-v1)을 참조한다.
 
 ## 4. 백업·복구
 

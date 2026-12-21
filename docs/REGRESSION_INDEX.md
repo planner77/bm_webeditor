@@ -286,3 +286,12 @@ I22-F07 → V08 latest main drift/ancestry/exact verification; [Work Packet](exe
 | [I53-F01~02](ISSUE_53_FAILURE_ANALYSIS.md) | [#53](exec-plans/active/ISSUE_53.md) · [저장본·세션 경합](../solo/tests/ai/tools.test.mjs) · [호출·결과 한도](../solo/tests/ai/negative.test.mjs) |
 | [I54-F01~09](ISSUE_54_FAILURE_ANALYSIS.md) | [#54](exec-plans/active/ISSUE_54.md) · [범위와 적용](../solo/tests/ai/selection.py) · [한도](../solo/tests/ai/budget.test.mjs) · [비용](../solo/tests/ai/perf.py) |
 | [I50-N01](ISSUE_50_FAILURE_ANALYSIS.md) | [Epic](exec-plans/active/ISSUE_50.md) · [통합](../solo/tests/ai/integration.py) · [검증 매트릭스](architecture/SOLO_50_AI_VALIDATION.md) |
+
+## Solo AI 후속 회귀
+
+| 원장 | 검사와 Issue |
+|---|---|
+| [I55-F01~03](ISSUE_55_FAILURE_ANALYSIS.md) | [#55](exec-plans/active/ISSUE_55.md) · [제안](../solo/tests/ai/proposal.test.mjs) · [편집 이력](../solo/tests/ai/proposal.py) |
+| [I56-F01~04](ISSUE_56_FAILURE_ANALYSIS.md) | [#56](exec-plans/active/ISSUE_56.md) · [버전·근거](../solo/tests/ai/evidence.test.mjs) · [UI](../solo/tests/ai/integration.py) |
+| [I57-F01~02·N01](ISSUE_57_FAILURE_ANALYSIS.md) | [#57](exec-plans/active/ISSUE_57.md) · [검색 품질](../solo/tests/ai/related.test.mjs) · [승인](../solo/tests/ai/evidence.test.mjs) |
+| [I58-F01~02](ISSUE_58_FAILURE_ANALYSIS.md) | [#58](exec-plans/active/ISSUE_58.md) · [MCP](../solo/tests/ai/host-mcp.test.mjs) · [호스트](../solo/tests/ai/host-browser.py) |
