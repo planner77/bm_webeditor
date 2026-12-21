@@ -88,7 +88,31 @@ function dom(type,m={},read=false){
   }
   return {dom:el,contentDOM}
 }
-export function render(blocks){
+function picture(m,edit){
+  if(!/^pic_[a-f0-9]{48}$/.test(m.assetId))return dom('image',m)
+  const figure=document.createElement('figure')
+  figure.className='picture'
+  const img=document.createElement('img')
+  img.alt=m.alt
+  img.draggable=false
+  img.addEventListener('error',()=>{img.alt='이미지를 불러올 수 없습니다. '+m.alt})
+  img.src='/images/'+m.assetId
+  figure.append(img)
+  if(m.caption){
+    const caption=document.createElement('figcaption')
+    caption.textContent=m.caption
+    figure.append(caption)
+  }
+  if(edit){
+    const button=document.createElement('button')
+    button.type='button'
+    button.textContent=m.caption?'캡션 편집':'캡션 추가'
+    button.onclick=()=>edit(m)
+    figure.append(button)
+  }
+  return {dom:figure,stopEvent:e=>e.target.closest('button')!==null,ignoreMutation:()=>true}
+}
+export function render(blocks,owner=false){
   const fragment=document.createDocumentFragment()
   function append(parent,b,as){
     if(b.type==='text'){
@@ -102,7 +126,7 @@ export function render(blocks){
       return
     }
     const type=as||b.type
-    const {dom:el,contentDOM}=dom(type,b,true)
+    const {dom:el,contentDOM}=owner&&type==='image'?picture(b):dom(type,b,true)
     parent.append(el)
     if(type==='codeBlock')el.textContent=b.text
     const parts=type==='row'?b.cells.toSorted((a,b)=>a.col-b.col):b[children[type]||'content']??[]
@@ -223,7 +247,7 @@ function insertTable(state,dispatch,value){
     if(start+table.nodeSize===tr.doc.content.size)addParagraph(tr,tr.doc.content.size)
     tr.setSelection(TextSelection.near(tr.doc.resolve(start+1)))
   }
-  dispatch(tr.setMeta('checkTable',true).scrollIntoView())
+  dispatch(tr.setMeta('checkStructure',true).scrollIntoView())
 }
 function leaveTable(state,dispatch,before=false){
   const range=activeTable(state)
@@ -234,12 +258,12 @@ function leaveTable(state,dispatch,before=false){
   if(!adjacent?.isTextblock)addParagraph(tr,pos)
   const cursor=before&&adjacent?.isTextblock?pos-1:pos+1
   tr.setSelection(TextSelection.create(tr.doc,cursor))
-  dispatch(tr.setMeta('checkTable',true).scrollIntoView())
+  dispatch(tr.setMeta('checkStructure',true).scrollIntoView())
   return true
 }
 const actions=['aboveTable','belowTable',...marks,'undo','redo','heading','paragraph','align','list','quote','codeBlock','table',
   'split','right','down','header','dimension','copy','append']
-export function createAdapter(element,onError=()=>{},tableContext=()=>{}){
+export function createAdapter(element,onError=()=>{},tableContext=()=>{},images){
   const listeners=new Set()
   let view,original,initial,readOnly=false,dead=false
   function load(content){
@@ -252,11 +276,12 @@ export function createAdapter(element,onError=()=>{},tableContext=()=>{}){
     initial=doc
     view?.destroy()
     view=new EditorView(element,{
+      nodeViews:images?{image:n=>picture(n.attrs.meta,images.edit)}:{},
       state:EditorState.create({doc,plugins:[identities,history(),keys,keymap(baseKeymap)]}),
       editable:()=>!readOnly,attributes:{role:'textbox','aria-label':'서식 본문','aria-multiline':'true',spellcheck:'false'},
       dispatchTransaction(tr){
         let state=this.state.apply(tr)
-        if(tr.getMeta('checkTable')&&tr.docChanged){
+        if(tr.getMeta('checkStructure')&&tr.docChanged){
           state.doc.check()
           if(searchProjection(documentOf(state.doc),()=>{}).length>limits.text)throw Error('TEXT')
           // Keep the first keystroke after leaving the table independently undoable.
@@ -296,6 +321,10 @@ export function createAdapter(element,onError=()=>{},tableContext=()=>{}){
               if(ancestor(v.state,'cell'))throw Error()
               insertTable(v.state,v.dispatch,table)
               onError('표 표시값을 붙였습니다. 수식·외부 자산·일부 서식은 제외했습니다.')
+            }else if(images&&e.clipboardData.files.length){
+              if(e.clipboardData.files.length!==1)onError('이미지는 한 번에 한 장씩 붙여 넣으세요.')
+              else images.insert(e.clipboardData.files[0])
+              return true
             }else if(text)v.dispatch(v.state.tr.insertText(text))
             else throw Error()
           }catch{onError('표 범위나 입력 형식을 확인하세요.')}
@@ -359,6 +388,34 @@ export function createAdapter(element,onError=()=>{},tableContext=()=>{}){
     }catch{return false}
   }
   return {
+    beginImage(){
+      const basis=view.state
+      return assetId=>{
+        if(!images||readOnly||view.composing||!view.state.doc.eq(basis.doc)||!view.state.selection.eq(basis.selection))return false
+        const value={type:'image',id:uid(),assetId,alt:''}
+        const image=schema.nodeFromJSON(node(value))
+        const tr=closeHistory(view.state.tr).replaceSelectionWith(image,false)
+        let end
+        tr.doc.descendants((child,pos)=>{if(child===image)end=pos+child.nodeSize})
+        if(!end)return false
+        if(!tr.doc.resolve(end).nodeAfter?.isTextblock)addParagraph(tr,end)
+        tr.setSelection(TextSelection.near(tr.doc.resolve(end+1)))
+        view.dispatch(tr.setMeta('checkStructure',true).scrollIntoView())
+        view.focus()
+        return true
+      }
+    },
+    editImage(meta,patch){
+      if(!images||readOnly||view.composing)return false
+      let start
+      view.state.doc.descendants((n,pos)=>{if(n.type===schema.nodes.image&&n.attrs.meta===meta)start=pos})
+      if(start===undefined)return false
+      const tr=closeHistory(view.state.tr)
+      if(patch)tr.setNodeMarkup(start,undefined,{meta:{...meta,...patch}})
+      else tr.delete(start,start+1)
+      view.dispatch(tr.setMeta('checkStructure',true))
+      return true
+    },
     load,command,capabilities:Object.freeze([...actions]),
     selection(){
       const {doc,selection:{empty,from,to}}=view.state

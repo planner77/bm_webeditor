@@ -165,16 +165,25 @@ docker image inspect --format '{{.Id}}' "$IMAGE"
 
 ## 동일 세대 백업·복원·롤백
 
+**#67 개발판 주의사항** · 이 소스의 서버는 /data/solo.db.images/ 아래에 변경하지 않는 PNG 파일을 둔다. DB 저장본·휴지통·과거 버전·보존 초안에 연결된 이미지를 백업한다. 저장하기 전 탭 안에만 남은 변경은 별도로 보관한다. 실행 취소와 오래된 이력을 지키기 위해 업로드 직후 중단하거나 편집기에서 지운 파일도 자동 삭제하지 않는다. 파일이 어떤 저장본이나 초안에도 연결되지 않으면 백업에서 제외된다. 디스크 여유를 확인하고 운영 디렉터리에서 개별 파일을 삭제하지 않는다.
+
+이미지를 사용한 뒤에는 해당 파일을 인식하는 같은 소스의 백업·복원 도구를 사용한다. 0.5.0 이전 방식으로 DB만 복사하거나 구형 백업 도구를 혼용하면 그림을 잃을 수 있다. 파일이 없거나 길이·해시·PNG 검증이 실패하면 작업을 중단하고 보관본을 보존한다. 복원 중에는 서버를 기동하지 않는다. 중단 후 대상에 파일이 남았다면 원인을 조사하고 새 빈 경로에서 재시도한다.
+
 - 운영 DB는 로컬 Docker 볼륨 /data에 둔다. /backups도 같은 호스트에 있으므로 암호화한 별도 보관소로 복제한다. DB 및 백업 파일은 Git에 추가하지 않는다.
 - 기존 Solo 파일형 설치에서는 [온라인 백업](README.md)을 만들고, 필요한 경우 아래의 외부 백업 복원 절차를 사용한다.
 - 컨테이너에서 온라인 백업을 수행하는 예시다. 파일명은 중복되지 않게 지정한다.
 
 ```bash
 umask 077
-file="solo-$(date +%Y%m%d-%H%M%S).db"
+set -eu
+bundle="solo-$(date +%Y%m%d-%H%M%S)"
+file="$bundle/solo.db"
+mkdir -m 700 "$bundle"
+docker compose exec -T solo node -e 'require("node:fs").mkdirSync(process.argv[1],{mode:0o700})' "/backups/$bundle"
 docker compose exec -T solo node backup.mjs backup "/backups/$file"
-docker compose cp "solo:/backups/$file" "./$file"
-sha256sum "$file"
+docker compose cp "solo:/backups/$bundle/." "./$bundle/"
+find "$bundle" -type f -print0 | sort -z | xargs -0 sha256sum > "$bundle.sha256"
+sha256sum -c "$bundle.sha256"
 ```
 
 - 복원 전 원본을 보존하고 `docker compose stop solo`로 쓰기를 중단한다. .env에서 SOLO_DATA_VOLUME만 새 빈 이름으로 바꾼다. 백업 볼륨은 그대로 유지한다. Compose가 기존 데이터 볼륨의 이름 불일치를 경고하면 원래 이름과 새 이름을 대조하고 기존 볼륨을 보존한다. 아래 둘 중 한 가지 방법을 사용한다. 외부 파일은 먼저 해시를 확인하고 컨테이너 UID 1000이 읽을 수 있도록 전용 경로에 준비한다.
@@ -183,10 +192,11 @@ sha256sum "$file"
 # 기존 백업 볼륨에서 복원
 docker compose run --rm --no-deps solo node backup.mjs restore "/backups/$file"
 # 또는 별도 보관 파일에서 복원
-docker compose run --rm --no-deps -v "$PWD/$file:/restore.db:ro" solo node backup.mjs restore /restore.db
+sha256sum -c "$bundle.sha256"
+docker compose run --rm --no-deps -v "$PWD/$bundle:/restore:ro" solo node backup.mjs restore /restore/solo.db
 ```
 
-- 복원 도구는 존재하는 DB를 덮어쓰지 않고 공유 링크를 모두 폐기한다. 기동 후 문서·버전 수, 링크 거부, 로그인, 저장 및 재시작을 확인한다. 새 공유 링크는 필요한 경우에만 발급한다.
+- 복원 도구는 존재하는 DB를 덮어쓰지 않고 공유 링크를 모두 폐기한다. 기동 후 문서·버전 수, 링크 거부, 로그인, 저장 및 재시작을 확인한다. 그림이 있다면 현재 본문과 과거 버전, 초안에서 표시와 캡션을 확인한다. 새 공유 링크는 필요한 경우에만 발급한다.
 - 업데이트 전 백업, 기존 이미지 ID와 볼륨 이름, .env를 보호된 위치에 보관한다. 읽기·쓰기, 디스크 여유, 최근 백업 성공 시각, 컨테이너 상태와 재시작 수를 점검한다. unhealthy 표시는 자동 재시작을 보장하지 않는다.
 - 실패 시 새 쓰기를 중지하고 양쪽 데이터를 보존한다. 이전 이미지와 호환되는 백업을 새 볼륨에 복구한다. 업데이트 이후 쓰기가 있으면 차이를 확인하고 대조가 끝나기 전 원본으로 전환하지 않는다.
 

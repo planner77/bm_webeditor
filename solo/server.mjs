@@ -1,3 +1,5 @@
+import {join} from 'node:path'
+import {upload,serve} from './images.mjs'
 import http from 'node:http'
 import {gzipSync} from 'node:zlib'
 import {readFileSync} from 'node:fs'
@@ -21,6 +23,7 @@ export function site(config,connect=openDatabase){
   // Only compress the static bundle. Never mix owner data with compressed output.
   const bundle=checking?null:gzipSync(assets.get('/app.js'))
   const db=connect(config)
+  const images=join(config.DATA_DIR||'./data','solo.db.images')
   const sessions=new Map(),evidence=new Map()
   function forget(sid){sessions.delete(sid);evidence.delete(sid)}
   const observing=new Set()
@@ -31,7 +34,7 @@ export function site(config,connect=openDatabase){
     res.setHeader('Cache-Control','no-store')
     res.setHeader('Referrer-Policy','no-referrer')
     res.setHeader('X-Content-Type-Options','nosniff')
-    res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
+    res.setHeader('Content-Security-Policy',"default-src 'none'; img-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
     const json=(code,payload)=>{
       res.writeHead(code,{'Content-Type':'application/json; charset=utf-8'})
       res.end(JSON.stringify(payload))
@@ -59,6 +62,16 @@ export function site(config,connect=openDatabase){
         res.writeHead(200,{'Content-Type':type+'; charset=utf-8','Content-Length':bytes.length})
         return res.end(bytes)
       }
+      const sid=(req.headers.cookie||'').split('; ').find(v=>v.startsWith(cookie+'='))?.slice(cookie.length+1)
+      const setCookie=(s,ttl)=>res.setHeader('Set-Cookie',cookie+'='+s+'; HttpOnly; SameSite=Strict; Path=/; Max-Age='+ttl+(secure?'; Secure':''))
+      if(path==='/images'||path.startsWith('/images/')){
+        requireThat(!checking,403)
+        const authorized=()=>sessions.get(sid)>Date.now()
+        requireThat(authorized(),401,'다시 로그인하세요.')
+        if(req.method==='GET')return serve(res,images,path.slice(8))
+        requireThat(req.method==='POST'&&path==='/images'&&req.headers.origin===origin,403)
+        return json(201,await upload(req,images,authorized))
+      }
       requireThat(req.method==='POST'&&path==='/api',404)
       requireThat(req.headers.origin===origin&&req.headers['content-type']==='application/json',403,'PUBLIC_ORIGIN 주소를 확인하세요.')
       const chunks=[]
@@ -74,8 +87,6 @@ export function site(config,connect=openDatabase){
         checkEnvelope(op,data)
         return json(200,await db.run(op,data))
       }
-      const sid=(req.headers.cookie||'').split('; ').find(v=>v.startsWith(cookie+'='))?.slice(cookie.length+1)
-      const setCookie=(s,ttl)=>res.setHeader('Set-Cookie',cookie+'='+s+'; HttpOnly; SameSite=Strict; Path=/; Max-Age='+ttl+(secure?'; Secure':''))
       const now=Date.now()
       for(const [key,until] of sessions) if(until<=now)forget(key)
       if(op==='login'){

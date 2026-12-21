@@ -4,18 +4,20 @@ import parse from 'remark-parse'
 import gfm from 'remark-gfm'
 import {createAdapter,render} from './adapter.mjs'
 
-export function Display({blocks}){
+export function Display({blocks,owner}){
   const el=useRef()
-  useLayoutEffect(()=>{el.current.replaceChildren(render(blocks))},[blocks])
+  useLayoutEffect(()=>{el.current.replaceChildren(render(blocks,owner))},[blocks,owner])
   return <div className="formatted" ref={el}/>
 }
-export function Surface({adapter,content,readOnly=false,onChange,onError,onFailure,hidden}){
+export function Surface({adapter,content,readOnly=false,onChange,onError,onFailure,hidden,images}){
   const el=useRef(),handlers=useRef()
-  handlers.current={onChange,onError}
+  handlers.current={onChange,onError,images}
   const [inTable,tableContext]=useState(false)
   const [failed,setFailed]=useState(false)
   useLayoutEffect(()=>{
-    const a=createAdapter(el.current,msg=>handlers.current.onError(msg),tableContext)
+    const a=createAdapter(el.current,msg=>handlers.current.onError(msg),tableContext,images&&{
+      insert:file=>handlers.current.images.insert(file),edit:m=>handlers.current.images.edit(m)
+    })
     adapter.current=a
     try{
       a.load(content)
@@ -29,12 +31,34 @@ export function Surface({adapter,content,readOnly=false,onChange,onError,onFailu
   },[])
   useLayoutEffect(()=>adapter.current?.setReadOnly(readOnly),[readOnly])
   return <section hidden={hidden}>
-    {failed?<pre>{JSON.stringify(content,null,2)}</pre>:<Tools inTable={inTable} adapter={adapter} onError={onError} readOnly={readOnly}/>}
+    {failed?<pre>{JSON.stringify(content,null,2)}</pre>:<Tools images={images} inTable={inTable} adapter={adapter} onError={onError} readOnly={readOnly}/>}
     <div className="formatted" ref={el}/>
   </section>
 }
-function Tools({adapter,onError,readOnly,inTable}){
-  const dialog=useRef()
+function Tools({adapter,onError,readOnly,inTable,images}){
+  const picker=useRef()
+  const dialog=useRef(),popup=useRef(),trigger=useRef(),id=React.useId()
+  useLayoutEffect(()=>{
+    const menu=popup.current
+    if(!menu)return
+    function place(){
+      if(!menu.matches(':popover-open'))return
+      const r=trigger.current.getBoundingClientRect()
+      const top=r.top>=menu.offsetHeight+14?r.top-menu.offsetHeight-6:Math.min(r.bottom+6,innerHeight-8-menu.offsetHeight)
+      menu.style.top=Math.max(8,top)+'px'
+      menu.style.left=Math.max(8,Math.min(innerWidth-8,r.right)-menu.offsetWidth)+'px'
+    }
+    function hide(e){if(!menu.contains(e.target)&&menu.matches(':popover-open'))menu.hidePopover()}
+    menu.addEventListener('toggle',place)
+    window.addEventListener('resize',place)
+    const root=menu.getRootNode()
+    root.addEventListener('scroll',hide,true)
+    return ()=>{
+      menu.removeEventListener('toggle',place)
+      window.removeEventListener('resize',place)
+      root.removeEventListener('scroll',hide,true)
+    }
+  },[readOnly])
   const [options,set]=useState(false)
   if(readOnly)return null
   function command(type,arg){
@@ -49,18 +73,21 @@ function Tools({adapter,onError,readOnly,inTable}){
       {[1,2,3,4,5,6].map(n=><option key={n} value={n}>제목 {n}</option>)}<option value="codeBlock">코드</option></select>
     {button('B','굵게','bold')}{button('I','기울임','italic')}{button('U','밑줄','underline')}
     {button('목록','목록','list')}{button('인용','인용','quote')}{button('표','표 삽입','table')}
+    {images&&<><button onClick={()=>picker.current.click()}>이미지</button>
+      <input hidden ref={picker} type="file" aria-label="이미지 파일" accept="image/png,image/jpeg,image/webp"
+        onChange={e=>{const file=e.target.files[0];e.target.value='';if(file)images.insert(file)}}/></>}
     {inTable&&button('표 위 문단','표 위 문단','aboveTable')}
     {inTable&&button('표 아래 문단','표 아래 문단','belowTable')}
     {button('↶','실행 취소','undo')}{button('↷','다시 실행','redo')}
-    <button aria-expanded={options} onClick={()=>set(!options)}>글자·셀 {options?'−':'＋'}</button>
-    {options&&<div className="tools">
+    <button ref={trigger} aria-expanded={options} popoverTarget={id}>글자·셀 {options?'−':'＋'}</button>
+    <div className="tools flyout" popover="auto" id={id} ref={popup} onToggle={e=>set(e.currentTarget.matches(':popover-open'))}>
       {button('취소선','취소선','strike')}{button('코드','인라인 코드','inlineCode')}
       <select aria-label="정렬" value="" onChange={e=>command('align',e.target.value)}><option value="">정렬</option>
         <option value="start">시작</option><option value="center">가운데</option><option value="end">끝</option></select>
-      <button onClick={()=>dialog.current.showModal()}>상세 서식</button>
+      <button onClick={()=>{popup.current.hidePopover();dialog.current.showModal()}}>상세 서식</button>
       {button('오른쪽 병합','오른쪽 병합','right')}{button('아래 병합','아래 병합','down')}{button('분할','분할','split')}
       {button('머리글','머리글','header')}{button('표 복사','표 복사','copy')}
-    </div>}
+    </div>
     <dialog ref={dialog} aria-label="상세 서식">
       <form onSubmit={e=>{
         e.preventDefault()

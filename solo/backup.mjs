@@ -1,12 +1,16 @@
+import {copyImages} from './images.mjs'
 import {validateDatabase} from './schema.mjs'
 import {requireSQLite} from './database.mjs'
 import {DatabaseSync,backup} from 'node:sqlite'
-import {mkdirSync,openSync,closeSync,linkSync,mkdtempSync,rmSync} from 'node:fs'
+import {readdirSync,lstatSync,mkdirSync,openSync,closeSync,linkSync,mkdtempSync,rmSync} from 'node:fs'
 import {join,dirname} from 'node:path'
 
 export async function copyDatabase(source,target,restore=false){
-  let db,dir
+  let db,dir,owned=false
+  const dest=target+'.images'
   try{
+    if(lstatSync(target,{throwIfNoEntry:false})||lstatSync(dest,{throwIfNoEntry:false}))
+      throw Object.assign(Error('대상 파일이 이미 존재합니다.'),{code:'EEXIST'})
     db=new DatabaseSync(source,{readOnly:true})
     db.exec('BEGIN')
     validateDatabase(db)
@@ -23,9 +27,17 @@ export async function copyDatabase(source,target,restore=false){
         copy.exec('DELETE FROM links')
         validateDatabase(copy)
       }
+      const stage=join(dir,'images')
+      mkdirSync(stage,{mode:0o700})
+      if(copyImages(copy,source+'.images',stage)){
+        mkdirSync(dest,{mode:0o700})
+        owned=true
+        for(const name of readdirSync(stage))linkSync(join(stage,name),join(dest,name))
+      }
     }finally{copy.close()}
     linkSync(file,target) // atomic, same filesystem, no replacement
   }catch(e){
+    if(owned)rmSync(dest,{recursive:true,force:true})
     if(e.code==='EEXIST')throw e
     if(e.errcode===13||e.code==='ENOSPC'||e.code==='SQLITE_FULL')
       throw Object.assign(Error('백업 저장 공간이 부족합니다.'),{code:'ENOSPC'})

@@ -52,7 +52,7 @@ export function settle(db,t,id,base){
     put(db,t,base,null)
   }
 }
-export function draftOperation(db,op,{ticket:t,baseRev,change,session}){
+export function draftOperation(db,op,{ticket:t,baseRev,change,session},verify){
   if(op==='drafts')return extended(db)?db.prepare(select+' AND payload IS NOT NULL ORDER BY updated DESC').all()
     .map(({payload,checksum,...row})=>({...row,change:JSON.parse(payload)})):[]
   enable(db)
@@ -75,6 +75,7 @@ export function draftOperation(db,op,{ticket:t,baseRev,change,session}){
     const value=JSON.stringify(change)
     if(old?.seq===t.seq&&old.payload===value&&old.baseRev===baseRev)return {seq:t.seq}
     requireThat(!old||old.seq<t.seq,409,stale)
+    verify(change.assets)
     put(db,t,baseRev,value)
   }
   return {seq:t.seq}

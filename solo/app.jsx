@@ -2,7 +2,7 @@ import {plain} from './document/views/index.mjs'
 import {api,key,workspace} from './editor/start.mjs'
 import {shortDate as date,characterCount} from './editor/labels.mjs'
 import {useScreen} from './editor/screen.jsx'
-import {importFile,download} from './editor/files.mjs'
+import {importFile,download,sendImage} from './editor/files.mjs'
 import {paragraph,uid} from './editor/table.mjs'
 import {markdownSelection,around} from './editor/selection.mjs'
 import {markdownScope,parseProposal,replaceMarkdown,textareaValue,textareaEdit,proposalError,staleProposal} from './editor/proposal.mjs'
@@ -28,10 +28,10 @@ function Display(props){
 const draftWarning='미보존 변경 · 창을 닫으면 유실될 수 있습니다.'
 const tags=s=>s.split(',').map(v=>v.trim()).filter(Boolean)
 const brand=<strong className="brand"><b>BM</b> Solo <small>v{version}</small></strong>
-function Page({doc,inertLinks=false}){
+function Page({doc,inertLinks=false,owner=false}){
   const Markdown=require('react-markdown').default
   const gfm=require('remark-gfm').default
-  return <article><h1>{doc.title}</h1>{doc.display||doc.content?.document?<Display blocks={doc.display||doc.content.document.blocks}/>:<Markdown skipHtml remarkPlugins={[gfm]} components={{
+  return <article><h1>{doc.title}</h1>{doc.display||doc.content?.document?<Display owner={owner} blocks={doc.display||doc.content.document.blocks}/>:<Markdown skipHtml remarkPlugins={[gfm]} components={{
     img:({alt})=><span>{alt}</span>,
     a:({href,children})=>!inertLinks&&/^https?:\/\//i.test(href)?<a href={href} target="_blank" rel="noreferrer">{children}</a>:<span>{children}</span>
   }}>{doc.body??doc.content?.source}</Markdown>}</article>
@@ -132,25 +132,99 @@ function MarkdownField({field,proposalField,text,hidden,busy,onEdit}){
     }}/>
 }
 
+function Divider({width,resize}){
+  const drag=useRef()
+  const maximum=()=>Math.max(240,Math.min(420,Math.floor(innerWidth*.4)))
+  const [max,update]=useState(maximum)
+  useEffect(()=>{
+    const adjust=()=>update(maximum())
+    window.addEventListener('resize',adjust)
+    return ()=>window.removeEventListener('resize',adjust)
+  },[])
+  width=Math.min(width,max)
+  const limit=n=>resize(Math.max(240,Math.min(max,n)))
+  return <div className="divider" role="separator" tabIndex={0} aria-label="패널 너비" aria-orientation="vertical"
+    title="끌어서 너비 조절 · 두 번 클릭해 초기화" aria-valuemin={240} aria-valuemax={max}
+    aria-valuenow={width} aria-valuetext={width+'픽셀'} onDoubleClick={()=>resize(268)}
+    onPointerDown={e=>{
+      if(e.button!==0||!e.isPrimary)return
+      drag.current=e.clientX-e.currentTarget.previousElementSibling.offsetWidth
+      e.currentTarget.setPointerCapture(e.pointerId)
+    }}
+    onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))limit(Math.round(e.clientX-drag.current))}}
+    onKeyDown={e=>{
+      const next={Home:240,End:420,ArrowLeft:width-4,ArrowRight:width+4}[e.key]
+      if(typeof next==='number'){e.preventDefault();limit(next)}
+    }}/>
+}
+
+function paths(live,exclude){
+  const children=new Map()
+  for(const d of live){
+    if(!children.has(d.parent))children.set(d.parent,[])
+    children.get(d.parent).push(d)
+  }
+  const result=new Map()
+  function visit(parent,prefix){
+    const counts=new Map()
+    for(const {id,title} of children.get(parent)??[]){
+      const n=(counts.get(title)??0)+1
+      counts.set(title,n)
+      if(id===exclude)continue
+      const path=prefix+title+(n>1?' ('+n+')':'')
+      result.set(id,path)
+      visit(id,path+' › ')
+    }
+  }
+  visit(null,'')
+  return result
+}
+function destinations(live,exclude){
+  return [...paths(live,exclude)].map(([id,path])=><option key={id} value={id}>{path}</option>)
+}
+
 const Documents=React.memo(function Documents({list,live,q,matches,tag,trash,folded,fold,filter,navigate,selected}){
   const byParent=new Map()
   for(const item of live){
     if(!byParent.has(item.parent))byParent.set(item.parent,[])
     byParent.get(item.parent).push(item)
   }
+  const dragged=useRef(null)
+  const [over,highlight]=useState()
+  const labels=paths(live)
+  function target(id){
+    if(trash)return {}
+    return {onDragOver:e=>{
+      if(!dragged.current)return
+      e.preventDefault()
+      e.dataTransfer.dropEffect='move'
+      highlight(id)
+    },onDragLeave:e=>{if(!e.currentTarget.contains(e.relatedTarget))highlight(undefined)},
+    'data-over':over===id||undefined,onDrop:e=>{
+      e.preventDefault()
+      const d=dragged.current
+      dragged.current=null
+      highlight(undefined)
+      if(d)navigate.current.relocate(d,id)
+    }}
+  }
   function tree(items){
     return <ul>{items.map(d=>{
       const children=q||tag||trash?[]:(byParent.get(d.id)||[])
       const hidden=folded.includes(d.id)
-      return <li key={d.id}><div className={selected===d.id?'active':''}>
-        {children.length?<button aria-label={d.title+' 하위 문서'} aria-expanded={!hidden} onClick={()=>fold(hidden?folded.filter(x=>x!==d.id):folded.concat(d.id))}>{hidden?'›':'⌄'}</button>:<span>▤</span>}
-        <button title={d.title} onClick={()=>navigate.current(d.id)}>{d.title}</button>
+      return <li key={d.id}><div {...target(d.id)} draggable={!trash}
+        onDragStart={e=>{dragged.current=d;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('application/x-bm-document','move')}}
+        onDragEnd={()=>{dragged.current=null;highlight(undefined)}} className={selected===d.id?'active':''}>
+        {children.length?<button aria-label={d.title+' 하위 문서'} aria-expanded={!hidden} onClick={()=>fold(hidden?folded.filter(x=>x!==d.id):folded.concat(d.id))}>{hidden?'›':'⌄'}</button>:<span aria-hidden="true">{tags(d.tags).includes('폴더')?'·':'▤'}</span>}
+        <button className="entry" data-folder={tags(d.tags).includes('폴더')||undefined}
+          title={labels.get(d.id)??d.title} onClick={()=>navigate.current.open(d.id)}>{d.title}</button>
+        {!trash&&<button className="more" aria-label={d.title+' 작업'} title="이동 및 하위 문서 만들기" onClick={()=>navigate.current.actions(d)}>⋯</button>}
       </div>{!hidden&&children.length>0&&tree(children)}</li>
     })}</ul>
   }
   const visible=list.filter(d=>!!d.trashed===trash&&(!matches||matches.includes(d.id))&&(!tag||tags(d.tags).includes(tag))&&(trash||q||tag||d.parent===null))
   return <>
-      <section className="tree">{visible.length?tree(visible):<p>표시할 문서가 없습니다.</p>}</section>
+      <section className="tree">{!trash&&<div className="root-drop" {...target(null)}>최상위</div>}{visible.length?tree(visible):<p>표시할 문서가 없습니다.</p>}</section>
       {!trash&&<section className="tags"><small>태그</small><div>{[...new Set(live.flatMap(d=>tags(d.tags)))].map(t=><button key={t} aria-pressed={tag===t} onClick={()=>filter(tag===t?'':t)}># {t}</button>)}</div></section>}
   </>
 })
@@ -384,10 +458,12 @@ function Desk(){
     return ()=>{window.removeEventListener('keydown',key);window.removeEventListener('beforeunload',warn)}
   })
   const live=React.useMemo(()=>list.filter(x=>!x.trashed),[list])
-  const parents=React.useMemo(()=>live.filter(d=>d.id!==doc.id).map(d=><option key={d.id} value={d.id}>{d.title}</option>),[live,doc.id])
+  const parents=React.useMemo(()=>destinations(live,doc.id),[live,doc.id])
   // Keep the current discard check even when the document tree did not change.
   const navigate=useRef()
-  React.useLayoutEffect(()=>{navigate.current=open})
+  const [picture,describe]=useState(null)
+  const [item,choose]=useState(null)
+  React.useLayoutEffect(()=>{navigate.current={open,relocate,actions:d=>{if(!lock.current&&!composing.current){choose(d);fail('');show('문서 위치')}}}})
   // The owner request is already in flight. Mounting an autofocus login
   // form here lays out the wrong screen and steals focus on every reload.
   if(login===null)return <Opening/>
@@ -399,6 +475,36 @@ function Desk(){
     if(discard())run(async()=>replace(await api('get',{id})))
   }
   function newDoc(parent,kind){if(!lock.current&&discard()){replace(createNew(parent,kind));bin(false);filter('');search('');fold([]);fail('');tell('')}}
+  function reveal(){
+    bin(false);filter('');search('');fold([]);show('')
+  }
+  function relocate(d,parent){
+    if(lock.current||composing.current)return
+    if(parent!==null&&!paths(live,d.id).has(parent))return fail('자기 자신이나 하위 문서 아래로 이동할 수 없습니다.')
+    if(d.id===doc.id&&(dirty||blocked||doc.rev!==d.rev))return fail('현재 문서를 먼저 저장하고 최신 버전을 확인하세요.')
+    if(parent===d.parent){show('');return}
+    run(async()=>{
+      const {id,rev,title,tags}=d
+      const result=await api('save',{id,baseRev:rev,title,tags,parent,metadataOnly:true,requestId:uid()})
+      if(id===doc.id)set(prev=>({...prev,parent,rev:result.rev,updated:result.updated}))
+      reveal()
+      await refresh()
+      tell('문서를 이동했습니다.')
+    })
+  }
+  function folder(e){
+    e.preventDefault()
+    if(!discard())return
+    const data=new FormData(e.currentTarget)
+    const parent=Number(data.get('parent'))||null
+    run(async()=>{
+      const saved=await api('create',{title:data.get('title'),parent,tags:'폴더',content:createNew(parent).content,requestId:uid()})
+      replace({...saved,parent})
+      reveal()
+      await refresh()
+      tell('폴더 본문에 설명을 작성할 수 있습니다.')
+    })
+  }
   function insert(prefix,suffix='',sample='텍스트'){
     if(lock.current)return
     const el=body.current
@@ -428,6 +534,30 @@ function Desk(){
     edit()
     tell('새 문서로 저장하세요. 첨부 '+assets.length+'개는 연결되지 않았습니다.')
   }
+  const images={
+    insert(file){
+      if(lock.current||composing.current||preview||panel)return fail('작업을 마친 뒤 이미지를 다시 삽입하세요.')
+      const w=work.current,seq=w.seq,editor=adapter.current,insert=editor.beginImage()
+      run(async()=>{
+        const asset=await sendImage(file)
+        if(work.current!==w||w.seq!==seq||composing.current||editor!==adapter.current||!insert(asset.id))
+          throw Error('입력 위치가 변경되었습니다. 이미지를 다시 삽입하세요.')
+        edit({assets:[...doc.assets??[],asset]})
+      })
+    },
+    edit(meta){
+      if(lock.current||composing.current)return
+      describe(meta);fail('');show('이미지 설명')
+    }
+  }
+  function updateImage(patch){
+    if(composing.current||busy)return
+    try{
+      if(!adapter.current.editImage(picture,patch))throw Error()
+      show('')
+      requestAnimationFrame(()=>adapter.current?.focus())
+    }catch{fail('이미지 위치와 설명 길이를 확인하세요.')}
+  }
   function move(){
     if(!doc.trashed&&!confirm('문서를 휴지통으로 보내고 공유를 해제할까요?'))return
     run(async()=>{
@@ -445,9 +575,8 @@ function Desk(){
     {nav&&!screen.wide&&<aside style={{'--pane-width':paneWidth+'px'}}>
       <header>{brand}<button aria-label="문서함 접기" onClick={()=>menu(false)}>«</button></header>
       <nav><button aria-pressed={!outline} onClick={()=>toggle(false)}>문서함</button><button aria-pressed={outline} onClick={()=>toggle(true)}>개요</button></nav>
-      <label className="pane-size">패널 너비<input type="range" min="240" max="420" step="4"
-        value={paneWidth} aria-valuetext={paneWidth+'픽셀'} onChange={e=>resizePane(Number(e.target.value))}/></label>
-      {outline?outlinePanel:<><button className="primary" disabled={busy||ime} onClick={()=>newDoc(null)}>＋ 새 문서</button>
+      {outline?outlinePanel:<><nav><button className="primary" disabled={busy||ime} onClick={()=>newDoc(null)}>＋ 새 문서</button>
+      <button disabled={busy||ime} onClick={()=>{choose(null);fail('');show('새 폴더')}}>새 폴더</button></nav>
       <button disabled={busy||ime} onClick={()=>newDoc(null,'markdown')}>새 Markdown 문서</button>
       <input aria-label="검색" type="search" placeholder="제목, 본문, 태그 검색" maxLength={200} value={q} onChange={e=>search(e.target.value)}/>
       <nav><button aria-pressed={!trash} onClick={()=>{bin(false);filter('');search('')}}>내 문서 {live.length}</button>
@@ -456,6 +585,7 @@ function Desk(){
       </>}
       <footer><a href="/licenses" target="_blank" rel="noreferrer">오픈소스 고지</a><button onClick={()=>{if(discard())run(async()=>{await api('logout');mark(false);auth(false);set(fresh(null));rows([]);url('');setTimeout(()=>location.reload(),50)})}}>로그아웃</button></footer>
     </aside>}
+    {nav&&!screen.wide&&<Divider width={paneWidth} resize={resizePane}/>}
     <main>
       <header className="bar">{!nav&&!screen.wide&&<button aria-label="문서함 열기" onClick={()=>menu(true)}>☰</button>}
         <small>{doc.trashed?'휴지통':dirty?'저장 전':doc.id?'v'+doc.rev+' · '+date(doc.updated):'새 문서'}</small>
@@ -471,7 +601,7 @@ function Desk(){
       </header>
       {!panel&&<div className="message">{rich&&!error&&<span className="kind" role="alert">서식 문서</span>}{message}</div>}
       <div className={preview||doc.trashed?'paper':'paper writing'}>
-        {blocked?<p>지원되지 않는 서식 문서입니다. 더보기에서 원본을 내려받으세요.</p>:doc.trashed?<><button className="primary" onClick={move}>최상위로 복구</button><Page doc={doc}/></>:<>
+        {blocked?<p>지원되지 않는 서식 문서입니다. 더보기에서 원본을 내려받으세요.</p>:doc.trashed?<><button className="primary" onClick={move}>최상위로 복구</button><Page owner doc={doc}/></>:<>
         <div className="metadata">
           <select aria-label="상위 문서" disabled={busy} value={doc.parent??''} onChange={e=>edit({parent:Number(e.target.value)||null})}>
             <option value="">최상위</option>{parents}
@@ -495,14 +625,37 @@ function Desk(){
           </>}
         </div>
         {screen.wide&&outline&&outlinePanel}
-        {rich?<Surface key={work.current.session} content={doc.content} adapter={adapter} hidden={preview}
+        {rich?<Surface images={images} key={work.current.session} content={doc.content} adapter={adapter} hidden={preview}
           onChange={()=>edit()} onFailure={()=>block(true)} onError={fail}/>:<MarkdownField key={work.current.session} field={body} proposalField={proposalField} text={doc.body} hidden={preview} busy={busy} onEdit={edit}/>}
-        {preview&&<Page doc={rich?{...doc,content:snapshot}:doc}/>}
+        {preview&&<Page owner doc={rich?{...doc,content:snapshot}:doc}/>}
         <footer><small>{rich?'서식 · 글꼴 미설치 시 대체 표시':'Markdown · '+characterCount(doc.body.length,navigator.language)+'자'}</small><small>Ctrl + S 저장</small></footer>
         </>}
       </div>
     </main>
     {panel&&<Modal title={panel} close={closePanel}>
+      {panel==='이미지 설명'&&<form onSubmit={e=>{
+        e.preventDefault()
+        updateImage(Object.fromEntries(new FormData(e.currentTarget)))
+      }}>
+        <label>캡션<input autoFocus name="caption" defaultValue={picture.caption} maxLength={4096}/></label>
+        <label>대체 텍스트<input name="alt" defaultValue={picture.alt} maxLength={2048}/></label>
+        <button className="primary" disabled={busy||ime}>적용</button>
+        <button type="button" className="danger" disabled={busy||ime} onClick={()=>updateImage(null)}>이미지 삭제</button>
+      </form>}
+      {panel==='새 폴더'&&<form onSubmit={folder}>
+        <label>폴더 이름<input name="title" required maxLength={180} autoFocus/></label>
+        <label>폴더 위치<select aria-label="폴더 위치" name="parent" defaultValue={item?.id??''}><option value="">최상위</option>{destinations(live)}</select></label>
+        <p>본문에 설명을 쓸 수 있습니다. 폴더 태그를 지우면 일반 문서로 표시됩니다.</p>
+        <button className="primary" disabled={busy||ime}>폴더 만들기</button>
+      </form>}
+      {panel==='문서 위치'&&<><p>{paths(live).get(item.id)}</p>
+        <form onSubmit={e=>{e.preventDefault();relocate(item,Number(new FormData(e.currentTarget).get('parent'))||null)}}>
+          <label>이동 위치<select aria-label="이동 위치" name="parent" defaultValue={item.parent??''}><option value="">최상위</option>{destinations(live,item.id)}</select></label>
+          <button className="primary" disabled={busy||ime}>이동</button>
+        </form>
+        <button disabled={busy||ime} onClick={()=>newDoc(item.id)}>하위 문서 만들기</button>
+        <button disabled={busy||ime} onClick={()=>show('새 폴더')}>하위 폴더 만들기</button>
+      </>}
       {panel==='문서 관리'&&<>
         {blocked?<button onClick={()=>download(doc.title,{type:'application/json',bytes:doc.content.payload??JSON.stringify(doc.content.document),extension:'.json'})}>원본 내려받기</button>:<>
           {!rich?<button onClick={()=>download(doc.title,{type:'text/markdown',bytes:doc.body,extension:'.md'})}>본문 .md 내보내기</button>:
@@ -556,7 +709,7 @@ function Desk(){
       </>}
       {panel==='버전 기록'&&<>
         {history.map(v=><button key={v.rev} aria-pressed={v.rev===old?.rev} onClick={()=>run(async()=>inspect(await api('version',{id:doc.id,version:v.rev})))}>v{v.rev} · {date(v.updated)} · {v.title}</button>)}
-        {old&&<><Page doc={old}/><p>{old.tags}</p><button className="primary" disabled={busy||old.rev===doc.rev} onClick={()=>run(async()=>{
+        {old&&<><Page owner doc={old}/><p>{old.tags}</p><button className="primary" disabled={busy||old.rev===doc.rev} onClick={()=>run(async()=>{
           replace({...await api('restore',{id:doc.id,rev:doc.rev,version:old.rev,requestId:uid()}),parent:doc.parent});await refresh()
         })}>현재 위치에 새 버전으로 복원</button></>}
       </>}

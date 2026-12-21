@@ -30,6 +30,7 @@ const registry=[
   ['#43/#44/#45/#46/#49 V07–V10/V13','python3','tests/editor/browser.py'],
   ['#42/#47 V06/V11','python3','tests/editor/host.py'],
   ['#62 #63 #65 P0 authoring','python3','tests/integration/p0.py'],
+  ['#64 #66 #67 tree, formatting and pictures','python3','tests/integration/organize.py'],
   ['#48 AC4 I48-P01','node','--test','tests/integration/workspace.test.mjs'],
   ['#48 V12 read-only','node','--test','tests/integration/readonly.test.mjs'],
   ['#34 AC4','python3','check-docker.py'],

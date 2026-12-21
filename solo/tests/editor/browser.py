@@ -224,7 +224,7 @@ def run(browser,url,password,pw):
     assert not api('drafts')
     print('PASS V08 two browser clients, conflict, separate document and discard')
     click('더보기')
-    p.locator('input[type=file]').set_input_files(dict(name='r1.bmdoc.json',mimeType='application/json',
+    p.locator('input[type=file][accept=".bmdoc.json"]').set_input_files(dict(name='r1.bmdoc.json',mimeType='application/json',
         buffer=json.dumps(r1).encode()))
     expect(editor.locator('th')).to_contain_text('=1+1')
     click('저장')

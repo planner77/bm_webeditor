@@ -20,8 +20,6 @@ header,footer,.bar{justify-content:space-between}
 }
 .shell{height:100dvh;align-items:stretch;gap:0}
 aside{display:flex;flex-direction:column;background:#f5f8f7;border-right:1px solid var(--line);padding:14px;gap:14px;width:min(var(--pane-width,268px),40vw);flex:none;overflow:auto}
-.pane-size{display:flex;align-items:center;gap:12px;font-size:12px}
-.pane-size input{flex:1;width:0;padding:0;accent-color:var(--teal);cursor:ew-resize}
 .brand{font-size:20px;letter-spacing:-.6px;gap:8px}
 .brand b{font-size:15px;background:#164c48;color:white;border-radius:9px;padding:5px 6px}
 .brand small{letter-spacing:0;font-weight:400}
@@ -31,7 +29,7 @@ nav button{flex:1}
 .tree ul ul{margin-left:12px;padding-left:8px;border-left:1px solid var(--line)}
 .tree li>div{border-radius:7px;gap:0}
 .tree span,.tree button:first-child{min-width:28px;text-align:center;padding:2px;color:#587774}
-.tree button:last-child{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:4px}
+.tree .entry{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:4px}
 .tags{max-height:25vh;overflow:auto}
 .tags button{border:1px solid var(--line);margin:4px 4px 0 0;padding:3px 8px;font-size:13px;overflow-wrap:anywhere}
 footer,.tags{border-top:1px solid var(--line);padding-top:10px}
@@ -45,7 +43,7 @@ main{flex:1;min-width:0;overflow:auto}
 .metadata{gap:12px}
 .metadata select{max-width:42%;background:#f5f8f7}
 .metadata input{flex:1}
-.title{display:block;width:100%;font-size:clamp(24px,3vw,34px);font-weight:700;border:0;padding:6px 0;margin:16px 0;letter-spacing:-.7px}
+.title{display:block;width:100%;font-size:clamp(18px,2vw,22px);font-weight:700;border:0;padding:1px 0;margin:5px 0;letter-spacing:-.7px}
 .tools{border-block:1px solid var(--line);padding:6px 0;flex-wrap:wrap}
 .tools button{min-height:30px;padding:3px 9px;font-size:13px}
 .paper textarea{width:100%;height:calc(100dvh - 365px);min-height:240px;font-size:16px;line-height:1.9;padding:18px 3px;border:none;resize:vertical}
@@ -69,7 +67,7 @@ dialog textarea{min-height:100px}
 .login h1{margin:30px 0 16px;font-size:22px}
 .login input,.login button{margin:8px 0}
 @media(max-width:760px){
- .pane-size{display:none}
+ .divider{display:none}
  aside{position:fixed;inset:0 auto 0 0;z-index:3;width:min(92%,320px);box-shadow:0 0 0 100vw #112d3940}
  .bar{flex-wrap:wrap;padding:8px;gap:0}
  .bar small{font-size:11px}
@@ -132,3 +130,22 @@ dialog[aria-label="AI 도우미"]{max-height:90dvh;overscroll-behavior:contain}
 dialog[aria-label="AI 도우미"]>header{position:sticky;top:-24px;background:white;z-index:1;padding-block:6px}
 .evidence .ai-docs button{display:block;max-width:100%;height:auto;white-space:normal;overflow-wrap:anywhere;text-align:left;margin-block:4px}
 .evidence strong,dialog fieldset .context{overflow-wrap:anywhere}
+.paper.writing{margin-block:8px}
+.divider{position:relative;width:10px;margin-inline:-5px;z-index:2;cursor:col-resize;touch-action:none;user-select:none}
+.divider::before,.divider::after{content:"";position:absolute;inset:0}
+.divider::after{inset-inline:4px;background:transparent}
+.divider:is(:hover,:active,:focus-visible)::after{background:var(--teal)}
+.tree .more{flex:none;padding:2px 6px;color:#486661}
+.tree .entry[data-folder]::before{content:"";display:inline-block;width:15px;height:12px;margin-right:6px;background:#438477;clip-path:polygon(0 0,42% 0,55% 18%,100% 18%,100% 100%,0 100%)}
+.tree [data-over]{background:var(--mint);outline:2px dashed var(--teal);outline-offset:-2px}
+.root-drop{font-size:12px;color:#486661;padding:5px 8px;position:sticky;top:0;background:#f5f8f7}
+.format .flyout{display:none;position:fixed;inset:auto;margin:0;width:min(334px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;gap:4px;padding:10px;border-radius:10px;border:1px solid var(--line);background:white;color:inherit;box-shadow:0 6px 24px #153d4226}
+.format .flyout:popover-open{display:flex}
+.flyout button{flex:auto;background:#f5f8f7}
+dialog form label{display:block;margin-bottom:10px}
+dialog form select{max-width:100%}
+.picture{position:relative;margin:12px 0;text-align:center;line-height:1.5;white-space:normal}
+.picture img{display:block;max-width:100%;height:auto;margin:auto}
+.picture figcaption{margin-top:5px;font-size:14px;color:#45616b}
+.picture button{border-color:var(--line);background:white;font-size:12px;margin-top:4px;min-height:28px}
+.picture.ProseMirror-selectednode{outline:2px solid var(--teal)}

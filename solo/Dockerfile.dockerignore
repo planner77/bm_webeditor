@@ -19,6 +19,7 @@ solo/**
 !solo/profiles.mjs
 !solo/server.mjs
 !solo/backup.mjs
+!solo/images.mjs
 !solo/context.mjs
 !solo/content.mjs
 !solo/schema.mjs

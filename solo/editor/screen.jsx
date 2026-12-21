@@ -34,7 +34,7 @@ export function useScreen(root,allowed,composing,notify){
     const el=root.current
     if(!el)return
     function escape(e){
-      if(e.key==='Escape'&&wide&&!e.isComposing&&!composing.current&&!el.querySelector('dialog[open]')&&!full)leave()
+      if(e.key==='Escape'&&wide&&!e.isComposing&&!composing.current&&!el.querySelector('dialog[open],:popover-open')&&!full)leave()
     }
     function change(){reconcile(el)}
     el.addEventListener('keydown',escape)

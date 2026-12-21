@@ -329,3 +329,11 @@ I22-F07 → V08 latest main drift/ancestry/exact verification; [Work Packet](exe
 | 원장 | 검사와 Issue |
 |---|---|
 | [I59-F01~05·R01·N01](ISSUE_59_FAILURE_ANALYSIS.md) | [#59 릴리스 및 로컬 전환](exec-plans/active/ISSUE_59.md) · [화면 버전](../solo/browser.py) · [격리 Docker](../solo/check-docker.py) · [전체 회귀](../solo/verify.mjs) · [운영 지침](../solo/OPERATIONS.md#040-받기와-실행-검증) |
+
+## 2026-12-22 Solo 후속 로컬 개발판
+
+| 원장 | 검사와 Issue |
+|---|---|
+| [I64-N01·F01~02](ISSUE_64_FAILURE_ANALYSIS.md) | [#64](exec-plans/active/ISSUE_64.md) · [계층과 이동](../solo/tests/integration/organize.py) · [다섯 폭과 경계선](../solo/tests/integration/p0.py) |
+| [I66-N01](ISSUE_66_FAILURE_ANALYSIS.md) | [#66](exec-plans/active/ISSUE_66.md) · [제목과 팝오버](../solo/tests/integration/organize.py) · [표](../solo/tests/editor/browser.py) · [호스트](../solo/tests/editor/host.py) |
+| [I67-N01·F01~04](ISSUE_67_FAILURE_ANALYSIS.md) | [#67](exec-plans/active/ISSUE_67.md) · [파일·공유·복원](../solo/tests/integration/organize.py) · [격리 Compose](../solo/check-docker.py) · [오프라인 반입](../solo/README.md) |

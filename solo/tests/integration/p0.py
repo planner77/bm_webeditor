@@ -146,9 +146,9 @@ def author(browser, api):
     assert api.v2('get',id=saved['id'])['content']['document']['blocks'][0]==merged
     assert api.v2('version',id=saved['id'],version=1)['content']==only
     print('PASS #63 insert, paste, undo/redo, button, click, ArrowDown, IME guard, merged table draft and history')
-    page.get_by_role('slider',name='패널 너비').press('ArrowRight')
+    page.get_by_role('separator',name='패널 너비').press('ArrowRight')
     assert page.locator('aside').evaluate('el=>el.offsetWidth')==272
-    page.get_by_role('slider',name='패널 너비').press('ArrowLeft')
+    page.get_by_role('separator',name='패널 너비').press('ArrowLeft')
     click('＋ 새 문서')
     title.fill('가독성 English Tiếng Việt '*6)
     editor.locator('p').click()
@@ -201,7 +201,7 @@ def author(browser, api):
     print('PASS #62 title only, missing title guard, discard cancel, child draft claim, rev1, explicit Markdown')
 
 
-def local():
+def local(test=None):
     with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         with socket.socket() as sock:
             sock.bind(('127.0.0.1',0))
@@ -222,7 +222,10 @@ def local():
             api = Client(origin,None)
             api.call('login',password=secret)
             browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM'),args=['--disable-gpu'])
-            author(browser,api)
+            if test:
+                test(browser,api,folder)
+            else:
+                author(browser,api)
             browser.close()
         finally:
             proc.terminate()

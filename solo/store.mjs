@@ -1,3 +1,4 @@
+import {verifyAssets} from './images.mjs'
 import {extended,enable,settle,draftOperation} from './extensions.mjs'
 import {display} from './dist/codec.mjs'
 import {randomBytes} from 'node:crypto'
@@ -108,6 +109,7 @@ export function library(path,checkpoint=()=>{},readOnly=false){
       requireThat(tags.length<=500,400,'쉼표 뒤 공백을 포함해 태그를 500자 이내로 입력하세요.')
     }
     parentCheck(query,id,parent)
+    verifyAssets(path+'.images',encoded.assets)
     const rev=b?base+1:1
     if(b){
       const changed=query('UPDATE books SET parent=?,rev=? WHERE id=? AND rev=?').run(parent,rev,id,base)
@@ -140,7 +142,7 @@ export function library(path,checkpoint=()=>{},readOnly=false){
   function execute(op,data){
     const {id,version:source}=data
     const v2=data.protocolVersion===2
-    if(['draft','drafts','discard','claim'].includes(op))return draftOperation(db,op,data)
+    if(['draft','drafts','discard','claim'].includes(op))return draftOperation(db,op,data,assets=>verifyAssets(path+'.images',assets))
     if(op==='read'){
       requireThat(valid(data.key,64))
       const link=query('SELECT l.id,l.rev FROM links l JOIN books b USING(id) WHERE hash=? AND expires>? AND trashed=0')

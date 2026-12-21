@@ -46,7 +46,7 @@ npm start
 빌드 머신에서 위 테스트를 마친 뒤 solo/에서 아래 파일만 묶는다. 실행 머신은 호환되는 Node 24와 압축을 푼 파일만 있으면 된다. npm 설치나 CDN이 필요 없다. 실제 배포 전 사내 반입 정책으로 종속성·라이선스 및 취약점을 검토한다.
 
 ```bash
-tar -czf ../bm-solo-runtime.tar.gz server.mjs database.mjs store.mjs schema.mjs protocol.mjs content.mjs extensions.mjs ai.mjs context.mjs profiles.mjs budget.mjs related.mjs tools.mjs tool-schema.mjs backup.mjs index.html style.css dist/app.js dist/codec.mjs dist/ai-schema.mjs dist/licenses.txt .env.example package.json -C .. LICENSE
+tar -czf ../bm-solo-runtime.tar.gz server.mjs database.mjs store.mjs schema.mjs protocol.mjs content.mjs extensions.mjs ai.mjs context.mjs profiles.mjs budget.mjs related.mjs tools.mjs tool-schema.mjs backup.mjs images.mjs index.html style.css dist/app.js dist/codec.mjs dist/ai-schema.mjs dist/licenses.txt .env.example package.json -C .. LICENSE
 sha256sum ../bm-solo-runtime.tar.gz
 ```
 
@@ -64,13 +64,24 @@ node --env-file=.env server.mjs
 
 ```nginx
 location / {
-    client_max_body_size 4m;
+    client_max_body_size 8m;
     proxy_read_timeout 60s;
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-Proto $scheme;
     proxy_pass http://127.0.0.1:8310;
 }
 ```
+
+## 개발판에서 문서와 이미지 관리하기
+
+이 절은 [후속 소스](../docs/exec-plans/active/ISSUE_64.md)에서 직접 빌드한 경우에 적용한다. 배포된 0.5.0의 기능은 위 안내를 따른다.
+
+- **새 폴더**에서 이름과 위치를 정한다. 폴더를 열면 본문에 설명을 쓰고 저장할 수 있다. 기존 문서도 쉼표로 구분한 태그에 **폴더**를 추가하면 폴더 아이콘이 표시된다. 태그를 지워도 하위 문서는 유지된다.
+- 행의 **⋯**에서 하위 문서나 하위 폴더를 만든다. 다른 문서 또는 폴더에 끌어 놓거나 **⋯ → 이동 위치 → 이동**을 선택하면 하위 트리가 함께 이동한다. 최상위로 빼려면 목록 위 **최상위**에 놓는다. 현재 편집 중인 문서는 먼저 저장한다. 같은 부모 아래에서는 최근 변경 순서로 표시된다.
+- 넓은 화면에서는 문서함 오른쪽 경계선을 끌어 폭을 조절한다. 키보드는 Tab으로 경계선을 선택한 후 ←, →, Home, End를 쓴다. 두 번 누르면 268px로 돌아간다. **글자·셀**은 작업면 위에 열리며 Esc나 바깥 클릭으로 닫힌다.
+- 서식 문서에서 삽입 위치를 고른 뒤 **이미지**로 파일을 선택하거나 이미지 한 장을 Ctrl+V로 붙여 넣는다. 표 데이터와 미리보기 이미지가 함께 있으면 표를 우선한다. 이미지 아래 **캡션 추가** 또는 **캡션 편집**에서 설명과 대체 텍스트를 입력하거나 삭제하고 문서를 저장한다. Markdown 문서는 먼저 **서식 전환**을 검토한다.
+- PNG, JPEG, WebP를 로컬에서 정지 PNG로 다시 인코딩한다. 원본 파일명과 메타데이터는 저장하지 않는다. 입력과 변환 결과 각각 8 MiB 이하, 한 변 8192px 이하, 총 1,200만 화소 이하다. 프록시 제한도 확인한다.
+- 소유자만 그림을 볼 수 있다. 공유 링크에는 그림과 캡션 대신 비공개 첨부 표시가 나온다. 이미지 바이트는 AI에 보내지 않는다. 텍스트 설명을 AI 문맥에 포함하는 경우 기존 별도 동의 절차가 적용된다. 내보낸 .bmdoc.json에는 이미지 파일이 없고 다시 가져오면 미연결로 표시된다. [DB와 이미지 보관 절차](OPERATIONS.md#동일-세대-백업복원롤백)를 따른다.
 
 ## 2. 작성과 관리
 
@@ -126,6 +137,8 @@ location / {
 외부 호스트 개발자는 [부가 서비스 협상과 MCP 연결](hosts/README.md#ai-서비스-인터페이스-v1)을 참조한다.
 
 ## 4. 백업·복구
+
+이 개발판에서 이미지가 있는 백업은 지정한 DB 파일과 그 옆의 `파일명.db.images/`가 한 세트다. 같은 이름과 상대 위치를 유지해 함께 복사하고 이 소스의 복원 도구를 사용한다. 이미지가 없으면 DB만 생성된다.
 
 아래 명령은 v1 전용이다. 기존 v0 백업은 해당 운영 이미지의 도구로만 취급한다. DB와 백업은 암호화되지 않는다. 디렉터리 접근 권한과 디스크 보호를 적용한다. 운영 데이터는 Git 작업 폴더 밖에 둔다. 백업은 온라인으로 가능하다. 경로에 기존 파일이 있으면 중단한다.
 

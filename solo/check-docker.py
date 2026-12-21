@@ -1,5 +1,6 @@
 """BM Solo #34. Default is offline static validation. --run uses a disposable Docker project."""
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -19,7 +20,7 @@ HERE = ROOT / "solo"
 COMPOSE = HERE / "compose.yaml"
 AI_CASES = runpy.run_path(str(HERE / "tests/ai/compose.py"))
 RUNTIME = {"server.mjs", "database.mjs", "store.mjs", "context.mjs", "ai.mjs", "budget.mjs", "tool-schema.mjs", "tools.mjs", "related.mjs", "profiles.mjs",
-           "backup.mjs", "extensions.mjs", "content.mjs", "schema.mjs", "protocol.mjs", "index.html", "style.css"}
+           "backup.mjs", "images.mjs", "extensions.mjs", "content.mjs", "schema.mjs", "protocol.mjs", "index.html", "style.css"}
 
 
 def static_checks():
@@ -197,7 +198,23 @@ def integration(existing_image, v12=False, windows=False):
     ticket = dict(draftKey="doc_"+str(sample["id"]), session="docker", seq=1)
     api("draft", protocolVersion=2, ticket=ticket, baseRev=1,
         change=dict(title="draft", tags="", parent=None, content=rich))
+    # Immutable local raster has to survive recreation AND disaster restore.
+    pixel = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGMQc7P5DwACpgGYJJl/ugAAAABJRU5ErkJggg==")
+    upload = urllib.request.Request(origin+"/images", pixel,
+        {"Content-Type":"image/png", "Origin":origin, "Cookie":cookie})
+    with opener.open(upload, timeout=10) as response:
+        asset = json.load(response)
+    blocks = [dict(type="image", id="fig", assetId=asset["id"], alt="pixel", caption="local")]
+    picture, _ = api("create", protocolVersion=2, requestId="picture", title="picture", tags="", parent=None,
+        content=dict(kind="rich", document=dict(format="bm.document", schemaVersion=1, blocks=blocks)), assets=[asset])
+
+    def check_picture():
+        assert api("get", protocolVersion=2, id=picture["id"])[0]["assets"] == [asset]
+        request = urllib.request.Request(origin+"/images/"+asset["id"], headers={"Cookie":cookie})
+        with opener.open(request, timeout=10) as response:
+            assert response.read() == pixel
     start()
+    check_picture()
     assert api("read", protocolVersion=2, key=public["key"])[0]["display"][2]["rows"][0]["cells"][0]["rowspan"] == 2
     assert api("drafts", protocolVersion=2)[0][0]["seq"] == 1
     assert api("save", **save)[0] == saved
@@ -240,6 +257,7 @@ def integration(existing_image, v12=False, windows=False):
     expect_revoked(new_link)
     updated, _ = api("save", **{**latest, "body": "after restore"})
     start()
+    check_picture()
     assert api("get", id=doc["id"])[0] == updated
     expect_revoked(link)
     expect_revoked(new_link)
