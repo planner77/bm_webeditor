@@ -25,6 +25,23 @@ services:
       LLM_URL: "${LLM_URL:-}"
       LLM_MODEL: "${LLM_MODEL:-}"
       LLM_KEY: "${LLM_KEY:-}"
+      # 복수 모델은 단일 설정과 혼용 금지. 키 슬롯은 서버 전용이며 변경 후 재생성합니다.
+      LLM_ENABLED: "${LLM_ENABLED:-}"
+      LLM_PROVIDER: "${LLM_PROVIDER:-}"
+      LLM_DEFAULT_PROFILE: "${LLM_DEFAULT_PROFILE:-}"
+      LLM_PROFILES: "${LLM_PROFILES:-}"
+      LLM_KEY_1: "${LLM_KEY_1:-}"
+      LLM_KEY_2: "${LLM_KEY_2:-}"
+      LLM_KEY_3: "${LLM_KEY_3:-}"
+      LLM_KEY_4: "${LLM_KEY_4:-}"
+      LLM_KEY_5: "${LLM_KEY_5:-}"
+      LLM_KEY_6: "${LLM_KEY_6:-}"
+      LLM_KEY_7: "${LLM_KEY_7:-}"
+      LLM_KEY_8: "${LLM_KEY_8:-}"
+      LLM_TIMEOUT_MS: "${LLM_TIMEOUT_MS:-}"
+      LLM_MAX_OUTPUT_TOKENS: "${LLM_MAX_OUTPUT_TOKENS:-}"
+      LLM_TEMPERATURE: "${LLM_TEMPERATURE:-}"
+      LLM_STREAM: "${LLM_STREAM:-}"
       # 컨테이너 내부 경로와 포트는 호스트용 .env와 분리
       DATA_DIR: /data
       BIND: 0.0.0.0

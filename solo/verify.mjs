@@ -12,6 +12,8 @@ const registry=[
   ['#39 V02','node','--test','tests/codec/v02.test.mjs'],
   ['AC5','npm','run','build'],
   ['AC1–4','node','--test','test.mjs'],
+  ['#51 AI01','node','--test','tests/ai/profiles.test.mjs'],
+  ['#51 AI01 UI','python3','tests/ai/browser.py'],
   ['#40 V03-01–10','node','--test','tests/persistence/v03.test.mjs'],
   ['#41 V04','python3','tests/migration/v04.py'],
   ['#41 V05-01–05','python3','tests/migration/v05.py'],
@@ -38,7 +40,7 @@ for(const [dir,pkg] of Object.entries(lock.packages)){
 }
 const hash=createHash('sha256')
 const files=readdirSync('.').filter(f=>/\.(mjs|py|html|css|json|jsx|yaml)$/.test(f)||f.startsWith('Dockerfile')||f==='.env.example')
-for(const dir of ['editor','hosts','tests/editor','tests/integration','document/views','document/model','document/schema','document/markdown','tests/model','tests/codec','tests/persistence','migration','tests/migration']){
+for(const dir of ['editor','hosts','tests/ai','tests/editor','tests/integration','document/views','document/model','document/schema','document/markdown','tests/model','tests/codec','tests/persistence','migration','tests/migration']){
   for(const entry of readdirSync(dir,{recursive:true,withFileTypes:true})){
     if(entry.isFile() && /\.(mjs|py|json|jsx|ts)$/.test(entry.name)) files.push(entry.parentPath+'/'+entry.name)
   }

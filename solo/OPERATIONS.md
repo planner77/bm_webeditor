@@ -372,3 +372,40 @@ AI_LOG_TOOL_CALLS=false
 5. 이상 시 시험 설정을 비활성화하거나 이전 단일 설정을 복원하고 같은 프로젝트와 볼륨으로 재생성한다. 문서·버전·초안·공유 유지, 모델 목록, 실패 시 무호출을 대조한다. DB 다운그레이드나 볼륨 삭제는 하지 않는다.
 
 [설계 및 설정 계약](../docs/exec-plans/active/ISSUE_51.md) · [통합 검증](../docs/architecture/SOLO_50_AI_VALIDATION.md)
+
+### P0 시험 빌드의 모델 연결
+
+운영 0.3.0과 같은 단일 구성은 다음 세 값만 쓴다. 예시의 주소와 모델은 설명용이다. 인증이 없으면 키는 비운다.
+
+~~~dotenv
+LLM_URL=https://writer.invalid/v1/chat/completions
+LLM_MODEL=sample-a
+LLM_KEY=
+~~~
+
+| 변수 | 필수 여부와 빈 값 | 범위와 효과 |
+|---|---|---|
+| LLM_ENABLED | 선택, 자동 | true는 정상 구성을 요구하고 false는 강제 해제한다. 누락·오류 시 AI만 중단한다. |
+| LLM_URL / LLM_MODEL / LLM_KEY | 단일 방식 앞 두 값 필수, 키 선택 | 사설 IPv4 HTTPS 전체 경로와 모델명. 개발용 127.0.0.1만 HTTP 허용. 키는 Bearer 접두사 없이 입력한다. |
+| LLM_PROFILES / LLM_DEFAULT_PROFILE | 목록 방식 둘 다 필수 | 1~8개 JSON 배열과 그 안의 기본 id. 단일 방식 세 값은 비운다. |
+| LLM_KEY_1 ~ LLM_KEY_8 | 지정한 슬롯만 필수 | keySlot 정수 1~8. 인증이 필요 없는 항목은 keySlot 자체를 생략한다. |
+| LLM_PROVIDER | 선택, openai-compatible | 현재 이 값만 지원한다. |
+| LLM_TIMEOUT_MS | 선택, 45000 | 1000~180000 정수, 모든 왕복을 합한 시간이다. |
+| LLM_MAX_OUTPUT_TOKENS | 선택, 목록 방식 4096 | 1~32768 정수. 단일 방식은 생략하면 서버에 지정하지 않는다. |
+| LLM_TEMPERATURE | 선택, 미전송 | 0~2 소수 허용 |
+| LLM_STREAM | 선택, false | true이고 지원하는 모델에서만 SSE를 모아 완료된 답변을 표시한다. 도구 사용 중에는 비활성화한다. |
+
+각 프로필의 id는 영문 소문자로 시작하고 소문자·숫자·하이픈을 사용해 32자 이내로 쓴다. label은 사용자가 볼 1~60자 이름이다. 각각 중복할 수 없다. url과 model, contextWindow(2048~1048576 정수), supportsTools와 supportsStream(각각 true 또는 false)이 필요하다. 창 크기에 출력과 안전 여유를 확보한다. 표시명과 단일 방식 모델명에 비밀값을 넣지 않는다. 서버 운영자만 읽을 수 있도록 설정 파일 권한을 600으로 제한한다. 셸 환경이 파일보다 우선하므로 이전 값을 제거한다.
+
+시험 전용 compose.override.yaml 예시다. 공개 CA 인증서만 사용하고 개인 키를 마운트하지 않는다.
+
+~~~yaml
+services:
+  solo:
+    volumes:
+      - ./test-ca.pem:/run/ca.pem:ro
+    environment:
+      NODE_EXTRA_CA_CERTS: /run/ca.pem
+~~~
+
+인증 오류는 선택한 keySlot과 키 유효기간을, 연결 실패는 컨테이너 DNS의 사설 IPv4, 방화벽, 인증서 이름·체인과 요청 경로를 확인한다. 429는 대기 후 직접 재요청한다. 5xx, 기한 초과, SSE 종료 누락 시 부분 답변을 버리며 다른 모델로 자동 전송하지 않는다. 단일 방식으로 복귀할 때는 목록·기본 별칭과 슬롯을 비우고 단일 설정을 복원한 뒤 같은 전용 볼륨으로 재생성한다.

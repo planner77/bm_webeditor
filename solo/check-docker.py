@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import os
+import runpy
 from pathlib import Path
 import secrets
 import shutil
@@ -16,7 +17,8 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 HERE = ROOT / "solo"
 COMPOSE = HERE / "compose.yaml"
-RUNTIME = {"server.mjs", "database.mjs", "store.mjs", "context.mjs", "ai.mjs",
+AI_CASES = runpy.run_path(str(HERE / "tests/ai/compose.py"))
+RUNTIME = {"server.mjs", "database.mjs", "store.mjs", "context.mjs", "ai.mjs", "profiles.mjs",
            "backup.mjs", "extensions.mjs", "content.mjs", "schema.mjs", "protocol.mjs", "index.html", "style.css"}
 
 
@@ -30,13 +32,15 @@ def static_checks():
     assert app["environment"]["DATA_DIR"] == "/data"
     assert app["environment"]["DB_DRIVER"] == "${DB_DRIVER-sqlite}"
     assert app["environment"]["SOLO_READ_ONLY"] == "${SOLO_READ_ONLY-0}"
+    for name in AI_CASES["LLM_VARS"]:
+        assert app["environment"][name] in (f"${{{name}-}}", f"${{{name}:-}}")
     assert "build" not in app and "env_file" not in app
     recipe = (HERE / "Dockerfile").read_text()
     assert recipe.count("@sha256:") == 2 and "/readyz" in recipe
     allow = (HERE / "Dockerfile.dockerignore").read_text().splitlines()
     assert allow[:4] == ["**", "!LICENSE", "!solo/", "solo/**"]
     files = RUNTIME | {"test.mjs", "build.mjs", "package.json", "package-lock.json", "app.jsx"}
-    files |= {"editor/" + name for name in ("adapter.mjs", "files.mjs", "labels.mjs", "screen.jsx", "start.mjs", "surface.jsx", "table.mjs")}
+    files |= {"editor/" + name for name in ("adapter.mjs", "assistant.jsx", "files.mjs", "labels.mjs", "screen.jsx", "start.mjs", "surface.jsx", "table.mjs")}
     assert "COPY solo/editor ./editor" in recipe
     files |= {"document/" + name for name in (
         "views/index.mjs", "views/json.mjs", "model/index.mjs", "model/structure.mjs", "schema/bm-v1.schema.json",
@@ -61,23 +65,30 @@ def integration(existing_image, v12=False, windows=False):
         port = str(sock.getsockname()[1])
     origin = "http://127.0.0.1:" + port
     # Ignore production interpolation, origin, model credentials and override files.
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("COMPOSE_", "SOLO_", "LLM_"))}
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("COMPOSE_", "SOLO_", "LLM_", "AI_"))}
     env.update(SOLO_IMAGE=image, SOLO_DATA_VOLUME=original, SOLO_BACKUP_VOLUME=backups,
                PUBLIC_ORIGIN=origin, OWNER_PASSWORD=secrets.token_urlsafe(), DB_DRIVER="sqlite", PORT=port)
-    prefix = ["docker", "compose", "--env-file", os.devnull, "-p", project, "-f", str(COMPOSE)]
-
-    def compose(*args, capture=False):
-        return subprocess.run(prefix + list(args), env=env, cwd=ROOT, text=True,
-                              check=True, stdout=subprocess.PIPE if capture else None).stdout
+    def compose(*args, capture=False, input=None, env_file=os.devnull, override=None, overlay_env=None):
+        prefix = ["docker", "compose", "--env-file", str(env_file), "-p", project, "-f", str(COMPOSE)]
+        if override is not None:
+            prefix += ["-f", str(override)]
+        return subprocess.run(prefix + list(args), env={**env, **(overlay_env or {})}, cwd=ROOT,
+                              text=True, check=True, input=input,
+                              stdout=subprocess.PIPE if capture else None,
+                              stderr=subprocess.STDOUT if args[0] == "logs" else None).stdout
 
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     cookie = ""
 
-    def api(op, **data):
+    def api(op, *, authenticated=True, **data):
         req = urllib.request.Request(origin + "/api", json.dumps(dict(op=op, **data)).encode(),
-              {"Content-Type": "application/json", "Origin": origin, "Cookie": cookie})
+              {"Content-Type": "application/json", "Origin": origin, "Cookie": cookie if authenticated else ""})
         with opener.open(req, timeout=10) as res:
             return json.load(res), res.headers.get("Set-Cookie", "").split(";")[0]
+
+    def fetch_asset(path):
+        with opener.open(origin + path, timeout=10) as res:
+            return res.read().decode()
 
     def expect_revoked(link, **version):
         try:
@@ -89,10 +100,10 @@ def integration(existing_image, v12=False, windows=False):
 
     containers = set()
 
-    def start():
+    def start(**compose_options):
         nonlocal cookie
-        compose("up", "-d", "--force-recreate", "--pull", "never", "--wait", "--wait-timeout", "90")
-        cid = compose("ps", "-q", "solo", capture=True).strip()
+        compose("up", "-d", "--force-recreate", "--pull", "never", "--wait", "--wait-timeout", "90", **compose_options)
+        cid = compose("ps", "-q", "solo", capture=True, **compose_options).strip()
         assert cid and cid not in containers
         containers.add(cid)
         # Limit inspect to non-sensitive runtime facts. Never collect Config.Env.
@@ -108,7 +119,7 @@ def integration(existing_image, v12=False, windows=False):
               const {uid, gid, mode} = require('node:fs').statSync(dir)
               assert.deepEqual([uid, gid, mode & 0o777], [1000, 1000, 0o700])
             }
-        """)
+        """, **compose_options)
         _, cookie = api("login", password=env["OWNER_PASSWORD"])
         assert cookie
 
@@ -196,6 +207,18 @@ def integration(existing_image, v12=False, windows=False):
     assert api("get", id=doc["id"])[0] == latest
     assert api("read", key=link["key"])[0]["body"] == "saved"
     print("PASS recreation, latest revision and shared snapshot", flush=True)
+    def snapshot():
+        return [
+            api("get", id=doc["id"])[0],
+            api("version", id=doc["id"], version=1)[0],
+            api("history", id=doc["id"])[0],
+            api("read", key=link["key"], authenticated=False)[0],
+            api("get", protocolVersion=2, id=sample["id"])[0],
+            api("read", protocolVersion=2, key=public["key"], authenticated=False)[0],
+            api("drafts", protocolVersion=2)[0],
+        ]
+
+    AI_CASES["verify_ai_compose"](compose, start, api, fetch_asset, snapshot)
     compose("exec", "-T", "solo", "node", "backup.mjs", "backup", "/backups/test.db")
     compose("down")
     env["SOLO_DATA_VOLUME"] = restored

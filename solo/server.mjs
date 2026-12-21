@@ -5,7 +5,8 @@ import {timingSafeEqual} from 'node:crypto'
 import {openDatabase} from './database.mjs'
 import {digest,token,requireThat} from './store.mjs'
 import {checkEnvelope,parseRequest} from './protocol.mjs'
-import {assist} from './ai.mjs'
+import {profiles,published} from './profiles.mjs'
+import {suggest} from './ai.mjs'
 
 export function site(config,connect=openDatabase){
   const {OWNER_PASSWORD:password,PUBLIC_ORIGIN:origin}=config
@@ -14,6 +15,7 @@ export function site(config,connect=openDatabase){
     throw Error('OWNER_PASSWORD 16자 이상, PUBLIC_ORIGIN은 HTTPS 또는 로컬 HTTP 주소로 설정하세요.')
   const assets=new Map([['/','index.html'],['/app.js','dist/app.js'],['/style.css','style.css'],['/licenses','dist/licenses.txt']]
     .map(([path,file])=>[path,readFileSync(new URL(file,import.meta.url))]))
+  const ai=profiles(config)
   const checking=config.SOLO_READ_ONLY==='1'
   // Only compress the static bundle. Never mix owner data with compressed output.
   const bundle=checking?null:gzipSync(assets.get('/app.js'))
@@ -106,9 +108,14 @@ export function site(config,connect=openDatabase){
         return json(200,{})
       }
       if(checking)requireThat(['status','list','history','version','get','drafts'].includes(op),403,'읽기 전용 점검 중입니다.')
-      if(op==='workspace')return json(200,{...await db.run(op,data),model:config.LLM_URL&&config.LLM_MODEL||null})
-      if(op==='status') return json(200,{...checking?{readOnly:true}:{},protocolVersion:2,databaseGeneration:1,formats:['markdown','rich'],richUI:!checking&&data.protocolVersion===2,richSharing:!checking&&data.protocolVersion===2,model:!checking&&config.LLM_URL&&config.LLM_MODEL||null})
-      if(op==='assist')return json(200,await assist(config,data))
+      if(op==='workspace')return json(200,{...await db.run(op,data),...published(ai,true)})
+      if(op==='status') return json(200,{...checking?{readOnly:true}:{},protocolVersion:2,databaseGeneration:1,formats:['markdown','rich'],richUI:!checking&&data.protocolVersion===2,richSharing:!checking&&data.protocolVersion===2,...published(!checking&&ai,data.protocolVersion===2)})
+      if(op==='assist'){
+        const controller=new AbortController()
+        res.once('close',()=>controller.abort())
+        const authorize=()=>requireThat(sessions.get(sid)>Date.now(),401,'세션이 만료되었습니다. 다시 로그인하세요.')
+        return json(200,await suggest(ai,data,{cancel:controller.signal,authorize}))
+      }
       return json(200,await db.run(op,data))
     }catch(e){
       const status=Number.isInteger(e.status)?e.status:500

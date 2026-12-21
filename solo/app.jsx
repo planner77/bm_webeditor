@@ -3,8 +3,7 @@ import {shortDate as date,characterCount} from './editor/labels.mjs'
 import {useScreen} from './editor/screen.jsx'
 import {importFile,download} from './editor/files.mjs'
 import {uid} from './editor/table.mjs'
-import {plain} from './document/views/index.mjs'
-import {documentPath,siteSchema} from './context.mjs'
+import {Assistant} from './editor/assistant.jsx'
 import React,{useState,useEffect,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
 import {version} from './package.json'
@@ -117,13 +116,13 @@ const Documents=React.memo(function Documents({list,live,q,matches,tag,trash,fol
 
 function Desk(){
   const [loginError,setLoginError]=useState('')
-  const [login,auth]=useState(null),[model,setModel]=useState(null),[list,rows]=useState([]),[doc,set]=useState(fresh(null))
+  const [login,auth]=useState(null),[ai,configure]=useState({}),[list,rows]=useState([]),[doc,set]=useState(fresh(null))
   const [dirty,mark]=useState(false),[busy,wait]=useState(false),[error,fail]=useState(''),[note,tell]=useState('')
   const [q,search]=useState(''),[matches,found]=useState(null),[tag,filter]=useState(''),[trash,bin]=useState(false)
   const [preview,view]=useState(false),[panel,show]=useState(''),[history,versions]=useState([]),[old,inspect]=useState(null)
-  const [link,url]=useState(''),[prompt,ask]=useState('핵심 내용을 요약하고 후속 조치를 정리해 주세요.'),[answer,suggest]=useState('')
-  const [usePath,withPath]=useState(false),[schema,withSchema]=useState(false)
-  const context=panel==='AI 도우미'?documentPath(doc,list):null
+  const [link,url]=useState('')
+  const pending=useRef()
+  function setAI({profiles,defaultProfileId}){configure({profiles,defaultProfileId})}
   const [nav,menu]=useState(window.innerWidth>760),[folded,fold]=useState([])
   const body=useRef(),lock=useRef(false)
   const adapter=useRef(),root=useRef(),work=useRef(null),composing=useRef(false)
@@ -176,20 +175,11 @@ function Desk(){
       fail(e.message)
     }finally{lock.current=false;wait(false)}
   }
-  async function requestSuggestion(){
-    const text=rich?plain(content().document.blocks):doc.body
-    if(text.length>60000)throw Error('본문을 60,000자 이내로 줄여 주세요.')
-    const request={prompt,body:text,includeSchema:schema,documentContext:usePath?context:undefined}
-    suggest('')
-    withPath(false)
-    withSchema(false)
-    suggest((await api('assist',request)).answer)
-  }
   function replace(d){
     work.current=session(d.id)
     block(false)
     outlineFold.current=[]
-    toggle(false);fail('');tell('');display(null);set(unpack(d));mark(false);show('');view(false);url('');suggest('');inspect(null)
+    toggle(false);fail('');tell('');display(null);set(unpack(d));mark(false);show('');view(false);url('');inspect(null)
     if(window.innerWidth<=760)menu(false)
   }
   function edit(patch){
@@ -249,11 +239,11 @@ function Desk(){
     run(async()=>{
       if(dirty){
         // Reauthentication must leave the in-memory editor and its selection alone.
-        setModel((await api('status')).model)
+        setAI(await api('status'))
         await refresh()
       }else{
-        const {model,list,first,draftCount}=await workspace()
-        setModel(model)
+        const {list,first,draftCount,...settings}=await workspace()
+        setAI(settings)
         rows(list)
         replace(first??fresh(null))
         if(draftCount)tell('서버 초안 '+draftCount+'개 · 더보기에서 복구하세요.')
@@ -370,14 +360,14 @@ function Desk(){
       <button aria-pressed={trash} onClick={()=>{bin(true);filter('');search('')}}>휴지통 {list.length-live.length}</button></nav>
       <Documents {...{list,live,q,matches,tag,trash,folded,fold,filter,navigate}} selected={doc.id}/>
       </>}
-      <footer><a href="/licenses" target="_blank" rel="noreferrer">오픈소스 고지</a><button onClick={()=>{if(discard())run(async()=>{await api('logout');mark(false);auth(false);set(fresh(null));rows([]);url('');suggest('');setTimeout(()=>location.reload(),50)})}}>로그아웃</button></footer>
+      <footer><a href="/licenses" target="_blank" rel="noreferrer">오픈소스 고지</a><button onClick={()=>{if(discard())run(async()=>{await api('logout');mark(false);auth(false);set(fresh(null));rows([]);url('');setTimeout(()=>location.reload(),50)})}}>로그아웃</button></footer>
     </aside>}
     <main>
       <header className="bar">{!nav&&!screen.wide&&<button aria-label="문서함 열기" onClick={()=>menu(true)}>☰</button>}
         <small>{doc.trashed?'휴지통':dirty?'저장 전':doc.id?'v'+doc.rev+' · '+date(doc.updated):'새 문서'}</small>
         <div className="actions">
           {!doc.trashed&&!blocked&&<>
-            {!screen.wide&&<button onClick={()=>{withPath(false);withSchema(false);suggest('');show('AI 도우미')}}>✦ AI</button>}
+            {!screen.wide&&<button onClick={()=>{if(!composing.current&&!busy)show('AI 도우미')}}>✦ AI</button>}
             <button disabled={!doc.id||dirty} title="저장 후 버전 기록 보기" onClick={()=>run(async()=>{versions(await api('history',{id:doc.id}));inspect(null);show('버전 기록')})}>기록</button>
             <button disabled={!doc.id} onClick={()=>show('링크 공유')}>{shared?'공유 중':'공유'}</button>
             <button className="primary" disabled={!dirty||busy||ime} title="Ctrl+S" onClick={save}>저장</button>
@@ -418,7 +408,7 @@ function Desk(){
         </>}
       </div>
     </main>
-    {panel&&<Modal title={panel} close={()=>{if(!busy){show('');fail('');tell('')}}}>
+    {panel&&<Modal title={panel} close={()=>{if(pending.current)pending.current.abort();if(!busy||pending.current){show('');fail('');tell('')}}}>
       {panel==='문서 관리'&&<>
         {blocked?<button onClick={()=>download(doc.title,{type:'application/json',bytes:doc.content.payload??JSON.stringify(doc.content.document),extension:'.json'})}>원본 내려받기</button>:<>
           {!rich?<button onClick={()=>download(doc.title,{type:'text/markdown',bytes:doc.body,extension:'.md'})}>본문 .md 내보내기</button>:
@@ -486,20 +476,12 @@ function Desk(){
         {link&&<><input readOnly aria-label="공유 주소" value={link} onFocus={e=>e.target.select()}/><button onClick={()=>run(async()=>{await navigator.clipboard.writeText(link);tell('복사 완료')})}>링크 복사</button></>}
         {(shared||link)&&<button className="danger" onClick={()=>run(async()=>{await api('revoke',{id:doc.id});url('');await refresh();tell('공유 해제 완료')})}>공유 해제</button>}
       </>}
-      {panel==='AI 도우미'&&<>
-        <p>{model?'현재 편집본 텍스트와 요청을 '+model+' 모델로 보냅니다.':'서버 .env에 LLM_URL과 LLM_MODEL을 설정하고 재시작하세요.'}</p>
-        <fieldset disabled={busy||!model}>
-          <legend>이번 요청에 추가할 문맥</legend>
-          <label><input type="checkbox" checked={usePath} disabled={!context} onChange={e=>withPath(e.target.checked)}/>문서 경로·제목·태그</label>
-          {!context&&<small>문서 위치를 확인하세요. 상위 경로는 16단계까지 지원합니다.</small>}
-          {usePath&&context&&<p className="context">{JSON.stringify(context,null,2)}</p>}
-          <label><input type="checkbox" checked={schema} onChange={e=>withSchema(e.target.checked)}/>사이트 구조·문서 스키마 설명</label>
-          {schema&&<p className="context">{Object.values(siteSchema).join('\n')}</p>}
-        </fieldset>
-        <textarea disabled={busy} aria-label="AI 요청" value={prompt} maxLength={2000} onChange={e=>ask(e.target.value)}/>
-        <button disabled={!model||busy||!prompt.trim()||(usePath&&!context)} className="primary" onClick={()=>run(requestSuggestion)}>제안 요청</button>
-        {answer&&<><Page doc={{title:'제안',body:answer}}/><button disabled={busy||doc.body.length+answer.length+2>500000} onClick={()=>{if(rich)adapter.current.command('append',answer);else edit({body:doc.body+'\n\n'+answer});show('');view(false);suggest('')}}>본문 끝에 추가</button></>}
-      </>}
+      {panel==='AI 도우미'&&<Assistant Page={Page} {...{ai,doc,list,busy,pending,run,rich,content}}
+        append={answer=>{
+          if(rich)adapter.current.command('append',answer)
+          else edit({body:doc.body+'\n\n'+answer})
+          show('');view(false)
+        }}/>}
       {message}
     </Modal>}
   </div></>

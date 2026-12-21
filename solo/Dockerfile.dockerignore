@@ -12,6 +12,7 @@ solo/**
 !solo/database.mjs
 !solo/store.mjs
 !solo/ai.mjs
+!solo/profiles.mjs
 !solo/server.mjs
 !solo/backup.mjs
 !solo/context.mjs
@@ -28,6 +29,7 @@ solo/**
 !solo/document/views/index.mjs
 !solo/document/views/json.mjs
 !solo/editor/adapter.mjs
+!solo/editor/assistant.jsx
 !solo/editor/files.mjs
 !solo/editor/labels.mjs
 !solo/editor/screen.jsx

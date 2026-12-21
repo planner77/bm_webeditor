@@ -48,3 +48,9 @@ Owner가 8개 구현 단위의 로드맵과 1~4번 우선 상세 설계·검증 
 - #50과 #51~58 등록 후 9건의 번호·제목·본문·OPEN 상태를 재조회했다. 구현 이슈의 인수 조건 32개, P0 직접 검사 16개 그룹과 통합 시나리오 4건을 계획했다. 제품 실행 결과는 아직 없다.
 - 기준 main 3265b753e064d6e82cc05a97610964b40d1d4eb8에서 Markdown 17개만 대상으로 했다. 초안의 상대 경로 오류를 수정했다. 등록 단계에서 git diff --check와 checkDocumentation을 재실행해 상대 링크 1,854개·회귀 연결 82개·#5 이력 7개·제외 경로 4개를 확인했다. 검사 함수 1회 45.976 ms, 종료 0. 이슈와 문서의 인수 조건, JSON 예시와 프로필 참조도 대조했다.
 - 연결 도구의 Actions 전역 설정 조회 제한에 대해 Owner가 #48의 최신 로컬 비활성 확인 기록을 이번 이슈 및 문서 반영에 사용하도록 승인했다. main 비보호, ruleset 0건, Actions 실행 0건, admin/push 권한을 확인했다. 일반 fast-forward만 사용한다. 최종 원격 대조 결과는 Epic에 남긴다.
+
+## P0 구현 승인 · 2026-12-21
+
+Owner가 #51 → #52 → #53 → #54 순차 구현, 직접 검사와 통합 검증, 문서·Issue 갱신 및 조건부 일반 fast-forward를 승인했다. 기준 main 0bc7b4977eea3be2d1b57c4716cabe40b30afd64. 앞의 PLAN은 등록 당시 기록이다. HIGH, LOCAL_ONLY, SINGLE 분석 후 MULTI. 공통 계약·Solo 통합·검증은 Manager, 별도 Compose 합성 CA/복귀 검사는 gpt-6.2-sol medium이 담당한다. 운영·게시·종료·P1 이후는 제외한다. 위 REUSE_DECISION과 TEST_LIFECYCLE_REVIEW를 적용하고 기존 검사를 유지한다.
+
+UI 계획은 기존 대화상자 안에 사용 모델 → 전송 범위 → 추가 문맥 → 저장본 조회 → 미리보기와 예산 → 질문·요청/취소 → 검토용 제안을 세로로 배치한다. 키보드와 ESC 복귀, 390~1920px 가로 넘침, IME 및 편집 상태를 확인한다. 변경 전 합성 Chromium 화면은 비공개 before/ai-{width}.png에 기록했다.
