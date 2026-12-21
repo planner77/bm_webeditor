@@ -12,9 +12,10 @@ export function Display({blocks}){
 export function Surface({adapter,content,readOnly=false,onChange,onError,onFailure,hidden}){
   const el=useRef(),handlers=useRef()
   handlers.current={onChange,onError}
+  const [inTable,tableContext]=useState(false)
   const [failed,setFailed]=useState(false)
   useLayoutEffect(()=>{
-    const a=createAdapter(el.current,msg=>handlers.current.onError(msg))
+    const a=createAdapter(el.current,msg=>handlers.current.onError(msg),tableContext)
     adapter.current=a
     try{
       a.load(content)
@@ -28,11 +29,11 @@ export function Surface({adapter,content,readOnly=false,onChange,onError,onFailu
   },[])
   useLayoutEffect(()=>adapter.current?.setReadOnly(readOnly),[readOnly])
   return <section hidden={hidden}>
-    {failed?<pre>{JSON.stringify(content,null,2)}</pre>:<Tools adapter={adapter} onError={onError} readOnly={readOnly}/>}
+    {failed?<pre>{JSON.stringify(content,null,2)}</pre>:<Tools inTable={inTable} adapter={adapter} onError={onError} readOnly={readOnly}/>}
     <div className="formatted" ref={el}/>
   </section>
 }
-function Tools({adapter,onError,readOnly}){
+function Tools({adapter,onError,readOnly,inTable}){
   const dialog=useRef()
   const [options,set]=useState(false)
   if(readOnly)return null
@@ -48,6 +49,7 @@ function Tools({adapter,onError,readOnly}){
       {[1,2,3,4,5,6].map(n=><option key={n} value={n}>제목 {n}</option>)}<option value="codeBlock">코드</option></select>
     {button('B','굵게','bold')}{button('I','기울임','italic')}{button('U','밑줄','underline')}
     {button('목록','목록','list')}{button('인용','인용','quote')}{button('표','표 삽입','table')}
+    {inTable&&button('표 아래 문단','표 아래 문단','belowTable')}
     {button('↶','실행 취소','undo')}{button('↷','다시 실행','redo')}
     <button aria-expanded={options} onClick={()=>set(!options)}>글자·셀 {options?'−':'＋'}</button>
     {options&&<div className="tools">

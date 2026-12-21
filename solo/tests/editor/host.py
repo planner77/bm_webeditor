@@ -131,6 +131,13 @@ def check(page,kind,path):
     page.wait_for_timeout(100)
     assert not page.evaluate('all[0].ref.current.requestSave()')
     assert page.evaluate("cross.length===0&&!JSON.stringify(all[0].events).includes('SECRET')")
+    # The last independent instance can leave its table without modifying its peers.
+    other=page.locator('.ProseMirror').last
+    other.locator('th p').click()
+    page.get_by_role('button',name='표 아래 문단',exact=True).last.click()
+    page.keyboard.insert_text('below-host')
+    expect(other.locator('table + *').first).to_contain_text('below-host')
+    expect(editor).not_to_contain_text('below-host')
     # Only the latest load may publish a ready event.
     assert page.evaluate('''async()=>{
         const api=all[1].ref.current

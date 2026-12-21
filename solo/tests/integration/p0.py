@@ -64,6 +64,77 @@ def author(browser, api):
     click('＋ 새 문서')
     expect(editor.locator(':scope > p')).to_have_count(1)
     expect(page.get_by_label('상위 문서')).to_have_value('')
+    title.fill('Table')
+    click('표 삽입')
+    expect(editor.locator('td')).to_have_count(4)
+    tail = editor.locator(':scope > table + p')
+    expect(tail).to_have_count(1)
+    page.keyboard.press('Control+z')
+    expect(editor.locator('table')).to_have_count(0)
+    page.keyboard.press('Control+y')
+    expect(tail).to_have_count(1)
+    last = editor.locator('td p').last
+    last.click()
+    page.keyboard.press('End')
+    assert not last.evaluate("""el=>!el.dispatchEvent(new KeyboardEvent('keydown',
+        {key:'ArrowDown',bubbles:true,cancelable:true,isComposing:true}))""")
+    page.keyboard.press('ArrowDown')
+    page.keyboard.insert_text('below')
+    expect(tail).to_have_text('below')
+    last.click()
+    click('표 아래 문단')
+    page.keyboard.insert_text('before-')
+    expect(tail).to_have_text('before-below')
+    tail.click()
+    page.keyboard.press('End')
+    editor.evaluate("""el=>{
+        const dt=new DataTransfer()
+        dt.setData('text/html','<table><tr><td rowspan="2" style="background-color:#aabbcc">A</td><td>B</td></tr><tr><td>C</td></tr></table>')
+        el.dispatchEvent(new ClipboardEvent('paste',{bubbles:true,clipboardData:dt}))
+    }""")
+    expect(tail).to_have_count(2)
+    tail.last.click()
+    page.keyboard.insert_text('after')
+    save()
+    current = api.v2('get',id=3)
+    table, between, merged, after = current['content']['document']['blocks']
+    first = merged['rows'][0]['cells'][0]
+    assert first['rowspan']==2 and first['fill']=='#aabbcc'
+    assert between['content'][0]['text']=='before-below' and after['content'][0]['text']=='after'
+    link = api.v2('share',id=3,rev=1)
+    visible = api.v2('read',key=link['key'])['display']
+    assert visible[-1]==dict(type='paragraph',content=after['content']) and visible[-2]['rows'][0]['cells'][0]['rowspan']==2
+    api.v2('revoke',id=3)
+    page.reload()
+    expect(tail.last).to_have_text('after')
+    assert api.v2('get',id=3)['content']==current['content']
+    only = dict(kind='rich',document=dict(format='bm.document',schemaVersion=1,blocks=[merged]))
+    saved = api.v2('create',requestId='only',title='Only',content=only,tags='',parent=None)
+    page.reload()
+    click('Only')
+    expect(editor.locator('table')).to_have_count(1)
+    expect(tail).to_have_count(0)
+    last.click()
+    page.keyboard.press('End')
+    assert api.v2('get',id=saved['id'])['content']==only
+    page.keyboard.press('ArrowDown')
+    expect(tail).to_have_count(1)
+    page.keyboard.press('Control+z')
+    expect(tail).to_have_count(0)
+    page.keyboard.press('Control+y')
+    expect(tail).to_have_count(1)
+    tail.click()
+    page.keyboard.insert_text('draft-after')
+    expect(page.get_by_text('초안 보존됨',exact=True)).to_be_visible(timeout=6500)
+    page.reload()
+    click('더보기')
+    click('초안 복구')
+    click('복구')
+    expect(tail).to_have_text('draft-after')
+    save()
+    assert api.v2('get',id=saved['id'])['content']['document']['blocks'][0]==merged
+    assert api.v2('version',id=saved['id'],version=1)['content']==only
+    print('PASS #63 insert, paste, undo/redo, button, click, ArrowDown, IME guard, merged table draft and history')
     assert not errors,errors
     page.close()
     print('PASS #62 title only, missing title guard, discard cancel, child draft claim, rev1, explicit Markdown')

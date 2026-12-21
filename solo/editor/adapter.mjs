@@ -206,9 +206,37 @@ function proposalScope(doc,from,to){
     return {from:run.pos+lower,to:run.pos+upper,marks:run.marks,table:run.table}
   }}
 }
-const actions=[...marks,'undo','redo','heading','paragraph','align','list','quote','codeBlock','table',
+function activeTable(state){
+  const p=state.selection.$from
+  if(p.depth<1||p.node(1).type!==schema.nodes.table||state.selection.$to.node(1)!==p.node(1))return
+  return {table:p.node(1),start:p.before(1),end:p.after(1)}
+}
+function addParagraph(tr,pos){
+  return tr.insert(pos,schema.nodeFromJSON(node(paragraph(''))))
+}
+function insertTable(state,dispatch,value){
+  const table=schema.nodeFromJSON(node(value))
+  const tr=closeHistory(state.tr).replaceSelectionWith(table,false)
+  let start
+  tr.doc.forEach((child,pos)=>{if(child===table)start=pos})
+  if(start!==undefined){
+    if(start+table.nodeSize===tr.doc.content.size)addParagraph(tr,tr.doc.content.size)
+    tr.setSelection(TextSelection.near(tr.doc.resolve(start+1)))
+  }
+  dispatch(tr.setMeta('checkTable',true).scrollIntoView())
+}
+function belowTable(state,dispatch){
+  const range=activeTable(state)
+  if(!range)return false
+  const tr=closeHistory(state.tr)
+  if(!tr.doc.nodeAt(range.end)?.isTextblock)addParagraph(tr,range.end)
+  tr.setSelection(TextSelection.create(tr.doc,range.end+1))
+  dispatch(tr.setMeta('checkTable',true).scrollIntoView())
+  return true
+}
+const actions=['belowTable',...marks,'undo','redo','heading','paragraph','align','list','quote','codeBlock','table',
   'split','right','down','header','dimension','copy','append']
-export function createAdapter(element,onError=()=>{}){
+export function createAdapter(element,onError=()=>{},tableContext=()=>{}){
   const listeners=new Set()
   let view,original,initial,readOnly=false,dead=false
   function load(content){
@@ -225,9 +253,21 @@ export function createAdapter(element,onError=()=>{}){
       editable:()=>!readOnly,attributes:{role:'textbox','aria-label':'서식 본문','aria-multiline':'true',spellcheck:'false'},
       dispatchTransaction(tr){
         const state=this.state.apply(tr)
+        if(tr.getMeta('checkTable')&&tr.docChanged){
+          state.doc.check()
+          documentOf(state.doc)
+        }
         const changed=state.doc!==this.state.doc
         this.updateState(state)
+        tableContext(!!activeTable(state))
         if(changed)for(const fn of listeners)fn()
+      },
+      handleKeyDown(v,e){
+        if(readOnly||v.composing||e.isComposing||e.key!=='ArrowDown'||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey)return false
+        const range=activeTable(v.state)
+        const {selection}=v.state
+        if(!range||!selection.empty||selection.from!==range.start+1+TextSelection.atEnd(range.table).from)return false
+        try{return belowTable(v.state,v.dispatch)}catch{onError('표 아래 문단을 만들 수 없습니다.');return true}
       },
       handleDOMEvents:{
         copy:(v,e)=>{
@@ -249,7 +289,7 @@ export function createAdapter(element,onError=()=>{}){
             const table=clipboardTable(e.clipboardData.getData('text/html'),text)
             if(table){
               if(ancestor(v.state,'cell'))throw Error()
-              v.dispatch(v.state.tr.replaceSelectionWith(schema.nodeFromJSON(node(table)),false))
+              insertTable(v.state,v.dispatch,table)
               onError('표 표시값을 붙였습니다. 수식·외부 자산·일부 서식은 제외했습니다.')
             }else if(text)v.dispatch(v.state.tr.insertText(text))
             else throw Error()
@@ -258,6 +298,7 @@ export function createAdapter(element,onError=()=>{}){
         }
       }
     })
+    tableContext(!!activeTable(view.state))
   }
   function command(action,arg){
     if(!view||dead||readOnly||view.composing||!actions.includes(action))return false
@@ -271,9 +312,10 @@ export function createAdapter(element,onError=()=>{}){
         return toggleMark(schema.marks[action],{meta})(s,d)
       }
       if(action==='list'||action==='quote')return wrapIn(schema.nodes[action],{meta:{id:uid(),...action==='list'?{kind:'bullet'}:{}}})(s,d)
+      if(action==='belowTable')return belowTable(s,d)
       if(action==='table'){
         if(ancestor(s,'cell'))return false
-        d(s.tr.replaceSelectionWith(schema.nodeFromJSON(node(grid([['',''],['','']]))),false))
+        insertTable(s,d,grid([['',''],['','']]))
       }else if(action==='append'){
         const tr=s.tr.insert(s.doc.content.size,schema.nodeFromJSON(node(paragraph(arg))))
         if(searchProjection(documentOf(tr.doc),()=>{}).length>limits.text)return false
