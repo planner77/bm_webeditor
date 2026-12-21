@@ -4,15 +4,16 @@
 
 ## DB 세대에 맞는 정식 이미지 선택
 
-**기존 v0 DB에는 0.2.0·0.3.0·latest를 연결하지 않는다.** 2026-12-21 Owner 승인으로 [0.3.0 전환과 전수 대조](../docs/exec-plans/active/ISSUE_48.md#030-운영-전환)를 마쳤다. 기존 v0 원본과 중지한 0.1.0은 보관한다. 운영 데이터 디렉터리나 볼륨을 비워 기동하지 않는다.
+**기존 v0 DB에는 0.2.0·0.3.0·0.4.0·latest를 연결하지 않는다.** 2026-12-21 Owner 승인으로 [0.3.0 전환과 전수 대조](../docs/exec-plans/active/ISSUE_48.md#030-운영-전환)를 마쳤다. 기존 v0 원본과 중지한 0.1.0은 보관한다. 운영 데이터 디렉터리나 볼륨을 비워 기동하지 않는다.
 
 | 사용 대상 | 이미지 | 확인 기록 |
 |---|---|---|
 | 동결 Markdown v0 격리 점검 | 0.1.0 · `ghcr.io/planner77/bm_webeditor-solo@sha256:9e89c43222dfd5b99cd02b9207bc14662588a9c9893451e2bcfd1717761fd1e3` | [#39 운영 기록](../docs/exec-plans/active/ISSUE_39.md) · [#39 당시 도구](https://github.com/planner77/bm_webeditor/tree/014dbbeb39188705e3a839318c0a8a945a6ceb79/solo) |
-| 운영 v1 및 새 전용 v1 DB | 0.3.0 · `sha-637bee8c569444424548ce37af9009c43879043b` | [비공개 패키지](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1809187572) · [게시 결과](../docs/exec-plans/active/ISSUE_48.md#030-게시-및-실행-결과) |
+| 운영 v1 및 새 전용 v1 DB | 0.4.0 · `sha-c8b09748e90f0014dea2df045eee82d583d75a93` | [비공개 패키지](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1810834704) · [검증과 전환 기록](../docs/exec-plans/active/ISSUE_59.md) |
+| 구판 v1 호환성 확인 | 0.3.0 · `sha-637bee8c569444424548ce37af9009c43879043b` | [비공개 패키지](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1809187572) · [게시 결과](../docs/exec-plans/active/ISSUE_48.md#030-게시-및-실행-결과) |
 | #40 전용 v1 기본 테이블 검증 | 0.2.0 · `sha-c13406c8165f6c32f22bd12970002115411ee0e7` | [#40 비공개 패키지](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1806750464) · [게시 및 검증 기록](../docs/exec-plans/active/ISSUE_40.md) |
 
-세 이미지는 linux/amd64용이다. 비공개 GHCR 읽기 권한과 기존 Docker 인증을 확인한다. `latest`는 이동할 수 있으므로 재현에는 digest를 쓴다. 비교 앱과 패키지가 다르다.
+네 이미지는 linux/amd64용이다. 비공개 GHCR 읽기 권한과 기존 Docker 인증을 확인한다. `latest`는 이동할 수 있으므로 재현에는 digest를 쓴다. 비교 앱과 패키지가 다르다.
 
 ### 전환 후 운영 점검
 
@@ -27,6 +28,28 @@
 - 일반 이전은 링크를 유지한다. 전환 시점 보관본과 이후 일상 백업을 구분한다. 아래 백업 예제도 현재 프로젝트에서 실행하고 복호화와 무결성을 검증한다. 동일 PC의 암호화 사본은 장비 분실에 대비한 외부 보관을 대신할 수 없다.
 - 신규 쓰기가 가능해졌다. 첫 실사용 버전의 저장 시각과 rev를 비공개로 기록한다. 초안·이동·공유 변경은 버전 증가 없이도 발생한다. 장애 시 신규 쓰기를 막고 최신 v1, 저널, 동결 v0를 모두 보존한다. 변경 여부가 불명확해도 구판 자동 복귀를 금지한다.
 - 승인된 [V12 호환 빌드](#v12-통합-검증과-복귀)는 API 점검 모드를 지원하지 않는다. 외부 접속을 막고 복제본을 읽기 전용으로 마운트한다. 최신 v1의 전체 테이블, 초안, 링크 회수와 재시도 결과를 대조한 후 복구한다. 별도 재해 복원에서만 기존 링크와 서식 공개 승인을 폐기한다.
+
+### 0.4.0 받기와 실행 검증
+
+[GitHub Release](https://github.com/planner77/bm_webeditor/releases/tag/v0.4.0)에 대응하는 제품 커밋은 `c8b09748e90f0014dea2df045eee82d583d75a93`이다. 정식 태그 `0.4.0`과 게시 당시의 `latest`는 같은 manifest를 가리킨다. 재현할 때는 아래 digest를 사용한다.
+
+~~~bash
+export IMAGE=ghcr.io/planner77/bm_webeditor-solo@sha256:b70b1285d3d9f5fcc4f44877dadc5c5cd1a9ad20763f3ecbcd1d72bc711421be
+docker pull --platform linux/amd64 "$IMAGE"
+docker image inspect --format '{{.Id}} {{index .Config.Labels "org.opencontainers.image.version"}} {{index .Config.Labels "org.opencontainers.image.revision"}}' "$IMAGE"
+~~~
+
+기대값은 `sha256:dd821270549c9d54ca77738411c945f7ee15ac72baa257d524a6359fdbeb0316`, `0.4.0`, 위 제품 커밋 순이다. 일치하지 않으면 중단한다. 격리 검증용 PC에서 v0.4.0 소스와 아래의 검증 환경을 준비하고 solo/에서 다음 검사를 실행한다. 런타임 파일 22개와 백업·복원·공유·모의 모델이 검사 대상이다.
+
+~~~bash
+node verify.mjs --check-schema
+python3 check-docker.py --run --image "$IMAGE"
+~~~
+
+1. 새 설치는 0.4.0의 compose.yaml과 .env.example을 사용해 별도 프로젝트와 새 볼륨을 지정한다. [모델 연결](#040-모델-연결)은 선택 사항이다.
+2. 기존 v1 환경에서는 변경 전에 편집 내용을 보관하고 현재 이미지 digest, 설정, 프로젝트 이름과 두 볼륨을 대조한다. [백업·복원](README.md#4-백업복구)을 격리 검증한 후 서비스를 정상 중지하고 동결 사본을 보관한다. 기존 v1을 그대로 사용하며 DB 이전은 없다.
+3. 기존 설정 전달 방식을 유지하고 이미지 참조에 SOLO_IMAGE로 위 IMAGE 값을 적용한다. 전용 제어 파일이 있으면 그 파일에서 지정한 digest도 대조한다. 기존 프로젝트에서 `docker compose config --quiet`로 확인한다. `docker compose up -d --pull never --no-build --no-deps --force-recreate --wait solo`로 재생성한다. 제어 파일이 프로젝트와 설정을 지정하는 경우 두 명령의 docker compose 부분을 해당 파일로 대체한다. 원본 설정과 inspect 출력을 공유하지 않는다.
+4. [전환 후 점검](#전환-후-운영-점검)과 인증, 단일 writer, 스키마와 전체 데이터 보존을 확인한다. 신규 쓰기가 있으면 과거 백업으로 현재 DB를 덮어쓰지 않는다. 직전 이미지는 [AI 통합판](#ai-개발-이미지와-운영-경계)이다. 이상 시 쓰기를 차단하고 최신 데이터와 저널을 확보한 뒤 독립 복제본에서 구판 호환성을 확인한다.
 
 ### 0.3.0 받기와 실행 검증
 
@@ -342,12 +365,12 @@ python3 diagnostics/input_trace.py "$candidate" --body S1 --detail
 
 ## AI 설정 변경 리허설 계획
 
-**모델 설정 적용 범위** · 정식 0.3.0과 로컬 운영에 유지한 기존 Compose는 LLM_URL, LLM_MODEL, 선택 LLM_KEY만 전달한다. 아래 신규 설정은 P0 이후 이미지와 해당 소스의 Compose를 함께 사용해야 한다. 기존 .env에 항목만 추가해도 기존 Compose가 새 항목을 전달하지 않는다. 우선 격리 프로젝트에서 시험한다.
+**모델 설정 적용 범위** · 0.3.0과 로컬 운영에 유지한 기존 Compose는 LLM_URL, LLM_MODEL, 선택 LLM_KEY만 전달한다. 아래 신규 설정은 0.4.0 이미지와 해당 소스의 Compose를 함께 사용해야 한다. 기존 .env에 항목만 추가해도 기존 Compose가 새 항목을 전달하지 않는다. 우선 격리 프로젝트에서 시험한다.
 
-**시험 이미지 준비** · 깨끗한 P0 소스의 저장소 루트에서 실행한다. Docker 빌드에는 승인된 패키지 공급 경로가 필요하다. 이미지와 검증이 끝난 뒤에만 별도 시험 폴더의 설정을 준비한다.
+**시험 이미지 준비** · 깨끗한 v0.4.0 소스의 저장소 루트에서 실행한다. Docker 빌드에는 승인된 패키지 공급 경로가 필요하다. 이미지와 검증이 끝난 뒤에만 별도 시험 폴더의 설정을 준비한다.
 
 ~~~sh
-image="bm-solo:p0-$(git rev-parse --short=12 HEAD)"
+image="bm-solo:040-$(git rev-parse --short=12 HEAD)"
 docker build --platform linux/amd64 -f solo/Dockerfile -t "$image" .
 (cd solo && python3 check-docker.py --run --image "$image")
 docker image inspect --format '{{.Id}}' "$image"
@@ -385,9 +408,9 @@ AI_LOG_TOOL_CALLS=false
 
 [설계 및 설정 계약](../docs/exec-plans/active/ISSUE_51.md) · [통합 검증](../docs/architecture/SOLO_50_AI_VALIDATION.md)
 
-### P0 시험 빌드의 모델 연결
+### 0.4.0 모델 연결
 
-운영 0.3.0과 같은 단일 구성은 다음 세 값만 쓴다. 예시의 주소와 모델은 설명용이다. 인증이 없으면 키는 비운다.
+기존 0.3.0과 같은 단일 구성은 다음 세 값만 쓴다. 예시의 주소와 모델은 설명용이다. 인증이 없으면 키는 비운다.
 
 ~~~dotenv
 LLM_URL=https://writer.invalid/v1/chat/completions
@@ -454,7 +477,7 @@ node verify.mjs --check-schema --v12 --windows
 
 ## AI 개발 이미지와 운영 경계
 
-**2026-12-21 로컬 운영** · [통합 SHA 이미지](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1810112501)로 전환했다. 고정 참조는 `ghcr.io/planner77/bm_webeditor-solo@sha256:73a031e674cb7837b790ec71ec5c39e57e7f769cfc29f6e8c974608a52f94611`이고 revision은 `2945d6adeaa3e3f2bf11aaff218d58b02d0046f2`다. 정식 0.3.0과 latest는 구판을 가리킨다. 재기동할 때도 기존 운영 프로젝트의 제어 파일과 고정 digest를 사용한다. 기존 v1 DB와 볼륨, .env 및 모델 연결 상태를 유지했다. 모델 설정은 자동으로 추가되지 않는다.
+**0.4.0 전환 직전 운영 이력** · [통합 SHA 이미지](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1810112501)로 전환했다. 고정 참조는 `ghcr.io/planner77/bm_webeditor-solo@sha256:73a031e674cb7837b790ec71ec5c39e57e7f769cfc29f6e8c974608a52f94611`이고 revision은 `2945d6adeaa3e3f2bf11aaff218d58b02d0046f2`다. 당시 latest는 0.3.0이었다. 현재 기동에는 [0.4.0 고정값](#040-받기와-실행-검증)을 사용한다. 기존 v1 DB와 볼륨, .env 및 모델 연결 상태를 유지했다. 모델 설정은 자동으로 추가되지 않는다.
 
 [전환 검증과 보존 범위](../docs/exec-plans/active/ISSUE_50.md#owner-수용과-로컬-전환) · 전환 직후 기존 탭의 미저장 내용을 보관하고 다시 로그인한다. 장애 시 쓰기를 멈추고 현재 DB와 저널을 보존한다. 최신 복제본을 구판으로 검증한 뒤 같은 프로젝트와 볼륨에서 호환 이미지로 복귀한다. 과거 스냅샷으로 최신 쓰기를 덮어쓰지 않는다. 재해 복원은 별도 빈 대상에서 진행하고 기존 링크와 서식 공개 승인을 폐기한다. 호스트별 명령과 보관 위치는 로컬 인계서에 있다.
 

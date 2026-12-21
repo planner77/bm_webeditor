@@ -296,3 +296,9 @@ I22-F07 → V08 latest main drift/ancestry/exact verification; [Work Packet](exe
 | [I56-F01~04](ISSUE_56_FAILURE_ANALYSIS.md) | [#56](exec-plans/active/ISSUE_56.md) · [버전·근거](../solo/tests/ai/evidence.test.mjs) · [UI](../solo/tests/ai/integration.py) |
 | [I57-F01~02·N01](ISSUE_57_FAILURE_ANALYSIS.md) | [#57](exec-plans/active/ISSUE_57.md) · [검색 품질](../solo/tests/ai/related.test.mjs) · [승인](../solo/tests/ai/evidence.test.mjs) |
 | [I58-F01~02](ISSUE_58_FAILURE_ANALYSIS.md) | [#58](exec-plans/active/ISSUE_58.md) · [MCP](../solo/tests/ai/host-mcp.test.mjs) · [호스트](../solo/tests/ai/host-browser.py) |
+
+## BM Solo 0.4.0 릴리스
+
+| 원장 | 검사와 Issue |
+|---|---|
+| [I59-F01~04·R01·N01](ISSUE_59_FAILURE_ANALYSIS.md) | [#59 릴리스 및 로컬 전환](exec-plans/active/ISSUE_59.md) · [화면 버전](../solo/browser.py) · [격리 Docker](../solo/check-docker.py) · [전체 회귀](../solo/verify.mjs) · [운영 지침](../solo/OPERATIONS.md#040-받기와-실행-검증) |

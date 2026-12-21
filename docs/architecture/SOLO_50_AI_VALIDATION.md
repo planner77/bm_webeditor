@@ -4,6 +4,8 @@
 
 **2026-12-21 · [#50~58 OWNER_FINAL 및 운영 전환](../exec-plans/active/ISSUE_50.md#owner-수용과-로컬-전환)**  |  [구현 계약](ADR-0050-solo-ai.md#p0-구현-계약--93926a7) · [실행 결과](SOLO_50_AI_VALIDATION.md#p0-실행-결과)
 
+[0.4.0 정식 게시 및 운영 검증](../exec-plans/active/ISSUE_59.md) · 기존 승인 경계와 OPEN 표기는 당시의 기록이다.
+
 ## 최초 계획 기록
 
 **2026-12-21 · PLAN · OPEN**  |  BM Solo 0.3.0 · 기준 main `3265b753e064d6e82cc05a97610964b40d1d4eb8`
