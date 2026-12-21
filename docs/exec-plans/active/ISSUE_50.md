@@ -83,3 +83,7 @@ LOCAL_VERIFIED · 93926a7에서 세 최종 명령 exit 0, 228773·111375·497887
 
 - 문서 검사 exit 0. git diff --check, checkDocumentation과 API·프로필 JSON 및 환경변수 30개 대조 307 ms. 상대 링크 1929개, 기존 회귀 연결 82개, #5 이력 7개, 제외 경로 4개를 확인했다.
 - 원격 사전 확인 5570 ms exit 0. planner77의 admin·push 권한, 기본 브랜치 main 0bc7b49, protected=false, classic 보호 없음, 상속 포함 rulesets 및 main 유효 규칙 0건, Actions enabled=false, 실행 이력 0건을 직접 조회했다. 이전 문서 예외는 사용하지 않았다.
+
+## P1·P2 및 운영 후속 승인
+
+2026-12-21 KST · 이전 승인과 별도로 Owner가 후속 #55~58, GHCR, 운영 전환, Owner FINAL·수동 종료를 요청했다. main d5435e5에서 Issue #50~58의 본문과 댓글 상태, 종속성, 기존 실패 기록과 #48 배포 절차를 확인했다. HIGH, LOCAL_ONLY, SINGLE 분석 후 MULTI. Manager가 계약·서비스·저장소와 통합을 담당한다. #55의 편집기 트랜잭션과 #58의 호스트 경계는 별도 파일에서 전문 구현 담당자가 관리한다. #56에 맞춰 통합한 후 #57의 평가와 검색 확장을 확인한다. 독립 검토는 구현에 참여하지 않는 읽기 전용 QA로 분리한다. 배포 시 확인된 버전·백업·복원·registry digest·운영 점검은 각기 별도로 기록한다. 기존 정식 태그와 latest는 유지한다.

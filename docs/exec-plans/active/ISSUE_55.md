@@ -30,3 +30,11 @@ REUSE_DECISION · 선행 계약과 기존 Solo 어댑터를 우선 사용한다.
 - workflow_mode=LOCAL_ONLY · execution_mode=SINGLE. 정형 등록과 결합된 계획 문서의 단일 작성자 1명, 위임 0건. 제품 구현 위험 HIGH이며 구현 시 별도 독립 QA를 적용한다. 계획 단계의 제품 테스트·모델·토큰·경과 실측은 NOT TESTED 또는 UNKNOWN(미구현)이다.
 - 현재 단계는 PLAN / DOCUMENTATION_SYNC 대상이다. 구현 시 최신 SHA·승인 범위와 선행 증거부터 확인한다. 새 의존성은 OSS·라이선스·고지·오프라인 검토 후 도입한다. 문서 전용 변경에 제품 빌드·GHCR·운영 배포는 N/A다.
 - 검증과 운영을 구분한다. 미검증을 성공으로 기록하지 않는다. 기존 #24·#26~28과 평가 기준 유지, 자동 게시·배포·종료 없음.
+
+## 후속 구현 승인 및 화면 계획
+
+2026-12-21 KST · 기준 main d5435e5ff874ca5be8d1caa4a3a3f791a67baa89 · HIGH · LOCAL_ONLY. Owner가 후속 구현·GHCR·배포·수동 종료를 추가 지시했다. 기존 PLAN은 등록 이력이다. [Epic](ISSUE_50.md)에서 단계별 승인과 실제 검증을 구분한다. 위 AC와 제외 범위, REUSE_DECISION, TEST_LIFECYCLE_REVIEW를 유지한다.
+
+AI 창에서 구조화 요청을 별도 선택한다. 줄·문자 위치와 원문을 대조한 후 추가·교체·삭제 및 표·서식·자산 영향을 표시한다. 선택 적용은 한 번에 실행하고 취소·되돌리기와 키보드 조작을 확인한다. 잘못된 참조·겹침·버전 경합은 전부 거부한다. Markdown CRLF와 서식 병합 표의 합성 fixture를 사용한다.
+
+Manager가 SINGLE 분석 후 공통 요청과 저장소·제품 통합을 담당한다. 전문 구현과 독립 QA는 별도 writer로 분리한다. 합성 DB·모의 모델과 실제 Chromium, V12·격리 Docker에 기존 P0 회귀를 포함한다. 운영 데이터와 사내 모델은 개발에 사용하지 않는다.
