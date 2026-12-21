@@ -1,5 +1,11 @@
 # #47 · React와 Web Component 재사용 계약 및 호스트 검증
 
+> **2026-12-21 인수 검토 · V11 · 5/5**
+>
+> 두 호스트의 저장 결과·이벤트·권한과 초점 복귀를 대조했다. 호스트별 동시 5개, 연결·해제 100회에서 추가 리스너·타이머 잔류 0건이다. SDK 게시와 사내 호스트 도입은 별도다.
+>
+> 명시된 범위에서 최종 수용 후 수동 종료 가능. [통합 판정표](ISSUE_59.md#2026-12-21-인수-검토) · [검토 근거](../../../solo/tests/editor/host.py)
+
 [GitHub 원본](https://github.com/planner77/bm_webeditor/issues/47) · [상위 계획과 공통 실행 조건](ISSUE_37.md) · [설계](../../architecture/ADR-0037-document-model.md) · [이전 절차](../../architecture/SOLO_37_MIGRATION.md)
 
 **LOCAL_VERIFIED · OPEN** · HIGH · 설계 기준 b935feb171c3830940c2df2e7e2db62c6c43310a · 최신 구현 지문은 아래 실행 기록에서 확인한다. 선행 [#42](ISSUE_42.md), [#43](ISSUE_43.md), [#44](ISSUE_44.md), [#45](ISSUE_45.md), [#46](ISSUE_46.md), [#49](ISSUE_49.md).

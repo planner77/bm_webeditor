@@ -22,3 +22,7 @@
 - I40-B01 후속 · 이번 로컬 GitHub API 조회는 직접 성공했다. 착수 시 actor admin/push, main 비보호, rulesets·적용 규칙 0, Actions enabled=false, runs 0이었다. 이전 Owner 예외를 재사용하지 않는다. 반영 직전·직후 재확인 결과는 Issue 원본에 남긴다.
 
 - I40-N02 · 2026-12-20 · 후속 릴리스 운영 전환 NOT TESTED / Owner 보류. 0.2.0(c13406c)은 v0 기동을 거부한다. #39의 고정 digest와 설정을 그대로 유지하고 기존 볼륨에 신규 이미지를 연결하지 않았다. v0→v1 실제 이전, 교체 후 운영 smoke 및 수동 종료는 보류했다. 격리 기동과 운영 교체는 별개다. [#41 복제본 검증](exec-plans/active/ISSUE_41.md) 및 [#48 전환 판정](exec-plans/active/ISSUE_48.md) 후 재평가한다. [GHCR 및 기존 서비스 유지 확인](exec-plans/active/ISSUE_40.md).
+
+### I40-N02 후속 · 2026-12-21 운영 전환 대조
+
+0.2.0의 v0 기동 거부와 당시 미배포 기록은 유지한다. 기존 데이터 이전 대기 사유는 해소됐고 #40 최종 수용이 남았다. [#48의 0.3.0 실제 전환](exec-plans/active/ISSUE_48.md#030-운영-전환)에서 원문·관계·링크 차이 0건을 확인했고, [#59의 0.4.0 적용](exec-plans/active/ISSUE_59.md)에서 v1을 유지했다. 동결 v0는 보존하며 쓰기 후 또는 변경 여부 불명 시 재가동하지 않는다. 별도 장비 복구와 #24 실측은 미검증이다.

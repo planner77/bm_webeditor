@@ -1,5 +1,11 @@
 # #49 · 제목 기반 문서 개요와 편집·보기 전체 화면
 
+> **2026-12-21 인수 검토 · V13 · 4/4**
+>
+> 중복 제목과 계층 건너뛰기, 변경·삭제·실행 취소, 공유 제목 80개의 스크롤 복귀, 전체 화면 거부·Esc·회전과 호스트 격리를 확인했다.
+>
+> 명시된 범위에서 최종 수용 후 수동 종료 가능. [통합 판정표](ISSUE_59.md#2026-12-21-인수-검토) · [검토 근거](../../../solo/tests/editor/browser.py)
+
 [GitHub 원본](https://github.com/planner77/bm_webeditor/issues/49) · [상위 계획과 공통 실행 조건](ISSUE_37.md) · [설계](../../architecture/ADR-0037-document-model.md) · [이전 절차](../../architecture/SOLO_37_MIGRATION.md)
 
 **LOCAL_VERIFIED · OPEN** · MEDIUM · 설계 기준 b935feb171c3830940c2df2e7e2db62c6c43310a · 최신 구현 지문은 아래 실행 기록에서 확인한다. 선행 [#43](ISSUE_43.md), [#45](ISSUE_45.md).

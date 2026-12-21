@@ -231,13 +231,13 @@ I22-F07 → V08 latest main drift/ancestry/exact verification; [Work Packet](exe
 - [I40-B01](ISSUE_40_FAILURE_ANALYSIS.md) → [Work Packet](exec-plans/active/ISSUE_40.md) 원격 설정/Owner 승인 범위. 이전 설정 확인 기록을 이번 문서에 한해 사용한다.
 - [I40-F01 · I40-F02 · I40-F03 · I40-F04](ISSUE_40_FAILURE_ANALYSIS.md) → [V03 Node](../solo/tests/persistence/v03.test.mjs). F01은 03/04 R1·S1, F02는 04/10 태그·재해 복원·영수증, F03은 04 rich 크기, F04는 01/05/07 중단 저널·잠금. [실제 4 KiB Docker 검사](../solo/check-docker.py)와 [초안·재로그인](../solo/tests/persistence/browser.py) 포함.
 - [I40-F05](ISSUE_40_FAILURE_ANALYSIS.md) → [V03-12](exec-plans/active/ISSUE_40.md) Syft CycloneDX 유형별 대조와 Grype 재스캔.
-- [I40-N02](ISSUE_40_FAILURE_ANALYSIS.md) → [DB 세대와 운영 이미지 선택](../solo/OPERATIONS.md), [V03-01 v0 기동 거부](../solo/tests/persistence/v03.test.mjs). #41·#48을 거친 기존 데이터 이전 가능 시점까지 운영 교체와 #40 종료 보류.
+- [I40-N02](ISSUE_40_FAILURE_ANALYSIS.md) → [DB 세대와 운영 이미지 선택](../solo/OPERATIONS.md), [V03-01 v0 기동 거부](../solo/tests/persistence/v03.test.mjs). [#41 격리 리허설](exec-plans/active/ISSUE_41.md) 이후 [#48 실제 이전](exec-plans/active/ISSUE_48.md#030-운영-전환) 완료. #40 최종 수용 대기.
 
 
 ## #41 V04/V05 이전·복귀 (2026-12-20)
 - [I41-N01](ISSUE_41_FAILURE_ANALYSIS.md) → [V04-01~07/V05-01~07](exec-plans/active/ISSUE_41.md), [상세 계약](architecture/SOLO_41_MIGRATION_TOOL.md). [Solo 검사 목록](../solo/verify.mjs)과 [Docker 검사](../solo/check-docker.py)에 등록했다.
 - I40-F02/F03 → V04-02/03 태그/원본 타입 및 한도, V05-03/05 링크 폐기·receipt 보존; I40-F04 → V04-04/05,V05-01/02 실제 kill/잠금/hot v0/저널; I40-F05 → V05-06 공급망. I38-F01~03/B01~04, I39-B01/F01~02, I33-F04/I34-B01 → V04-02/06/07, V05-03/06 기존 oracle/codec/backup 및 브라우저/오프라인 회귀. [#40 원장](ISSUE_40_FAILURE_ANALYSIS.md) 변경 없음.
-- [I41-B01](ISSUE_41_FAILURE_ANALYSIS.md) → #36 실제 호출 선행 및 V05-07 [독립 QA](exec-plans/active/ISSUE_36.md); [I41-B02](ISSUE_41_FAILURE_ANALYSIS.md) → 문서 원격 게이트/후속 local 확인. [I41-N02](ISSUE_41_FAILURE_ANALYSIS.md) → [운영 가이드](../solo/OPERATIONS.md) 및 [#48](exec-plans/active/ISSUE_48.md) 전환 Gate. 기존 #24 및 #26~28 유효.
+- [I41-B01](ISSUE_41_FAILURE_ANALYSIS.md) → #36 실제 호출 선행 및 V05-07 [독립 QA](exec-plans/active/ISSUE_36.md); [I41-B02](ISSUE_41_FAILURE_ANALYSIS.md) → 문서 원격 게이트/후속 local 확인. [I41-N02](ISSUE_41_FAILURE_ANALYSIS.md) → [운영 가이드](../solo/OPERATIONS.md) 및 [#48 운영 전환 완료](exec-plans/active/ISSUE_48.md#030-운영-전환). 기존 #24 및 #26~28 유효.
 - [I41-F01](ISSUE_41_FAILURE_ANALYSIS.md) → [V04-01~07](../solo/tests/migration/v04.py), [독립 검증](../solo/migration/oracle.mjs), [D1/M1/M2/S1](../solo/tests/migration/fixture.py).
 - [I41-F02 · I41-F03](ISSUE_41_FAILURE_ANALYSIS.md) → [V05-01/02](../solo/tests/migration/v05.py), [tmpfs](../solo/tests/migration/space.py), [SIGKILL](../solo/tests/migration/worker.py).
 - [I41-F04 · I41-F05](ISSUE_41_FAILURE_ANALYSIS.md) → [V05-02~05](../solo/tests/migration/v05.py), [공유·영수증](../solo/tests/migration/continuity.mjs), [고정 이미지](../solo/tests/migration/images.py), [이전 후 브라우저](../solo/tests/migration/browser_check.py).
@@ -299,6 +299,8 @@ I22-F07 → V08 latest main drift/ancestry/exact verification; [Work Packet](exe
 
 ## BM Solo 0.4.0 릴리스
 
+[15건 인수 검토](exec-plans/active/ISSUE_59.md#2026-12-21-인수-검토) · I33-N01과 I59-N01의 실제 사내 연결, I37-N01과 I48-N01의 Windows Excel·한글 IME는 미검증이다. [현장 확인 절차](../tests/manual/windows-excel.md#48-solo-운영-환경-피드백)를 따른다.
+
 | 원장 | 검사와 Issue |
 |---|---|
-| [I59-F01~04·R01·N01](ISSUE_59_FAILURE_ANALYSIS.md) | [#59 릴리스 및 로컬 전환](exec-plans/active/ISSUE_59.md) · [화면 버전](../solo/browser.py) · [격리 Docker](../solo/check-docker.py) · [전체 회귀](../solo/verify.mjs) · [운영 지침](../solo/OPERATIONS.md#040-받기와-실행-검증) |
+| [I59-F01~05·R01·N01](ISSUE_59_FAILURE_ANALYSIS.md) | [#59 릴리스 및 로컬 전환](exec-plans/active/ISSUE_59.md) · [화면 버전](../solo/browser.py) · [격리 Docker](../solo/check-docker.py) · [전체 회귀](../solo/verify.mjs) · [운영 지침](../solo/OPERATIONS.md#040-받기와-실행-검증) |

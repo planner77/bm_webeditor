@@ -1,5 +1,11 @@
 # #48 · 통합 회귀·이전 리허설 및 운영 전환 판정
 
+> **2026-12-21 인수 검토 · V12·V13 · 5/5**
+>
+> V01~V13 통합 회귀, 격리 복귀와 AC4 성능 수용 후 0.3.0으로 전환했다. 기존 원문·관계·이력·링크 전수 대조 차이 0건이다. 신규 쓰기 후 또는 쓰기 여부 불명 시 v0를 재가동하지 않는다. 별도 장비 재해 복구는 미검증이다.
+>
+> 명시된 범위에서 최종 수용 후 수동 종료 가능. [통합 판정표](ISSUE_59.md#2026-12-21-인수-검토) · [검토 근거](../../../solo/tests/integration/v12.py)
+
 [GitHub 원본](https://github.com/planner77/bm_webeditor/issues/48) · [상위 계획과 공통 실행 조건](ISSUE_37.md) · [설계](../../architecture/ADR-0037-document-model.md) · [이전 절차](../../architecture/SOLO_37_MIGRATION.md)
 
 **[AC4 성능 수용 승인](#ac4-성능-수용-승인) · [0.3.0 운영 전환 완료](#030-운영-전환)** · HIGH · 설계 기준 b935feb171c3830940c2df2e7e2db62c6c43310a · DEPLOYED_VERIFIED · OPEN. 이전 보류 판정은 당시 기준이다. 선행 [#41](ISSUE_41.md), [#44](ISSUE_44.md), [#45](ISSUE_45.md), [#46](ISSUE_46.md), [#47](ISSUE_47.md), [#49](ISSUE_49.md).

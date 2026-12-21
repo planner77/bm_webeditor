@@ -1,5 +1,11 @@
 # #33 · BM Solo 작업 기록
 
+> **2026-12-21 인수 검토 · AC1~5 · 5/5**
+>
+> 인증·계층·검색·휴지통, 재시작과 이력 복원·충돌 방지, 고정 링크 만료·회수, 명시적 AI 제안과 오프라인 빌드를 확인했다. 최초 서버 검사 6건과 Chromium 5개 폭을 통과했다. AC4는 모의 모델 기준이다. 사내 모델·CA·프록시와 외부 접속 환경은 미검증이다.
+>
+> 명시된 범위에서 최종 수용 후 수동 종료 가능. [통합 판정표](ISSUE_59.md#2026-12-21-인수-검토) · [검토 근거](../../../solo/test.mjs)
+
 [Issue](https://github.com/planner77/bm_webeditor/issues/33) · [ADR](../../architecture/ADR-0033-solo.md) · [운영 안내](../../../solo/README.md) · [원장](../../ISSUE_33_FAILURE_ANALYSIS.md)
 
 - 2026-12-20, base main 28f50801863864aea23a8d90c11563f20e9893c7. Owner 요청 범위는 독립 1인 사이트 구현과 저장소 반영까지다. HIGH(저장·접근·LLM), workflow_mode=local verification → FF, execution_mode=SINGLE, 위임 0. 단일 제품 경계에서 직접 검증했다. 모델 effort 및 토큰 실측 UNKNOWN(계측 미제공).

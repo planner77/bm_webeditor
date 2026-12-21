@@ -2,9 +2,9 @@
 
 > [BM Solo AI #50~58 · 구현과 검증](docs/exec-plans/active/ISSUE_50.md) · [P0 검증](docs/architecture/SOLO_50_AI_VALIDATION.md). 통합 소스는 #51~54의 모델 선택·문맥·입력 예산과 [#55~58의 편집 제안·버전별 근거·관련 문서 검색](solo/README.md#편집-제안과-근거-확인), [호스트 서비스 및 MCP](solo/hosts/README.md#서버-내부-mcp-어댑터)를 지원한다. [사용법](solo/README.md#040에서-ai-제안-받기)과 [운영자 설정](solo/OPERATIONS.md#040-모델-연결)을 확인한다. [AI 통합판의 최초 전환 결과](docs/exec-plans/active/ISSUE_50.md#owner-수용과-로컬-전환)도 확인할 수 있다.
 
-> [#37 서식 편집기와 호환 범위](docs/architecture/SOLO_37_EDITOR.md) · [사용 순서](solo/README.md#서식-편집기-사용-순서). [0.3.0 운영 전환 결과](docs/exec-plans/active/ISSUE_48.md#030-운영-전환) · #40·#48 OPEN.
+> [#37 서식 편집기와 호환 범위](docs/architecture/SOLO_37_EDITOR.md) · [사용 순서](solo/README.md#서식-편집기-사용-순서). [0.3.0 운영 전환 결과](docs/exec-plans/active/ISSUE_48.md#030-운영-전환) · [0.4.0 기준 이슈별 인수 현황과 미검증 항목](docs/exec-plans/active/ISSUE_59.md#2026-12-21-인수-검토).
 
-> **다음 개발 단계** · [공통 문서 모델과 서식 편집 설계](docs/architecture/ADR-0037-document-model.md) · [이력 보존 절차](docs/architecture/SOLO_37_MIGRATION.md) · [구현 이슈와 순서](docs/exec-plans/active/ISSUE_37.md). [#38 JSON v1 독립 모듈](docs/architecture/SOLO_38_MODEL.md) · [#38 검증](docs/exec-plans/active/ISSUE_38.md) · [#39 Markdown 변환·원문 유지](docs/architecture/SOLO_39_MARKDOWN.md). 기존 모든 버전은 Markdown 원문을 그대로 유지한다.
+> **문서 모델과 이력 보존** · [공통 문서 모델과 서식 편집 설계](docs/architecture/ADR-0037-document-model.md) · [이력 보존 절차](docs/architecture/SOLO_37_MIGRATION.md) · [구현 이슈와 순서](docs/exec-plans/active/ISSUE_37.md). [#38 JSON v1 독립 모듈](docs/architecture/SOLO_38_MODEL.md) · [#38 검증](docs/exec-plans/active/ISSUE_38.md) · [#39 Markdown 변환·원문 유지](docs/architecture/SOLO_39_MARKDOWN.md). 이전한 Markdown 버전은 원문을 보존하고 새 서식 버전은 JSON을 원본으로 저장한다.
 
 > **[BM Solo 0.4.0](https://github.com/planner77/bm_webeditor/releases/tag/v0.4.0)** · [사용자 가이드](solo/README.md) · [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1810834704) · [받기와 실행 검증](solo/OPERATIONS.md#040-받기와-실행-검증) · [릴리스 기록](docs/exec-plans/active/ISSUE_59.md). 게시 시점의 `latest`는 0.4.0이다. 로컬 운영은 고정 digest와 기존 v1 전용 볼륨을 사용한다. 동결 v0 원본에는 연결하지 않는다. 비교 앱은 별도 패키지다.
 

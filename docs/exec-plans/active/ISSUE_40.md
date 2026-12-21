@@ -1,6 +1,12 @@
 # #40 · 버전별 원본 저장과 동시 편집·복원 API
 
-> 2026-12-21 현재 [0.3.0 운영 전환과 전수 검증](ISSUE_48.md#030-운영-전환) 완료. v0는 중지·보존하고 운영은 별도 v1을 사용한다. #40·#48 OPEN. 아래 기존 승인 및 보류 기록은 해당 시점 기준이다.
+> **2026-12-21 인수 검토 · V03 · 4/4**
+>
+> 원본·검색·현재 버전의 원자적 저장, 새 버전 복원, 충돌·재시도·중단을 검증했다. #48에서 전 버전 대조 차이 0건으로 기존 이전 보류 사유가 해소됐다. 0.2.0은 운영에 연결하지 않았다.
+>
+> 명시된 범위에서 최종 수용 후 수동 종료 가능. [통합 판정표](ISSUE_59.md#2026-12-21-인수-검토) · [검토 근거](../../../solo/tests/persistence/v03.test.mjs)
+
+> [0.3.0 이전과 전수 검증](ISSUE_48.md#030-운영-전환) 후 [0.4.0](ISSUE_59.md)으로 전환했다. 운영은 v1이며 동결 v0는 중지·보존한다. 아래 단계별 결정은 당시 기준이다.
 
 [GitHub 원본](https://github.com/planner77/bm_webeditor/issues/40) · [상위 계획](ISSUE_37.md) · [상세 설계/API/DDL](../../architecture/SOLO_40_PERSISTENCE.md) · [이전](../../architecture/SOLO_37_MIGRATION.md) · [V03](../../architecture/SOLO_37_VALIDATION.md#v03) · [원장](../../ISSUE_40_FAILURE_ANALYSIS.md)
 

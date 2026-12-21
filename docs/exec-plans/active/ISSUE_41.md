@@ -1,5 +1,11 @@
 # #41 · 기존 전 버전 무손실 이전 도구 및 복귀 리허설
 
+> **2026-12-21 인수 검토 · V04·V05 · 4/4**
+>
+> 합성 DB 전수 대조, 강제 중단 후 재개, 일반 이전 시 링크 유지와 재해 복원 시 폐기, 쓰기 전후 격리 복귀를 검증했다. 2026-12-20 Owner FINAL은 이 범위에 한한다. 실데이터 전환은 #48에서 따로 수행했다.
+>
+> 기존 최종 수용 완료 · 수동 종료 가능. [통합 판정표](ISSUE_59.md#2026-12-21-인수-검토) · [검토 근거](../../../solo/tests/migration/v05.py)
+
 [GitHub 원본](https://github.com/planner77/bm_webeditor/issues/41) · [상위 계획과 공통 실행 조건](ISSUE_37.md) · [설계](../../architecture/ADR-0037-document-model.md) · [이전 절차](../../architecture/SOLO_37_MIGRATION.md)
 
 **LOCAL_VERIFIED · DOCUMENTATION_SYNC · OPEN** · HIGH · 설계 기준 b935feb171c3830940c2df2e7e2db62c6c43310a · 실제 착수 및 최종 SHA는 아래 실행 기록을 따른다. 선행 [#40](ISSUE_40.md).
