@@ -135,6 +135,56 @@ def author(browser, api):
     assert api.v2('get',id=saved['id'])['content']['document']['blocks'][0]==merged
     assert api.v2('version',id=saved['id'],version=1)['content']==only
     print('PASS #63 insert, paste, undo/redo, button, click, ArrowDown, IME guard, merged table draft and history')
+    page.get_by_role('slider',name='패널 너비').press('ArrowRight')
+    assert page.locator('aside').evaluate('el=>el.offsetWidth')==272
+    page.get_by_role('slider',name='패널 너비').press('ArrowLeft')
+    click('＋ 새 문서')
+    title.fill('가독성 English Tiếng Việt '*6)
+    editor.locator('p').click()
+    editor.evaluate("""el=>{
+        const dt=new DataTransfer()
+        dt.setData('text/plain',Array(26).fill('표').join('\\t')+'\\n'+Array(26).fill('cell').join('\\t'))
+        el.dispatchEvent(new ClipboardEvent('paste',{bubbles:true,clipboardData:dt}))
+    }""")
+    tail.click()
+    page.keyboard.insert_text('선택 유지')
+    page.keyboard.press('Shift+Home')
+    def measure(mode):
+        result = page.evaluate("""()=>{
+            const get=s=>document.querySelector(s),main=get('.shell main'),paper=get('.paper'),table=get('.ProseMirror table')
+            const css=getComputedStyle(get('.shell'))
+            return [main.clientWidth,paper.offsetWidth,main.scrollWidth,document.documentElement.scrollWidth,
+                    table.clientWidth,table.scrollWidth,css.color,css.backgroundColor]
+        }""")
+        main,paper,scroll,body,tw,sw,fg,bg = result
+        print('P0 layout',width,mode,result,flush=True)
+        assert 18<=main-paper<=45 and scroll==main and body<=width and tw<sw
+        assert fg=='rgb(32, 46, 54)' and bg=='rgb(255, 255, 255)'
+        if os.getenv('BM_P0_EVIDENCE'):
+            page.screenshot(path=os.path.join(os.environ['BM_P0_EVIDENCE'],f'{width}-{mode}.png'))
+    for width in [390,768,1024,1440,1920]:
+        page.set_viewport_size(dict(width=width,height=900))
+        measure('open')
+        click('문서함 접기')
+        measure('closed')
+        click('집중 보기')
+        measure('wide')
+        click('전체 화면')
+        expect(page.locator('.shell:fullscreen')).to_have_count(1)
+        measure('full')
+        page.evaluate('document.exitFullscreen()')
+        expect(page.get_by_role('button',name='집중 보기')).to_be_focused()
+        click('문서함 열기')
+    page.emulate_media(forced_colors='active')
+    assert page.locator('.shell').evaluate("el=>getComputedStyle(el).forcedColorAdjust==='auto'")
+    page.emulate_media(forced_colors='none')
+    expect(tail).to_have_text('선택 유지')
+    page.locator('.ProseMirror').focus()
+    page.keyboard.insert_text('replaced')
+    expect(tail).to_have_text('replaced')
+    page.keyboard.press('Control+z')
+    expect(tail).to_have_text('선택 유지')
+    print('PASS #65 panel, 5 viewports, table scroll, fullscreen, focus, selection and undo')
     assert not errors,errors
     page.close()
     print('PASS #62 title only, missing title guard, discard cancel, child draft claim, rev1, explicit Markdown')

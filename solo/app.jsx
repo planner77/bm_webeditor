@@ -212,6 +212,7 @@ function Desk(){
     }
   }
   function setAI({profiles,defaultProfileId,contextOptions}){configure({profiles,defaultProfileId,contextOptions})}
+  const [paneWidth,resizePane]=useState(268)
   const [nav,menu]=useState(window.innerWidth>760),[folded,fold]=useState([])
   const body=useRef(),proposalField=useRef(),lock=useRef(false)
   const adapter=useRef(),root=useRef(),work=useRef(null),composing=useRef(false)
@@ -441,9 +442,11 @@ function Desk(){
   <div hidden={!login} ref={root} className={'shell '+(screen.wide?'wide':'')}
     onCompositionStart={()=>{composing.current=true;compose(true)}}
     onCompositionEnd={()=>{composing.current=false;compose(false);bump(n=>n+1)}}>
-    {nav&&!screen.wide&&<aside>
+    {nav&&!screen.wide&&<aside style={{'--pane-width':paneWidth+'px'}}>
       <header>{brand}<button aria-label="문서함 접기" onClick={()=>menu(false)}>«</button></header>
       <nav><button aria-pressed={!outline} onClick={()=>toggle(false)}>문서함</button><button aria-pressed={outline} onClick={()=>toggle(true)}>개요</button></nav>
+      <label className="pane-size">패널 너비<input type="range" min="240" max="420" step="4"
+        value={paneWidth} aria-valuetext={paneWidth+'픽셀'} onChange={e=>resizePane(Number(e.target.value))}/></label>
       {outline?outlinePanel:<><button className="primary" disabled={busy||ime} onClick={()=>newDoc(null)}>＋ 새 문서</button>
       <button disabled={busy||ime} onClick={()=>newDoc(null,'markdown')}>새 Markdown 문서</button>
       <input aria-label="검색" type="search" placeholder="제목, 본문, 태그 검색" maxLength={200} value={q} onChange={e=>search(e.target.value)}/>
@@ -467,7 +470,7 @@ function Desk(){
         </div>
       </header>
       {!panel&&<div className="message">{rich&&!error&&<span className="kind" role="alert">서식 문서</span>}{message}</div>}
-      <div className="paper">
+      <div className={preview||doc.trashed?'paper':'paper writing'}>
         {blocked?<p>지원되지 않는 서식 문서입니다. 더보기에서 원본을 내려받으세요.</p>:doc.trashed?<><button className="primary" onClick={move}>최상위로 복구</button><Page doc={doc}/></>:<>
         <div className="metadata">
           <select aria-label="상위 문서" disabled={busy} value={doc.parent??''} onChange={e=>edit({parent:Number(e.target.value)||null})}>
