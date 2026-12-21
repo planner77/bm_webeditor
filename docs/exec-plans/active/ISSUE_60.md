@@ -18,3 +18,10 @@
 - `docker build --platform linux/amd64 --provenance=false --load -f solo/Dockerfile` 및 `python3 check-docker.py --run --image <로컬 태그>` exit 0. 이미지 ID `sha256:b35719aace5174453d5c5d85d455a0a0cedcd89b4cd5f20723548f28b178b4b5`, 런타임 22개 파일 일치, 격리 백업·복원 및 재생성 통과. 같은 이미지에 임시 DB와 합성 값을 사용해 11자 기동 거부, 12자 기동, Chromium 오입력 401·로그인 200·로그아웃 확인. npm audit 및 Syft SBOM 기반 Grype(DB 2026-12-20) 보고 0건, exit 0.
 - AC3 사전 점검 PASS. 기존 0.4.0과 로컬 빌드에서 암호화 백업의 복제·복원과 링크 폐기를 격리 검증했다. 원본과 복제본 테이블 6개 일치. 운영 적용은 main 반영 후 진행한다.
 - 문서 · Solo README·운영 안내·설정 예시·회귀 원장 동기화. DESIGN, AGENTS는 제품 구조와 실행 정책 변경이 없어 N/A. 기존 로컬 gh 계정 planner77의 push 및 초과 admin 권한 확인, 설정 변경 없음. Actions 비활성, 규칙 집합 없음, classic 보호 없음.
+
+## 운영 확인 · 2026-12-21
+
+- MAIN_PUSHED · c2b6490 → 8e1a06fccd65054fdd8280bd73b87ef163c34295 일반 fast-forward, 원격 SHA 일치, 신규 Actions 실행 0건. a5a2be2와 제품 소스 동일.
+- AC3 DEPLOYED_VERIFIED · 전환 직전 설정과 동결 DB를 암호화해 보관하고 두 이미지에서 격리 복원했다. 위 이미지 ID로 로컬 Solo만 재생성했다. 정지부터 인증 확인까지 12.5초. 준비 상태 정상, 이전 비밀번호 401, 새 로그인과 인증 상태 200, 로그아웃 후 상태 401. 전환 전후 스키마·행·열 차이 0건. 볼륨·포트·권한과 다른 환경 변수 유지. 전환 및 대조 exit 0.
+- 이전 이미지로 복귀할 때는 쓰기를 멈추고 최신 DB와 설정을 보존한 뒤 16자 이상 설정을 준비한다. 복귀 이미지와 설정을 함께 적용하고 준비 상태와 인증을 다시 확인한다.
+- README·Solo 안내에 로컬 적용과 게시본 차이를 기록했다. GHCR NOT PUBLISHED, 신규 릴리스 없음. Owner 수용·수동 종료 대기.
