@@ -2,6 +2,7 @@ import React,{useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {unified} from 'unified'
 import parse from 'remark-parse'
 import gfm from 'remark-gfm'
+import {editing,tableActions} from './commands.mjs'
 import {createAdapter,render} from './adapter.mjs'
 
 export function Display({blocks,owner}){
@@ -12,12 +13,14 @@ export function Display({blocks,owner}){
 export function Surface({adapter,content,readOnly=false,onChange,onError,onFailure,hidden,images}){
   const el=useRef(),handlers=useRef()
   handlers.current={onChange,onError,images}
-  const [inTable,tableContext]=useState(false)
+  const [status,tableContext]=useState({})
+  const [menu,openMenu]=useState(null)
+  useLayoutEffect(()=>{if(hidden||readOnly||menu?.state&&!adapter.current?.isCurrent(menu.state))openMenu(null)},[hidden,readOnly,status])
   const [failed,setFailed]=useState(false)
   useLayoutEffect(()=>{
     const a=createAdapter(el.current,msg=>handlers.current.onError(msg),tableContext,images&&{
       insert:file=>handlers.current.images.insert(file),edit:m=>handlers.current.images.edit(m)
-    })
+    },openMenu)
     adapter.current=a
     try{
       a.load(content)
@@ -31,11 +34,59 @@ export function Surface({adapter,content,readOnly=false,onChange,onError,onFailu
   },[])
   useLayoutEffect(()=>adapter.current?.setReadOnly(readOnly),[readOnly])
   return <section hidden={hidden}>
-    {failed?<pre>{JSON.stringify(content,null,2)}</pre>:<Tools images={images} inTable={inTable} adapter={adapter} onError={onError} readOnly={readOnly}/>}
+    {failed?<pre>{JSON.stringify(content,null,2)}</pre>:<Tools images={images} status={status} menu={menu} openMenu={openMenu} adapter={adapter} onError={onError} readOnly={readOnly}/>}
     <div className="formatted" ref={el}/>
   </section>
 }
-function Tools({adapter,onError,readOnly,inTable,images}){
+function CommandMenu({menu,openMenu,status,adapter,execute}){
+  const el=useRef()
+  useLayoutEffect(()=>{
+    const node=el.current,root=node.getRootNode()
+    node.showPopover()
+    node.style.left=Math.max(8,Math.min(menu.x,innerWidth-node.offsetWidth-8))+'px'
+    node.style.top=Math.max(8,Math.min(menu.y,innerHeight-node.offsetHeight-8))+'px'
+    node.querySelector('button:enabled')?.focus({preventScroll:true})
+    function dismiss(e){
+      if(e.type==='scroll'&&node.contains(e.target))return
+      openMenu(null)
+    }
+    root.addEventListener('scroll',dismiss,true)
+    window.addEventListener('resize',dismiss)
+    return ()=>{
+      root.removeEventListener('scroll',dismiss,true)
+      window.removeEventListener('resize',dismiss)
+    }
+  },[menu])
+  const actions=menu.table?tableActions:[...editing,...(status.inTable?tableActions:[['table','표 삽입']])]
+  return <div ref={el} popover="auto" className="flyout commands" role="menu" aria-label="편집 명령"
+    onToggle={e=>{if(!e.currentTarget.matches(':popover-open'))openMenu(null)}}
+    onKeyDown={e=>{
+      const items=[...el.current.querySelectorAll('button:enabled')]
+      const i=items.indexOf(e.target)
+      if(['Escape','Tab'].includes(e.key)){
+        e.preventDefault()
+        openMenu(null)
+        adapter.current.focus()
+      }else if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End'].includes(e.key)){
+        e.preventDefault()
+        const delta={ArrowUp:-2,ArrowDown:2,ArrowLeft:-1,ArrowRight:1}
+        items[e.key==='Home'?0:e.key==='End'?items.length-1:(i+delta[e.key]+items.length)%items.length]?.focus()
+      }
+    }}>
+    {actions.map(([name,label,key])=>{
+      const checked=status.pressed?.[name]
+      const disabled=!status.enabled?.has(name)
+      return <button key={label} role={checked===undefined?'menuitem':'menuitemcheckbox'} aria-checked={checked}
+        aria-label={label} tabIndex={-1} disabled={disabled} title={disabled?'현재 선택 또는 표 범위에서 사용할 수 없습니다':key||label}
+        onClick={()=>{
+          openMenu(null)
+          if(!menu.state||adapter.current.isCurrent(menu.state))execute(name)
+        }}>{label}{key&&<small>{key}</small>}</button>
+    })}
+  </div>
+}
+function Tools({adapter,onError,readOnly,status,menu,openMenu,images}){
+  const {inTable}=status
   const picker=useRef()
   const dialog=useRef(),popup=useRef(),trigger=useRef(),id=React.useId()
   useLayoutEffect(()=>{
@@ -62,9 +113,10 @@ function Tools({adapter,onError,readOnly,inTable,images}){
   const [options,set]=useState(false)
   if(readOnly)return null
   function command(type,arg){
+    if(type==='details'){dialog.current.showModal();return}
     if(!adapter.current?.command(type,arg))onError('선택한 위치에서 사용할 수 없습니다. 셀 범위와 서식을 확인하세요.')
   }
-  const button=(name,label,action=name)=> <button key={name} title={label} aria-label={label} onClick={()=>command(action)}>{name}</button>
+  const button=(name,label,action=name)=> <button key={name} title={label} aria-label={label} aria-pressed={status.pressed?.[action]} disabled={status.enabled&&!status.enabled.has(action)&&!['list','quote'].includes(action)} onClick={()=>command(action)}>{name}</button>
   return <div className="tools format" onMouseDown={e=>{if(e.target.tagName==='BUTTON')e.preventDefault()}}>
     <select aria-label="문단 형식" value="" onChange={e=>{
       const v=e.target.value
@@ -73,6 +125,11 @@ function Tools({adapter,onError,readOnly,inTable,images}){
       {[1,2,3,4,5,6].map(n=><option key={n} value={n}>제목 {n}</option>)}<option value="codeBlock">코드</option></select>
     {button('B','굵게','bold')}{button('I','기울임','italic')}{button('U','밑줄','underline')}
     {button('목록','목록','list')}{button('인용','인용','quote')}{button('표','표 삽입','table')}
+    {inTable&&<button aria-haspopup="menu" aria-expanded={!!menu?.table} onClick={e=>{
+      const r=e.currentTarget.getBoundingClientRect()
+      openMenu({x:r.left,y:r.bottom+4,table:true})
+    }}>표 도구 ▾</button>}
+    {menu&&<CommandMenu {...{menu,openMenu,status,adapter}} execute={command}/>}
     {images&&<><button onClick={()=>picker.current.click()}>이미지</button>
       <input hidden ref={picker} type="file" aria-label="이미지 파일" accept="image/png,image/jpeg,image/webp"
         onChange={e=>{const file=e.target.files[0];e.target.value='';if(file)images.insert(file)}}/></>}

@@ -53,3 +53,9 @@ LOCAL_ONLY · SINGLE 담당이 solo/와 작업 문서 소유. 저장·이미지 
 UI_POLICY_RESULT 계획 UX-01~09: 아래 공통 설계의 화면 배치·실제 UI 비교, 390/768/1024/1440/1920px, pointer/keyboard/한·영·베트남어, 28~32px compact/44px touch, 문서 폭/스크롤 유지. TEST_LIFECYCLE_REVIEW: I66-N01/F01 및 #63/#46/#47 전체 회귀; I66-F01 port 격리, BM_IME 별도. 기존 테스트 삭제·skip 금지. #24 실제 Excel/Windows IME 및 사내 CA/LLM은 미검증 유지. #26~28 변경 금지.
 
 QUICK: 관련 Node contract, browser/host 직접 검사(실제 명령은 기존 파일 기준). FULL은 [공통 계획](../../architecture/SOLO_66_68_070.md) 적용. 실제 실행/증거·최종 acceptance·실패는 본문과 [실패 원장](../../ISSUE_66_FAILURE_ANALYSIS.md)에 추가한다. 신규 구현·검증 NOT TESTED, 0.7.0 NOT PUBLISHED/NOT DEPLOYED.
+
+### 0.7.0 착수
+
+2026-12-22 · origin/main 1be7affab44b3fe2f4df1dc81d62552b3f139407, 기존 clean main c458244에서 FF. #60 CLOSED와 #66 댓글, #68 본문, 기존 실패 이력 대조. LOCAL_ONLY, HIGH, SINGLE 구현 후 공유·영속·원자 변경 위험 때문에 MULTI 독립 QA 1명(read-only). Manager 단독 writer. Owner가 일반 FF, 정식 0.7.0과 latest를 요청했다. 운영 승인·편집 중지와 FINAL은 각각 확인한다. 기존 예외 미사용. Node 24.22.3 Linux x64, Playwright, 기존 표·history·host·검사 재사용. 비교 영역 제외.
+
+직접 검사 · I66-V01~06. npm run build, node --test tests/editor/contracts.test.mjs (9/9), python3 tests/editor/browser.py 및 host.py exit 0. Chromium 다섯 폭 메뉴 좌표·Esc, 병합 선택/Tab·undo/redo, 권한 거부와 지연 취소, 합성 HTML/TSV, React와 Web Component 각 5개 동시·100회 정리. [명령 범위](../../../solo/README.md#070-서식-편집-명령--로컬-검증판). Windows·실제 IBus 및 정확 릴리스 게이트는 통합 단계에서 재검증한다.

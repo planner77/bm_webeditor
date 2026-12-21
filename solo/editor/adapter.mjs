@@ -1,3 +1,4 @@
+import {editing,tableActions,selection as cells,tableState} from './commands.mjs'
 import {Node,Mark,getSchema} from '@tiptap/core'
 import {EditorState,Plugin,TextSelection} from '@tiptap/pm/state'
 import {Fragment,Slice} from '@tiptap/pm/model'
@@ -9,7 +10,7 @@ import {history,undo,redo,closeHistory} from '@tiptap/pm/history'
 import {searchProjection} from '../document/views/index.mjs'
 import {validateDocument,limits} from '../document/model/index.mjs'
 import {validateTextBoundary} from './proposal.mjs'
-import {grid,resize,uid,clipboardTable,tsv,paragraph} from './table.mjs'
+import {grid,resize,rectangle,changeAxis,changeRange,uid,clipboardTable,tsv,paragraph} from './table.mjs'
 
 const children={list:'items',item:'blocks',quote:'blocks',table:'rows',row:'cells',cell:'blocks'}
 const wrappers={list:'item',table:'row',row:'cell'}
@@ -232,8 +233,9 @@ function proposalScope(doc,from,to){
 }
 function activeTable(state){
   const p=state.selection.$from
-  if(p.depth<1||p.node(1).type!==schema.nodes.table||state.selection.$to.node(1)!==p.node(1))return
-  return {table:p.node(1),start:p.before(1),end:p.after(1)}
+  const table=ancestor(state,'table')
+  if(!table||!p.sameParent(state.selection.$to)&&state.selection.to>=table.pos+table.n.nodeSize)return
+  return {table:table.n,start:table.pos,end:table.pos+table.n.nodeSize}
 }
 function addParagraph(tr,pos){
   return tr.insert(pos,schema.nodeFromJSON(node(paragraph(''))))
@@ -262,10 +264,118 @@ function leaveTable(state,dispatch,before=false){
   return true
 }
 const actions=['aboveTable','belowTable',...marks,'undo','redo','heading','paragraph','align','list','quote','codeBlock','table',
-  'split','right','down','header','dimension','copy','append']
-export function createAdapter(element,onError=()=>{},tableContext=()=>{},images){
+  'dimension','append',...[...editing,...tableActions].map(([name])=>name).filter(name=>name!=='details')]
+export function createAdapter(element,onError=()=>{},tableContext=()=>{},images,openMenu=()=>{}){
   const listeners=new Set()
   let view,original,initial,readOnly=false,dead=false
+  function context(){
+    if(dead||!view||readOnly||view.composing)return {enabled:new Set()}
+    const s=view.state,cell=ancestor(s,'cell'),table=ancestor(s,'table'),range=cells.getState(s)
+    const status=cell?tableState(model(table.n.toJSON()),cell.n.attrs.meta.id,range):{enabled:new Set(['table'])}
+    const {enabled}=status
+    for(const id of ['details','paste'])enabled.add(id)
+    if(!s.selection.empty||range)enabled.add('copyText')
+    if(!range&&!s.selection.empty&&s.selection.$from.sameParent(s.selection.$to))enabled.add('cutText')
+    if(undo(s))enabled.add('undo')
+    if(redo(s))enabled.add('redo')
+    const pressed={header:!!status.header}
+    for(const name of marks){
+      const mark=schema.marks[name],{from,to,empty,$from}=s.selection
+      if($from.parent.type.allowsMarkType(mark))enabled.add(name)
+      pressed[name]=empty?!!mark.isInSet(s.storedMarks??$from.marks()):s.doc.rangeHasMark(from,to,mark)
+    }
+    return {enabled,pressed,inTable:!!cell,range}
+  }
+  function refresh(){tableContext(context())}
+  function positions(state){
+    const table=ancestor(state,'table'),items=[]
+    table?.n.descendants((child,pos)=>{
+      if(child.type.name==='cell'){items.push({id:child.attrs.meta.id,pos:table.pos+pos+2});return false}
+    })
+    return items
+  }
+  function move(state,back){
+    const cell=ancestor(state,'cell')
+    if(!cell)return false
+    const list=positions(state),i=list.findIndex(x=>x.id===cell.n.attrs.meta.id)
+    const next=list[i+(back?-1:1)]
+    if(!next)return leaveTable(state,view.dispatch,back)
+    view.dispatch(state.tr.setSelection(TextSelection.near(state.doc.resolve(next.pos))).scrollIntoView())
+    return true
+  }
+  function selectedText(s,whole=false){
+    const range=cells.getState(s)
+    if(range||whole)return tsv(model(ancestor(s,'table').n.toJSON()),whole?undefined:range)
+    const {from,to}=s.selection
+    const text=s.doc.textBetween(from,to,'\n','\n')
+    return text.replace(/(^|[\n\t])([^\n\t]*)/g,(_,sep,v)=>sep+(/^\s*[=+@-]/.test(v)?"'"+v:v))
+  }
+  function cut(s){
+    if(!context().enabled.has('cutText'))return
+    view.dispatch(closeHistory(s.tr).deleteSelection().setMeta('checkStructure',true))
+  }
+  function paste(s,html,text,files){
+    const table=clipboardTable(html,text)
+    if(table){
+      if(ancestor(s,'cell'))throw Error()
+      insertTable(s,view.dispatch,table)
+      onError('표 표시값을 붙였습니다. 수식·외부 자산·일부 서식은 제외했습니다.')
+    }else if(images&&files.length){
+      if(files.length!==1)throw Error()
+      images.insert(files[0])
+    }else if(text)view.dispatch(closeHistory(s.tr).insertText(text).setMeta('checkStructure',true))
+    else throw Error()
+  }
+  function nativeCopy(v,e){
+    const s=v.state
+    if(!cells.getState(s)&&s.selection.empty)return false
+    e.preventDefault()
+    if(!e.clipboardData||v.composing)return true
+    e.clipboardData.setData('text/plain',selectedText(s))
+    if(e.type==='cut'&&!readOnly)cut(s)
+    return true
+  }
+  async function clipboard(action,s){
+    const current=()=>!dead&&!readOnly&&!view.composing&&view.state===s
+    try{
+      if(!window.isSecureContext||!navigator.clipboard)throw Error()
+      if(action==='paste'){
+        const cb=navigator.clipboard
+        let html='',text='',files=[]
+        if(cb.read){
+          const items=await cb.read()
+          if(items.length!==1)throw Error()
+          const item=items[0]
+          for(const type of ['text/plain','text/html','image/png']){
+            if(!item.types.includes(type))continue
+            const blob=await item.getType(type)
+            if(type==='image/png')files.push(new File([blob],'image.png',{type}))
+            else if(blob.size>limits.bytes)throw Error()
+            else if(type==='text/html')html=await blob.text()
+            else text=await blob.text()
+          }
+        }else text=await cb.readText()
+        if(current())paste(s,html,text,files)
+      }else{
+        await navigator.clipboard.writeText(selectedText(s,action==='copy'))
+        if(current()&&action==='cutText')cut(s)
+      }
+    }catch{if(current())onError('클립보드 권한과 입력 형식을 확인하세요. Ctrl+C, Ctrl+X, Ctrl+V를 사용할 수 있습니다.')}
+  }
+  function menu(v,e,keyboard){
+    if(readOnly||v.composing||e.isComposing)return false
+    if(!keyboard){
+      const point=v.posAtCoords({left:e.clientX,top:e.clientY})
+      if(!point)return false
+      const s=v.state,{from,to}=s.selection
+      if(!e.target.closest('.selected-cell')&&(point.pos<from||point.pos>to))
+        v.dispatch(s.tr.setSelection(TextSelection.near(s.doc.resolve(point.pos))))
+    }
+    e.preventDefault()
+    const pos=v.coordsAtPos(v.state.selection.from)
+    openMenu({x:keyboard?pos.left:e.clientX,y:keyboard?pos.bottom:e.clientY,state:v.state})
+    return true
+  }
   function load(content){
     if(dead||content.kind!=='rich')throw Error('FORMAT')
     validateDocument(content.document)
@@ -277,7 +387,7 @@ export function createAdapter(element,onError=()=>{},tableContext=()=>{},images)
     view?.destroy()
     view=new EditorView(element,{
       nodeViews:images?{image:n=>picture(n.attrs.meta,images.edit)}:{},
-      state:EditorState.create({doc,plugins:[identities,history(),keys,keymap(baseKeymap)]}),
+      state:EditorState.create({doc,plugins:[identities,cells,history(),keys,keymap(baseKeymap)]}),
       editable:()=>!readOnly,attributes:{role:'textbox','aria-label':'서식 본문','aria-multiline':'true',spellcheck:'false'},
       dispatchTransaction(tr){
         let state=this.state.apply(tr)
@@ -289,56 +399,61 @@ export function createAdapter(element,onError=()=>{},tableContext=()=>{},images)
         }
         const changed=state.doc!==this.state.doc
         this.updateState(state)
-        tableContext(!!activeTable(state))
+        refresh()
         if(changed)for(const fn of listeners)fn()
       },
       handleKeyDown(v,e){
-        if(readOnly||v.composing||e.isComposing||e.key!=='ArrowDown'||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey)return false
+        if(readOnly||v.composing||e.isComposing)return false
+        if(e.key==='ContextMenu'||e.key==='F10'&&e.shiftKey)return menu(v,e,true)
+        if(e.key==='Tab'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
+          try{return move(v.state,e.shiftKey)}catch{onError('표 경계를 이동할 수 없습니다.');return true}
+        }
+        if(e.key!=='ArrowDown'||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey)return false
         const range=activeTable(v.state)
         const {selection}=v.state
         if(!range||!selection.empty||selection.from!==range.start+1+TextSelection.atEnd(range.table).from)return false
         try{return leaveTable(v.state,v.dispatch)}catch{onError('표 아래 문단을 만들 수 없습니다.');return true}
       },
       handleDOMEvents:{
-        copy:(v,e)=>{
-          const table=ancestor(v.state,'table')
-          if(!table||!e.clipboardData||v.state.selection.empty)return false
-          const {from,to}=v.state.selection
-          const text=v.state.doc.textBetween(from,to,'\n')
-          const safe=text.split(/[\n\t]/).map(s=>/^\s*[=+@-]/.test(s)?"'"+s:s)
-          e.preventDefault()
-          e.clipboardData.setData('text/plain',safe.join(' '))
-          return true
+        copy:nativeCopy,cut:nativeCopy,contextmenu:(v,e)=>menu(v,e,false),
+        mousedown(v,e){
+          if(readOnly||v.composing)return false
+          const s=v.state,first=ancestor(s,'cell')
+          if(e.shiftKey&&first&&e.target.closest('td,th')){
+            const point=v.posAtCoords({left:e.clientX,top:e.clientY})
+            if(!point)return false
+            const other=ancestor({selection:{$from:s.doc.resolve(point.pos)}},'cell')
+            if(!other)return false
+            e.preventDefault()
+            try{
+              const range=rectangle(model(ancestor(s,'table').n.toJSON()),first.n.attrs.meta.id,'selectCell',other.n.attrs.meta.id)
+              v.dispatch(s.tr.setMeta(cells,range))
+            }catch{onError('병합된 셀을 모두 포함해 선택하세요.')}
+            return true
+          }
+          if(!e.button&&cells.getState(s))v.dispatch(s.tr.setSelection(s.selection))
+          return false
         },
         drop:(_,e)=>{e.preventDefault();return true},
         paste:(v,e)=>{
           e.preventDefault()
           if(readOnly||v.composing)return true
           try{
-            const text=e.clipboardData.getData('text/plain')
-            const table=clipboardTable(e.clipboardData.getData('text/html'),text)
-            if(table){
-              if(ancestor(v.state,'cell'))throw Error()
-              insertTable(v.state,v.dispatch,table)
-              onError('표 표시값을 붙였습니다. 수식·외부 자산·일부 서식은 제외했습니다.')
-            }else if(images&&e.clipboardData.files.length){
-              if(e.clipboardData.files.length!==1)onError('이미지는 한 번에 한 장씩 붙여 넣으세요.')
-              else images.insert(e.clipboardData.files[0])
-              return true
-            }else if(text)v.dispatch(v.state.tr.insertText(text))
-            else throw Error()
+            paste(v.state,e.clipboardData.getData('text/html'),e.clipboardData.getData('text/plain'),e.clipboardData.files)
           }catch{onError('표 범위나 입력 형식을 확인하세요.')}
           return true
         }
       }
     })
-    tableContext(!!activeTable(view.state))
+    refresh()
   }
   function command(action,arg){
     if(!view||dead||readOnly||view.composing||!actions.includes(action))return false
     const s=view.state,d=view.dispatch,p=s.selection.$from
+    if([...editing,...tableActions].some(([id])=>id===action)&&!context().enabled.has(action))return false
     view.focus()
     try{
+      if(['copy','copyText','cutText','paste'].includes(action)){clipboard(action,s);return true}
       if(action==='undo'||action==='redo')return (action==='undo'?undo:redo)(s,d)
       if(marks.includes(action)){
         const meta=arg||{}
@@ -373,16 +488,27 @@ export function createAdapter(element,onError=()=>{},tableContext=()=>{},images)
         const table=ancestor(s,'table'),cell=ancestor(s,'cell')
         if(!cell)return false
         const original=model(table.n.toJSON())
-        if(action==='copy'){
-          navigator.clipboard.writeText(tsv(original)).catch(()=>onError('복사 권한을 확인하세요.'))
+        const id=cell.n.attrs.meta.id,range=cells.getState(s)
+        if(action.startsWith('select')){
+          d(s.tr.setMeta(cells,rectangle(original,id,action)))
           return true
         }
-        const next=resize(original,cell.n.attrs.meta.id,action==='dimension'?arg:action)
-        const tr=s.tr.replaceWith(table.pos,table.pos+table.n.nodeSize,schema.nodeFromJSON(node(next)))
-        tr.doc.descendants((n,pos)=>{
-          if(n.attrs.meta?.id===cell.n.attrs.meta.id)tr.setSelection(TextSelection.near(tr.doc.resolve(pos+1)))
-        })
-        d(tr)
+        const tr=closeHistory(s.tr),end=table.pos+table.n.nodeSize
+        if(action==='removeTable'){
+          tr.replaceWith(table.pos,end,schema.nodeFromJSON(node(paragraph(''))))
+          tr.setSelection(TextSelection.create(tr.doc,table.pos+1))
+        }else{
+          const next=/^(row|column)/.test(action)?changeAxis(original,id,action):
+            range&&['merge','header','dimension'].includes(action)?changeRange(original,range,action,arg):
+              resize(original,id,action==='dimension'?arg:action)
+          tr.replaceWith(table.pos,end,schema.nodeFromJSON(node(next)))
+          let target
+          tr.doc.nodeAt(table.pos).descendants((n,pos)=>{
+            if(n.type.name==='cell'&&(target===undefined||n.attrs.meta.id===id))target=table.pos+pos+2
+          })
+          tr.setSelection(TextSelection.near(tr.doc.resolve(target)))
+        }
+        d(tr.setMeta('checkStructure',true).scrollIntoView())
       }
       return true
     }catch{return false}
@@ -416,7 +542,7 @@ export function createAdapter(element,onError=()=>{},tableContext=()=>{},images)
       view.dispatch(tr.setMeta('checkStructure',true))
       return true
     },
-    load,command,capabilities:Object.freeze([...actions]),
+    load,command,context,isCurrent:state=>view?.state===state,capabilities:Object.freeze([...actions]),
     selection(){
       const {doc,selection:{empty,from,to}}=view.state
       if(empty)return null
@@ -460,7 +586,7 @@ export function createAdapter(element,onError=()=>{},tableContext=()=>{},images)
       return {kind:'rich',document:documentOf(view.state.doc)}
     },
     focus:()=>view?.focus(),subscribe(fn){if(dead)throw Error('CLOSED');listeners.add(fn);return ()=>listeners.delete(fn)},
-    setReadOnly(value){readOnly=!!value;view?.setProps({editable:()=>!readOnly})},
+    setReadOnly(value){readOnly=!!value;view?.setProps({editable:()=>!readOnly});refresh()},
     headings(){
       const result=[]
       view.state.doc.descendants((n,pos)=>{

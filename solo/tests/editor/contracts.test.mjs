@@ -165,3 +165,28 @@ test('V08 c46510e receipts survive v2 extension fields',t=>{
   for(const [i,args] of commands.entries())assert.equal(run(...args).rev,i+1)
   assert.equal(run('history',{id:1}).length,3)
 })
+
+import {changeAxis,rectangle,changeRange} from '../../editor/table.mjs'
+test('I66-V01/02 span boundaries, retained identity, row-major merge, size and atomic rejection',()=>{
+  const one=grid([['a']]),id=one.rows[0].cells[0].id
+  for(const act of ['rowDelete','columnDelete','bad'])assert.throws(()=>changeAxis(one,id,act))
+  const wide=grid([Array(256).fill('')])
+  assert.throws(()=>changeAxis(wide,wide.rows[0].cells[0].id,'columnAfter'))
+  const t=grid([['a','b','c','d'],['e','f','g','h'],['i','j','k','l']])
+  t.columns[0]=120
+  t.rows[0].height=32
+  const a=t.rows[0].cells[0],f=t.rows[1].cells[1]
+  a.header=true
+  const m=changeRange(t,rectangle(t,a.id,'selectCell',f.id),'merge')
+  assert.equal(tsv(m).split('\t')[0],'a b e f')
+  assert.equal(t.rows[1].cells.length,4)
+  assert.throws(()=>rectangle(m,m.rows[1].cells[0].id,'selectRow'))
+  for(const [axis,target,span] of [['row',t.rows[1].cells[2],'rowspan'],['column',t.rows[2].cells[1],'colspan']]){
+    const plus=changeAxis(m,target.id,axis+'Before')
+    assert.equal(plus.rows[0].cells[0][span],3)
+    assert.equal(changeAxis(m,a.id,axis+'After').rows[0].cells[0][span],2)
+    const minus=changeAxis(plus,a.id,axis+'Delete')
+    assert.deepEqual(minus.rows[0].cells[0],m.rows[0].cells[0])
+    assert.equal(minus[axis==='row'?'columns':'rows'][0]?.height??minus.columns[0],axis==='row'?120:32)
+  }
+})

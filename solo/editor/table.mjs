@@ -117,13 +117,96 @@ export function clipboardTable(html,text){
   return checked({type:'table',id:uid(),columns:Array.from(columns,x=>x??null),rows})
 }
 
-export function tsv(table){
-  return table.rows.map(r=>{
+export function tsv(table,range){
+  return table.rows.slice(range?.top,range?.bottom).map(r=>{
     const values=table.columns.map(()=>'')
     for(const c of r.cells){
       const value=plain(c.blocks).replace(/[\r\n\t]/g,' ')
       values[c.col]=/^\s*[=+@-]/.test(value)?"'"+value:value
     }
-    return values.join('\t')
+    return values.slice(range?.left,range?.right).join('\t')
   }).join('\n')
+}
+
+// Rectangles are half-open. Reject partial spans instead of silently changing
+// cells outside the requested selection.
+export function rectangle(table,id,scope,other=id){
+  const anchors=table.rows.flatMap((row,y)=>row.cells.map(c=>({c,y})))
+  const a=anchors.find(({c})=>c.id===id),b=anchors.find(({c})=>c.id===other)
+  const wholeRows=['selectRow','selectTable'].includes(scope)
+  const wholeCols=['selectColumn','selectTable'].includes(scope)
+  const top=wholeCols?0:Math.min(a.y,b.y),left=wholeRows?0:Math.min(a.c.col,b.c.col)
+  const bottom=wholeCols?table.rows.length:Math.max(a.y+a.c.rowspan,b.y+b.c.rowspan)
+  const right=wholeRows?table.columns.length:Math.max(a.c.col+a.c.colspan,b.c.col+b.c.colspan)
+  const cells=[]
+  for(const {c,y} of anchors){
+    if(y>=bottom||y+c.rowspan<=top||c.col>=right||c.col+c.colspan<=left)continue
+    if(y<top||y+c.rowspan>bottom||c.col<left||c.col+c.colspan>right)throw Error('병합 경계')
+    cells.push(c.id)
+  }
+  return {top,left,bottom,right,cells}
+}
+
+export function changeAxis(source,id,action){
+  const [,axis,op]=/^(row|column)(Before|After|Delete)$/.exec(action)
+  const vertical=axis==='row',span=vertical?'rowspan':'colspan'
+  const table=structuredClone(source),{rows,columns}=table
+  const anchors=rows.flatMap((row,y)=>row.cells.map(c=>({c,y})))
+  const selected=anchors.find(({c})=>c.id===id)
+  const index=({c,y})=>vertical?y:c.col
+  const at=index(selected)+(op==='After'?selected.c[span]:0)
+  const delta=op==='Delete'?-1:1
+  const size=(vertical?rows:columns).length+delta
+  if(!size||(!vertical&&size>256)||size*(vertical?columns:rows).length>limits.cells)throw Error('표 크기')
+  for(const row of rows)row.cells=[]
+  if(delta<0)(vertical?rows:columns).splice(at,1)
+  else if(vertical)rows.splice(at,0,{id:uid(),cells:[]})
+  else columns.splice(at,0,null)
+  const covered=new Set()
+  for(const anchor of anchors){
+    const {c,y}=anchor,start=index(anchor)
+    const crosses=start<=at&&at<start+c[span]&&(delta<0||start<at)
+    if(crosses){
+      c[span]+=delta
+      if(!c[span])continue
+      if(delta>0){
+        const offset=vertical?c.col:y
+        for(let n=0;n<(vertical?c.colspan:c.rowspan);n++)covered.add(offset+n)
+      }
+    }
+    const shift=start>at||start===at&&delta>0?delta:0
+    if(!vertical)c.col+=shift
+    rows[y+(vertical?shift:0)].cells.push(c)
+  }
+  if(delta>0)for(let i=0;i<(vertical?columns:rows).length;i++){
+    if(!covered.has(i))rows[vertical?at:i].cells.push(cell(vertical?i:at,''))
+  }
+  for(const row of rows)row.cells.sort((a,b)=>a.col-b.col)
+  return checked(table)
+}
+
+export function changeRange(source,range,action,style){
+  const table=structuredClone(source),ids=new Set(range.cells)
+  const {rows,columns}=table
+  let first
+  for(let y=range.top;y<range.bottom;y++){
+    if(action==='dimension')rows[y].height=style.height
+    rows[y].cells.sort((a,b)=>a.col-b.col)
+    rows[y].cells=rows[y].cells.filter(c=>{
+      if(!ids.has(c.id))return true
+      if(action==='merge'){
+        if(first){first.blocks.push(...c.blocks);return false}
+        first=c
+        c.rowspan=range.bottom-range.top
+        c.colspan=range.right-range.left
+      }else if(action==='header')c.header=!c.header
+      else if(action==='dimension'){
+        const {fill,border,align,verticalAlign}=style
+        Object.assign(c,{fill,border,align,verticalAlign})
+      }else throw Error('선택 명령')
+      return true
+    })
+  }
+  if(action==='dimension')columns.fill(style.width,range.left,range.right)
+  return checked(table)
 }
