@@ -15,7 +15,11 @@ function richBlocks(blocks){
     if(b.type==='list')b.items.forEach(i=>i.blocks.forEach(visit))
     else if(b.type==='quote')b.blocks.forEach(visit)
     else if(!['image','attachment','tableRef'].includes(b.type)){
-      out.push({type:b.type,level:b.level,text:plain([b])})
+      const item={type:b.type,level:b.level,text:plain([b])}
+      // Headings in a table share its reference. A block read never splits cells.
+      if(b.type==='table')item.headings=b.rows.flatMap(row=>row.cells
+        .toSorted((a,b)=>a.col-b.col).flatMap(cell=>richBlocks(cell.blocks).filter(v=>v.type==='heading')))
+      out.push(item)
     }
   }
   blocks.forEach(visit)
@@ -79,8 +83,8 @@ export function retrievalSession(policy,request,read,authorize){
       const part=args.part??'site'
       return [{part,schemaVersion:1,description:description(part,request.context.kind)}]
     }
-    const rows=current(true)
     if(name==='search_documents'){
+      const rows=current(true)
       const hits=[]
       const sorted=rows.map((row,i)=>({row,i})).sort((a,b)=>b.row.updated-a.row.updated||b.row.id-a.row.id)
       for(const {row,i} of sorted){
@@ -104,7 +108,7 @@ export function retrievalSession(policy,request,read,authorize){
     }
     const {docRef}=args,index=byRef.get(docRef)
     ensure(index!==undefined)
-    const {rev}=approved[index],all=blocks(rows[index],index)
+    const {rev}=approved[index],all=blocks(read([documents[index]],true)[0],index)
     if(name==='get_document_blocks'){
       return args.blockRefs.map(key=>{
         const item=issued.get(key)
@@ -115,6 +119,10 @@ export function retrievalSession(policy,request,read,authorize){
     }
     const sections=[]
     for(const [n,b] of all.entries()){
+      if(b.headings?.length){
+        for(const h of b.headings)sections.push({docRef,rev,level:h.level,title:h.text,blockRefs:[issue(index,n)]})
+        continue
+      }
       if(!sections.length||b.type==='heading'||sections.at(-1).blockRefs.length===policy.limit){
         sections.push({docRef,rev,level:b.level??0,title:b.type==='heading'?b.text:'',blockRefs:[]})
       }

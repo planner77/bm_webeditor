@@ -240,7 +240,7 @@ def check_selection(page, origin, secret, mock):
     expect(editor.locator(":scope > p").first).to_have_text(f"RICH_BEFORE {MULTILINGUAL} 미저장")
     unchanged(rich)
     huge = seed("RICH_LIMIT", {"kind": "rich", "document": {
-        "format": "bm.document", "schemaVersion": 1, "blocks": [_paragraph("p", "a" * 499999)]}})
+        "format": "bm.document", "schemaVersion": 1, "blocks": [_paragraph("p", "a" * 499989 + "!!!!!")]}})
     page.reload()
     open_doc(huge)
     expect(editor).to_be_visible()
@@ -252,7 +252,7 @@ def check_selection(page, origin, secret, mock):
     append.click()
     expect(dialog.get_by_role("alert")).to_contain_text("추가할 수 없습니다")
     close()
-    assert editor.evaluate("el=>el.textContent.length") == 499999
+    assert editor.evaluate("el=>el.textContent.length") == 499994
     unchanged(huge)
     print("PASS AI04-02 Markdown CRLF, Unicode, rich multiblock/merged table, draft and history")
     print("PASS AI04-03 synthetic composition guard, in-flight cancel and request error")

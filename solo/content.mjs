@@ -1,35 +1,9 @@
-import {validateFile,canonicalJSON,validateDocument,limits,ModelError,readMarkdown} from './dist/codec.mjs'
+import {validateFile,canonicalJSON,validateDocument,limits,ModelError,readMarkdown,searchProjection} from './dist/codec.mjs'
 import {digest,fields,requireThat,valid} from './protocol.mjs'
 
 export const projection='text-1'
 export const supported=row=>row.kind==='markdown'||row.schema_version===1
 export const convertible=body=>readMarkdown(Buffer.from(body)).kind==='rich'
-
-function searchText(document,assets){
-  const lines=[]
-  function walk(blocks){
-    for(const block of blocks){
-      switch(block.type){
-        case 'image': case 'attachment': case 'tableRef':
-          requireThat(assets!==undefined,422,'참조 권한을 확인할 수 없습니다.')
-          break
-        case 'quote': walk(block.blocks); break
-        case 'list': for(const item of block.items)walk(item.blocks); break
-        case 'table':
-          for(const row of block.rows)for(const cell of row.cells)walk(cell.blocks)
-          break
-        case 'rule': break
-        case 'codeBlock': lines.push(block.text); break
-        default: lines.push(block.content.map(r=>r.type==='text'?r.text:'\n').join(''))
-      }
-    }
-  }
-  walk(document.blocks)
-  // Escape ASCII punctuation, including raw HTML delimiters and GFM autolinks.
-  const text=lines.join('\n').replace(/[!-/:-@[-`{-~]/g,'\\$&')
-  requireThat(text.length<=limits.text,413,'검색 본문 크기 제한을 초과했습니다.')
-  return text
-}
 
 export function encode(content,v2=true,assets){
   requireThat(content && typeof content==='object')
@@ -48,7 +22,8 @@ export function encode(content,v2=true,assets){
     if(assets!==undefined)validateFile({format:'bm.file',fileVersion:1,title:'검사',tags:[],content,assets})
     else validateDocument(document)
     const payload=canonicalJSON(document)
-    const body=searchText(document,assets)
+    const body=searchProjection(document,()=>requireThat(assets!==undefined,422,'참조 권한을 확인할 수 없습니다.'))
+    requireThat(body.length<=limits.text,413,'검색 본문 크기 제한을 초과했습니다.')
     return {kind,assets,body,body_sha256:digest(body),schema_version:1,
       payload,payload_sha256:digest(payload),projection_version:projection}
   }catch(e){

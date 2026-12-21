@@ -141,3 +141,61 @@ test('AI03-04 sort ties, literal multilingual search, empty outline, rich merged
   assert.throws(()=>search(' '),{status:502})
   assert.deepEqual(run('get_document_outline',{docRef:session.approved[2].docRef,offset:0,limit:1}).items,[])
 })
+
+test('AI03-04 cell headings in column order point to an indivisible table',t=>{
+  const db=library(':memory:')
+  t.after(()=>db.close())
+  const document=JSON.parse(readFileSync('tests/model/adr.json'))
+  const table=document.blocks[2]
+  for(const [i,c] of table.rows[1].cells.entries()){
+    Object.assign(c.blocks[0],{type:'heading',level:3,content:[{type:'text',text:'열'+i}]})
+  }
+  table.rows[1].cells.reverse()
+  const {id,rev}=db.run('create',{protocolVersion:2,requestId:'table',parent:null,title:'표',tags:'',content:{kind:'rich',document}})
+  const session=retrievalSession({limit:10},{context,retrieval:{documents:[{id,rev}],search:false}},db.aiRead,()=>{})
+  const docRef=session.approved[0].docRef
+  const outline=JSON.parse(session.execute(tool('get_document_outline',{docRef,offset:0,limit:10}))[1].content)
+  assert.deepEqual(outline.items.map(i=>i.title),['인수 점검','열0','열1'])
+  assert.deepEqual(outline.items[1].blockRefs,outline.items[2].blockRefs)
+})
+
+test('I3 same selected input: session, post-read revision, cumulative budget and client cancellation',async t=>{
+  for(const cause of ['logout','stale','budget','cancel']){
+    const {m,post,req,db,id,rev}=await setup(t,{AI_CONTEXT_MAX_TOKENS:cause==='budget'?'7800':'200000'})
+    Object.assign(req,{context:{...context,mode:'selection'},body:'a'.repeat(4300)})
+    const snapshot=()=>db.run('history',{id})
+    const before=snapshot()
+    const closed=Promise.withResolvers(),cancel=new AbortController()
+    if(cause==='stale'){
+      const read=db.aiRead
+      db.aiRead=(docs,body)=>{
+        const result=read(docs,body)
+        if(body)db.run('save',{id,rev,...seed,body:'replacement'})
+        return result
+      }
+    }
+    m.reply=async (msg,res)=>{
+      if(cause==='cancel'){
+        res.on('close',closed.resolve)
+        res.write('{"choices":')
+        cancel.abort()
+        return
+      }
+      if(cause==='logout')await post({op:'logout'})
+      const {docRef}=data(msg).documents[0]
+      if(m.calls.length===1)return call('search_documents',{query:'근거',limit:1},'search')
+      return call('get_document_outline',{docRef,offset:0,limit:1},'outline')
+    }
+    if(cause==='cancel'){
+      await assert.rejects(post(req,200,{},cancel.signal),{name:'AbortError'})
+      await closed.promise
+    }else await post(req,{logout:401,stale:409,budget:413}[cause])
+    assert.equal(m.calls.length,cause==='budget'?2:1)
+    if(cause==='budget'){
+      const costs=m.calls.map(({messages,tools})=>Buffer.byteLength(JSON.stringify({messages,tools}))+16*messages.length+64)
+      assert.ok(costs.every(n=>n<=7800)&&costs.reduce((a,b)=>a+b)>10400)
+    }
+    if(cause!=='stale')assert.deepEqual(snapshot(),before)
+    else assert.equal(snapshot().length,before.length+1)
+  }
+})

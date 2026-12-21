@@ -100,12 +100,12 @@ export function Assistant({capture,Page,ai,doc,list,busy,pending,run,rich,dirty,
       <label><input type="checkbox" checked={retrieve} onChange={e=>e.target.checked?allow(true):clearAccess()}/>이번 요청에서 조회 허용</label>
       {retrieve&&<>
         <small>선택한 저장본의 제목·버전, 개요와 본문을 조회합니다. 위에서 고른 구조는 요청이 있을 때만 제공합니다.</small>
-        <div className="ai-docs">{list.filter(d=>!d.trashed).map(d=><label key={d.id}>
+        <div className="ai-docs">{list.filter(d=>!d.trashed).map((d,i)=><label key={d.id}>
           <input type="checkbox" checked={selected.includes(d)} disabled={!selected.includes(d)&&selected.length>=10}
             onChange={e=>{
               choose(e.target.checked?[...selected,d]:selected.filter(item=>item!==d))
               enableSearch(false)
-            }}/>{d.title} · v{d.rev} · {new Date(d.updated).toLocaleString('ko-KR')}
+            }}/>목록 {i+1} · {d.title} · v{d.rev} · {new Date(d.updated).toLocaleString('ko-KR')}
         </label>)}</div>
         {ai.contextOptions.search&&<label><input type="checkbox" checked={search} disabled={!selected.length}
           onChange={e=>enableSearch(e.target.checked)}/>제목·본문·태그 검색 허용</label>}

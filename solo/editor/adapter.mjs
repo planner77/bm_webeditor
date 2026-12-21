@@ -4,7 +4,8 @@ import {EditorView} from '@tiptap/pm/view'
 import {keymap} from '@tiptap/pm/keymap'
 import {baseKeymap,toggleMark,wrapIn,chainCommands,newlineInCode} from '@tiptap/pm/commands'
 import {history,undo,redo} from '@tiptap/pm/history'
-import {validateDocument} from '../document/model/index.mjs'
+import {searchProjection} from '../document/views/index.mjs'
+import {validateDocument,limits} from '../document/model/index.mjs'
 import {grid,resize,uid,clipboardTable,tsv,paragraph} from './table.mjs'
 
 const children={list:'items',item:'blocks',quote:'blocks',table:'rows',row:'cells',cell:'blocks'}
@@ -234,7 +235,7 @@ export function createAdapter(element,onError=()=>{}){
         d(s.tr.replaceSelectionWith(schema.nodeFromJSON(node(grid([['',''],['','']]))),false))
       }else if(action==='append'){
         const tr=s.tr.insert(s.doc.content.size,schema.nodeFromJSON(node(paragraph(arg))))
-        documentOf(tr.doc)
+        if(searchProjection(documentOf(tr.doc),()=>{}).length>limits.text)return false
         d(tr)
       }else if(['heading','paragraph','align','codeBlock'].includes(action)){
         if(!p.parent.isTextblock)return false

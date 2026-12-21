@@ -3,7 +3,7 @@ import json, os, secrets, socket, subprocess, tempfile, threading, time, urllib.
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from perf import benchmark
 from selection import check_selection
-from integration import reply, integrate
+from integration import reply, integrate, manual_scope
 from playwright.sync_api import sync_playwright, expect
 
 
@@ -109,7 +109,9 @@ with tempfile.TemporaryDirectory() as folder, ThreadingHTTPServer(("127.0.0.1", 
     env.update(PUBLIC_ORIGIN=origin, OWNER_PASSWORD=secret, PORT=port, BIND='127.0.0.1', DATA_DIR=folder,
                AI_CONTEXT_MAX_TOKENS='70000', AI_TOOLS_ENABLED='true', AI_SEARCH_ENABLED='true',
                LLM_PROFILES=json.dumps(models), LLM_DEFAULT_PROFILE='writer', LLM_KEY_1='sample-private-key')
-    proc = subprocess.Popen(['node', 'server.mjs'], env=env)
+    env.update(AI_LOG_TOOL_CALLS='true', AI_LOG_TOKEN_USAGE='true')
+    log = tempfile.TemporaryFile()
+    proc = subprocess.Popen(['node', 'server.mjs'], env=env, stdout=log, stderr=log)
     try:
         for _ in range(100):
             assert proc.poll() is None
@@ -125,8 +127,28 @@ with tempfile.TemporaryDirectory() as folder, ThreadingHTTPServer(("127.0.0.1", 
             integrate(page, origin, secret, Mock)
             benchmark(page, Mock)
             check_selection(browser.new_page(), origin, secret, Mock)
+            proc.terminate()
+            proc.wait()
+            env.update(AI_CONTEXT_SELECTION_FIRST='false', AI_CONTEXT_MAX_TOKENS='600')
+            proc = subprocess.Popen(['node', 'server.mjs'], env=env, stdout=log, stderr=log)
+            for _ in range(100):
+                assert proc.poll() is None
+                try:
+                    urllib.request.urlopen(origin, timeout=1).close()
+                    break
+                except OSError:
+                    time.sleep(.05)
+            manual_scope(browser.new_page(), origin, secret, Mock)
             browser.close()
     finally:
         proc.terminate()
         proc.wait()
         mock.shutdown()
+        log.seek(0)
+        output = log.read().decode()
+        log.close()
+        assert 'search_documents' in output and 'estimated' in output
+        for marker in ['sample-private', '127.0.0.1', 'A-ONLY', 'D-OLD', 'B-PRIVATE', 'C-BIN',
+                       'OUTSIDE', 'SECRET', 'private-tag', '같은 제목', '선택한 문단', secret]:
+            assert marker not in output
+        print('PASS I2 tool and token log allowlist')
