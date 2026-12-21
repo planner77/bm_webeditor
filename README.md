@@ -1,5 +1,7 @@
 # BM Web Editor
 
+> **2026-12-22 · BM Solo 작업 집중** · [P0 후속 계획](docs/architecture/SOLO_61_65_P0.md) (#61/#62/#63/#65)과 [Codex 실행 프롬프트](docs/exec-plans/active/SOLO_P0_CODEX_PROMPT.md). 기존 비교 평가 작업은 별도 Owner 요청 전까지 중단/보류하고 규칙·이력·미검증 Gate는 보존한다. 현재 운영판 및 정식 이미지의 기능은 변경되지 않았다.
+
 > [BM Solo AI #50~58 · 구현과 검증](docs/exec-plans/active/ISSUE_50.md) · [P0 검증](docs/architecture/SOLO_50_AI_VALIDATION.md). 통합 소스는 #51~54의 모델 선택·문맥·입력 예산과 [#55~58의 편집 제안·버전별 근거·관련 문서 검색](solo/README.md#편집-제안과-근거-확인), [호스트 서비스 및 MCP](solo/hosts/README.md#서버-내부-mcp-어댑터)를 지원한다. [사용법](solo/README.md#040에서-ai-제안-받기)과 [운영자 설정](solo/OPERATIONS.md#040-모델-연결)을 확인한다. [AI 통합판의 최초 전환 결과](docs/exec-plans/active/ISSUE_50.md#owner-수용과-로컬-전환)도 확인할 수 있다.
 
 > [#37 서식 편집기와 호환 범위](docs/architecture/SOLO_37_EDITOR.md) · [사용 순서](solo/README.md#서식-편집기-사용-순서). [0.3.0 운영 전환 결과](docs/exec-plans/active/ISSUE_48.md#030-운영-전환) · [0.4.0 Owner FINAL과 미검증 항목](docs/exec-plans/active/ISSUE_59.md#2026-12-21-인수-검토).

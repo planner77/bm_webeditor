@@ -1,5 +1,7 @@
 # BM Web Editor — 전체 개발 실행 계획
 
+**2026-12-22 Owner 결정:** 이후 별도 요청 전까지 Solo 제품 우선, 기존 비교 평가 일정은 중단/보류(기존 Issue 상태·Gate·증거 유지). 현재 P0 실행순서는 [#61](ISSUE_61.md) → [#62](ISSUE_62.md) → [#63](ISSUE_63.md) → [#65](ISSUE_65.md) → [통합 검증](../../architecture/SOLO_61_65_P0.md). [Codex 인계](SOLO_P0_CODEX_PROMPT.md). 아래 비교 계획은 역사적 보존 자료이며 현재 착수 지시가 아니다.
+
 BM Solo AI는 [별도 Epic #50](ISSUE_50.md)에서 관리한다. [모델 설정](ISSUE_51.md)부터 [P0 통합 검증](../../architecture/SOLO_50_AI_VALIDATION.md)까지 순차 진행한다.
 
 BM Solo 제품 작업은 [#37의 의존성 및 검증 계획](ISSUE_37.md)에서 관리한다. 아래 비교 프로젝트의 기존 계획과 분리한다.

@@ -1,5 +1,18 @@
 # Regression Index — 회귀 및 차단·미실행 추적
 
+## 2026-12-22 Solo P0 신규 미검증 추적
+
+아래는 계획 연결이며 실제 실행/검사 생성 결과가 아니다. 기존 실패 및 #24/#26~28 Gate 보존.
+
+| ID | 원장 | 검증 계획 / 현재 재사용 경로 |
+|---|---|---|
+| I61-N01 | [#61](ISSUE_61_FAILURE_ANALYSIS.md) | [I61-V01~05](exec-plans/active/ISSUE_61.md) · [Docker](../solo/check-docker.py) |
+| I62-N01 | [#62](ISSUE_62_FAILURE_ANALYSIS.md) | [I62-V01~05](exec-plans/active/ISSUE_62.md) · [editor contracts](../solo/tests/editor/contracts.test.mjs) · [persistence](../solo/tests/persistence/v03.test.mjs) |
+| I63-N01 | [#63](ISSUE_63_FAILURE_ANALYSIS.md) | [I63-V01~05](exec-plans/active/ISSUE_63.md) · [editor browser](../solo/tests/editor/browser.py) |
+| I65-N01 | [#65](ISSUE_65_FAILURE_ANALYSIS.md) | [I65-V01~04](exec-plans/active/ISSUE_65.md) · [editor browser](../solo/tests/editor/browser.py) · [hosts](../solo/tests/editor/host.py) |
+
+[통합 I61-65-INT01~05](architecture/SOLO_61_65_P0.md) · [Solo runner](../solo/verify.mjs). 실제 신규 케이스는 구현 시 registry와 실패 기록에 연결한다.
+
 [BM Solo #37 검증 계획](architecture/SOLO_37_VALIDATION.md)은 V01~V13을 정의한다. [#38 V01](exec-plans/active/ISSUE_38.md)과 [#39 V02](exec-plans/active/ISSUE_39.md)는 독립 모듈에서 검증했다. 정식 이미지의 배포와 복원 검사는 기존 Markdown 서비스를 대상으로 한다. 검증 계획 번호를 통과한 제품 회귀 검사 수에 합산하지 않는다.
 
 실패/차단/미실행 ID는 Issue별 append-only 원장을 원본으로 한다. 임시 호환성 probe와 제품 회귀 검사를 구분한다. 제품 회귀 검사가 생성되면 case 및 경로를 연결한다.

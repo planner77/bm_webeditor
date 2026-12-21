@@ -1,5 +1,11 @@
 # BM Web Editor — Agent 공통 실행 지침
 
+## 2026-12-22 Owner 작업 범위 결정 (우선 적용)
+
+별도 Owner 요청이 없는 한 독립 제품 `solo/`에 집중한다. 이전 비교 평가(후보 구현·편입·실측·채점·선정 및 관련 신규 작업)는 중단/보류한다. 기존 이슈 상태, 평가 기준·증거·실패/미검증, #24 및 #26~28 Gate는 보존한다. 아래 비교 전용 규칙은 보류 중 평가 실행의 근거가 되지 않으며 재개 승인 시 적용한다. Solo 제품에 필요한 Windows Excel/IME 검증은 계속 추적한다. 불가피한 공통 계약/비교 영역 영향 발견 시 임의 수정/재개 대신 Owner 확인을 받고 필요한 검증만 수행한다. Solo runner와 제품 테스트를 우선 적용한다.
+
+[#61/#62/#63/#65 P0 상세 설계 및 통합 검증](docs/architecture/SOLO_61_65_P0.md) · [로컬 Codex 인계](docs/exec-plans/active/SOLO_P0_CODEX_PROMPT.md).
+
 ## BM Solo 제품 작업 (#33, #34, #37)
 
 문서 모델·편집기 작업은 [구현 순서](docs/exec-plans/active/ISSUE_37.md), [설계](docs/architecture/ADR-0037-document-model.md), [이전](docs/architecture/SOLO_37_MIGRATION.md), [검증](docs/architecture/SOLO_37_VALIDATION.md)을 대조한다. 설계 문서와 배포 상태를 구분한다.

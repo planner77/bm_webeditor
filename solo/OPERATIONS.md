@@ -1,5 +1,7 @@
 # BM Solo · Docker 검증 및 운영
 
+> **2026-12-22 · Compose 후속 계획** · [#61 상세 설계/검증](../docs/exec-plans/active/ISSUE_61.md) · [P0 통합 검증](../docs/architecture/SOLO_61_65_P0.md). 더 간단한 새 설치 안내와 폐쇄망/충돌/복원 검증을 계획한다. 현재 배포 이미지·운영 제어 파일·볼륨 및 DB는 그대로이며 아래 실제 0.4.0/#60 절차를 유지한다.
+
 [#34 검증 환경과 결과](../docs/exec-plans/active/ISSUE_34.md)를 참조한다. 운영 전 반드시 아래의 실제 Docker 검사를 통과시킨다. 기존 비교 앱의 Compose와 데이터는 별개다.
 
 ## DB 세대에 맞는 정식 이미지 선택
