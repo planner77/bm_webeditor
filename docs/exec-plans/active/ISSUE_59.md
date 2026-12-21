@@ -4,31 +4,35 @@
 
 ## 2026-12-21 인수 검토
 
-[검토 기준 main 25e31f6](https://github.com/planner77/bm_webeditor/commit/25e31f6c79af93288e42078ab7ceb8d10a902790)에서 **15건 모두 OPEN**이다. #41은 기존 최종 수용이 기록됐고, 13건은 각 이슈에 명시된 범위에서 최종 수용을 권장한다. #37은 하위 이슈의 수용 결과와 현장 미검증 범위를 종합해 마지막으로 판단한다. 이번 검토에서는 Owner FINAL이나 종료를 추가하지 않았다.
+**Owner FINAL · 2026-12-21** · Owner가 [검토본 e977295](https://github.com/planner77/bm_webeditor/commit/e977295e29a08baf678eb413753bec983bd448b8)의 #33, #35~37, #40~49, #59 총 15건에 대해 구현·검증 결과를 최종 수용하고 하위 이슈부터 순차 종료하도록 승인했다. #41은 12월 20일의 수용 범위를 유지한다. #37의 마지막 통합 조건은 미검증 내역과 잔여 위험까지 고려한 이번 결정으로 충족했다.
 
-| 이슈 | 인수 조건과 근거 | 다음 판단 |
+[Windows 실측 #24](https://github.com/planner77/bm_webeditor/issues/24)와 [FortuneSheet 보안 #26](https://github.com/planner77/bm_webeditor/issues/26), [Univer 라이선스 #27](https://github.com/planner77/bm_webeditor/issues/27), [CKEditor GPL 제공 #28](https://github.com/planner77/bm_webeditor/issues/28)은 미해결 상태를 유지한다. 비교 기준, 분모, 후보 선정과 SDK 게시 조건에는 변경이 없다. [현장 확인 항목](#추가-검증-범위)은 계속 미검증으로 기록한다.
+
+아래 표는 최종 수용 범위를 나타낸다. 종료 시점은 각 GitHub 이슈의 기록을 따른다. 하위 #40~49를 선행 관계에 따라 처리한 뒤 독립 이슈를 정리하고 #37을 마지막에 종료한다. 이후 본문의 과거 승인·보류 상태는 각 작업 당시의 기록이다.
+
+| 이슈 | 인수 조건과 근거 | 최종 판정 |
 |---|---|---|
-| [#59](https://github.com/planner77/bm_webeditor/issues/59) 0.4.0 정식 릴리스 | [AC1~5 · 5/5](#릴리스-검사-결과) | 최종 수용 대기 |
-| [#33](https://github.com/planner77/bm_webeditor/issues/33) 개인 문서함 | [AC1~5 · 5/5](ISSUE_33.md) | 최종 수용 대기 |
-| [#35](https://github.com/planner77/bm_webeditor/issues/35) 에이전트 운용 지침 | [정책과 권장표](ISSUE_35.md) | 최종 수용 대기 |
-| [#36](https://github.com/planner77/bm_webeditor/issues/36) Codex 프로젝트 설정 | [설정 로드](ISSUE_36.md) | 설정 범위 수용 가능. 자동 적용 실측 별도 |
-| [#37](https://github.com/planner77/bm_webeditor/issues/37) 문서 모델과 편집기 | [구현 12/12 · 통합 2/3](ISSUE_37.md) | 통합 조건 3의 최종 판단 대기 |
-| [#40](https://github.com/planner77/bm_webeditor/issues/40) 버전별 원본 저장 | [V03 · 4/4](ISSUE_40.md) | 최종 수용 대기 |
-| [#41](https://github.com/planner77/bm_webeditor/issues/41) 이전 도구와 복귀 | [V04·V05 · 4/4](ISSUE_41.md) | 기존 승인으로 수동 종료 가능 |
-| [#42](https://github.com/planner77/bm_webeditor/issues/42) 편집 엔진 어댑터 | [V06 · 4/4](ISSUE_42.md) | 최종 수용 대기 |
-| [#43](https://github.com/planner77/bm_webeditor/issues/43) 서식 편집과 모드 전환 | [V07 · 5/5](ISSUE_43.md) | 최종 수용 대기 |
-| [#44](https://github.com/planner77/bm_webeditor/issues/44) 자동 초안과 충돌 | [V08 · 4/4](ISSUE_44.md) | 최종 수용 대기 |
-| [#45](https://github.com/planner77/bm_webeditor/issues/45) 버전별 출력과 AI | [V09 · 5/5](ISSUE_45.md) | 최종 수용 대기 |
-| [#46](https://github.com/planner77/bm_webeditor/issues/46) 병합 표와 이미지 참조 | [V10 · 4/4](ISSUE_46.md) | 최종 수용 대기 |
-| [#47](https://github.com/planner77/bm_webeditor/issues/47) React와 Web Component | [V11 · 5/5](ISSUE_47.md) | 최종 수용 대기 |
-| [#48](https://github.com/planner77/bm_webeditor/issues/48) 통합 회귀와 운영 이전 | [V12·V13 · 5/5](ISSUE_48.md) | 최종 수용 대기 |
-| [#49](https://github.com/planner77/bm_webeditor/issues/49) 개요와 전체 화면 | [V13 · 4/4](ISSUE_49.md) | 최종 수용 대기 |
+| [#59](https://github.com/planner77/bm_webeditor/issues/59) 0.4.0 정식 릴리스 | [AC1~5 · 5/5](#릴리스-검사-결과) | Owner FINAL |
+| [#33](https://github.com/planner77/bm_webeditor/issues/33) 개인 문서함 | [AC1~5 · 5/5](ISSUE_33.md) | Owner FINAL |
+| [#35](https://github.com/planner77/bm_webeditor/issues/35) 에이전트 운용 지침 | [정책과 권장표](ISSUE_35.md) | Owner FINAL |
+| [#36](https://github.com/planner77/bm_webeditor/issues/36) Codex 프로젝트 설정 | [설정 로드](ISSUE_36.md) | Owner FINAL · 설정 로드 한정 |
+| [#37](https://github.com/planner77/bm_webeditor/issues/37) 문서 모델과 편집기 | [구현 12/12 · 통합 3/3](ISSUE_37.md) | Owner FINAL · 통합 수용 |
+| [#40](https://github.com/planner77/bm_webeditor/issues/40) 버전별 원본 저장 | [V03 · 4/4](ISSUE_40.md) | Owner FINAL |
+| [#41](https://github.com/planner77/bm_webeditor/issues/41) 이전 도구와 복귀 | [V04·V05 · 4/4](ISSUE_41.md) | Owner FINAL · 기존 수용 유지 |
+| [#42](https://github.com/planner77/bm_webeditor/issues/42) 편집 엔진 어댑터 | [V06 · 4/4](ISSUE_42.md) | Owner FINAL |
+| [#43](https://github.com/planner77/bm_webeditor/issues/43) 서식 편집과 모드 전환 | [V07 · 5/5](ISSUE_43.md) | Owner FINAL |
+| [#44](https://github.com/planner77/bm_webeditor/issues/44) 자동 초안과 충돌 | [V08 · 4/4](ISSUE_44.md) | Owner FINAL |
+| [#45](https://github.com/planner77/bm_webeditor/issues/45) 버전별 출력과 AI | [V09 · 5/5](ISSUE_45.md) | Owner FINAL |
+| [#46](https://github.com/planner77/bm_webeditor/issues/46) 병합 표와 이미지 참조 | [V10 · 4/4](ISSUE_46.md) | Owner FINAL |
+| [#47](https://github.com/planner77/bm_webeditor/issues/47) React와 Web Component | [V11 · 5/5](ISSUE_47.md) | Owner FINAL |
+| [#48](https://github.com/planner77/bm_webeditor/issues/48) 통합 회귀와 운영 이전 | [V12·V13 · 5/5](ISSUE_48.md) | Owner FINAL |
+| [#49](https://github.com/planner77/bm_webeditor/issues/49) 개요와 전체 화면 | [V13 · 4/4](ISSUE_49.md) | Owner FINAL |
 
 ### 구현과 운영 근거
 
 - [#37 하위 작업](ISSUE_37.md#의존성과-착수-순서) 12건 중 #38·#39는 종료했다. #40~49의 체크 44개는 저장 4개, 이전 4개, 편집·호스트 31개, 통합 5개다. #48의 성능 수용과 운영 전환 승인은 이슈 전체의 최종 수용과 구분한다.
 - [#41 격리 검증](ISSUE_41.md) 후 [#48 실제 이전](ISSUE_48.md#030-운영-전환)에서 기존 원문·이력·관계·링크 차이 0건을 확인했다. 0.1.0의 동결 v0를 보존했다. 0.2.0은 운영에 연결하지 않았다. 0.3.0 전환과 [AI 통합판 적용](ISSUE_50.md#owner-수용과-로컬-전환)을 거쳐 0.4.0에서 기존 v1을 유지했다.
-- [정식 Release](https://github.com/planner77/bm_webeditor/releases/tag/v0.4.0)와 주석 태그의 대상 c8b0974를 직접 조회했다. 제품 커밋에서 기준 main까지 문서 9개만 달라졌다. 패키지와 lock의 0.4.0 및 lock SHA-256이 아래 실행 기록과 일치한다. GHCR 게시·운영 전환과 제품 시험은 당시 기록을 대조했다. 이번에는 재게시, 운영 접속, 제품 시험 재실행을 하지 않았다.
+- [정식 Release](https://github.com/planner77/bm_webeditor/releases/tag/v0.4.0)와 주석 태그의 대상 c8b0974를 직접 조회했다. 제품 커밋에서 최초 검토 기준 25e31f6까지 문서 9개만 달라졌다. 패키지와 lock의 0.4.0 및 lock SHA-256이 아래 실행 기록과 일치한다. GHCR 게시·운영 전환과 제품 시험은 당시 기록을 대조했다. 이번에는 재게시, 운영 접속, 제품 시험 재실행을 하지 않았다.
 
 ### 추가 검증 범위
 
@@ -41,7 +45,15 @@
 
 [실패 및 잔여 항목](../../REGRESSION_INDEX.md#bm-solo-040-릴리스)과 #24~28의 기존 검증·선정 조건을 유지한다. [운영 절차](../../../solo/OPERATIONS.md#전환-후-운영-점검)에 따라 신규 쓰기 후 또는 변경 여부가 불명확할 때 v0를 재가동하지 않는다.
 
-### 이번 문서 검토 범위
+### 최종 수용 기록의 검증 범위
+
+주 이슈 #59, LOW, SINGLE, 단일 작성자, 위임 0건. 기존 인수 자료와 실패 원장을 유지하고 문서·이슈 본문·종료 상태만 갱신한다. 제품, 배포 및 운영 설정 변경이나 제품 시험 재실행은 없다. 저장소 문서 검사, 이슈별 완료 조건과 링크, 원격 Git 트리 및 종료 결과를 대조한다. 실제 모델·추론 강도와 토큰은 계측값 미제공으로 UNKNOWN이다.
+
+Owner는 이 작업에 한해 [기존 직접 확인 기록](#릴리스-검사-결과)을 근거로 관리자 설정 조회 예외를 승인했다. main 보호 여부, 권한, 상속 포함 ruleset 및 Actions 실행 수는 다시 확인한다. 이 예외는 후속 작업에 적용되지 않는다.
+
+문서 22개와 이슈 15건의 변경안을 검사했다. git diff --check와 저장소 checkDocumentation 통과(266 ms, exit 0). 상대 링크 2,098개, 회귀 연결 82개, #5 기록 7개, 제외 경로 4개를 확인했다. 추가로 변경 줄의 절 링크 32개, 이슈 상단 파일 링크 62개, #40~49의 44개 조건 보존과 #37 통합 3/3을 대조했다.
+
+### 최초 인수 검토 이력 · e977295
 
 주 이슈 #59, LOW, execution_mode=SINGLE, Manager 단일 작성, 위임 0건. 동일 기준의 본문·체크리스트·원장 대조로 범위를 한정했다. UI_POLICY_RESULT는 N/A다. REUSE_DECISION과 TEST_LIFECYCLE_REVIEW에 따라 기존 검사 코드와 실행 기록을 보존했다. 153개 파일의 Git blob을 기준 트리와 대조하고 Node 24.24.0에서 저장소의 checkDocumentation으로 문서와 회귀 연결을 점검했다. 기준 문서의 상대 링크는 2,022개였다. I59-F05의 후행 공백을 제거한 뒤 git diff --check와 문서 검사를 통과했다(298 ms, exit 0). 문서 22개 변경 후 상대 링크 2,094개, 회귀 연결 82개, #5 기록 7개와 제외 경로 4개를 확인했다. 제품·설정·테스트·배포 변경은 없다. 실행 모델 세부 정보와 토큰 실측치는 미제공으로 UNKNOWN이다. 원격 확인 결과는 [#59](https://github.com/planner77/bm_webeditor/issues/59)에서 관리한다.
 
@@ -107,4 +119,4 @@ WSL2의 기존 프로젝트에 대해 Python 3.12.3으로 사전 실사 및 복�
 
 - 병합된 임시 로컬 브랜치 6개를 Git bundle에 보관하고 검증했다. 이전 검증 워크트리 4개와 이번 릴리스용 1개의 추적 및 ignored 파일을 비공개 압축 보관하고 지문, 전체 경로, 내용을 삭제 직전에 대조했다. 복귀 절차가 참조하는 빌드 파일은 원래 위치에도 보존했다.
 - 준비 13540 ms, 정리 11685 ms, 모두 exit 0. git worktree remove와 git branch -d를 사용했다. main과 미병합 커밋 2개가 있는 #27 작업은 유지했다. 원격 브랜치, 데이터 볼륨, 구판 이미지와 운영 보관본은 삭제하지 않았다.
-- 독립 QA는 기존 gpt-6.3-astra high 검토자 1명에게 3회 위임했다. 게시·버전 및 운영 절차 정적 검토, 정리 및 복구 인계 검토, 지적 사항 수정 후 재검토 PASS. 운영 접근 및 실행은 Manager가 수행했다. 정리 직후까지 로컬 기록 51개, 원문 87097바이트, JSON 요약 14974바이트. 토큰 사용량은 UNKNOWN. AGENTS 실행 정책 변경 없음. #59의 최종 수용과 수동 종료는 별도 단계다.
+- 독립 QA는 기존 gpt-6.3-astra high 검토자 1명에게 3회 위임했다. 게시·버전 및 운영 절차 정적 검토, 정리 및 복구 인계 검토, 지적 사항 수정 후 재검토 PASS. 운영 접근 및 실행은 Manager가 수행했다. 정리 직후까지 로컬 기록 51개, 원문 87097바이트, JSON 요약 14974바이트. 토큰 사용량은 UNKNOWN. AGENTS 실행 정책 변경 없음. 릴리스 당시 보류했던 최종 수용은 [상단 결정](#2026-12-21-인수-검토)을 따른다.

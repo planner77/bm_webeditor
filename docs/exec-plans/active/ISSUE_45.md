@@ -1,10 +1,10 @@
 # #45 · 공유·검색·내보내기·AI의 버전별 렌더링
 
-> **2026-12-21 인수 검토 · V09 · 5/5**
+> **Owner FINAL · 2026-12-21 · V09 · 5/5**
 >
 > 고정 버전 공유와 회수, 검색 범위, 단일 버전 .bmdoc.json 왕복과 모의 AI 문맥 4개 조합을 검증했다. #50~58의 후속 기능은 별도 수용됐고 운영 모델은 미설정이다.
 >
-> 명시된 범위에서 최종 수용 후 수동 종료 가능. [통합 판정표](ISSUE_59.md#2026-12-21-인수-검토) · [검토 근거](../../../solo/tests/editor/contracts.test.mjs)
+> Owner가 이 이슈의 구현 및 검증 결과를 최종 수용했다. 기존 미검증 항목, #24 실측과 #26~28 후보 편입 조건을 유지한다. [통합 판정표](ISSUE_59.md#2026-12-21-인수-검토) · [검토 근거](../../../solo/tests/editor/contracts.test.mjs)
 
 [GitHub 원본](https://github.com/planner77/bm_webeditor/issues/45) · [상위 계획과 공통 실행 조건](ISSUE_37.md) · [설계](../../architecture/ADR-0037-document-model.md) · [이전 절차](../../architecture/SOLO_37_MIGRATION.md)
 

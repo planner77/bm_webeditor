@@ -1,10 +1,10 @@
 # #43 · React WYSIWYG 작업면과 안전한 모드 전환
 
-> **2026-12-21 인수 검토 · V07 · 5/5**
+> **Owner FINAL · 2026-12-21 · V07 · 5/5**
 >
 > 5개 화면 폭에서 Markdown 전환 취소·명시 저장, 원문·선택·초안 보존과 재인증을 확인했다. Linux IBus의 한글 조합을 검증했다. Windows 한글 IME는 #24에서 추적한다.
 >
-> 명시된 범위에서 최종 수용 후 수동 종료 가능. [통합 판정표](ISSUE_59.md#2026-12-21-인수-검토) · [검토 근거](../../../solo/tests/editor/browser.py)
+> Owner가 이 이슈의 구현 및 검증 결과를 최종 수용했다. 기존 미검증 항목, #24 실측과 #26~28 후보 편입 조건을 유지한다. [통합 판정표](ISSUE_59.md#2026-12-21-인수-검토) · [검토 근거](../../../solo/tests/editor/browser.py)
 
 [GitHub 원본](https://github.com/planner77/bm_webeditor/issues/43) · [상위 계획과 공통 실행 조건](ISSUE_37.md) · [설계](../../architecture/ADR-0037-document-model.md) · [이전 절차](../../architecture/SOLO_37_MIGRATION.md)
 

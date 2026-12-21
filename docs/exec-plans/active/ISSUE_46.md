@@ -1,10 +1,10 @@
 # #46 · 병합 표·Excel 클립보드와 이미지 참조 보존
 
-> **2026-12-21 인수 검토 · V10 · 4/4**
+> **Owner FINAL · 2026-12-21 · V10 · 4/4**
 >
 > 2×2 병합과 셀 서식·표시값, 수식 비실행 및 버전별 참조 보호를 확인했다. HTML·TSV는 합성 입력으로 검증했다. 실제 Excel 양방향의 값·병합·서식 손실은 #24에서 실측해야 한다.
 >
-> 명시된 범위에서 최종 수용 후 수동 종료 가능. [통합 판정표](ISSUE_59.md#2026-12-21-인수-검토) · [검토 근거](../../../solo/tests/editor/contracts.test.mjs)
+> Owner가 이 이슈의 구현 및 검증 결과를 최종 수용했다. 기존 미검증 항목, #24 실측과 #26~28 후보 편입 조건을 유지한다. [통합 판정표](ISSUE_59.md#2026-12-21-인수-검토) · [검토 근거](../../../solo/tests/editor/contracts.test.mjs)
 
 [GitHub 원본](https://github.com/planner77/bm_webeditor/issues/46) · [상위 계획과 공통 실행 조건](ISSUE_37.md) · [설계](../../architecture/ADR-0037-document-model.md) · [이전 절차](../../architecture/SOLO_37_MIGRATION.md)
 

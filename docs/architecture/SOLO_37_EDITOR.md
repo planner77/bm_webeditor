@@ -1,6 +1,6 @@
 # #37 편집 작업 계획과 경계
 
-> [0.4.0 인수 검토](../exec-plans/active/ISSUE_59.md#2026-12-21-인수-검토) · 아래 0.1.0 고정과 AI 입력 제한은 편집기 검증 당시의 조건이다. 현재 운영 절차와 모델별 입력 범위는 [운영 안내](../../solo/OPERATIONS.md)와 [AI 검증 기록](SOLO_50_AI_VALIDATION.md)을 따른다.
+> [0.4.0 Owner FINAL과 미검증 항목](../exec-plans/active/ISSUE_59.md#2026-12-21-인수-검토) · 아래 0.1.0 고정과 AI 입력 제한은 편집기 검증 당시의 조건이다. 현재 운영 절차와 모델별 입력 범위는 [운영 안내](../../solo/OPERATIONS.md)와 [AI 검증 기록](SOLO_50_AI_VALIDATION.md)을 따른다.
 
 기준 c46510e13f0de2e7362c718432a1af0916017db1, 상위 [실행 계획](../exec-plans/active/ISSUE_37.md). #42 → #43 → #45 → #44 → #46 → #49 → #47. 각 Issue AC와 [검증 계획](SOLO_37_VALIDATION.md)이 기준이다. #48 V12·운영 이전·배포·엔진 확정·종료·SDK 게시는 범위 밖이다. #40 OPEN과 0.1.0 고정, #24~28 유지.
 

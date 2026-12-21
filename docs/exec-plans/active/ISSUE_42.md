@@ -1,10 +1,10 @@
 # #42 · 편집 엔진 어댑터와 입출력 계약 검증
 
-> **2026-12-21 인수 검토 · V06 · 4/4**
+> **Owner FINAL · 2026-12-21 · V06 · 4/4**
 >
 > 가짜 엔진과 허용된 Tiptap에서 문서 ID·의미 왕복, 읽기 전용·미지원 입력 차단과 구독 해제를 확인했다. 비교 후보 최종 선정은 #25에서 다룬다.
 >
-> 명시된 범위에서 최종 수용 후 수동 종료 가능. [통합 판정표](ISSUE_59.md#2026-12-21-인수-검토) · [검토 근거](../../../solo/tests/editor/host.py)
+> Owner가 이 이슈의 구현 및 검증 결과를 최종 수용했다. 기존 미검증 항목, #24 실측과 #26~28 후보 편입 조건을 유지한다. [통합 판정표](ISSUE_59.md#2026-12-21-인수-검토) · [검토 근거](../../../solo/tests/editor/host.py)
 
 [GitHub 원본](https://github.com/planner77/bm_webeditor/issues/42) · [상위 계획과 공통 실행 조건](ISSUE_37.md) · [설계](../../architecture/ADR-0037-document-model.md) · [이전 절차](../../architecture/SOLO_37_MIGRATION.md)
 
