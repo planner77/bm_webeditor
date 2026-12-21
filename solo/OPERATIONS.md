@@ -342,7 +342,7 @@ python3 diagnostics/input_trace.py "$candidate" --body S1 --detail
 
 ## AI 설정 변경 리허설 계획
 
-**P0 개발 소스 전용** 운영 0.3.0에는 현재의 LLM_URL, LLM_MODEL, 선택 LLM_KEY만 적용한다. 아래 신규 설정은 구현과 검증을 마친 별도 시험 빌드용이다. 운영 .env나 실행 명령을 변경하지 않는다.
+**모델 설정 적용 범위** · 정식 0.3.0과 로컬 운영에 유지한 기존 Compose는 LLM_URL, LLM_MODEL, 선택 LLM_KEY만 전달한다. 아래 신규 설정은 P0 이후 이미지와 해당 소스의 Compose를 함께 사용해야 한다. 기존 .env에 항목만 추가해도 기존 Compose가 새 항목을 전달하지 않는다. 우선 격리 프로젝트에서 시험한다.
 
 **시험 이미지 준비** · 깨끗한 P0 소스의 저장소 루트에서 실행한다. Docker 빌드에는 승인된 패키지 공급 경로가 필요하다. 이미지와 검증이 끝난 뒤에만 별도 시험 폴더의 설정을 준비한다.
 
@@ -454,7 +454,11 @@ node verify.mjs --check-schema --v12 --windows
 
 ## AI 개발 이미지와 운영 경계
 
-Owner가 운영 전환을 보류했다. 현재 운영 0.3.0과 latest, 기존 Compose 실행 파일과 .env를 유지한다. 아래 P0 개발 이미지는 별도 시험용이다. P1·P2가 포함된 소스와 구분한다. 비공개 패키지에 로그인한 시험용 Docker 호스트에서만 다음 절차를 사용한다.
+**2026-12-21 로컬 운영** · [통합 SHA 이미지](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1810112501)로 전환했다. 고정 참조는 `ghcr.io/planner77/bm_webeditor-solo@sha256:73a031e674cb7837b790ec71ec5c39e57e7f769cfc29f6e8c974608a52f94611`이고 revision은 `2945d6adeaa3e3f2bf11aaff218d58b02d0046f2`다. 정식 0.3.0과 latest는 구판을 가리킨다. 재기동할 때도 기존 운영 프로젝트의 제어 파일과 고정 digest를 사용한다. 기존 v1 DB와 볼륨, .env 및 모델 연결 상태를 유지했다. 모델 설정은 자동으로 추가되지 않는다.
+
+[전환 검증과 보존 범위](../docs/exec-plans/active/ISSUE_50.md#owner-수용과-로컬-전환) · 전환 직후 기존 탭의 미저장 내용을 보관하고 다시 로그인한다. 장애 시 쓰기를 멈추고 현재 DB와 저널을 보존한다. 최신 복제본을 구판으로 검증한 뒤 같은 프로젝트와 볼륨에서 호환 이미지로 복귀한다. 과거 스냅샷으로 최신 쓰기를 덮어쓰지 않는다. 재해 복원은 별도 빈 대상에서 진행하고 기존 링크와 서식 공개 승인을 폐기한다. 호스트별 명령과 보관 위치는 로컬 인계서에 있다.
+
+**P0 전용 시험 이미지** · 아래 명령은 #51~54까지만 포함한 이미지용이다. 별도 시험 호스트에서 비공개 패키지에 로그인한 뒤 실행한다.
 
 ~~~sh
 image=ghcr.io/planner77/bm_webeditor-solo@sha256:b2379148fc9de8b0ab6dfaf0a0960d09cf2756b1c739fcbdfdc36642fb5bc666

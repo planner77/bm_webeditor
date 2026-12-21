@@ -2,7 +2,7 @@
 
 [설계](ADR-0050-solo-ai.md) · [Epic](../exec-plans/active/ISSUE_50.md)
 
-**2026-12-21 · P0 개발 소스 · OPEN**  |  [구현 계약](ADR-0050-solo-ai.md#p0-구현-계약--93926a7) · [실행 결과](SOLO_50_AI_VALIDATION.md#p0-실행-결과)
+**2026-12-21 · [#50~58 OWNER_FINAL 및 운영 전환](../exec-plans/active/ISSUE_50.md#owner-수용과-로컬-전환)**  |  [구현 계약](ADR-0050-solo-ai.md#p0-구현-계약--93926a7) · [실행 결과](SOLO_50_AI_VALIDATION.md#p0-실행-결과)
 
 ## 최초 계획 기록
 

@@ -286,6 +286,7 @@ I22-F07 → V08 latest main drift/ancestry/exact verification; [Work Packet](exe
 | [I53-F01~02](ISSUE_53_FAILURE_ANALYSIS.md) | [#53](exec-plans/active/ISSUE_53.md) · [저장본·세션 경합](../solo/tests/ai/tools.test.mjs) · [호출·결과 한도](../solo/tests/ai/negative.test.mjs) |
 | [I54-F01~09](ISSUE_54_FAILURE_ANALYSIS.md) | [#54](exec-plans/active/ISSUE_54.md) · [범위와 적용](../solo/tests/ai/selection.py) · [한도](../solo/tests/ai/budget.test.mjs) · [비용](../solo/tests/ai/perf.py) |
 | [I50-N01](ISSUE_50_FAILURE_ANALYSIS.md) | [Epic](exec-plans/active/ISSUE_50.md) · [통합](../solo/tests/ai/integration.py) · [검증 매트릭스](architecture/SOLO_50_AI_VALIDATION.md) |
+| [I50-D01~04](ISSUE_50_FAILURE_ANALYSIS.md) | [#50 운영 전환](exec-plans/active/ISSUE_50.md#owner-수용과-로컬-전환) · [v1 스키마](../solo/schema.mjs) · [복원](../solo/backup.mjs) · [Docker 회귀](../solo/check-docker.py) |
 
 ## Solo AI 후속 회귀
 

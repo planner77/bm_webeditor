@@ -1,12 +1,12 @@
 # BM Web Editor
 
-> [BM Solo AI #50 · 8개 구현 계획](docs/exec-plans/active/ISSUE_50.md) · [P0 검증](docs/architecture/SOLO_50_AI_VALIDATION.md). 개발 소스는 #51~54의 모델 선택·문맥·입력 예산과 [#55~58의 편집 제안·버전별 근거·관련 문서 검색](solo/README.md#편집-제안과-근거-확인), [호스트 서비스 및 MCP](solo/hosts/README.md#서버-내부-mcp-어댑터)를 지원한다. [사용법](solo/README.md#p0-개발-소스에서-제안-받기)과 [운영자 설정](solo/OPERATIONS.md#p0-시험-빌드의-모델-연결)을 확인한다. 기존 운영 0.3.0에는 적용되지 않는다.
+> [BM Solo AI #50~58 · 구현과 검증](docs/exec-plans/active/ISSUE_50.md) · [P0 검증](docs/architecture/SOLO_50_AI_VALIDATION.md). 통합 소스는 #51~54의 모델 선택·문맥·입력 예산과 [#55~58의 편집 제안·버전별 근거·관련 문서 검색](solo/README.md#편집-제안과-근거-확인), [호스트 서비스 및 MCP](solo/hosts/README.md#서버-내부-mcp-어댑터)를 지원한다. [사용법](solo/README.md#p0-개발-소스에서-제안-받기)과 [운영자 설정](solo/OPERATIONS.md#p0-시험-빌드의-모델-연결)을 확인한다. 구현·검증·GHCR 게시를 수용했다. [로컬 운영 전환 결과](docs/exec-plans/active/ISSUE_50.md#owner-수용과-로컬-전환)를 별도로 기록했다.
 
 > [#37 서식 편집기와 호환 범위](docs/architecture/SOLO_37_EDITOR.md) · [사용 순서](solo/README.md#서식-편집기-사용-순서). [0.3.0 운영 전환 결과](docs/exec-plans/active/ISSUE_48.md#030-운영-전환) · #40·#48 OPEN.
 
 > **다음 개발 단계** · [공통 문서 모델과 서식 편집 설계](docs/architecture/ADR-0037-document-model.md) · [이력 보존 절차](docs/architecture/SOLO_37_MIGRATION.md) · [구현 이슈와 순서](docs/exec-plans/active/ISSUE_37.md). [#38 JSON v1 독립 모듈](docs/architecture/SOLO_38_MODEL.md) · [#38 검증](docs/exec-plans/active/ISSUE_38.md) · [#39 Markdown 변환·원문 유지](docs/architecture/SOLO_39_MARKDOWN.md). 기존 모든 버전은 Markdown 원문을 그대로 유지한다.
 
-> **[BM Solo 설치·사용·복구](solo/README.md)** · 한 명이 작성하고 저장한 버전을 링크로 공유합니다. 비공개 [GHCR 0.3.0](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1809187572)과 게시 시점의 `latest`는 서식 편집·표·개요·서버 초안을 지원합니다. [이미지와 DB 호환 범위](solo/OPERATIONS.md)와 [#48 게시 기록](docs/exec-plans/active/ISSUE_48.md#030-게시-및-실행-결과)을 확인하세요. **운영은 0.3.0 고정 digest와 이전을 마친 v1 전용 볼륨을 사용합니다.** 보존 중인 v0 DB에 새 이미지를 연결하지 마세요. [제품 설계](docs/architecture/ADR-0033-solo.md) · [#33](https://github.com/planner77/bm_webeditor/issues/33). 비교 앱은 별도입니다.
+> **[BM Solo 설치·사용·복구](solo/README.md)** · 한 명이 작성하고 저장한 버전을 링크로 공유합니다. 비공개 [GHCR 0.3.0](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1809187572)과 게시 시점의 `latest`는 서식 편집·표·개요·서버 초안을 지원합니다. [이미지와 DB 호환 범위](solo/OPERATIONS.md)와 [#48 게시 기록](docs/exec-plans/active/ISSUE_48.md#030-게시-및-실행-결과)을 확인하세요. **로컬 운영은 [통합 SHA 이미지](solo/OPERATIONS.md#ai-개발-이미지와-운영-경계)와 기존 v1 전용 볼륨을 사용합니다.** 0.3.0과 latest 태그는 구판에 유지됩니다. 보존 중인 v0 DB에 새 이미지를 연결하지 마세요. [제품 설계](docs/architecture/ADR-0033-solo.md) · [#33](https://github.com/planner77/bm_webeditor/issues/33). 비교 앱은 별도입니다.
 
 [#41 격리 이전·복귀 실습](solo/OPERATIONS.md#41--합성-v0-백업으로-이전과-복귀-연습하기) · [BM Solo Docker 운영과 인수 검사](solo/OPERATIONS.md) · [사이트와 DB 구조, AI 문맥 및 PostgreSQL 계획](docs/architecture/ADR-0034-storage-context.md)
 

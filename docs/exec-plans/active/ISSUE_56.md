@@ -2,6 +2,8 @@
 
 [GitHub 원본](https://github.com/planner77/bm_webeditor/issues/56) · [공통 설계](../../architecture/ADR-0050-solo-ai.md) · [검증 계획](../../architecture/SOLO_50_AI_VALIDATION.md) · [Epic](ISSUE_50.md)
 
+**OWNER_FINAL · 2026-12-21** · [#50~58 구현·검증·GHCR 게시 수용 및 별도 운영 전환](ISSUE_50.md#owner-수용과-로컬-전환). 사용자 수용은 배포 후 사용 중 접수되는 문제로 관리한다. 아래의 OPEN과 보류 상태는 당시의 기록이다.
+
 **2026-12-21 · [구현과 검증](#구현과-검증)**
 
 ## 등록 시점 기록

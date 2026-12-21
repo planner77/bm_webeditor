@@ -13,7 +13,7 @@
 - 사용자가 선택한 문맥만 추가한다. 본문·도구 결과는 신뢰하지 않는 자료다. 원문, 공유 키, 인증값, 운영 환경은 공개하지 않는다.
 - P0는 AI의 읽기와 제안까지다. 구조 변경은 P1의 검토·적용 단계에서만 다룬다. 임베딩·MCP는 별도 승인된 호스트와 모델에서 검증한다.
 
-**2026-12-21 · P0 개발 소스 · OPEN**  |  [구현 승인과 결과](#p0-구현-승인--2026-12-21) · [통합 검증](../../architecture/SOLO_50_AI_VALIDATION.md#p0-실행-결과)
+**2026-12-21 · [OWNER_FINAL 및 로컬 배포 결과](#owner-수용과-로컬-전환)**  |  [구현 승인과 결과](#p0-구현-승인--2026-12-21) · [통합 검증](../../architecture/SOLO_50_AI_VALIDATION.md#p0-실행-결과)
 
 ## 최초 계획 기록
 
@@ -106,3 +106,24 @@ LOCAL_VERIFIED · 93926a7에서 세 최종 명령 exit 0, 228773·111375·497887
 LOCAL_VERIFIED · 2945d6adeaa3e3f2bf11aaff218d58b02d0046f2 · 전체 Solo V12와 Windows exit 0, 520096 ms. 고정 source에서 Node 180건(신규 20건)과 Python 이전 20건, Chromium·Docker, 독립 QA 및 [성능 조사선](../../architecture/SOLO_50_AI_VALIDATION.md#후속-v12-성능) 통과. 기등록 공통 비교 후보·평가 기준과 #24·#26~28 변경 없음. 비교 FULL은 영향이 없어 N/A. AGENTS 정책은 변경하지 않았다. README·DESIGN·Solo 가이드·호스트 계약·ADR-0050·검증 결과·원장·색인을 동기화했다.
 
 반영 전 직접 조회 5974 ms exit 0. planner77 admin·push, main d5435e5 비보호, classic 보호 없음, 활성 규칙과 상속 ruleset 0건. Actions 비활성·실행 0건. GHCR 비공개·후속 SHA 태그 미존재·latest 불변을 확인했다. 수동 fast-forward 이후 원격 대조 및 실제 게시 결과는 [Epic #50](https://github.com/planner77/bm_webeditor/issues/50)에서 관리한다. 운영은 별도 보류 상태다.
+
+## Owner 수용과 로컬 전환
+
+2026-12-21 KST · 기준 38ad1aed5cc6e78f3b55564aba0a04a4626da2aa. Owner가 #50~58 구현·검증·GHCR 게시를 수용하고 직접 수동 종료를 위임했다. 이전 보류 결정을 갱신해 로컬 운영 전환을 별도로 승인했다. 사용 중 발견한 문제는 배포 후 별도 이슈로 접수한다. 현장 UAT를 통과로 집계하지 않는다. 새 태그와 다른 운영 환경, #40·#48 수용은 제외한다.
+
+HIGH · LOCAL_ONLY. Manager SINGLE 분석 후 §5.1에 따라 운영 전환의 데이터 보존과 복귀 조건을 독립적으로 검토하기 위해 MULTI로 전환한다. Manager가 문서와 로컬 운영 절차, 전환, 원격 반영을 전담한다. QA는 절차와 정제된 결과만 읽는다. UI_POLICY_RESULT 해당 없음. 제품 변경 없음.
+
+REUSE_DECISION · TEST_LIFECYCLE_REVIEW · #48의 암호화 보관 절차와 백업 모듈, v1 검증기, 기존 Compose와 게시 후 검사를 재사용한다. 같은 v1 세대이므로 이전 작업은 없다. 고정 digest 재조회, 단독 마운트 및 설정 대조, 암호화·복호화와 격리 복원, 양쪽 이미지 호환성, 정지 후 동결본 확보, 같은 볼륨 재연결, HTTP·인증·파일·DB 대조를 순서대로 확인한다. 구판과 보관본을 보존하고 장애 시 최신 쓰기를 덮어쓰지 않는다. 운영 원본과 증거는 비공개로 유지한다.
+
+### 구현·검증·게시 수용 결과
+
+**OWNER_FINAL · #50~58** · [P0 이미지](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1810056523)와 [통합 이미지](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1810112501) 모두 GHCR_DIGEST_VERIFIED. P0 digest는 sha256:b2379148fc9de8b0ab6dfaf0a0960d09cf2756b1c739fcbdfdc36642fb5bc666. 후속 포함 [제품 커밋](https://github.com/planner77/bm_webeditor/commit/2945d6adeaa3e3f2bf11aaff218d58b02d0046f2)은 linux/amd64, digest는 sha256:73a031e674cb7837b790ec71ec5c39e57e7f769cfc29f6e8c974608a52f94611. SHA 게시 7493 ms, pull 1470 ms, 해당 ID로 python3 check-docker.py --run --image 검사 90292 ms exit 0. 런타임 파일 22개 일치와 격리 복원, 단일 모델 복귀 및 합성 요청을 확인했다. [검증 결과](../../architecture/SOLO_50_AI_VALIDATION.md)와 각 Issue의 AC 및 원장이 수용 근거다. 원격 38ad1ae의 변경 파일 47개 일치, Actions 실행 0건. 이전 OPEN·보류 문구는 각 단계 당시의 기록이다.
+
+### 로컬 운영 결과
+
+**DEPLOYED_VERIFIED** · WSL2 Linux x64, Docker 29.8, 호스트 Python 3.12.3. Manager GPT-6(세부 모델과 강도 미제공), 독립 읽기 전용 QA gpt-6.3-astra high. [사전 검사 실패와 수정](../../ISSUE_50_FAILURE_ANALYSIS.md#로컬-전환-사전-검사--2026-12-21-kst) 후 재검토 PASS. 운영 접근은 Manager만 수행했다. 전환 후 정제된 근거와 공개 문서에 대한 독립 검토도 통과했다.
+
+- GHCR digest 재조회 및 docker pull 560 ms exit 0. 이전 0.3.0과 latest 유지. 컨테이너 이미지 ID sha256:096105f183ee6fa3decdb24c7355554c4a73faa1fb56caad7982a0d03b708946 및 OCI revision 일치. 제품 파일, lockfile, 기존 검증 fixture 변경 없음.
+- 로컬 전환 명령 전체 31365 ms exit 0, 내부 절차 31222 ms. 온라인·동결·전환 직후의 세 보관본을 암호화한 뒤 두 위치에서 복호화 대조했다. 두 이미지로 각 시점의 격리 복제와 재해 복원을 검사했다. 일반 복제는 스키마·모든 열과 행, 재해 복원은 공유 폐기와 나머지 데이터 보존을 확인했다. 운영 원본을 복원본으로 교체하지 않았다. 인계서의 동결본 복원 재검사 3347 ms exit 0. 두 위치는 동일 호스트에 있어 장비 전체 장애 대비는 별도다.
+- 기존 프로젝트에서 docker compose stop 후 고정 digest로 up -d --pull never --no-build --no-deps --force-recreate --wait. 중지 요청부터 healthy 및 인증 확인까지 15505 ms. 동일 주소·환경·v1 DB·볼륨, 단독 writer, 준비 응답, 정적 파일 4종, 로그인과 상태, 로그인 전과 로그아웃 후의 인증 거절 확인. 동결본과 전환 직후 스키마 및 모든 행의 차이 0건. Chromium 153 로그인 화면과 런타임 재검사 3627 ms exit 0. 외부 요청·화면 오류·재시작 0건.
+- 기존 LLM 미설정 유지. 운영 문서 시험 쓰기와 모델 호출 0건. 실제 사내 LLM·CA·프록시·업무 활용 및 Windows Excel·IME, 운영 사용자 수용 시험은 NOT TESTED. 사용 중 발생한 문제를 별도 이슈로 접수한다. 주소·인증정보·데이터·원시 로그와 복구 절차의 호스트별 정보는 로컬 비공개 인계서와 보관함에만 둔다.
