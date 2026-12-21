@@ -1,11 +1,14 @@
 import {Node,Mark,getSchema} from '@tiptap/core'
 import {EditorState,Plugin,TextSelection} from '@tiptap/pm/state'
+import {Fragment,Slice} from '@tiptap/pm/model'
+import {ReplaceStep} from '@tiptap/pm/transform'
 import {EditorView} from '@tiptap/pm/view'
 import {keymap} from '@tiptap/pm/keymap'
 import {baseKeymap,toggleMark,wrapIn,chainCommands,newlineInCode} from '@tiptap/pm/commands'
-import {history,undo,redo} from '@tiptap/pm/history'
+import {history,undo,redo,closeHistory} from '@tiptap/pm/history'
 import {searchProjection} from '../document/views/index.mjs'
 import {validateDocument,limits} from '../document/model/index.mjs'
+import {validateTextBoundary} from './proposal.mjs'
 import {grid,resize,uid,clipboardTable,tsv,paragraph} from './table.mjs'
 
 const children={list:'items',item:'blocks',quote:'blocks',table:'rows',row:'cells',cell:'blocks'}
@@ -165,6 +168,44 @@ function ancestor(state,name){
   const p=state.selection.$from
   for(let d=p.depth;d;d--)if(p.node(d).type.name===name)return {n:p.node(d),pos:p.before(d)}
 }
+function proposalScope(doc,from,to){
+  let text='',previous
+  const runs=[]
+  doc.nodesBetween(from,to,(node,pos)=>{
+    if(!node.isTextblock)return
+    const start=pos+1
+    const point=doc.resolve(start)
+    let cell,row
+    for(let d=point.depth;d;d--){
+      if(point.node(d).type.name==='row')row=point.before(d)
+      if(point.node(d).type.name==='cell')cell=point.before(d)
+    }
+    if(previous)text+=row!==undefined&&row===previous.row&&cell!==previous.cell?'\t':'\n'
+    const lower=Math.max(0,from-start),upper=Math.min(to-start,node.content.size)
+    const addRun=(length,offset,marks)=>runs.push({
+      start:text.length,end:text.length+length,pos:start+offset,offset,node,marks,table:cell!==undefined
+    })
+    if(!node.childCount)addRun(0,0,[])
+    node.nodesBetween(lower,upper,(inline,offset)=>{
+      if(inline.type.name==='hardBreak')text+='\n'
+      if(inline.isText){
+        const left=Math.max(0,lower-offset),right=Math.min(inline.text.length,upper-offset)
+        const part=inline.text.slice(left,right)
+        addRun(part.length,offset+left,inline.marks)
+        text+=part
+      }
+    })
+    previous={cell,row}
+    return false
+  })
+  return {text,resolve(start,end,replacement){
+    const run=runs.find(part=>part.start<=start&&part.end>=end)
+    if(!run||/[\r\n\t]/.test(replacement))throw Error()
+    const lower=start-run.start,upper=end-run.start
+    validateTextBoundary(run.node.textBetween(0,run.node.content.size,'','\n'),run.offset+lower,run.offset+upper)
+    return {from:run.pos+lower,to:run.pos+upper,marks:run.marks,table:run.table}
+  }}
+}
 const actions=[...marks,'undo','redo','heading','paragraph','align','list','quote','codeBlock','table',
   'split','right','down','header','dimension','copy','append']
 export function createAdapter(element,onError=()=>{}){
@@ -275,24 +316,29 @@ export function createAdapter(element,onError=()=>{}){
     selection(){
       const {doc,selection:{empty,from,to}}=view.state
       if(empty)return null
-      let text='',previous
-      doc.nodesBetween(from,to,(node,pos)=>{
-        if(!node.isTextblock)return
-        const start=pos+1
-        const point=doc.resolve(start)
-        let cell,row
-        for(let d=point.depth;d;d--){
-          if(point.node(d).type.name==='row')row=point.before(d)
-          if(point.node(d).type.name==='cell')cell=point.before(d)
-        }
-        if(previous)text+=row!==undefined&&row===previous.row&&cell!==previous.cell?'\t':'\n'
-        text+=node.textBetween(Math.max(0,from-start),Math.min(to-start,node.content.size),'',
-          n=>n.type.name==='hardBreak'?'\n':'')
-        previous={cell,row}
-        return false
-      })
+      const {text}=proposalScope(doc,from,to)
       if(!text||!text.isWellFormed())throw Error()
       return {text,from,to}
+    },
+    proposalScope(range){
+      const doc=view.state.doc
+      return proposalScope(doc,range?.from??0,range?.to??doc.content.size)
+    },
+    applyProposal(operations){
+      if(!view||dead||readOnly||view.composing)return false
+      const tr=closeHistory(view.state.tr)
+      try{
+        for(const {from,to,before,text,marks} of operations.toReversed()){
+          if(tr.doc.textBetween(from,to)!==before)return false
+          const inserted=text?Fragment.from(schema.text(text,marks)):Fragment.empty
+          tr.step(new ReplaceStep(from,to,new Slice(inserted,0,0)))
+        }
+        tr.doc.check()
+        if(searchProjection(documentOf(tr.doc),()=>{}).length>limits.text)return false
+        view.dispatch(tr)
+        view.dispatch(closeHistory(view.state.tr))
+        return true
+      }catch{return false}
     },
     contextBlocks(){
       const blocks=[]

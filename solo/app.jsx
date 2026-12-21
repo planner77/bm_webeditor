@@ -5,6 +5,7 @@ import {useScreen} from './editor/screen.jsx'
 import {importFile,download} from './editor/files.mjs'
 import {uid} from './editor/table.mjs'
 import {markdownSelection,around} from './editor/selection.mjs'
+import {markdownScope,parseProposal,replaceMarkdown,textareaValue,textareaEdit,proposalError,staleProposal} from './editor/proposal.mjs'
 import {Assistant} from './editor/assistant.jsx'
 import React,{useState,useEffect,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
@@ -27,12 +28,12 @@ function Display(props){
 const draftWarning='미보존 변경 · 창을 닫으면 유실될 수 있습니다.'
 const tags=s=>s.split(',').map(v=>v.trim()).filter(Boolean)
 const brand=<strong className="brand"><b>BM</b> Solo <small>v{version}</small></strong>
-function Page({doc}){
+function Page({doc,inertLinks=false}){
   const Markdown=require('react-markdown').default
   const gfm=require('remark-gfm').default
   return <article><h1>{doc.title}</h1>{doc.display||doc.content?.document?<Display blocks={doc.display||doc.content.document.blocks}/>:<Markdown skipHtml remarkPlugins={[gfm]} components={{
     img:({alt})=><span>{alt}</span>,
-    a:({href,children})=>/^https?:\/\//i.test(href)?<a href={href} target="_blank" rel="noreferrer">{children}</a>:<span>{children}</span>
+    a:({href,children})=>!inertLinks&&/^https?:\/\//i.test(href)?<a href={href} target="_blank" rel="noreferrer">{children}</a>:<span>{children}</span>
   }}>{doc.body??doc.content?.source}</Markdown>}</article>
 }
 function Shared({token}){
@@ -77,20 +78,53 @@ const unpack=d=>({...d,body:d.content?.source??d.body??''})
 const session=id=>({session:uid(),draftKey:id?'doc_'+id:'new_'+uid(),seq:0,start:0})
 // Let the textarea own typing and undo. Only replace its value for external edits
 // (open, restore, toolbar, AI). The state still holds the exact saved Markdown.
-function MarkdownField({field,text,hidden,busy,onEdit}){
-  const seen=useRef()
+function MarkdownField({field,proposalField,text,hidden,busy,onEdit}){
+  const seen=useRef(),applying=useRef()
+  const history=useRef({undo:new Map(),redo:new Map()})
   React.useLayoutEffect(()=>{
     if(seen.current!==text){
       field.current.value=text
       // Assigning value moves the caret to EOF. Only reset a newly opened
       // editor so first focus does not scroll through the entire document.
       if(seen.current===undefined)field.current.setSelectionRange(0,0)
+      else history.current={undo:new Map(),redo:new Map()}
       seen.current=text
     }
   },[field,text])
+  React.useLayoutEffect(()=>{
+    proposalField.current=plan=>{
+      const el=field.current,source=seen.current
+      if(el.value!==textareaValue(source))return false
+      const {start,end,replacement,after}=textareaEdit(source,plan)
+      const previous=[el.selectionStart,el.selectionEnd,el.selectionDirection]
+      el.focus()
+      el.setSelectionRange(start,end)
+      applying.current={source,next:plan.next,expected:after}
+      try{
+        document.execCommand(replacement?'insertText':'delete',false,replacement)
+        if(el.value===after)return true
+        el.setSelectionRange(...previous)
+        return false
+      }finally{applying.current=null}
+    }
+    return ()=>{proposalField.current=null}
+  },[field,proposalField])
   return <textarea ref={field} hidden={hidden} disabled={busy} aria-label="본문" maxLength={500000}
     placeholder="Markdown으로 작성하세요. 제목, 목록, 표를 넣고 미리보기에서 확인할 수 있습니다."
-    onChange={e=>{seen.current=e.target.value;onEdit({body:seen.current})}}/>
+    onChange={e=>{
+      const input=e.nativeEvent.inputType,value=e.target.value
+      const {undo,redo}=history.current
+      const planned=applying.current
+      if(planned?.expected===value){
+        undo.set(textareaValue(planned.source),planned.source)
+        redo.set(value,planned.next)
+        for(const versions of [undo,redo])if(versions.size>10)versions.delete(versions.keys().next().value)
+        seen.current=planned.next
+      }else{
+        seen.current=(input==='historyUndo'?undo.get(value)??redo.get(value):input==='historyRedo'?redo.get(value)??undo.get(value):undefined)??value
+      }
+      onEdit({body:seen.current})
+    }}/>
 }
 
 const Documents=React.memo(function Documents({list,live,q,matches,tag,trash,folded,fold,filter,navigate,selected}){
@@ -129,12 +163,39 @@ function Desk(){
     if(composing.current||busy)return
     try{
       const range=rich?adapter.current.selection():markdownSelection(body.current,doc.body)
-      const w=work.current,seq=w.seq
+      const w=work.current,seq=w.seq,basis={rev:doc.rev??0,generation:seq}
       const full=rich?plain(content().document.blocks):doc.body
-      capture.current={range,full,valid:()=>work.current===w&&w.seq===seq,
+      capture.current={range,full,basis,valid:()=>work.current===w&&w.seq===seq&&!w.saving,
+        scope:mode=>rich?adapter.current.proposalScope(mode==='selection'?range:null):
+          markdownScope(doc.body,mode==='selection'?range:null),
         surrounding:()=>around(rich?adapter.current.contextBlocks():markdown().markdownBlocks(doc.body),range)}
       fail('');show('AI 도우미')
     }catch{fail('본문 크기와 선택 위치를 확인하고 다시 선택하세요.')}
+  }
+  async function applyProposal(saved,mode,proposal,selected){
+    const dialog=root.current.querySelector('dialog[open]')
+    const current=()=>saved===capture.current&&proposal.basis===saved.basis&&saved.valid()&&
+      !composing.current&&!blocked&&!preview&&dialog?.open&&dialog===root.current.querySelector('dialog[open]')
+    if(!current())throw Error(staleProposal)
+    if(doc.id){
+      const latest=await api('get',{id:doc.id})
+      if(latest.rev!==saved.basis.rev||latest.trashed)throw Error(staleProposal)
+    }
+    if(!current())throw Error(staleProposal)
+    const {operations}=parseProposal(proposal.answer,saved.scope(mode),saved.basis)
+    if(!selected.length||selected.some(index=>!Number.isInteger(index)||index<0||index>=operations.length))throw Error(proposalError)
+    const accepted=operations.filter((_,index)=>selected.includes(index))
+    const next=rich?null:replaceMarkdown(doc.body,accepted)
+    dialog.close()
+    try{
+      const applied=rich?adapter.current.applyProposal(accepted):proposalField.current(next)
+      if(!applied)throw Error(proposalError)
+    }catch(error){
+      dialog.showModal()
+      throw error
+    }
+    show('');view(false)
+    if(rich)requestAnimationFrame(()=>adapter.current?.focus())
   }
   function closePanel(){
     if(busy&&!pending.current)return
@@ -147,7 +208,7 @@ function Desk(){
   }
   function setAI({profiles,defaultProfileId,contextOptions}){configure({profiles,defaultProfileId,contextOptions})}
   const [nav,menu]=useState(window.innerWidth>760),[folded,fold]=useState([])
-  const body=useRef(),lock=useRef(false)
+  const body=useRef(),proposalField=useRef(),lock=useRef(false)
   const adapter=useRef(),root=useRef(),work=useRef(null),composing=useRef(false)
   if(!work.current)work.current=session()
   const outlineFold=useRef([])
@@ -426,7 +487,7 @@ function Desk(){
         </div>
         {screen.wide&&outline&&outlinePanel}
         {rich?<Surface key={work.current.session} content={doc.content} adapter={adapter} hidden={preview}
-          onChange={()=>edit()} onFailure={()=>block(true)} onError={fail}/>:<MarkdownField key={work.current.session} field={body} text={doc.body} hidden={preview} busy={busy} onEdit={edit}/>}
+          onChange={()=>edit()} onFailure={()=>block(true)} onError={fail}/>:<MarkdownField key={work.current.session} field={body} proposalField={proposalField} text={doc.body} hidden={preview} busy={busy} onEdit={edit}/>}
         {preview&&<Page doc={rich?{...doc,content:snapshot}:doc}/>}
         <footer><small>{rich?'서식 · 글꼴 미설치 시 대체 표시':'Markdown · '+characterCount(doc.body.length,navigator.language)+'자'}</small><small>Ctrl + S 저장</small></footer>
         </>}
@@ -500,7 +561,7 @@ function Desk(){
         {link&&<><input readOnly aria-label="공유 주소" value={link} onFocus={e=>e.target.select()}/><button onClick={()=>run(async()=>{await navigator.clipboard.writeText(link);tell('복사 완료')})}>링크 복사</button></>}
         {(shared||link)&&<button className="danger" onClick={()=>run(async()=>{await api('revoke',{id:doc.id});url('');await refresh();tell('공유 해제 완료')})}>공유 해제</button>}
       </>}
-      {panel==='AI 도우미'&&<Assistant capture={capture.current} Page={Page} {...{ai,doc,list,busy,pending,run,rich,dirty}}
+      {panel==='AI 도우미'&&<Assistant capture={capture.current} applyProposal={applyProposal} Page={Page} {...{ai,doc,list,busy,pending,run,rich,dirty}}
         append={answer=>{
           if(rich){
             if(!adapter.current.command('append',answer))return fail('제안을 추가할 수 없습니다. 본문 크기와 서식을 확인하세요.')
