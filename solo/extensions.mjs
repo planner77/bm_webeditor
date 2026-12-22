@@ -72,6 +72,10 @@ export function draftOperation(db,op,{ticket:t,baseRev,change,session},verify){
     else requireThat(positive(id)&&t.draftKey==='doc_'+id&&positive(baseRev)&&
       db.prepare('SELECT 1 FROM books WHERE id=? AND rev=? AND trashed=0').get(id,baseRev),409,stale)
     payload(change)
+    if(baseRev){
+      const current=db.prepare('SELECT schema_version FROM version_content WHERE id=? AND rev=?').get(id,baseRev)
+      requireThat(current?.schema_version!==2||change.content.document?.schemaVersion===2,409,stale)
+    }
     const value=JSON.stringify(change)
     if(old?.seq===t.seq&&old.payload===value&&old.baseRev===baseRev)return {seq:t.seq}
     requireThat(!old||old.seq<t.seq,409,stale)

@@ -204,6 +204,8 @@ test('I68-V05 mixed history, drafts, immutable share, AI, search, restore and ba
   run('draft',{ticket:ticket(1),baseRev:1,change:value})
   assert.deepEqual(run('drafts')[0].change,value)
   run('save',{...value,id:1,baseRev:1,requestId:'two',ticket:ticket(1)})
+  assert.throws(()=>run('save',{...rich,id:1,baseRev:2,requestId:'downgrade'}),{status:409})
+  assert.throws(()=>run('draft',{ticket:ticket(2),baseRev:2,change:rich}),{status:409})
   const {key}=run('share',{id:1,rev:2})
   const guest=run('read',{key})
   assert.doesNotMatch(JSON.stringify(guest),/Private|noteId|def1|section/)

@@ -101,7 +101,10 @@ export function library(path,checkpoint=()=>{},readOnly=false){
       else if(encoded.kind!==current.kind){
         requireThat(convert&&current.kind==='markdown',409,'원본 형식 전환 승인이 필요합니다.')
         requireThat(convertible(current.body),422,'원문을 안전하게 변환할 수 없습니다.')
-      }else requireThat(!convert)
+      }else{
+        requireThat(!convert)
+        requireThat(current.schema_version!==2||encoded.schema_version===2,409,'v2 원본을 유지하세요.')
+      }
     }
     if(op!=='restore'){
       title=title.trim()

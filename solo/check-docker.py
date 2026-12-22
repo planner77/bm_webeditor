@@ -157,6 +157,7 @@ def integration(existing_image, v12=False, windows=False):
     assert hashes.splitlines() == expected, "image differs from local runtime, run node verify.mjs first"
     print("PASS image and local runtime SHA256 match", len(files), flush=True)
     subprocess.run([sys.executable, "tests/integration/install.py", image], cwd=HERE, check=True)
+    subprocess.run([sys.executable, "tests/integration/upgrade.py", image], cwd=HERE, check=True)
     subprocess.run(["docker", "run", "--rm", "--read-only", "--network", "none", "--cap-drop", "ALL",
                     "--tmpfs", "/data:uid=1000,gid=1000,mode=0700",
                     "--tmpfs", "/tiny:uid=1000,gid=1000,mode=0700,size=4096", image_id, "node", "--input-type=module", "-e", """
