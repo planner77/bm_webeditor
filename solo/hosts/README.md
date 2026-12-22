@@ -1,5 +1,9 @@
 # BMEditor 로컬 호스트 실습
 
+## 문서 버전 호환성
+
+React와 Web Component의 host에 `documentVersions: [1, 2]`를 지정하면 첨자·문서 끝 미주를 편집할 수 있다. 저장소와 내보내기가 모두 v2를 보존할 수 있을 때만 선언한다. 기본값은 v1이다. v2 미지원 호스트에서 v2 로드는 DOCUMENT_VERSION 오류로 거부한다. 기존 AI 서비스 협상의 version 1은 문서 버전과 별개다. 명시적으로 승인한 AI 평문에는 번호와 설명이 포함될 수 있다. 원본의 noteId를 출력하거나 공유 키로 사용하지 않는다.
+
 [설계와 한계](../../docs/architecture/SOLO_37_EDITOR.md) · [타입](index.d.ts) · [실행 가능한 두 예](../tests/editor/host.py). SDK 게시와 다중 사용자 권한 서비스는 범위 밖이다.
 
 | 계약 | 검증 조합 |

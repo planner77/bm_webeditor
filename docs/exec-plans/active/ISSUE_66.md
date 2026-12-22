@@ -58,4 +58,76 @@ QUICK: 관련 Node contract, browser/host 직접 검사(실제 명령은 기존 
 
 2026-12-22 · origin/main 1be7affab44b3fe2f4df1dc81d62552b3f139407, 기존 clean main c458244에서 FF. #60 CLOSED와 #66 댓글, #68 본문, 기존 실패 이력 대조. LOCAL_ONLY, HIGH, SINGLE 구현 후 공유·영속·원자 변경 위험 때문에 MULTI 독립 QA 1명(read-only). Manager 단독 writer. Owner가 일반 FF, 정식 0.7.0과 latest를 요청했다. 운영 승인·편집 중지와 FINAL은 각각 확인한다. 기존 예외 미사용. Node 24.22.3 Linux x64, Playwright, 기존 표·history·host·검사 재사용. 비교 영역 제외.
 
-직접 검사 · I66-V01~06. npm run build, node --test tests/editor/contracts.test.mjs (9/9), python3 tests/editor/browser.py 및 host.py exit 0. Chromium 다섯 폭 메뉴 좌표·Esc, 병합 선택/Tab·undo/redo, 권한 거부와 지연 취소, 합성 HTML/TSV, React와 Web Component 각 5개 동시·100회 정리. [명령 범위](../../../solo/README.md#070-서식-편집-명령--로컬-검증판). Windows·실제 IBus 및 정확 릴리스 게이트는 통합 단계에서 재검증한다.
+직접 검사 · I66-V01~06. npm run build, node --test tests/editor/contracts.test.mjs (9/9), python3 tests/editor/browser.py 및 host.py exit 0. Chromium 다섯 폭 메뉴 좌표·Esc, 병합 선택/Tab·undo/redo, 권한 거부와 지연 취소, 합성 HTML/TSV, React와 Web Component 각 5개 동시·100회 정리. [명령 범위](../../../solo/README.md#070-서식-편집-명령). Windows·실제 IBus 및 정확 릴리스 게이트는 통합 단계에서 재검증한다.
+
+## 0.7.0 통합 결과
+
+2026-12-22 · 1be7aff 승인 계획에서 #66 49df9ed → #68 053e68a → 875f65d → 2ba923e → 18af7eb → 제품 `7ab7ad6bde74a6fafd09c59988f1a80a37c75be3`. DB generation 1, 기존 v1 schema와 DDL 원본 불변. [사용 안내](../../../solo/README.md#첨자와-미주) · [호스트](../../../solo/hosts/README.md) · [운영 절차](../../../solo/OPERATIONS.md#070-전환과-복구). 상단의 계획·0.6.0 결과와 분리한다.
+
+| AC · 검사 | 결과 | 근거 |
+|---|---|---|
+| #66 AC1 · V01~03 | PASS | 1×1·3×4, 잘리는 병합 거부, span 삽입·삭제, 사각 선택, 병합·분할·표 삭제와 undo/redo, 표 도구 및 우클릭, 명령 표 |
+| #66 AC2 · V03~04 | PASS | Shift+F10·메뉴 키, Esc·포커스, 권한 거부·미지원·지연과 성공, 일반 텍스트 cut, HTML/TSV·수식과 이미지 방어 |
+| #66 AC3 · V02·05·06 | PASS | 병합 Tab/Shift+Tab 및 탈출, 강제 색상, 전체 화면, Linux IBus, React/Web Component 각 5개 동시·100회 정리와 Shadow DOM 메뉴 이탈 |
+| #68 AC1~3 · V01~06 | PASS | [버전·미주 근거](ISSUE_68.md#070-통합-결과) · 호스트 v2 명시 지원, v1 전용 거부, 미지원 버전 읽기 전용 |
+| I070-V01~02 | PASS | 직접 검사 후 혼재 본문과 부모 관계, 기존 이미지·캡션, 표·첨자·미주, 초안 복구, 고정 링크·회수, AI 평문 및 제안 거부 |
+| I070-V03~05 | PASS | 전체 registry 및 아래 별도 검사. 0.6.0과 중간 후보의 검사 결과로 대체하지 않았다 |
+| I070-V06 | 합성 PASS | [격리 복원](../../../solo/tests/integration/upgrade.py) · 0.6.0 사본에서 0.7.0 읽기·쓰기, v2 재복원, 이미지 해시와 9개 테이블 및 회수, v2 쓰기 전 사본만 이전 이미지로 읽기 |
+| I070-V06 운영본·V07 | 별도 기록 | 실제 운영 승인과 동결·복원, 원격 반영 및 digest는 아래 후속 기록으로 판정한다 |
+
+### 실행 근거
+
+- Linux x64 Node 24.22.3, npm 11.19.1, Python 3.12.11, Playwright 1.66.1, Chrome for Testing 153.0.8010.12, Docker 29.8.0 linux/amd64. 로컬 이미지 `sha256:a44f0b1fd8aa8491ce6b1935f26f7b56dde059bc8fe8bff206aa9a0d6b971429`. OCI version 0.7.0과 revision, 패키지와 lock 일치.
+- `cd solo && BM_VERIFY_IMAGE=bm-solo:i070-7ab7ad6bde74a6fafd09c59988f1a80a37c75be3 node verify.mjs --check-schema --v12 --windows` · 30단계, Node 185 통과, Python unittest 7+12+1, 실패·skip 0. 추가 Windows Chrome 159.0.8154.108과 Edge 159.0.4402.72 헤드리스에서 [notes.py](../../../solo/tests/integration/notes.py) 390/768/1024/1440/1920px. 전용 포트에서 BM_IME=1 Xvfb/IBus로 browser.py와 host.py를 순차 실행했다.
+- UI_POLICY_RESULT · 목업과 같이 작업면 위에 도구와 화면 내 메뉴를 두고 글자·셀과 미주 동작은 분리했다. 다섯 폭에서 키보드·버튼·가로 넘침을 확인했다. 비교 앱 UX-09는 보류 범위다. 실제 Excel, Windows 한글 IME, 사내 LLM·CA, 운영 장애 주입과 사용자 UAT는 NOT TESTED. #24 및 #26~28 미검증 유지. #60 최종 수용 재사용. AGENTS 변경 N/A(정책 유지).
+- `npm ci --offline --ignore-scripts`, npm ls, build, MIT·ISC lock과 라이선스 파일, npm audit 전체/운영 각각 0건, npm SBOM 124개, Syft 이미지 5개, Grype DB 2026-12-20 매치 0건. 외부 라이선스 의존성 추가 없음. docker save → SHA256 → load → 동일 ID·OCI 확인 및 신규 격리 Compose 설치. 네트워크 차단, ENOSPC, 격리 재생성·복귀 및 저장·재열기 확인.
+- MULTI · Manager 1명 단일 writer, 독립 QA 1명 정적 읽기 전용 최초 1회와 수정 확인 2회. GPT-6 계열 Codex, 실제 배포 식별자·effort·개별 토큰과 검토 시간 UNKNOWN. HIGH 2건과 MEDIUM 1건을 확인해 I68-F04/I66-F03 및 추가 I66-F04 보완. 검토자가 실행을 중복하지 않았다. 종료 시점은 Owner FINAL과 별도다.
+- runner 지문 `2affaad193a7c3fb49a04f6dd28e42c6ee7e8421ab262f61cb95540bf89da86e`, lock SHA256 `8fef34383ffa745c452a31bda3dba7e07d6e09a8e2e7b02a1282df8825b179cc`, tests 하위 json·py·mjs 55개 경로와 개별 SHA256 목록 해시 `e9ab7c579d0bfa88c9b3bb3119fae23f04cfecbdf48eb34ae1180f92aa45a8f6`. 전체 로그 51604 bytes → 정제 집계 347 bytes. 원문 SHA256 `5ef95165cc5410cd36d035740a0f50b3df0fa983accd45b8b57642e084bb92de`. 비공개 증거는 git 밖에 보관했다.
+
+~~~text
+검사 exit 시간 원문량
+build-d 0 4604 ms 4221 bytes
+verify-d 0 516054 ms 51604 bytes
+win-d 0 31122 ms 283 bytes
+ime-d 0 16420 ms 2687 bytes
+supply-d 0 7571 ms 161 bytes
+offline-d 0 24863 ms 398 bytes
+extra-final 0 2449 ms 675 bytes
+dry-d 0 18052 ms 129 bytes
+snapshot-d 0 27876 ms 148 bytes
+gate-d 0 8284 ms 280 bytes
+~~~
+
+win은 다섯 폭, ime는 실입력, extra는 강제 색상·포커스·조합 종료·첨자 입력, dry는 운영용 합성 smoke 격리 리허설, snapshot은 합성 DB·이미지 암호화 및 양쪽 버전 복원, gate는 원격 읽기 검사다. 6그룹 각 3회 예열과 30회 측정. 아래는 중앙값·p95·최대값이며 시간은 ms, retained_bytes는 byte다.
+
+~~~text
+PERF v0-M1 display 173.25 192.2 195.3
+PERF v0-M1 input 23.05 25 32.5
+PERF v0-M1 save 94.45 111.1 127.3
+PERF v1-M1 display 165.3 181.3 183.6
+PERF v1-M1 input 19.25 21.4 21.5
+PERF v1-M1 save 93.3 95.3 104.5
+PERF v0-S1 display 208.8 232.5 232.7
+PERF v0-S1 input 18.45 31.2 31.4
+PERF v0-S1 save 125.0 143 143.5
+PERF v1-S1 display 187.85 207 208.2
+PERF v1-S1 input 17.25 19 26.6
+PERF v1-S1 save 104.05 111.9 112.5
+PERF rich display 158.7 180.7 183.1
+PERF rich convert 75.95 90.6 91.4
+PERF rich input 26.9 27.5 27.6
+PERF rich paste 43.55 45.5 45.8
+PERF rich save 113.2 114.6 130.1
+PERF R1-100 retained_bytes 3048.0 25692 50380
+~~~
+
+정제 결과 재계산 · 198표본, 18지표, 6개 공통 변화와 입력 조사선 초과 0. 의존성은 직전 lock과 일치(MIT 123, ISC 1), 고지 SHA256 `98cd7cf51ded02cf7b2f87f98360cd389fd14c2d7fd6b369bca0d5788e20043b`, Syft SBOM `8c09b3296ad23cf5b07ced0c72e7a6282e5bc89dfff7cc888e2ea5b3659d90b3`, npm SBOM `30e5d2c1b6b37e528013044ee9e85cd25b38e5d0c5f86f3dccfcc34630b7f603`. 추가 Windows 검사 진입점 SHA256 `48200f6c287aa4688acbd187f70b1a3aed76fd4c61e66c1b765169d248685f55`. 실제 게시·운영·종료는 별도 단계다.
+
+### 원격 반영과 정식 게시
+
+[정식 0.7.0](https://github.com/planner77/bm_webeditor/releases/tag/v0.7.0) · [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1817282970) · linux/amd64 · `sha-7ab7ad6bde74a6fafd09c59988f1a80a37c75be3` · `ghcr.io/planner77/bm_webeditor-solo@sha256:551764618e1f6de5a82529c0e39c6b6153b806a289812859bc4264e279b4ae31`
+
+- 2026-12-22 · actor의 admin·push, main 보호 없음, 상속 포함 ruleset과 branch rule 없음, Actions 비활성 및 run 0건 확인. 예외 없이 `git push origin main:main`으로 1be7aff → 7ab7ad6bde74a6fafd09c59988f1a80a37c75be3 일반 FF 후 exact 재조회. 태그와 정식 버전이 비어 있음을 확인했다.
+- I070-V07 게시 PASS · 로컬 검증 이미지 그대로 SHA 태그 push → linux/amd64 digest pull → 격리 컨테이너 준비·인증·버전 UI·표·저장·재열기(7,515ms) → 0.7.0 및 latest 순서로 push·pull. 모두 exit 0, 세 태그의 registry digest, 이미지 ID, OCI revision과 version 일치. 이전 immutable 태그와 0.6.0 digest 보존.
+- annotated `v0.7.0` 태그 객체 `7d6360b0e0c50f801f452f5db2e074aaaabbd1f1`이 제품 SHA를 가리킨다. GitHub latest Release 정식 공개 상태(draft·prerelease false), Actions run 0건 재조회. 이후 문서 커밋은 제품 소스와 별도다.
+- I070-V06 운영본과 V07 운영 전환은 Owner 승인 및 저장·편집 중단 확인 대기 중이다. NOT DEPLOYED. #68과 #66은 OPEN이며 최종 수용 또는 종료 위임을 별도로 확인한다.

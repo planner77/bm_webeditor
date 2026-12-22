@@ -1,14 +1,14 @@
 # BM Solo · Docker 검증 및 운영
 
-## 0.6.0 신규 설치와 폐쇄망 반입
+## 0.7.0 신규 설치와 폐쇄망 반입
 
-[정식 0.6.0](https://github.com/planner77/bm_webeditor/releases/tag/v0.6.0) · [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1816581018) · linux/amd64 · `sha-6c7f7fe6a76db2e8cbcdc0bb8fa4dad07b29f288` · `ghcr.io/planner77/bm_webeditor-solo@sha256:e4c89bb10ae4387c62e8df6869d741a3d551ba5d4aa469ee987e80737d1f2cdb`
+[정식 0.7.0](https://github.com/planner77/bm_webeditor/releases/tag/v0.7.0) · [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1817282970) · linux/amd64 · `sha-7ab7ad6bde74a6fafd09c59988f1a80a37c75be3` · `ghcr.io/planner77/bm_webeditor-solo@sha256:551764618e1f6de5a82529c0e39c6b6153b806a289812859bc4264e279b4ae31`
 
-이미지 ID `sha256:fdf6b9212dd08525a83061beecce6f77a2489c86e6739dbd38854bc8126df4ae`. 연결망에서 `DIGEST=sha256:e4c89bb10ae4387c62e8df6869d741a3d551ba5d4aa469ee987e80737d1f2cdb`로 지정한다. 별도 경로로 받은 전송 파일 해시와 실제 반입본을 대조한다.
+이미지 ID `sha256:a44f0b1fd8aa8491ce6b1935f26f7b56dde059bc8fe8bff206aa9a0d6b971429`. 연결망에서 `DIGEST=sha256:551764618e1f6de5a82529c0e39c6b6153b806a289812859bc4264e279b4ae31`로 지정한다. 배포에는 검증한 digest를 고정한다. `latest`는 이동할 수 있다.
 
-**기존 v1 설치**에서는 새 프로젝트나 새 데이터 볼륨을 만들지 않는다. 전환 전 운영 이미지와 제어 파일을 보존하고, 단독 소유자의 쓰기 중지와 격리 복원 검증을 마친 뒤 기존 설정에서 이미지 참조만 교체한다. 이미지 파일이 생긴 뒤에는 DB와 파일을 모두 보존해야 한다. 기존 0.5.0으로 직접 복귀하지 않고 0.6.0 호환 복구본에서 점검한다.
+**기존 설치**는 [전환과 복구](#070-전환과-복구)를 먼저 확인한다. DB, 이미지 폴더, 기존 제어 파일과 설정을 함께 백업하고 복원 검증을 마쳐야 한다. 승인 전에 운영 서비스를 중지하거나 새 이미지에 연결하지 않는다.
 
-아래 예제는 신규 v1 전용이다. 기존 설치에는 적용하지 않는다. 운영자는 기존 제어 파일과 프로젝트, 포트, .env, 데이터·백업 볼륨, DB 세대, 현재 이미지 ID를 먼저 대조한다. 미저장 작업을 보존하고 쓰기를 중지한 뒤 최신 백업을 별도 볼륨에 복원해 검증한다. 전환 시 기존 설정에서 승인된 이미지 참조만 바꾼다. 장애 시 쓰기를 차단하고 최신 DB·저널을 보존한다. 변경이 없고 호환성이 확인된 경우에만 직전 이미지로 복귀한다.
+아래 예제는 신규 v1 전용이다. 기존 설치에는 적용하지 않는다. 운영자는 기존 제어 파일과 프로젝트, 포트, .env, 데이터·백업 볼륨, DB 세대, 현재 이미지 ID를 먼저 대조한다. 미저장 작업을 보존하고 쓰기를 중지한 뒤 최신 백업을 별도 볼륨에 복원해 검증한다. 전환 시 기존 설정에서 승인된 이미지 참조만 바꾼다. 장애 시 쓰기를 차단하고 최신 DB·저널을 보존한다. v2가 저장되면 0.6.0 직접 복귀를 금지한다.
 
 1. 연결망에서 정식 릴리스의 digest, revision, 이미지 ID를 신뢰할 수 있는 경로로 확보한다. 아래 명령은 기존 인증을 사용한다. 불일치하거나 버전이 아직 게시되지 않았다면 중단한다. 0.4.0은 [기존 이미지와 검증값](#040-받기와-실행-검증)을 사용한다.
 
@@ -17,19 +17,19 @@ repo=ghcr.io/planner77/bm_webeditor-solo
 docker pull --platform linux/amd64 "$repo@${DIGEST:?}"
 docker image inspect "$repo@$DIGEST" --format '{{.Id}} {{.Os}}/{{.Architecture}} {{json .Config.Labels}}'
 # 로컬 태그가 비어 있는지 먼저 확인한다. 기존 태그를 덮어쓰지 않는다.
-docker tag "$repo@$DIGEST" bm-solo:import-060
-docker save -o solo-060.tar bm-solo:import-060
-sha256sum solo-060.tar > solo-060.tar.sha256
+docker tag "$repo@$DIGEST" bm-solo:import-070
+docker save -o solo-070.tar bm-solo:import-070
+sha256sum solo-070.tar > solo-070.tar.sha256
 ~~~
 
-2. 반입 파일과 별도 전달받은 SHA256을 대조한다. 폐쇄망에서도 같은 태그가 이미 있으면 덮어쓰지 않는다. 반입 후 ID, linux/amd64, OCI version 0.6.0 및 revision을 원본과 대조한다. tar 해시와 이미지 ID는 registry digest와 각각 다르다.
+2. 반입 파일과 별도 전달받은 SHA256을 대조한다. 폐쇄망에서도 같은 태그가 이미 있으면 덮어쓰지 않는다. 반입 후 ID, linux/amd64, OCI version 0.7.0 및 revision을 원본과 대조한다. tar 해시와 이미지 ID는 registry digest와 각각 다르다.
 
 ~~~bash
-sha256sum -c solo-060.tar.sha256 && docker load -i solo-060.tar
-docker image inspect bm-solo:import-060 --format '{{.Id}} {{.Os}}/{{.Architecture}} {{json .Config.Labels}}'
+sha256sum -c solo-070.tar.sha256 && docker load -i solo-070.tar
+docker image inspect bm-solo:import-070 --format '{{.Id}} {{.Os}}/{{.Architecture}} {{json .Config.Labels}}'
 ~~~
 
-3. 전용 빈 폴더에 **solo/compose.yaml과 solo/.env.example**만 복사한다. 저장소 루트 Compose 사용 금지. 셸에 같은 이름의 변수가 있으면 먼저 해제한다. `umask 077` 후 `cp -n .env.example .env`로 준비하고 OWNER_PASSWORD에 긴 무작위 값을 넣는다(0.4.0 최소 16자, #60, 0.5.0 및 0.6.0 최소 12자). SOLO_IMAGE는 검증한 저장소@digest 또는 반입한 bm-solo:import-060으로 바꾼다. PORT와 PUBLIC_ORIGIN의 주소·포트를 맞춘다. 기본 바인딩은 로컬 전용이며 외부 서비스는 아래 프록시 정책을 따른다.
+3. 전용 빈 폴더에 **solo/compose.yaml과 solo/.env.example**만 복사한다. 저장소 루트 Compose 사용 금지. 셸에 같은 이름의 변수가 있으면 먼저 해제한다. `umask 077` 후 `cp -n .env.example .env`로 준비하고 OWNER_PASSWORD에 긴 무작위 값을 넣는다(0.4.0 최소 16자, #60, 0.5.0~0.7.0 최소 12자). SOLO_IMAGE는 검증한 저장소@digest 또는 반입한 bm-solo:import-070으로 바꾼다. PORT와 PUBLIC_ORIGIN의 주소·포트를 맞춘다. 기본 바인딩은 로컬 전용이며 외부 서비스는 아래 프록시 정책을 따른다.
 4. `docker compose ls -a`, `docker ps -a`, `docker network ls`, `docker volume ls`와 호스트의 수신 포트를 확인한다. SOLO_PROJECT와 두 볼륨 이름은 미사용이어야 하며 서로 다른 볼륨을 지정한다. 중복·누락·다른 프로젝트의 볼륨·점유 포트·이미지 부재 시 **기동하지 않는다**. Compose가 기존 볼륨을 자동 거부한다고 가정하지 않는다. 비밀이 포함되는 config 출력과 로그는 로컬에서만 확인한다.
 
 ~~~bash
@@ -41,6 +41,14 @@ docker compose --env-file .env -f compose.yaml logs --tail 10 solo
 
 5. 지정한 주소의 /readyz, 로그인, 합성 문서 저장과 기록을 확인한다. 같은 폴더에서 `docker compose stop solo`, `docker compose start --wait solo` 후 재확인한다. 재생성은 위 up에 `--force-recreate`를 추가한다. 같은 볼륨에서 재로그인·재열기와 아래 백업·격리 복원을 확인한다. 운영에서 볼륨 삭제 명령을 사용하지 않는다.
 
+
+## 0.6.0 신규 설치와 폐쇄망 반입
+
+[정식 0.6.0](https://github.com/planner77/bm_webeditor/releases/tag/v0.6.0) · [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1816581018) · linux/amd64 · `sha-6c7f7fe6a76db2e8cbcdc0bb8fa4dad07b29f288` · `ghcr.io/planner77/bm_webeditor-solo@sha256:e4c89bb10ae4387c62e8df6869d741a3d551ba5d4aa469ee987e80737d1f2cdb`
+
+이미지 ID `sha256:fdf6b9212dd08525a83061beecce6f77a2489c86e6739dbd38854bc8126df4ae`. 연결망에서 `DIGEST=sha256:e4c89bb10ae4387c62e8df6869d741a3d551ba5d4aa469ee987e80737d1f2cdb`로 지정한다. 별도 경로로 받은 전송 파일 해시와 실제 반입본을 대조한다.
+
+이전 버전의 [설치 및 반입 절차](https://github.com/planner77/bm_webeditor/blob/v0.6.0/solo/OPERATIONS.md#060-신규-설치와-폐쇄망-반입)는 v2 데이터가 없는 사본에 한한다.
 
 ## 0.5.0 신규 설치와 폐쇄망 반입
 
@@ -558,6 +566,11 @@ docker image inspect --format '{{.Id}} {{index .Config.Labels "org.opencontainer
 [호스트 주입과 MCP](hosts/README.md#서버-내부-mcp-어댑터)는 소스 통합용이다. 독립 사이트의 Docker 이미지가 공개 MCP 서비스를 시작하지 않는다. 외부 호스트의 인증과 세션 회수는 연결 측이 담당한다. 승인 누락·버전 불일치 시 해당 서비스를 중단한다. 호스트에서 부가 서비스를 제거하고 독립 편집기로 복귀할 수 있다.
 
 
-## 0.7.0 전환 준비 (미실행)
+## 0.7.0 전환과 복구
 
-현재 운영 0.6.0 유지. 신규 문서 schemaVersion 2 계획은 DB generation과 별개이며, 기존 버전 payload 및 이미지 데이터 보존을 검증해야 한다. v2 저장 후 0.6.0에 최신 DB 직접 연결 금지. [통합·릴리스·복귀 계획](../docs/architecture/SOLO_66_68_070.md). 검증된 exact digest와 운영 백업/복원 증거가 확정된 뒤 전환 절차 갱신.
+[정확한 소스와 검증 상태](../docs/exec-plans/active/ISSUE_66.md#070-통합-결과)에서 게시된 digest와 전환 승인을 확인한다. DB 세대는 1이며 DDL 변경은 없다. 0.7.0은 기존 Markdown과 v1에 더해 v2 원본을 저장한다. 0.6.0과 0.7.0을 동시에 연결하지 않는다.
+
+1. Owner가 저장과 편집 중단을 확인한 뒤 기존 프로젝트·포트·볼륨·제어 파일·환경 변수·자격 증명과 LLM 설정을 보호한다. 새 설치용 예제 값으로 기존 환경을 교체하지 않는다.
+2. 기존 도구로 온라인 백업을 만들고 서비스 정지 후 동결본을 만든다. DB와 동명 .images 디렉터리 전체, 설정 및 제어 파일을 암호화해 별도 위치에 보관한다. [백업과 복원](#동일-세대-백업복원롤백) 절차로 격리 복원하고, 9개 테이블의 모든 행과 각 버전 원본·해시, 이미지 목록·내용을 대조한다. 재해 복원에서는 공유 링크와 연결 권한이 회수되어야 한다.
+3. 승인된 digest만 기존 이미지 참조와 교체한다. 단독 기동 후 준비 상태, 로그인, 설정과 권한, 전수 대조를 마친 뒤 합성 문서로 저장·재열기와 재생성, 최신 백업의 격리 복원을 검사한다.
+4. 불일치 시 쓰기를 중단하고 최신 파일 전체를 보존한다. **v2 초안이나 버전 기록 이후에는 0.6.0에 해당 DB를 직접 연결하지 않는다.** 0.7.0 호환 복원 또는 별도 보존한 이전 사본의 손실 범위를 검토해 Owner 결정을 받는다. 자동 복귀하지 않는다.

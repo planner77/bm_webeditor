@@ -40,3 +40,18 @@
 #66 직접 검증 49df9ed 이후 LOCAL_ONLY. bm.file v2는 rich schemaVersion 2 전용으로 분리한다. 미지원 버전 검사값은 3으로 이동하고 v1 wrapper에 v2를 섞는 거부는 유지한다. 기존 v1과 Markdown은 무변경. 로드한 v2는 유지하고 v1 작업본의 신규 기능 승격은 undo로 복원한다. 호스트는 documentVersions로 명시 지원한 경우에만 v2를 편집한다. 모델·저장·표·호스트는 #66과 같은 단일 담당, 통합 시 독립 검토.
 
 직접 검사 · I68-V01~06. Linux x64 Node 24.22.3 npm run build, node --test tests/{model/v01,codec/v02,editor/contracts,persistence/v03,ai/context,ai/proposal,ai/tools}.test.mjs 122/122 (13887ms), python3 tests/model/check-schema.py, tests/editor/host.py, tests/integration/notes.py 각각 exit 0. 미지원 버전 보존, 참조 경계 제안 거부, v2 host opt-in과 미지원 거부, 첨자 혼합·상호 해제·미주 재번호 및 표·왕복·공유를 확인했다. 통합 게이트 별도.
+
+## 0.7.0 통합 결과
+
+제품 `7ab7ad6bde74a6fafd09c59988f1a80a37c75be3` · [소스·환경·명령·통합 결과와 운영 상태](ISSUE_66.md#070-통합-결과). 신규 bm.file v2는 v2 rich 전용이다. 구형 호스트는 v2를 거부한다. 이전 원본은 열기만으로 변경하지 않는다.
+
+| 검사 | 판정과 근거 |
+|---|---|
+| AC1 V01~02 | PASS · 두 독립 schema, 첨자 혼합·상호 배타·해제·저장·재열기와 공유. 기본 마크 병용, caret 및 undo |
+| AC2 V03 | PASS · 미주만 구현. 앞 삽입·인접 왕복·재번호·수정, 참조 삭제·일반 Backspace와 undo, 표 셀과 범위 cut 거부 |
+| AC3 V04~05 | PASS · BOM/CRLF와 FOOTNOTE 원문 보존, 전용 파일 왕복과 Markdown 사본 차단, 버전별 해시·초안·복원·고정 공유와 회수, 검색·AI 투영, 제안의 참조 경계 거부 |
+| AC3 V06 | PASS · [Docker 업그레이드](../../../solo/tests/integration/upgrade.py)와 [복합 작성](../../../solo/tests/integration/organize.py). 실제 운영 전환과 별도 |
+
+UI_POLICY_RESULT 및 독립 QA는 주관 #66에 통합했다. #60과 비교 영역 변경 없음. 각주·인쇄 조판은 승인된 제외 범위다.
+
+[0.7.0 정식 게시 완료 및 운영 승인 상태](ISSUE_66.md#원격-반영과-정식-게시) · 종료는 Owner FINAL 또는 명시 위임과 운영 검증 후 #68 → #66 순서로 진행한다.

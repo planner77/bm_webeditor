@@ -1,5 +1,9 @@
 # BM Web Editor
 
+> **BM Solo 0.7.0** · [표 도구와 편집 명령](solo/README.md#070-서식-편집-명령) · [첨자와 미주](solo/README.md#첨자와-미주) · [검증·게시·운영 상태](docs/exec-plans/active/ISSUE_66.md#070-통합-결과). 문서 v2를 기록한 DB는 0.6.0으로 직접 되돌릴 수 없다.
+
+> [정식 0.7.0](https://github.com/planner77/bm_webeditor/releases/tag/v0.7.0) · [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1817282970) · linux/amd64 · `sha-7ab7ad6bde74a6fafd09c59988f1a80a37c75be3` · `ghcr.io/planner77/bm_webeditor-solo@sha256:551764618e1f6de5a82529c0e39c6b6153b806a289812859bc4264e279b4ae31` · [설치와 반입](solo/OPERATIONS.md#070-신규-설치와-폐쇄망-반입)
+
 > [정식 0.6.0](https://github.com/planner77/bm_webeditor/releases/tag/v0.6.0) · [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1816581018) · linux/amd64 · `sha-6c7f7fe6a76db2e8cbcdc0bb8fa4dad07b29f288` · `ghcr.io/planner77/bm_webeditor-solo@sha256:e4c89bb10ae4387c62e8df6869d741a3d551ba5d4aa469ee987e80737d1f2cdb` · [설치와 반입](solo/OPERATIONS.md#060-신규-설치와-폐쇄망-반입) · [인수와 운영 전환](docs/exec-plans/active/ISSUE_64.md#060-검증과-운영-전환)
 
 > **BM Solo 0.6.0** · [문서 트리와 경계선](docs/exec-plans/active/ISSUE_64.md), [간결한 제목과 서식 메뉴](docs/exec-plans/active/ISSUE_66.md), [개인 이미지와 캡션](docs/exec-plans/active/ISSUE_67.md). [사용법](solo/README.md#문서와-이미지-관리하기)과 [이미지 포함 백업](solo/OPERATIONS.md#동일-세대-백업복원롤백)을 참고한다.
@@ -236,6 +240,6 @@ DOC-A에서 현재 문서의 JSON snapshot과 HTML fragment를 내보내고, 파
 DOC-A 출력·발표 실증의 형식별 관측, 사용 제약과 실제 Windows 수동 절차는 [#22 출력 결과](docs/benchmark/output/RESULTS.md)에서 확인할 수 있습니다.
 
 
-## BM Solo 0.7.0 후속 계획
+## BM Solo 0.7.0 구현과 검증
 
-[#66/#68 상세 설계와 검증](docs/architecture/SOLO_66_68_070.md) · [로컬 Codex 실행](docs/exec-plans/active/SOLO_070_CODEX_PROMPT.md). 제품 0.6.0 유지, 신규 계획은 아직 미검증·미게시. 비교 평가 중단 및 기존 Gate 유지.
+[#66/#68 상세 설계와 검증](docs/architecture/SOLO_66_68_070.md) · [로컬 Codex 실행](docs/exec-plans/active/SOLO_070_CODEX_PROMPT.md). 서식 문서 v2와 표 명령을 구현했다. 게시와 배포 여부는 상단 통합 기록을 따른다. 비교 평가 중단 및 기존 Gate 유지.

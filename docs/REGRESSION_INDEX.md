@@ -346,3 +346,8 @@ I22-F07 → V08 latest main drift/ancestry/exact verification; [Work Packet](exe
 ## 0.7.0 Solo 후속 검증 계획
 
 [공통 계획](architecture/SOLO_66_68_070.md) · [#66 I66-V01~06](exec-plans/active/ISSUE_66.md) · [#68 I68-V01~06](exec-plans/active/ISSUE_68.md) · [#68 신규 원장](ISSUE_68_FAILURE_ANALYSIS.md). I60-F01 기존 [Owner FINAL 수용 근거](exec-plans/active/ISSUE_60.md), I66-N01/F01 보존. 신규 검증은 NOT TESTED. 실제 #24 및 #26~28 미검증 유지.
+
+### 0.7.0 회귀 연결
+
+- [I66-F02~04](ISSUE_66_FAILURE_ANALYSIS.md) → [#66](exec-plans/active/ISSUE_66.md#070-통합-결과) · [메뉴와 IME](../solo/tests/editor/browser.py) · [호스트](../solo/tests/editor/host.py).
+- [I68-F01~04](ISSUE_68_FAILURE_ANALYSIS.md) → [#68](exec-plans/active/ISSUE_68.md#070-통합-결과) · [v2](../solo/tests/model/notes.json) · [미주·선택](../solo/tests/integration/notes.py) · [이미지 복구](../solo/tests/integration/organize.py) · [버전 복원](../solo/tests/integration/upgrade.py).

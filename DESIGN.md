@@ -1,5 +1,9 @@
 # BM Web Editor — Design & Benchmark Specification
 
+> **BM Solo 0.7.0** · [표 도구와 편집 명령](solo/README.md#070-서식-편집-명령) · [첨자와 미주](solo/README.md#첨자와-미주) · [검증·게시·운영 상태](docs/exec-plans/active/ISSUE_66.md#070-통합-결과). 문서 v2를 기록한 DB는 0.6.0으로 직접 되돌릴 수 없다.
+
+> [정식 0.7.0](https://github.com/planner77/bm_webeditor/releases/tag/v0.7.0) · [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1817282970) · linux/amd64 · `sha-7ab7ad6bde74a6fafd09c59988f1a80a37c75be3` · `ghcr.io/planner77/bm_webeditor-solo@sha256:551764618e1f6de5a82529c0e39c6b6153b806a289812859bc4264e279b4ae31` · [설치와 반입](solo/OPERATIONS.md#070-신규-설치와-폐쇄망-반입)
+
 > [정식 0.6.0](https://github.com/planner77/bm_webeditor/releases/tag/v0.6.0) · [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1816581018) · linux/amd64 · `sha-6c7f7fe6a76db2e8cbcdc0bb8fa4dad07b29f288` · `ghcr.io/planner77/bm_webeditor-solo@sha256:e4c89bb10ae4387c62e8df6869d741a3d551ba5d4aa469ee987e80737d1f2cdb` · [설치와 반입](solo/OPERATIONS.md#060-신규-설치와-폐쇄망-반입) · [인수와 운영 전환](docs/exec-plans/active/ISSUE_64.md#060-검증과-운영-전환)
 
 > **Solo 0.6.0** · [#64 화면 계획](docs/exec-plans/active/ISSUE_64.md#화면-계획)과 [#66 서식](docs/exec-plans/active/ISSUE_66.md). 폴더는 설명과 이력이 있는 문서다. parent 관계와 폴더 태그를 사용한다. 경계선과 서식 팝오버는 편집 상태와 선택을 보존한다. [#67 로컬 이미지](docs/exec-plans/active/ISSUE_67.md)는 저장본과 초안의 참조 목록으로 복원하고 공개 화면에서는 비공개 첨부로 표시한다. 호스트가 제공한 참조를 개인 파일 경로로 해석하지 않는다.
@@ -516,6 +520,6 @@ R12/R07 구현과 형식별 비교는 [#20 Work Packet](docs/exec-plans/active/I
 R14의 수동 경계는 EXTENDED 출력 세션에 적용하며 원본 snapshot에 쓰지 않는다. A4 PDF, 읽기 전용 발표와 SVG feasibility의 관측·손실은 [#22 결과](docs/benchmark/output/RESULTS.md)를 따른다. W10의 가중치 및 기존 비교 Gate는 유지한다.
 
 
-## BM Solo 0.7.0 편집 UI·문서 모델 후속 계획
+## BM Solo 0.7.0 편집 UI·문서 모델
 
-[표와 컨텍스트 메뉴, 첨자·노트의 화면·호환·검증 계획](docs/architecture/SOLO_66_68_070.md). UX-01~09 적용, 기존 평가 중단 유지. 현재 제품 상태는 0.6.0이며 0.7.0은 미구현 계획이다.
+[표와 컨텍스트 메뉴, 첨자·노트의 화면·호환·검증 계획](docs/architecture/SOLO_66_68_070.md). UX-01~09 적용, 기존 평가 중단 유지. 0.7.0에서 표 도구와 우클릭이 같은 명령 상태를 사용한다. 위·아래 첨자와 문서 끝 미주는 문서 v2에서 보존한다. 페이지 하단 각주와 인쇄 조판은 제외했다.
