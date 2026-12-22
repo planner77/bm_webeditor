@@ -359,7 +359,8 @@ export function createAdapter(element,onError=()=>{},tableContext=()=>{},images,
   let view,original,initial,minimum=1,readOnly=false,dead=false
   function currentNote(s){
     const p=s.selection.$from
-    const atom=[p.nodeAfter,p.nodeBefore].find(n=>n?.type.name==='noteRef')
+    // Returning from a definition puts the caret immediately after its reference.
+    const atom=[p.nodeBefore,p.nodeAfter].find(n=>n?.type.name==='noteRef')
     return ancestor(s,'definition')?.n.attrs.meta.noteId??atom?.attrs.meta.noteId
   }
   function jump(id,back){
@@ -409,7 +410,7 @@ export function createAdapter(element,onError=()=>{},tableContext=()=>{},images,
     const {enabled}=status
     for(const id of ['details','paste'])enabled.add(id)
     if(!s.selection.empty||range)enabled.add('copyText')
-    if(!range&&!s.selection.empty&&s.selection.$from.parent.isTextblock&&s.selection.$from.sameParent(s.selection.$to))enabled.add('cutText')
+    if(!range&&canCut(s))enabled.add('cutText')
     if(undo(s))enabled.add('undo')
     if(redo(s))enabled.add('redo')
     const inNote=!!ancestor(s,'definition')
@@ -455,6 +456,12 @@ export function createAdapter(element,onError=()=>{},tableContext=()=>{},images,
     const text=proposalScope(s.doc,from,to).text
     return text.replace(/(^|[\n\t])([^\n\t]*)/g,(_,sep,v)=>sep+(/^\s*[=+@-]/.test(v)?"'"+v:v))
   }
+  function canCut({selection:{empty,from,to,$from,$to},doc}){
+    if(empty||!$from.parent.isTextblock||!$from.sameParent($to))return false
+    let textOnly=true
+    doc.nodesBetween(from,to,n=>{if(n.isInline&&!n.isText)textOnly=false})
+    return textOnly
+  }
   function cut(s){
     if(!context().enabled.has('cutText'))return
     view.dispatch(closeHistory(s.tr).deleteSelection().setMeta('checkStructure',true))
@@ -476,6 +483,10 @@ export function createAdapter(element,onError=()=>{},tableContext=()=>{},images,
     if(!cells.getState(s)&&s.selection.empty)return false
     e.preventDefault()
     if(!e.clipboardData||v.composing)return true
+    if(e.type==='cut'&&!context().enabled.has('cutText')){
+      if(!readOnly)onError('잘라내기는 한 문단의 텍스트만 지원합니다. 미주 참조는 복사를 사용하세요.')
+      return true
+    }
     e.clipboardData.setData('text/plain',selectedText(s))
     if(e.type==='cut'&&!readOnly)cut(s)
     return true
@@ -570,6 +581,11 @@ export function createAdapter(element,onError=()=>{},tableContext=()=>{},images,
         try{return leaveTable(v.state,v.dispatch)}catch{onError('표 아래 문단을 만들 수 없습니다.');return true}
       },
       handleDOMEvents:{
+        compositionend(v){
+          // ProseMirror clears composing after the DOM handlers return.
+          queueMicrotask(()=>{if(!dead&&v===view)refresh()})
+          return false
+        },
         copy:nativeCopy,cut:nativeCopy,contextmenu:(v,e)=>menu(v,e,false),
         mousedown(v,e){
           if(readOnly||v.composing)return false
@@ -723,7 +739,7 @@ export function createAdapter(element,onError=()=>{},tableContext=()=>{},images,
       view.dispatch(tr.setMeta('checkStructure',true))
       return true
     },
-    load,command,context,isCurrent:state=>view?.state===state,capabilities:Object.freeze([...actions]),
+    load,command,context,basis:()=>view?.state,isCurrent:state=>view?.state===state,capabilities:Object.freeze([...actions]),
     selection(){
       const {doc,selection:{empty,from,to}}=view.state
       if(empty)return null

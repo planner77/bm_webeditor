@@ -127,7 +127,7 @@ function Tools({adapter,onError,readOnly,status,menu,openMenu,images}){
     {button('목록','목록','list')}{button('인용','인용','quote')}{button('표','표 삽입','table')}
     {inTable&&<button aria-haspopup="menu" aria-expanded={!!menu?.table} onClick={e=>{
       const r=e.currentTarget.getBoundingClientRect()
-      openMenu({x:r.left,y:r.bottom+4,table:true})
+      openMenu({x:r.left,y:r.bottom+4,table:true,state:adapter.current.basis()})
     }}>표 도구 ▾</button>}
     {menu&&<CommandMenu {...{menu,openMenu,status,adapter}} execute={command}/>}
     {status.enabled?.has('insertNote')&&button('미주','미주 삽입','insertNote')}

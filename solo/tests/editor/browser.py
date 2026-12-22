@@ -115,6 +115,19 @@ def run(browser,url,password,pw):
         p.keyboard.press('Shift+F10')
         invoke('붙여넣기')
         expect(editor.locator('table + p')).to_have_text('ok')
+        p.evaluate('()=>{navigator.clipboard.writeText=async text=>{window.copied=text}}')
+        p.keyboard.press('Shift+Home')
+        p.keyboard.press('Shift+F10')
+        invoke('잘라내기')
+        expect(editor.locator('table + p')).to_have_text('')
+        assert p.evaluate('copied')=='ok'
+        p.keyboard.press('Control+z')
+        expect(editor.locator('table + p')).to_have_text('ok')
+        p.evaluate('()=>Object.defineProperty(navigator,"clipboard",{configurable:true,value:undefined})&&true')
+        p.keyboard.press('Shift+F10')
+        invoke('붙여넣기')
+        expect(p.get_by_role('alert')).to_contain_text('Ctrl+V')
+        expect(editor.locator('table + p')).to_have_text('ok')
         p.evaluate('delete navigator.clipboard')
         print('PASS I66-V02–05 menu widths, selection, Tab, clipboard denial/stale/paste, undo and redo')
         p.reload()
@@ -147,6 +160,7 @@ def run(browser,url,password,pw):
         assert not p.locator('.wide').count()
         keys('r','m','f','space')
         expect(editor).to_contain_text('본문한글')
+        expect(button('굵게')).to_be_enabled()
         assert p.evaluate("events.filter(n=>n==='compositionend').length")>=2
         assert api('get',id=1)['rev']==1
         keys('ctrl+z')
