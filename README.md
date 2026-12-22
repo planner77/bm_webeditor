@@ -1,6 +1,6 @@
 # BM Web Editor
 
-> **BM Solo 0.7.0** · [표 도구와 편집 명령](solo/README.md#070-서식-편집-명령) · [첨자와 미주](solo/README.md#첨자와-미주) · [검증·게시·운영 상태](docs/exec-plans/active/ISSUE_66.md#070-통합-결과). 문서 v2를 기록한 DB는 0.6.0으로 직접 되돌릴 수 없다.
+> **BM Solo 0.7.0** · [로컬 운영 전환 완료](docs/exec-plans/active/ISSUE_66.md#070-운영-전환) · [표 도구와 편집 명령](solo/README.md#070-서식-편집-명령) · [첨자와 미주](solo/README.md#첨자와-미주) · [검증·게시·운영 상태](docs/exec-plans/active/ISSUE_66.md#070-통합-결과). 문서 v2를 기록한 DB는 0.6.0으로 직접 되돌릴 수 없다.
 
 > [정식 0.7.0](https://github.com/planner77/bm_webeditor/releases/tag/v0.7.0) · [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1817282970) · linux/amd64 · `sha-7ab7ad6bde74a6fafd09c59988f1a80a37c75be3` · `ghcr.io/planner77/bm_webeditor-solo@sha256:551764618e1f6de5a82529c0e39c6b6153b806a289812859bc4264e279b4ae31` · [설치와 반입](solo/OPERATIONS.md#070-신규-설치와-폐쇄망-반입)
 
@@ -16,7 +16,7 @@
 
 > **문서 모델과 이력 보존** · [공통 문서 모델과 서식 편집 설계](docs/architecture/ADR-0037-document-model.md) · [이력 보존 절차](docs/architecture/SOLO_37_MIGRATION.md) · [구현 이슈와 순서](docs/exec-plans/active/ISSUE_37.md). [#38 JSON v1 독립 모듈](docs/architecture/SOLO_38_MODEL.md) · [#38 검증](docs/exec-plans/active/ISSUE_38.md) · [#39 Markdown 변환·원문 유지](docs/architecture/SOLO_39_MARKDOWN.md). 이전한 Markdown 버전은 원문을 보존하고 새 서식 버전은 JSON을 원본으로 저장한다.
 
-> **직전 버전** · [정식 0.5.0](https://github.com/planner77/bm_webeditor/releases/tag/v0.5.0) · [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1814431617) · linux/amd64 · `sha-b46f479533eb0a94cd60f562c188cee4f4ca7f67` · `ghcr.io/planner77/bm_webeditor-solo@sha256:77c0cccd754fbe0869b2bde2efc6efa0609155b4a1c5a3fdb2e494795a2f5a5d`. [설치·반입](solo/OPERATIONS.md#050-신규-설치와-폐쇄망-반입) · [사용법](solo/README.md) · [검증과 운영 전환](docs/exec-plans/active/ISSUE_61.md). 0.5.0과 0.6.0의 비밀번호 하한은 12자이며 [0.4.0](docs/exec-plans/active/ISSUE_59.md)은 16자다.
+> **이전 버전** · [정식 0.5.0](https://github.com/planner77/bm_webeditor/releases/tag/v0.5.0) · [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1814431617) · linux/amd64 · `sha-b46f479533eb0a94cd60f562c188cee4f4ca7f67` · `ghcr.io/planner77/bm_webeditor-solo@sha256:77c0cccd754fbe0869b2bde2efc6efa0609155b4a1c5a3fdb2e494795a2f5a5d`. [설치·반입](solo/OPERATIONS.md#050-신규-설치와-폐쇄망-반입) · [사용법](solo/README.md) · [검증과 운영 전환](docs/exec-plans/active/ISSUE_61.md). 0.5.0과 0.6.0의 비밀번호 하한은 12자이며 [0.4.0](docs/exec-plans/active/ISSUE_59.md)은 16자다.
 
 [#41 격리 이전·복귀 실습](solo/OPERATIONS.md#41--합성-v0-백업으로-이전과-복귀-연습하기) · [BM Solo Docker 운영과 인수 검사](solo/OPERATIONS.md) · [사이트와 DB 구조, AI 문맥 및 PostgreSQL 계획](docs/architecture/ADR-0034-storage-context.md)
 

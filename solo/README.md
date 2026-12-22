@@ -6,7 +6,7 @@
 
 표를 문서 끝에 넣으면 바로 아래 문단을 클릭해 본문을 이어 쓸 수 있다. 표 앞에 글을 넣으려면 **표 위 문단**을 누른다. 기존 표 안에서는 **표 아래 문단**을 누르거나 마지막 셀의 글 끝에서 ↓를 누른다. 읽기만 해서는 문단이 추가되지 않는다. 작성 화면에서는 **패널 너비**를 조절하거나 문서함을 접는다. **집중 보기 → 전체 화면**에서는 브라우저와 운영체제의 강제 색상 설정을 존중한다.
 
-> **로컬 운영 · 2026-12-22** · 0.6.0으로 전환해 #60의 인증과 v1 데이터를 유지했다. 기존 탭은 미저장 내용을 보관한 뒤 새로고침하고 다시 로그인한다.
+> **로컬 운영 · 2026-12-22** · [0.7.0으로 전환](../docs/exec-plans/active/ISSUE_66.md#070-운영-전환)해 기존 인증과 모든 문서·버전 이력을 유지했다. 기존 탭은 미저장 내용을 보관한 뒤 새로고침하고 다시 로그인한다.
 
 > **#48 통합 리허설** · [격리 실행법](OPERATIONS.md#v12-통합-검증과-복귀)과 [검증 결과](../docs/exec-plans/active/ISSUE_48.md)를 확인한다. [장문 편집 확인](OPERATIONS.md#ac4-장문-편집-확인)과 Owner 승인 후 [0.3.0 운영 전환](../docs/exec-plans/active/ISSUE_48.md#030-운영-전환)을 마쳤다. 전환 전에 열어 둔 탭의 미저장 내용을 먼저 안전하게 보관한다. 기존 주소에서 새로고침 후 다시 로그인한다.
 
@@ -22,7 +22,9 @@
 
 [Docker 검증·폐쇄망 반입·운영](OPERATIONS.md) · [SQLite 구조와 PostgreSQL 전환 기준](../docs/architecture/ADR-0034-storage-context.md) · [#34](https://github.com/planner77/bm_webeditor/issues/34)
 
-[정식 0.6.0](https://github.com/planner77/bm_webeditor/releases/tag/v0.6.0) · [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1816581018) · linux/amd64 · `sha-6c7f7fe6a76db2e8cbcdc0bb8fa4dad07b29f288` · `ghcr.io/planner77/bm_webeditor-solo@sha256:e4c89bb10ae4387c62e8df6869d741a3d551ba5d4aa469ee987e80737d1f2cdb`
+[정식 0.7.0](https://github.com/planner77/bm_webeditor/releases/tag/v0.7.0) · [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1817282970) · linux/amd64 · `sha-7ab7ad6bde74a6fafd09c59988f1a80a37c75be3` · `ghcr.io/planner77/bm_webeditor-solo@sha256:551764618e1f6de5a82529c0e39c6b6153b806a289812859bc4264e279b4ae31`
+
+이전 버전 · [정식 0.6.0](https://github.com/planner77/bm_webeditor/releases/tag/v0.6.0) · [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1816581018) · linux/amd64 · `sha-6c7f7fe6a76db2e8cbcdc0bb8fa4dad07b29f288` · `ghcr.io/planner77/bm_webeditor-solo@sha256:e4c89bb10ae4387c62e8df6869d741a3d551ba5d4aa469ee987e80737d1f2cdb`
 
 이전 버전 · [정식 0.5.0](https://github.com/planner77/bm_webeditor/releases/tag/v0.5.0) · [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1814431617) · linux/amd64 · `sha-b46f479533eb0a94cd60f562c188cee4f4ca7f67` · `ghcr.io/planner77/bm_webeditor-solo@sha256:77c0cccd754fbe0869b2bde2efc6efa0609155b4a1c5a3fdb2e494795a2f5a5d` · 발행 시점의 0.5.0과 latest도 동일하다. [직전 0.4.0](OPERATIONS.md#040-받기와-실행-검증)도 보존한다.
 

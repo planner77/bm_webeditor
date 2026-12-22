@@ -1,6 +1,6 @@
 # BM Web Editor — Design & Benchmark Specification
 
-> **BM Solo 0.7.0** · [표 도구와 편집 명령](solo/README.md#070-서식-편집-명령) · [첨자와 미주](solo/README.md#첨자와-미주) · [검증·게시·운영 상태](docs/exec-plans/active/ISSUE_66.md#070-통합-결과). 문서 v2를 기록한 DB는 0.6.0으로 직접 되돌릴 수 없다.
+> **BM Solo 0.7.0** · [로컬 운영 전환 완료](docs/exec-plans/active/ISSUE_66.md#070-운영-전환) · [표 도구와 편집 명령](solo/README.md#070-서식-편집-명령) · [첨자와 미주](solo/README.md#첨자와-미주) · [검증·게시·운영 상태](docs/exec-plans/active/ISSUE_66.md#070-통합-결과). 문서 v2를 기록한 DB는 0.6.0으로 직접 되돌릴 수 없다.
 
 > [정식 0.7.0](https://github.com/planner77/bm_webeditor/releases/tag/v0.7.0) · [비공개 GHCR](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1817282970) · linux/amd64 · `sha-7ab7ad6bde74a6fafd09c59988f1a80a37c75be3` · `ghcr.io/planner77/bm_webeditor-solo@sha256:551764618e1f6de5a82529c0e39c6b6153b806a289812859bc4264e279b4ae31` · [설치와 반입](solo/OPERATIONS.md#070-신규-설치와-폐쇄망-반입)
 

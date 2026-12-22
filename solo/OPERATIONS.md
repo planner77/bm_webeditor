@@ -62,13 +62,14 @@ docker compose --env-file .env -f compose.yaml logs --tail 10 solo
 
 ## DB 세대에 맞는 정식 이미지 선택
 
-**기존 v0 DB에는 0.6.0·0.5.0·0.2.0·0.3.0·0.4.0·latest를 연결하지 않는다.** 2026-12-21 Owner 승인으로 [0.3.0 전환과 전수 대조](../docs/exec-plans/active/ISSUE_48.md#030-운영-전환)를 마쳤다. 기존 v0 원본과 중지한 0.1.0은 보관한다. 운영 데이터 디렉터리나 볼륨을 비워 기동하지 않는다.
+**기존 v0 DB에는 0.7.0·0.6.0·0.5.0·0.2.0·0.3.0·0.4.0·latest를 연결하지 않는다.** 2026-12-21 Owner 승인으로 [0.3.0 전환과 전수 대조](../docs/exec-plans/active/ISSUE_48.md#030-운영-전환)를 마쳤다. 기존 v0 원본과 중지한 0.1.0은 보관한다. 운영 데이터 디렉터리나 볼륨을 비워 기동하지 않는다.
 
 | 사용 대상 | 이미지 | 확인 기록 |
 |---|---|---|
 | 동결 Markdown v0 격리 점검 | 0.1.0 · `ghcr.io/planner77/bm_webeditor-solo@sha256:9e89c43222dfd5b99cd02b9207bc14662588a9c9893451e2bcfd1717761fd1e3` | [#39 운영 기록](../docs/exec-plans/active/ISSUE_39.md) · [#39 당시 도구](https://github.com/planner77/bm_webeditor/tree/014dbbeb39188705e3a839318c0a8a945a6ceb79/solo) |
-| 운영 v1 및 새 전용 v1 DB | 0.6.0 · `sha-6c7f7fe6a76db2e8cbcdc0bb8fa4dad07b29f288` | [운영 전환 기록](../docs/exec-plans/active/ISSUE_64.md#060-검증과-운영-전환) |
-| 직전 정식 v1 | 0.5.0 · `sha-b46f479533eb0a94cd60f562c188cee4f4ca7f67` | [운영 전환 기록](../docs/exec-plans/active/ISSUE_61.md) |
+| 운영 및 신규 DB 세대 1 · 문서 v1/v2 | 0.7.0 · `sha-7ab7ad6bde74a6fafd09c59988f1a80a37c75be3` | [운영 전환 기록](../docs/exec-plans/active/ISSUE_66.md#070-운영-전환) |
+| 직전 정식 버전 · v2 기록이 없는 호환 사본만 | 0.6.0 · `sha-6c7f7fe6a76db2e8cbcdc0bb8fa4dad07b29f288` | [운영 전환 기록](../docs/exec-plans/active/ISSUE_64.md#060-검증과-운영-전환) |
+| 이전 정식 v1 | 0.5.0 · `sha-b46f479533eb0a94cd60f562c188cee4f4ca7f67` | [운영 전환 기록](../docs/exec-plans/active/ISSUE_61.md) |
 | 이전 정식 v1 | 0.4.0 · `sha-c8b09748e90f0014dea2df045eee82d583d75a93` | [비공개 패키지](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1810834704) · [검증과 전환 기록](../docs/exec-plans/active/ISSUE_59.md) |
 | 구판 v1 호환성 확인 | 0.3.0 · `sha-637bee8c569444424548ce37af9009c43879043b` | [비공개 패키지](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1809187572) · [게시 결과](../docs/exec-plans/active/ISSUE_48.md#030-게시-및-실행-결과) |
 | #40 전용 v1 기본 테이블 검증 | 0.2.0 · `sha-c13406c8165f6c32f22bd12970002115411ee0e7` | [#40 비공개 패키지](https://github.com/users/planner77/packages/container/bm_webeditor-solo/1806750464) · [게시 및 검증 기록](../docs/exec-plans/active/ISSUE_40.md) |
@@ -77,7 +78,7 @@ docker compose --env-file .env -f compose.yaml logs --tail 10 solo
 
 ### 전환 후 운영 점검
 
-- 전환 전에 열어 둔 탭에 미저장 내용이 있으면 먼저 안전하게 보관한다. 기존 주소에서 새로고침 후 다시 로그인한다. 구판 Compose는 시작하지 않는다. 기존 설정 파일은 그대로 두고 전용 실행 명령에서 새 프로젝트와 두 볼륨, 고정 이미지, 쓰기 모드를 지정한다. 호스트별 명령과 보관 위치는 비공개 운영 인계서에 있다.
+- 전환 전에 열어 둔 탭에 미저장 내용이 있으면 먼저 안전하게 보관한다. 기존 주소에서 새로고침 후 다시 로그인한다. 구판 Compose는 시작하지 않는다. 기존 설정 파일은 그대로 두고 전용 실행 명령에서 기존 프로젝트와 두 볼륨, 고정 이미지, 쓰기 모드를 확인한다. 호스트별 명령과 보관 위치는 비공개 운영 인계서에 있다.
 - 아래 명령은 인계서의 전용 Compose 실행 파일을 `CTL`로 지정한 뒤 사용한다. 현재 프로젝트와 이미지부터 대조한다. 일반 설치 예제의 기본 Compose를 운영 명령으로 사용하지 않는다.
 
 ~~~bash
@@ -184,7 +185,7 @@ docker image inspect --format '{{.Id}}' "$IMAGE"
 
 ## 동일 세대 백업·복원·롤백
 
-**0.6.0 이미지 보관** · 이 소스의 서버는 /data/solo.db.images/ 아래에 변경하지 않는 PNG 파일을 둔다. DB 저장본·휴지통·과거 버전·보존 초안에 연결된 이미지를 백업한다. 저장하기 전 탭 안에만 남은 변경은 별도로 보관한다. 실행 취소와 오래된 이력을 지키기 위해 업로드 직후 중단하거나 편집기에서 지운 파일도 자동 삭제하지 않는다. 파일이 어떤 저장본이나 초안에도 연결되지 않으면 백업에서 제외된다. 디스크 여유를 확인하고 운영 디렉터리에서 개별 파일을 삭제하지 않는다.
+**0.6.0부터 적용되는 이미지 보관** · 이 소스의 서버는 /data/solo.db.images/ 아래에 변경하지 않는 PNG 파일을 둔다. DB 저장본·휴지통·과거 버전·보존 초안에 연결된 이미지를 백업한다. 저장하기 전 탭 안에만 남은 변경은 별도로 보관한다. 실행 취소와 오래된 이력을 지키기 위해 업로드 직후 중단하거나 편집기에서 지운 파일도 자동 삭제하지 않는다. 일상 백업 도구는 저장본과 초안에서 참조하지 않는 파일을 제외한다. 운영 전환 시에는 미참조 파일을 포함한 전체 이미지 디렉터리도 별도로 암호화해 보존한다. 디스크 여유를 확인하고 운영 디렉터리에서 개별 파일을 삭제하지 않는다.
 
 이미지를 사용한 뒤에는 해당 파일을 인식하는 같은 소스의 백업·복원 도구를 사용한다. 0.5.0 이하의 방식으로 DB만 복사하거나 구형 백업 도구를 혼용하면 그림을 잃을 수 있다. 파일이 없거나 길이·해시·PNG 검증이 실패하면 작업을 중단하고 보관본을 보존한다. 복원 중에는 서버를 기동하지 않는다. 중단 후 대상에 파일이 남았다면 원인을 조사하고 새 빈 경로에서 재시도한다.
 

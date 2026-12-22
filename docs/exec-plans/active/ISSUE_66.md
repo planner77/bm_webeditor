@@ -130,4 +130,18 @@ PERF R1-100 retained_bytes 3048.0 25692 50380
 - 2026-12-22 · actor의 admin·push, main 보호 없음, 상속 포함 ruleset과 branch rule 없음, Actions 비활성 및 run 0건 확인. 예외 없이 `git push origin main:main`으로 1be7aff → 7ab7ad6bde74a6fafd09c59988f1a80a37c75be3 일반 FF 후 exact 재조회. 태그와 정식 버전이 비어 있음을 확인했다.
 - I070-V07 게시 PASS · 로컬 검증 이미지 그대로 SHA 태그 push → linux/amd64 digest pull → 격리 컨테이너 준비·인증·버전 UI·표·저장·재열기(7,515ms) → 0.7.0 및 latest 순서로 push·pull. 모두 exit 0, 세 태그의 registry digest, 이미지 ID, OCI revision과 version 일치. 이전 immutable 태그와 0.6.0 digest 보존.
 - annotated `v0.7.0` 태그 객체 `7d6360b0e0c50f801f452f5db2e074aaaabbd1f1`이 제품 SHA를 가리킨다. GitHub latest Release 정식 공개 상태(draft·prerelease false), Actions run 0건 재조회. 이후 문서 커밋은 제품 소스와 별도다.
-- I070-V06 운영본과 V07 운영 전환은 Owner 승인 및 저장·편집 중단 확인 대기 중이다. NOT DEPLOYED. #68과 #66은 OPEN이며 최종 수용 또는 종료 위임을 별도로 확인한다.
+
+### 0.7.0 운영 전환
+
+2026-12-22 · DEPLOYED_VERIFIED · 제품 `7ab7ad6`, 게시 기록 `b1a91b3`. Owner의 로컬 운영 배포 승인과 저장·편집 중단 확인 후 직접 진행했다. 0.6.0의 고정 digest, 단일 쓰기 주체, 기존 프로젝트·포트·볼륨·권한·인증·LLM 설정을 대조했다. 운영 제어 파일에서는 이미지 참조만 교체했다.
+
+| 단계 | 결과 | 확인 근거 |
+|---|---|---|
+| I070-V06 운영본 | PASS | 온라인 및 동결 DB, 이미지 디렉터리 상태와 전체 파일, 설정·제어 파일을 두 위치에 암호화해 복호화 대조. 격리 사본에서 0.6.0과 0.7.0으로 각각 복원하고 정상·링크 회수 경로와 9개 테이블을 확인했다. 운영본에 저장된 이미지 파일은 없어 실제 PNG 왕복은 합성 자료로 검증했다. |
+| I070-V07 운영 전환 | PASS | 게시 digest 재수신과 이미지 ID 대조 후 기존 Compose로 재생성. readyz, 로그인, 기존 문서별 전체 버전 조회, 합성 표·첨자·미주 저장 및 재열기 성공. 두 번째 재생성 후 정상 상태·재시작 횟수 0·설정 일치. |
+| 전수 대조와 복구 | PASS | 무결성·외래 키 검사, 기존 9개 테이블의 모든 행과 해시, 이미지 보관본·설정 일치. 합성 문서 1건과 버전 2개, 해당 본문·영수증·정리된 초안만 추가됐다. 전환 후 사본을 0.7.0으로만 격리 복원했다. |
+| 명령 및 시간 | exit 0 | 로컬 전용 절차 `live check` 11,131ms, `live apply` 51,433ms, 복호화 후 행·자산 해시 재검사 5,843ms. `docker pull --platform linux/amd64` 492ms. `up -d --pull never --no-build --no-deps --force-recreate --wait` 2회. |
+
+v2가 저장돼 최신 DB에 0.6.0을 직접 연결할 수 없다. 실제 운영 롤백과 장비 외부 복구는 수행하지 않았다. 두 암호화 사본은 동일 장비에 있다. 원본과 복구 위치는 비공개로 유지한다. [복구 절차](../../../solo/OPERATIONS.md#070-전환과-복구)를 따른다.
+
+정리 · Owner 지시에 따라 main 포함 여부, 로컬 변경·사용 여부 및 별도 압축본과의 일치를 확인한 임시 작업 사본 4개를 제거했다. 기존 #27은 main 미포함 커밋 2개가 있어 브랜치·워크트리를 보존했다. 비교 과제와 #24, #26~28의 상태는 유지했다.
