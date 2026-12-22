@@ -10,7 +10,7 @@ export function Display({blocks,owner}){
   useLayoutEffect(()=>{el.current.replaceChildren(render(blocks,owner))},[blocks,owner])
   return <div className="formatted" ref={el}/>
 }
-export function Surface({adapter,content,readOnly=false,onChange,onError,onFailure,hidden,images}){
+export function Surface({adapter,content,readOnly=false,onChange,onError,onFailure,hidden,images,allowV2=true}){
   const el=useRef(),handlers=useRef()
   handlers.current={onChange,onError,images}
   const [status,tableContext]=useState({})
@@ -20,7 +20,7 @@ export function Surface({adapter,content,readOnly=false,onChange,onError,onFailu
   useLayoutEffect(()=>{
     const a=createAdapter(el.current,msg=>handlers.current.onError(msg),tableContext,images&&{
       insert:file=>handlers.current.images.insert(file),edit:m=>handlers.current.images.edit(m)
-    },openMenu)
+    },openMenu,allowV2)
     adapter.current=a
     try{
       a.load(content)
@@ -130,6 +130,9 @@ function Tools({adapter,onError,readOnly,status,menu,openMenu,images}){
       openMenu({x:r.left,y:r.bottom+4,table:true})
     }}>표 도구 ▾</button>}
     {menu&&<CommandMenu {...{menu,openMenu,status,adapter}} execute={command}/>}
+    {status.enabled?.has('insertNote')&&button('미주','미주 삽입','insertNote')}
+    {status.enabled?.has('goNote')&&button(status.inNote?'본문으로':'미주로','미주 왕복','goNote')}
+    {status.enabled?.has('deleteNote')&&button('미주 삭제','미주 삭제','deleteNote')}
     {images&&<><button onClick={()=>picker.current.click()}>이미지</button>
       <input hidden ref={picker} type="file" aria-label="이미지 파일" accept="image/png,image/jpeg,image/webp"
         onChange={e=>{const file=e.target.files[0];e.target.value='';if(file)images.insert(file)}}/></>}
@@ -138,6 +141,7 @@ function Tools({adapter,onError,readOnly,status,menu,openMenu,images}){
     {button('↶','실행 취소','undo')}{button('↷','다시 실행','redo')}
     <button ref={trigger} aria-expanded={options} popoverTarget={id}>글자·셀 {options?'−':'＋'}</button>
     <div className="tools flyout" popover="auto" id={id} ref={popup} onToggle={e=>set(e.currentTarget.matches(':popover-open'))}>
+      {button('위 첨자','위 첨자','superscript')}{button('아래 첨자','아래 첨자','subscript')}
       {button('취소선','취소선','strike')}{button('코드','인라인 코드','inlineCode')}
       <select aria-label="정렬" value="" onChange={e=>command('align',e.target.value)}><option value="">정렬</option>
         <option value="start">시작</option><option value="center">가운데</option><option value="end">끝</option></select>

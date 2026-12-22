@@ -178,5 +178,34 @@ test('model imports only its local contract and JSON schema', () => {
     assert.doesNotMatch(src, /\b(?:require|import)\s*\(|\bimport\s*['"]/)
     for (const match of src.matchAll(/\bfrom\s*['"]([^'"]+)['"]/g)) imports.push(match[1])
   }
-  assert.deepEqual(imports,['./structure.mjs','./structure.mjs','../schema/bm-v1.schema.json'])
+  assert.deepEqual(imports,['./structure.mjs','./structure.mjs','../schema/bm-v1.schema.json','../schema/bm-v2.schema.json'])
+})
+
+test('I68-V01 closed v2, pairs, mutually exclusive marks and combined budgets',()=>{
+  const source=fixture('notes'),doc=source.content.document
+  roundTrip(source,source)
+  for(const edit of [
+    ([p])=>p.content[1].marks.push({type:'subscript'}),
+    ([p])=>p.content[2].number=1,
+    ([p])=>p.content[2].noteId='missing',
+    ([p])=>p.content.push(p.content[2]),
+    ([,n])=>n.definitions.pop(),
+    ([,n])=>n.definitions[1].noteId=n.definitions[0].noteId,
+    ([,n])=>n.definitions[0].id='p',
+    ([,n])=>n.definitions[0].content[0].text='x'.repeat(500000),
+    ([p,n])=>n.definitions[0].content=[p.content[2]],
+    ([,n])=>n.definitions[0].content[0].marks=[{type:'link',href:'https://example.org'}],
+    blocks=>blocks.reverse()
+  ]){
+    const copy=structuredClone(doc)
+    edit(copy.blocks)
+    assert.throws(()=>validateDocument(copy),ModelError)
+  }
+  const [p,n]=doc.blocks
+  for(let i=2;i<=1000;i++){
+    p.content.push({type:'noteRef',noteId:'n'+i})
+    n.definitions.push({id:'d'+i,noteId:'n'+i,content:[]})
+    if(i===999)validateDocument(doc)
+  }
+  rejects(doc,'COUNT')
 })

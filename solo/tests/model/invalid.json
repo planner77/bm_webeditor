@@ -1,6 +1,6 @@
 [
   ["adr","format","html","FORMAT"],
-  ["adr","schemaVersion",2,"VERSION"],
+  ["adr","schemaVersion",3,"VERSION"],
   ["adr","blocks",[],"COUNT"],
   ["adr","blocks.0.type","embed","VARIANT"],
   ["adr","blocks.0.level",7,"RANGE"],
@@ -11,7 +11,7 @@
   ["adr","blocks.1.content.0.marks.0.type","script","VARIANT"],
   ["adr","blocks.2.columns.0",-1,"RANGE"],
   ["adr","blocks.2.rows.0.cells.0.rowspan",0,"RANGE"],
-  ["m2","fileVersion",2,"VERSION"],
+  ["m2","fileVersion",3,"VERSION"],
   ["m2","content.kind","html","VARIANT"],
   ["m2","content.document",{},"FIELD"],
   ["m2","ownerId","secret","FIELD"],

@@ -81,8 +81,8 @@ export function draftOperation(db,op,{ticket:t,baseRev,change,session},verify){
   return {seq:t.seq}
 }
 export function validateExtensions(db){
-  requireThat(!db.prepare("SELECT 1 FROM rich_grants g JOIN links l USING(id) JOIN version_content c ON c.id=l.id AND c.rev=l.rev WHERE c.kind!='rich' OR g.hash!=l.hash OR g.rev!=l.rev OR c.schema_version!=1").get())
-  requireThat(!db.prepare("SELECT 1 FROM manifests JOIN version_content USING(id,rev) WHERE kind!='rich' OR schema_version!=1").get())
+  requireThat(!db.prepare("SELECT 1 FROM rich_grants g JOIN links l USING(id) JOIN version_content c ON c.id=l.id AND c.rev=l.rev WHERE c.kind!='rich' OR g.hash!=l.hash OR g.rev!=l.rev OR c.schema_version NOT IN (1,2)").get())
+  requireThat(!db.prepare("SELECT 1 FROM manifests JOIN version_content USING(id,rev) WHERE kind!='rich' OR schema_version NOT IN (1,2)").get())
   requireThat(!db.prepare("SELECT 1 FROM drafts WHERE owner_scope!='solo'").get())
   for(const {draftKey,session,seq,baseRev,payload:value,updated,checksum:hash} of db.prepare(select).iterate()){
     const t={draftKey,session,seq}

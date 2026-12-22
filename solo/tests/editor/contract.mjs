@@ -72,3 +72,17 @@ export function contract(){
   selection.addRange(range)
   window.adapter=a
 }
+
+import notes from '../model/notes.json'
+export function noteContract(){
+  const root=document.body.appendChild(document.createElement('div'))
+  const a=createAdapter(root)
+  a.load(notes.content)
+  const scope=a.proposalScope()
+  check(scope.text===plain(notes.content.document.blocks),'note context')
+  let rejected=false
+  try{scope.resolve(0,6,'replacement')}catch{rejected=true}
+  check(rejected,'reference boundary')
+  check(a.snapshot().document.schemaVersion===2,'v2 snapshot')
+  a.destroy()
+}

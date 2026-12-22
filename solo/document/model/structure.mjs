@@ -1,5 +1,7 @@
 import schema from '../schema/bm-v1.schema.json' with {type:'json'}
 
+import second from '../schema/bm-v2.schema.json' with {type:'json'}
+
 export const limits = Object.freeze({bytes:3200000, depth:32, nodes:100000, cells:50000, text:500000})
 
 export class ModelError extends Error {
@@ -15,7 +17,7 @@ export function fail(code, path) {
 }
 
 // Only the vocabulary used by this bundled schema. No external schemas or code generation.
-const definitions = structuredClone(schema.$defs)
+const versions = [null,schema.$defs,second.$defs].map(value=>structuredClone(value))
 const patterns = new Map()
 const keywords = new Set(['$ref','oneOf','const','enum','type','required','properties',
   'additionalProperties','minProperties','maxItems','minItems','items','pattern',
@@ -30,15 +32,15 @@ function prepare(rule) {
   }
   rule.oneOf?.forEach(prepare)
 }
-Object.values(definitions).forEach(prepare)
+for(const definitions of versions.slice(1))Object.values(definitions).forEach(prepare)
 
-function resolve(rule) {
+function resolve(rule,definitions) {
   return rule.$ref ? definitions[rule.$ref.slice('#/$defs/'.length)] : rule
 }
 
 // Variants have disjoint type/kind tags or are the number/null width pair.
-function variant(rule, value, path) {
-  const options = rule.oneOf.map(resolve)
+function variant(rule, value, path,definitions) {
+  const options = rule.oneOf.map(option=>resolve(option,definitions))
   if (options[0].type === 'integer') return options[value === null ? 1 : 0]
   const key = options[0].properties.type ? 'type' : 'kind'
   const actual = value && Object.getOwnPropertyDescriptor(value, key)?.value
@@ -64,12 +66,13 @@ function checkContainer(value, path, array) {
   }
 }
 
-export function structure(value, root) {
+export function structure(value, root, version=1) {
+  const definitions=versions[version]
   let nodes = 0
   let units = 0
   function visit(rule, v, path, depth) {
-    rule = resolve(rule)
-    if (rule.oneOf) rule = variant(rule, v, path)
+    rule = resolve(rule,definitions)
+    if (rule.oneOf) rule = variant(rule, v, path,definitions)
     if (Object.hasOwn(rule, 'const')) {
       if (v !== rule.const) fail(path.endsWith('.schemaVersion') ? 'VERSION' : 'CONST', path)
       return

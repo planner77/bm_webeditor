@@ -29,19 +29,28 @@ function unique(set, key, code, path) {
 function semantics(doc, base, manifest) {
   const ids = new Set()
   const used = new Set()
+  const refs=new Set(),definitions=new Set()
   let area = 0
   let length = 0
   function article(nodes, path, inCell = false) {
     nodes.forEach((block, i) => {
       const p = path + '[' + i + ']'
       unique(ids, block.id, 'ID', p + '.id')
+      if(block.type==='notes'){
+        if(i===0||block!==doc.blocks.at(-1))fail('NOTES',p)
+        for(const definition of block.definitions)unique(definitions,definition.noteId,'NOTE_ID',p)
+        article(block.definitions,p+'.definitions')
+      }
       if (block.type === 'codeBlock') length += block.text.length
       for (const [j, run] of (block.content ?? []).entries()) {
+        if(run.type==='noteRef')unique(refs,run.noteId,'NOTE_REF',p)
         const types = new Set()
         length += run.type === 'text' ? run.text.length : 1
         run.marks?.forEach((mark, k) => {
           const m = p + '.content[' + j + '].marks[' + k + ']'
           unique(types, mark.type, 'MARK', m)
+          if(types.has('superscript')&&types.has('subscript'))fail('MARK',m)
+          if (block.noteId&&mark.type==='link')fail('NOTE_LINK',m)
           if (mark.type === 'link') checkLink(mark.href, m + '.href')
         })
       }
@@ -85,6 +94,7 @@ function semantics(doc, base, manifest) {
     })
   }
   article(doc.blocks, base + '.blocks')
+  if(refs.size!==definitions.size||[...refs].some(id=>!definitions.has(id)))fail('NOTE_PAIR',base)
   if (manifest && used.size !== manifest.size) fail('UNUSED_ASSET', '$.assets')
 }
 
@@ -95,15 +105,15 @@ function field(value, key) {
 // The host still has to resolve assets and pinned snapshots under its own access policy.
 export function validateDocument(doc) {
   if (field(doc, 'format') !== 'bm.document') fail('FORMAT', '$.format')
-  if (field(doc, 'schemaVersion') !== 1) fail('VERSION', '$.schemaVersion')
-  structure(doc, 'document')
+  if (![1,2].includes(field(doc, 'schemaVersion'))) fail('VERSION', '$.schemaVersion')
+  structure(doc, 'document',doc.schemaVersion)
   semantics(doc, '$')
 }
 
 export function validateFile(file) {
   if (field(file, 'format') !== 'bm.file') fail('FORMAT', '$.format')
-  if (field(file, 'fileVersion') !== 1) fail('VERSION', '$.fileVersion')
-  structure(file, 'file')
+  if (![1,2].includes(field(file, 'fileVersion'))) fail('VERSION', '$.fileVersion')
+  structure(file, 'file',file.fileVersion)
   if (!file.title.trim() || file.tags.join(', ').length > 500 ||
       file.tags.some(tag => !tag.trim() || tag !== tag.trim() || tag.includes(',')) ||
       new Set(file.tags).size !== file.tags.length) fail('METADATA', '$')

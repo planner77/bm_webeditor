@@ -34,3 +34,9 @@
 | I68-V06 | 3 | 0.6.0 백업 DB+images 격리 복제→0.7.0 읽기·저장→v2 생성→백업 복원, 이전 버전 read-only 호환 및 downgrade 방지, 이전 문서/버전/설정 대조 | [Docker](../../../solo/check-docker.py), [migration](../../../solo/tests/migration/v05.py), [images](../../../solo/tests/migration/images.py) |
 
 직접 suite를 기존 [verify.mjs](../../../solo/verify.mjs) registry에 포함(경로/지문 수집도 갱신), FULL 및 통합 gate는 공통 설계에 따른다. #24 실제 Excel·Windows 한글 IME/사내 LLM·CA 실연결은 기존 NOT TESTED 유지; 합성/헤드리스와 구별. 0.7.0 NOT PUBLISHED/NOT DEPLOYED, Owner FINAL 없음.
+
+### 착수 결정
+
+#66 직접 검증 49df9ed 이후 LOCAL_ONLY. bm.file v2는 rich schemaVersion 2 전용으로 분리한다. 미지원 버전 검사값은 3으로 이동하고 v1 wrapper에 v2를 섞는 거부는 유지한다. 기존 v1과 Markdown은 무변경. 로드한 v2는 유지하고 v1 작업본의 신규 기능 승격은 undo로 복원한다. 호스트는 documentVersions로 명시 지원한 경우에만 v2를 편집한다. 모델·저장·표·호스트는 #66과 같은 단일 담당, 통합 시 독립 검토.
+
+직접 검사 · I68-V01~06. Linux x64 Node 24.22.3 npm run build, node --test tests/{model/v01,codec/v02,editor/contracts,persistence/v03,ai/context,ai/proposal,ai/tools}.test.mjs 122/122 (13887ms), python3 tests/model/check-schema.py, tests/editor/host.py, tests/integration/notes.py 각각 exit 0. 미지원 버전 보존, 참조 경계 제안 거부, v2 host opt-in과 미지원 거부, 첨자 혼합·상호 해제·미주 재번호 및 표·왕복·공유를 확인했다. 통합 게이트 별도.

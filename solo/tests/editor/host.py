@@ -150,6 +150,19 @@ def check(page,kind,path):
         const results=await Promise.all([api.load('slow'),api.load('locked')])
         return !results[0]&&results[1]&&all[1].events.length===2
     }''')
+    notes=json.loads(Path('tests/model/notes.json').read_text())
+    page.evaluate('x=>{window.fixture=x}',notes)
+    assert not page.evaluate("all[2].ref.current.load('notes')")
+    assert page.evaluate("all[2].events.at(-1)[1].code")=='DOCUMENT_VERSION'
+    page.evaluate("all[2].host.documentVersions=[1,2]")
+    assert page.evaluate("all[2].ref.current.load('notes')")
+    expect(page.locator('.note-ref')).to_have_count(2)
+    page.get_by_role('button',name='미주 2 보기',exact=True).click()
+    page.keyboard.press('End')
+    page.keyboard.insert_text(' extra')
+    assert page.evaluate('all[2].ref.current.requestSave()')
+    assert page.evaluate('all[2].calls[0].content.document.blocks.at(-1).definitions[1].content[0].text').endswith(' extra')
+    page.evaluate('x=>{window.fixture=x}',fixture)
     page.evaluate('all.forEach(item=>item.remove())')
     page.wait_for_timeout(200)
     before=page.evaluate('[active.size,tracked.size]')
@@ -169,7 +182,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
         return path
     browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM'),headless=not ime,args=['--disable-gpu','--ozone-platform=x11','--gtk-version=3'] if ime else ['--disable-gpu'])
     p=browser.new_page()
-    p.add_script_tag(path=str(bundle("import {contract} from './tests/editor/contract.mjs';window.contract=contract",'contract.js')))
+    p.add_script_tag(path=str(bundle("import {contract,noteContract} from './tests/editor/contract.mjs';window.contract=()=>{noteContract();contract()}",'contract.js')))
     p.evaluate('contract()')
     p.wait_for_timeout(150)
     assert p.evaluate("adapter.command('heading',3)")

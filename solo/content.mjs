@@ -2,7 +2,7 @@ import {validateFile,canonicalJSON,validateDocument,limits,ModelError,readMarkdo
 import {digest,fields,requireThat,valid} from './protocol.mjs'
 
 export const projection='text-1'
-export const supported=row=>row.kind==='markdown'||row.schema_version===1
+export const supported=row=>row.kind==='markdown'||[1,2].includes(row.schema_version)
 export const convertible=body=>readMarkdown(Buffer.from(body)).kind==='rich'
 
 export function encode(content,v2=true,assets){
@@ -19,13 +19,13 @@ export function encode(content,v2=true,assets){
   fields(content,['kind','document'])
   requireThat(document && typeof document==='object')
   try{
-    if(assets!==undefined)validateFile({format:'bm.file',fileVersion:1,title:'검사',tags:[],content,assets})
+    if(assets!==undefined)validateFile({format:'bm.file',fileVersion:document.schemaVersion,title:'검사',tags:[],content,assets})
     else validateDocument(document)
     const payload=canonicalJSON(document)
     const body=searchProjection(document,()=>requireThat(assets!==undefined,422,'참조 권한을 확인할 수 없습니다.'))
     requireThat(body.length<=limits.text,413,'검색 본문 크기 제한을 초과했습니다.')
-    return {kind,assets,body,body_sha256:digest(body),schema_version:1,
-      payload,payload_sha256:digest(payload),projection_version:projection}
+    return {kind,assets,body,body_sha256:digest(body),schema_version:document.schemaVersion,
+      payload,payload_sha256:digest(payload),projection_version:document.schemaVersion===2?'text-2':projection}
   }catch(e){
     if(!(e instanceof ModelError))throw e
     let tooLarge=['TEXT','BYTES'].includes(e.code)

@@ -240,3 +240,17 @@ test('column alignment, header rows and complex cell degradation are explicit', 
   }
   assert.match(new TextDecoder().decode(download(review).bytes), /내용/)
 })
+
+test('I68-V04 v2 file preserves marks and notes, refuses lossy Markdown copy',()=>{
+  const file=load('../model/notes.json')
+  const plan=reviewMarkdownCopy(file)
+  assert.equal(plan.available,false)
+  assert.equal(plan.losses[0].code,'RICH_V2')
+  plan.cancel()
+  assert.throws(()=>download(plan))
+  assert.deepEqual(JSON.parse(new TextDecoder().decode(exportFile(file).bytes)),file)
+  const bytes=Buffer.from('\uFEFF본문[^1]\r\n\r\n[^1]: 원문\r\n')
+  const result=readMarkdown(bytes)
+  assert.ok(result.warnings.some(w=>w.code==='FOOTNOTE'))
+  assert.deepEqual(Buffer.from(result.original()),bytes)
+})

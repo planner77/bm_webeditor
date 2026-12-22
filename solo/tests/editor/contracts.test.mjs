@@ -190,3 +190,38 @@ test('I66-V01/02 span boundaries, retained identity, row-major merge, size and a
     assert.equal(minus[axis==='row'?'columns':'rows'][0]?.height??minus.columns[0],axis==='row'?120:32)
   }
 })
+
+import {documentBlocks} from '../../tools.mjs'
+import {plain} from '../../document/views/index.mjs'
+test('I68-V05 mixed history, drafts, immutable share, AI, search, restore and backup',async t=>{
+  const {run,path,db}=setup(t)
+  const file=JSON.parse(readFileSync('tests/model/notes.json'))
+  const value={...rich,content:file.content,assets:[]}
+  run('create',{...rich,requestId:'one'})
+  const read=()=>{const d=new DatabaseSync(path+'/db',{readOnly:true})
+    try{return d.prepare('SELECT * FROM version_content ORDER BY rev').all()}finally{d.close()}}
+  const first=read()
+  run('draft',{ticket:ticket(1),baseRev:1,change:value})
+  assert.deepEqual(run('drafts')[0].change,value)
+  run('save',{...value,id:1,baseRev:1,requestId:'two',ticket:ticket(1)})
+  const {key}=run('share',{id:1,rev:2})
+  const guest=run('read',{key})
+  assert.doesNotMatch(JSON.stringify(guest),/Private|noteId|def1|section/)
+  assert.equal(guest.display[0].content[2].number,1)
+  const second=read()[1]
+  assert.equal(second.schema_version,2)
+  assert.equal(second.projection_version,'text-2')
+  const body='m2[1] H2O[2]\n[1] 면적 단위\n[2] 물 분자'
+  assert.equal(plain(file.content.document.blocks),body)
+  assert.equal(documentBlocks(second).map(b=>b.text).join('\n'),body)
+  assert.equal(run('list',{q:'물 분자'}).length,1)
+  run('restore',{id:1,rev:2,version:1,requestId:'three'})
+  assert.deepEqual(run('read',{key}),guest)
+  run('restore',{id:1,rev:3,version:2,requestId:'four'})
+  assert.deepEqual(run('get',{id:1}).content,file.content)
+  assert.deepEqual(read().slice(0,2),[...first,second])
+  assert.equal(read()[3].payload_sha256,second.payload_sha256)
+  run('revoke',{id:1})
+  assert.throws(()=>run('read',{key}))
+  await copyDatabase(path+'/db',path+'/v2')
+})

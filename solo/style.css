@@ -156,3 +156,10 @@ dialog form select{max-width:100%}
 .formatted .selected-cell{outline:2px solid var(--teal);outline-offset:-2px;box-shadow:inset 0 0 0 100vmax #16756922}
 @media(pointer:coarse){.commands button{min-height:44px}}
 @media(forced-colors:active){.formatted .selected-cell,.commands button:focus-visible{outline:3px solid Highlight}}
+.formatted .endnotes{border-top:1px solid var(--line);margin-block:1.6em 1em;padding-top:.6em}
+.endnotes:before{content:"미주";font-weight:650}
+.note-body{display:flex;align-items:baseline;gap:8px}
+.note-body p{min-width:0;flex:1}
+.formatted .note-ref,.formatted .return-ref{background:transparent;color:var(--teal);font-size:inherit;font-weight:650;min-height:0;padding:1px 4px;text-decoration:underline}
+.formatted .return-ref{min-height:30px}
+@media(pointer:coarse){.formatted .return-ref{min-height:44px}}

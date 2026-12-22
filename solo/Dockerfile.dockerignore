@@ -34,6 +34,8 @@ solo/**
 !solo/document/views/index.mjs
 !solo/document/views/json.mjs
 !solo/editor/adapter.mjs
+!solo/editor/commands.mjs
+!solo/document/schema/bm-v2.schema.json
 !solo/editor/assistant.jsx
 !solo/editor/selection.mjs
 !solo/editor/files.mjs

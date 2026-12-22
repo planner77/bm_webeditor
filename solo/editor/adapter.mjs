@@ -3,17 +3,17 @@ import {Node,Mark,getSchema} from '@tiptap/core'
 import {EditorState,Plugin,TextSelection} from '@tiptap/pm/state'
 import {Fragment,Slice} from '@tiptap/pm/model'
 import {ReplaceStep} from '@tiptap/pm/transform'
-import {EditorView} from '@tiptap/pm/view'
+import {EditorView,Decoration,DecorationSet} from '@tiptap/pm/view'
 import {keymap} from '@tiptap/pm/keymap'
 import {baseKeymap,toggleMark,wrapIn,chainCommands,newlineInCode} from '@tiptap/pm/commands'
 import {history,undo,redo,closeHistory} from '@tiptap/pm/history'
-import {searchProjection} from '../document/views/index.mjs'
+import {searchProjection,numbers,inOrder} from '../document/views/index.mjs'
 import {validateDocument,limits} from '../document/model/index.mjs'
 import {validateTextBoundary} from './proposal.mjs'
 import {grid,resize,rectangle,changeAxis,changeRange,uid,clipboardTable,tsv,paragraph} from './table.mjs'
 
-const children={list:'items',item:'blocks',quote:'blocks',table:'rows',row:'cells',cell:'blocks'}
-const wrappers={list:'item',table:'row',row:'cell'}
+const children={notes:'definitions',definition:'content',list:'items',item:'blocks',quote:'blocks',table:'rows',row:'cells',cell:'blocks'}
+const wrappers={notes:'definition',list:'item',table:'row',row:'cell'}
 function node(value,as){
   const type=as||value.type
   const {type:ignored,...meta}=value
@@ -34,7 +34,7 @@ function node(value,as){
 function model({type,attrs,text,content=[],marks}){
   if(type==='text')return {type,text,...marks?.length?{marks:marks.map(m=>({type:m.type,...m.attrs.meta}))}:{}}
   if(type==='hardBreak')return {type}
-  const value={...['item','row','cell'].includes(type)?{}:{type},...attrs?.meta}
+  const value={...['item','row','cell','definition'].includes(type)?{}:{type},...attrs?.meta}
   if(type==='codeBlock')value.text=content.map(t=>t.text).join('')
   if(children[type]||['paragraph','heading'].includes(type))value[children[type]||'content']=content.map(model)
   if(type==='row'){
@@ -44,7 +44,7 @@ function model({type,attrs,text,content=[],marks}){
   }
   return value
 }
-const tags={paragraph:'p',hardBreak:'br',quote:'blockquote',codeBlock:'pre',item:'li',rule:'hr',row:'tr',
+const tags={notes:'section',definition:'div',noteRef:'sup',superscript:'sup',subscript:'sub',paragraph:'p',hardBreak:'br',quote:'blockquote',codeBlock:'pre',item:'li',rule:'hr',row:'tr',
   image:'div',attachment:'div',tableRef:'div',placeholder:'div',bold:'strong',italic:'em',strike:'s',
   underline:'u',inlineCode:'code',textStyle:'span'}
 function dom(type,m={},read=false){
@@ -52,6 +52,22 @@ function dom(type,m={},read=false){
     type==='cell'?m.header?'th':'td':type==='link'?read?'a':'span':tags[type]||type
   const el=document.createElement(tag)
   let contentDOM=el
+  if(type==='notes'){
+    el.className='endnotes'
+    el.setAttribute('aria-label','미주')
+  }
+  if(type==='definition'||type==='noteRef'){
+    const button=document.createElement('button')
+    button.type='button'
+    button.className=type==='definition'?'return-ref':'note-ref'
+    button.contentEditable='false'
+    el.append(button)
+    if(type==='definition'){
+      el.className='note-body'
+      contentDOM=document.createElement('p')
+      el.append(contentDOM)
+    }
+  }
   if(type==='link'){
     el.className='hyperlink'
     if(read){el.href=m.href;el.rel='noreferrer noopener';el.target='_blank'}
@@ -113,7 +129,14 @@ function picture(m,edit){
   }
   return {dom:figure,stopEvent:e=>e.target.closest('button')!==null,ignoreMutation:()=>true}
 }
+function labelNote(el,type,number){
+  const back=type==='definition',button=el.firstChild
+  button.textContent=back?number+'. ↩':String(number)
+  button.setAttribute('aria-label',back?'미주 '+number+' 본문으로':'미주 '+number+' 보기')
+  return button
+}
 export function render(blocks,owner=false){
+  const order=numbers(blocks),pairs=new Map()
   const fragment=document.createDocumentFragment()
   function append(parent,b,as){
     if(b.type==='text'){
@@ -129,34 +152,98 @@ export function render(blocks,owner=false){
     const type=as||b.type
     const {dom:el,contentDOM}=owner&&type==='image'?picture(b):dom(type,b,true)
     parent.append(el)
+    if(type==='noteRef'||type==='definition'){
+      const index=b.number??order.get(b.noteId)
+      const button=labelNote(el,type,index)
+      if(type==='noteRef')pairs.set(index,button)
+      else{
+        const ref=pairs.get(index)
+        ref.onclick=()=>button.focus()
+        button.onclick=()=>ref.focus()
+      }
+    }
     if(type==='codeBlock')el.textContent=b.text
-    const parts=type==='row'?b.cells.toSorted((a,b)=>a.col-b.col):b[children[type]||'content']??[]
+    const parts=type==='notes'&&order.size?inOrder(b.definitions,order):type==='row'?b.cells.toSorted((a,b)=>a.col-b.col):b[children[type]||'content']??[]
     for(const child of parts)append(contentDOM,child,wrappers[type])
   }
   for(const b of blocks)append(fragment,b)
   return fragment
 }
 const attributes=()=>({meta:{default:null,rendered:false}})
-const nodes={paragraph:'inline*',heading:'inline*',quote:'block+',list:'item+',item:'block+',codeBlock:'text*',
+const nodes={noteRef:null,notes:'definition+',definition:'(text | hardBreak)*',paragraph:'inline*',heading:'inline*',quote:'block+',list:'item+',item:'block+',codeBlock:'text*',
   table:'row+',row:'cell*',cell:'block+',rule:null,hardBreak:null,image:null,attachment:null,tableRef:null}
-const marks=['bold','inlineCode','italic','link','strike','textStyle','underline']
+const scripts=['subscript','superscript']
+const marks=['bold','inlineCode','italic','link','strike','textStyle','underline',...scripts]
 const schema=getSchema([
-  Node.create({name:'doc',topNode:true,content:'block+'}),
+  Node.create({name:'doc',topNode:true,content:'block+ notes?'}),
   Node.create({name:'text',group:'inline'}),
   ...Object.entries(nodes).map(([name,content])=>Node.create({
-    name,content:content??undefined,inline:name==='hardBreak',atom:!content,
-    group:name==='hardBreak'?'inline':['row','cell','item'].includes(name)?undefined:'block',
-    isolating:['cell','table'].includes(name),code:name==='codeBlock',marks:name==='codeBlock'?'':undefined,
+    name,content:content??undefined,inline:['hardBreak','noteRef'].includes(name),atom:!content,
+    group:['hardBreak','noteRef'].includes(name)?'inline':['notes','definition','row','cell','item'].includes(name)?undefined:'block',
+    isolating:['cell','table','definition','notes'].includes(name),code:name==='codeBlock',marks:name==='codeBlock'?'':name==='definition'?marks.filter(m=>m!=='link').join(' '):undefined,
     addAttributes:attributes,renderHTML({node}){
       const spec=dom(name,node.attrs.meta??{})
       return content?spec:spec.dom
     }
   })),
-  ...marks.map(name=>Mark.create({name,addAttributes:attributes,inclusive:name!=='link',
+  ...marks.map(name=>Mark.create({name,excludes:scripts.includes(name)?scripts.join(' '):name,addAttributes:attributes,inclusive:name!=='link',
     renderHTML:({mark})=>dom(name,mark.attrs.meta??{})}))
 ])
-function documentOf(doc){
-  const value={format:'bm.document',schemaVersion:1,blocks:doc.toJSON().content.map(model)}
+function notePositions(doc){
+  const refs=new Map(),defs=new Map()
+  doc.descendants((n,pos)=>{
+    if(n.type.name==='noteRef')refs.set(n.attrs.meta.noteId,pos)
+    if(n.type.name==='definition')defs.set(n.attrs.meta.noteId,pos)
+  })
+  return {refs,defs}
+}
+function sectionStart(doc){
+  return doc.content.size-(doc.lastChild.type.name==='notes'?doc.lastChild.nodeSize:0)
+}
+function numberLabels(doc){
+  if(doc.lastChild.type.name!=='notes')return DecorationSet.empty
+  const {refs,defs}=notePositions(doc)
+  const labels=[]
+  let number=0
+  for(const [id,pos] of refs){
+    number++
+    for(const start of [pos,defs.get(id)])if(start!==undefined)
+      labels.push(Decoration.node(start,start+doc.nodeAt(start).nodeSize,{}, {number}))
+  }
+  return DecorationSet.create(doc,labels)
+}
+// Reconcile ordinary backspace, range deletions and table edits in the same
+// history event. Never invent a missing definition or silently reassign an ID.
+const pairNotes=new Plugin({
+  state:{
+    init:(_,s)=>numberLabels(s.doc),
+    apply:(tr,prev)=>tr.docChanged?numberLabels(tr.doc):prev
+  },
+  props:{decorations:s=>pairNotes.getState(s)},
+  appendTransaction(transactions,old,state){
+    const {doc}=state
+    if(!transactions.some(t=>t.docChanged)||doc.lastChild.type.name!=='notes')return
+    const {refs,defs}=notePositions(doc)
+    const definitions=[...refs.keys()].map(id=>doc.nodeAt(defs.get(id)))
+    const tr=state.tr,start=sectionStart(doc)
+    if(!definitions.length)return tr.delete(start,doc.content.size)
+    const next=doc.lastChild.copy(Fragment.fromArray(definitions))
+    if(next.eq(doc.lastChild))return
+    const active=ancestor(state,'definition'),offset=state.selection.$from.parentOffset
+    tr.replaceWith(start,doc.content.size,next)
+    if(active){
+      const pos=notePositions(tr.doc).defs.get(active.n.attrs.meta.noteId)
+      if(pos!==undefined)tr.setSelection(TextSelection.create(tr.doc,pos+1+offset))
+    }
+    return tr
+  }
+})
+function documentOf(doc,minimum=1){
+  let version=minimum
+  doc.descendants(n=>{
+    if(n.type.name==='noteRef'||n.marks.some(m=>scripts.includes(m.type.name)))version=2
+  })
+  const value={format:'bm.document',schemaVersion:version,blocks:doc.toJSON().content.map(model)}
   validateDocument(value)
   return value
 }
@@ -195,7 +282,7 @@ function ancestor(state,name){
 }
 function proposalScope(doc,from,to){
   let text='',previous
-  const runs=[]
+  const runs=[],order=new Map([...notePositions(doc).refs.keys()].map((id,i)=>[id,i+1]))
   doc.nodesBetween(from,to,(node,pos)=>{
     if(!node.isTextblock)return
     const start=pos+1
@@ -207,11 +294,13 @@ function proposalScope(doc,from,to){
     }
     if(previous)text+=row!==undefined&&row===previous.row&&cell!==previous.cell?'\t':'\n'
     const lower=Math.max(0,from-start),upper=Math.min(to-start,node.content.size)
+    if(node.type.name==='definition'&&lower===0)text+='['+order.get(node.attrs.meta.noteId)+'] '
     const addRun=(length,offset,marks)=>runs.push({
       start:text.length,end:text.length+length,pos:start+offset,offset,node,marks,table:cell!==undefined
     })
     if(!node.childCount)addRun(0,0,[])
     node.nodesBetween(lower,upper,(inline,offset)=>{
+      if(inline.type.name==='noteRef')text+='['+order.get(inline.attrs.meta.noteId)+']'
       if(inline.type.name==='hardBreak')text+='\n'
       if(inline.isText){
         const left=Math.max(0,lower-offset),right=Math.min(inline.text.length,upper-offset)
@@ -263,11 +352,56 @@ function leaveTable(state,dispatch,before=false){
   dispatch(tr.setMeta('checkStructure',true).scrollIntoView())
   return true
 }
-const actions=['aboveTable','belowTable',...marks,'undo','redo','heading','paragraph','align','list','quote','codeBlock','table',
+const actions=['insertNote','deleteNote','goNote','aboveTable','belowTable',...marks,'undo','redo','heading','paragraph','align','list','quote','codeBlock','table',
   'dimension','append',...[...editing,...tableActions].map(([name])=>name).filter(name=>name!=='details')]
-export function createAdapter(element,onError=()=>{},tableContext=()=>{},images,openMenu=()=>{}){
+export function createAdapter(element,onError=()=>{},tableContext=()=>{},images,openMenu=()=>{},allowV2=true){
   const listeners=new Set()
-  let view,original,initial,readOnly=false,dead=false
+  let view,original,initial,minimum=1,readOnly=false,dead=false
+  function currentNote(s){
+    const p=s.selection.$from
+    const atom=[p.nodeAfter,p.nodeBefore].find(n=>n?.type.name==='noteRef')
+    return ancestor(s,'definition')?.n.attrs.meta.noteId??atom?.attrs.meta.noteId
+  }
+  function jump(id,back){
+    const {refs,defs}=notePositions(view.state.doc)
+    const pos=(back?refs:defs).get(id)
+    if(pos===undefined)return false
+    const tr=view.state.tr
+    view.dispatch(tr.setSelection(TextSelection.create(tr.doc,pos+1)).scrollIntoView())
+    view.focus()
+    return true
+  }
+  function noteView(n,v,getPos,decorations){
+    const type=n.type.name,id=n.attrs.meta.noteId
+    const spec=dom(type)
+    const label=items=>labelNote(spec.dom,type,items.find(item=>item.spec.number)?.spec.number??'')
+    const button=label(decorations)
+    button.onclick=()=>jump(id,type==='definition')
+    return {dom:spec.dom,update(next,items){
+      if(next.attrs.meta.noteId!==id)return false
+      label(items)
+      return true
+    },contentDOM:type==='definition'?spec.contentDOM:undefined,stopEvent:e=>button.contains(e.target),ignoreMutation:m=>m.type!=='selection'&&(type==='noteRef'||button.contains(m.target))}
+  }
+  function noteCommand(s,action){
+    const id=currentNote(s),tr=closeHistory(s.tr)
+    if(action==='goNote')return jump(id,!!ancestor(s,'definition'))
+    if(action==='deleteNote'){
+      const pos=notePositions(s.doc).refs.get(id)
+      tr.delete(pos,pos+1)
+      tr.setSelection(TextSelection.create(tr.doc,pos))
+    }else{
+      const noteId=uid()
+      tr.insert(s.selection.to,schema.nodes.noteRef.create({meta:{noteId}}))
+      const def=schema.nodes.definition.create({meta:{id:uid(),noteId}})
+      const end=tr.doc.content.size
+      if(tr.doc.lastChild.type.name==='notes')tr.insert(end-1,def)
+      else tr.insert(end,schema.nodes.notes.create({meta:{id:uid()}},def))
+      tr.setSelection(TextSelection.create(tr.doc,notePositions(tr.doc).defs.get(noteId)+1))
+    }
+    view.dispatch(tr.setMeta('checkStructure',true).scrollIntoView())
+    return true
+  }
   function context(){
     if(dead||!view||readOnly||view.composing)return {enabled:new Set()}
     const s=view.state,cell=ancestor(s,'cell'),table=ancestor(s,'table'),range=cells.getState(s)
@@ -275,16 +409,24 @@ export function createAdapter(element,onError=()=>{},tableContext=()=>{},images,
     const {enabled}=status
     for(const id of ['details','paste'])enabled.add(id)
     if(!s.selection.empty||range)enabled.add('copyText')
-    if(!range&&!s.selection.empty&&s.selection.$from.sameParent(s.selection.$to))enabled.add('cutText')
+    if(!range&&!s.selection.empty&&s.selection.$from.parent.isTextblock&&s.selection.$from.sameParent(s.selection.$to))enabled.add('cutText')
     if(undo(s))enabled.add('undo')
     if(redo(s))enabled.add('redo')
+    const inNote=!!ancestor(s,'definition')
+    if(inNote)enabled.delete('table')
+    if(allowV2&&['paragraph','heading'].includes(s.selection.$to.parent.type.name)&&
+      (s.doc.lastChild.type.name!=='notes'||s.doc.lastChild.childCount<1000))enabled.add('insertNote')
+    if(currentNote(s)){enabled.add('deleteNote');enabled.add('goNote')}
     const pressed={header:!!status.header}
     for(const name of marks){
       const mark=schema.marks[name],{from,to,empty,$from}=s.selection
-      if($from.parent.type.allowsMarkType(mark))enabled.add(name)
+      if((allowV2||!scripts.includes(name))&&$from.parent.type.allowsMarkType(mark))enabled.add(name)
       pressed[name]=empty?!!mark.isInSet(s.storedMarks??$from.marks()):s.doc.rangeHasMark(from,to,mark)
+      if(!empty&&pressed[name]&&scripts.includes(name))s.doc.nodesBetween(from,to,n=>{
+        if(n.isText&&!mark.isInSet(n.marks))pressed[name]='mixed'
+      })
     }
-    return {enabled,pressed,inTable:!!cell,range}
+    return {inNote,enabled,pressed,inTable:!!cell,range}
   }
   function refresh(){tableContext(context())}
   function positions(state){
@@ -305,9 +447,12 @@ export function createAdapter(element,onError=()=>{},tableContext=()=>{},images,
   }
   function selectedText(s,whole=false){
     const range=cells.getState(s)
-    if(range||whole)return tsv(model(ancestor(s,'table').n.toJSON()),whole?undefined:range)
+    if(range||whole){
+      const order=new Map([...notePositions(s.doc).refs.keys()].map((id,i)=>[id,i+1]))
+      return tsv(model(ancestor(s,'table').n.toJSON()),whole?undefined:range,order)
+    }
     const {from,to}=s.selection
-    const text=s.doc.textBetween(from,to,'\n','\n')
+    const text=proposalScope(s.doc,from,to).text
     return text.replace(/(^|[\n\t])([^\n\t]*)/g,(_,sep,v)=>sep+(/^\s*[=+@-]/.test(v)?"'"+v:v))
   }
   function cut(s){
@@ -317,7 +462,7 @@ export function createAdapter(element,onError=()=>{},tableContext=()=>{},images,
   function paste(s,html,text,files){
     const table=clipboardTable(html,text)
     if(table){
-      if(ancestor(s,'cell'))throw Error()
+      if(ancestor(s,'cell')||ancestor(s,'definition'))throw Error()
       insertTable(s,view.dispatch,table)
       onError('표 표시값을 붙였습니다. 수식·외부 자산·일부 서식은 제외했습니다.')
     }else if(images&&files.length){
@@ -363,7 +508,7 @@ export function createAdapter(element,onError=()=>{},tableContext=()=>{},images,
     }catch{if(current())onError('클립보드 권한과 입력 형식을 확인하세요. Ctrl+C, Ctrl+X, Ctrl+V를 사용할 수 있습니다.')}
   }
   function menu(v,e,keyboard){
-    if(readOnly||v.composing||e.isComposing)return false
+    if(readOnly||v.composing||e.isComposing||e.target.closest('button'))return false
     if(!keyboard){
       const point=v.posAtCoords({left:e.clientX,top:e.clientY})
       if(!point)return false
@@ -379,18 +524,28 @@ export function createAdapter(element,onError=()=>{},tableContext=()=>{},images,
   function load(content){
     if(dead||content.kind!=='rich')throw Error('FORMAT')
     validateDocument(content.document)
-    const doc=schema.nodeFromJSON({type:'doc',content:content.document.blocks.map(b=>node(b))})
+    const blocks=content.document.blocks,order=numbers(blocks)
+    const doc=schema.nodeFromJSON({type:'doc',content:blocks.map(b=>node(b.definitions?
+      {...b,definitions:inOrder(b.definitions,order)}:b))})
     doc.check()
     documentOf(doc)
+    minimum=content.document.schemaVersion
     original=structuredClone(content)
     initial=doc
     view?.destroy()
     view=new EditorView(element,{
-      nodeViews:images?{image:n=>picture(n.attrs.meta,images.edit)}:{},
-      state:EditorState.create({doc,plugins:[identities,cells,history(),keys,keymap(baseKeymap)]}),
+      nodeViews:{noteRef:noteView,definition:noteView,...images?{image:n=>picture(n.attrs.meta,images.edit)}:{}},
+      state:EditorState.create({doc,plugins:[identities,pairNotes,cells,history(),keys,keymap(baseKeymap)]}),
       editable:()=>!readOnly,attributes:{role:'textbox','aria-label':'서식 본문','aria-multiline':'true',spellcheck:'false'},
       dispatchTransaction(tr){
-        let state=this.state.apply(tr)
+        let state
+        try{
+          state=this.state.apply(tr)
+          if(tr.docChanged&&(state.doc.lastChild.type.name==='notes'||this.state.doc.lastChild.type.name==='notes')){
+            state.doc.check()
+            documentOf(state.doc)
+          }
+        }catch{onError('미주와 참조를 함께 유지해야 합니다.');return}
         if(tr.getMeta('checkStructure')&&tr.docChanged){
           state.doc.check()
           if(searchProjection(documentOf(state.doc),()=>{}).length>limits.text)throw Error('TEXT')
@@ -450,12 +605,31 @@ export function createAdapter(element,onError=()=>{},tableContext=()=>{},images,
   function command(action,arg){
     if(!view||dead||readOnly||view.composing||!actions.includes(action))return false
     const s=view.state,d=view.dispatch,p=s.selection.$from
+    if(ancestor(s,'definition')&&['heading','paragraph','list','quote','table','codeBlock','link','align'].includes(action))return false
     if([...editing,...tableActions].some(([id])=>id===action)&&!context().enabled.has(action))return false
     view.focus()
     try{
+      if(['insertNote','goNote','deleteNote'].includes(action))return context().enabled.has(action)&&noteCommand(s,action)
       if(['copy','copyText','cutText','paste'].includes(action)){clipboard(action,s);return true}
       if(action==='undo'||action==='redo')return (action==='undo'?undo:redo)(s,d)
       if(marks.includes(action)){
+        if(scripts.includes(action)){
+          if(!context().enabled.has(action))return false
+          const {from,to,empty}=s.selection,mark=schema.marks[action]
+          const tr=closeHistory(s.tr)
+          const active=context().pressed[action]===true
+          if(empty){
+            for(const name of scripts)tr.removeStoredMark(schema.marks[name])
+            if(!active)tr.addStoredMark(mark.create({meta:{}}))
+          }else{
+            for(const name of scripts)tr.removeMark(from,to,schema.marks[name])
+            if(!active)s.doc.nodesBetween(from,to,(n,pos)=>{
+              if(n.isText)tr.addMark(Math.max(pos,from),Math.min(pos+n.nodeSize,to),mark.create({meta:{}}))
+            })
+          }
+          d(tr.setMeta('checkStructure',true))
+          return true
+        }
         const meta=arg||{}
         validateDocument({format:'bm.document',schemaVersion:1,blocks:[{...paragraph(''),content:[{type:'text',text:'a',marks:[{type:action,...meta}]}]}]})
         return toggleMark(schema.marks[action],{meta})(s,d)
@@ -466,11 +640,18 @@ export function createAdapter(element,onError=()=>{},tableContext=()=>{},images,
         if(ancestor(s,'cell'))return false
         insertTable(s,d,grid([['',''],['','']]))
       }else if(action==='append'){
-        const tr=s.tr.insert(s.doc.content.size,schema.nodeFromJSON(node(paragraph(arg))))
+        const tr=s.tr.insert(sectionStart(s.doc),schema.nodeFromJSON(node(paragraph(arg))))
         if(searchProjection(documentOf(tr.doc),()=>{}).length>limits.text)return false
         d(tr)
       }else if(['heading','paragraph','align','codeBlock'].includes(action)){
         if(!p.parent.isTextblock)return false
+        if(action==='codeBlock'){
+          let containsNotes=false
+          s.doc.nodesBetween(s.selection.from,s.selection.to,n=>{
+            if(n.isTextblock)n.forEach(run=>{if(run.type.name==='noteRef')containsNotes=true})
+          })
+          if(containsNotes)return false
+        }
         const {id,level,language,...rest}=p.parent.attrs.meta
         if(action==='align'){
           if(!['start','center','end','justify'].includes(arg)||language!==undefined)return false
@@ -517,7 +698,7 @@ export function createAdapter(element,onError=()=>{},tableContext=()=>{},images,
     beginImage(){
       const basis=view.state
       return assetId=>{
-        if(!images||readOnly||view.composing||!view.state.doc.eq(basis.doc)||!view.state.selection.eq(basis.selection))return false
+        if(!images||readOnly||view.composing||ancestor(basis,'definition')||!view.state.doc.eq(basis.doc)||!view.state.selection.eq(basis.selection))return false
         const value={type:'image',id:uid(),assetId,alt:''}
         const image=schema.nodeFromJSON(node(value))
         const tr=closeHistory(view.state.tr).replaceSelectionWith(image,false)
@@ -580,10 +761,11 @@ export function createAdapter(element,onError=()=>{},tableContext=()=>{},images,
       })
       return blocks
     },
+    saved(version){if(version===2)minimum=2},
     snapshot(){
       if(dead||!view)throw Error('CLOSED')
-      if(view.state.doc.eq(initial))return structuredClone(original)
-      return {kind:'rich',document:documentOf(view.state.doc)}
+      if(view.state.doc.eq(initial)&&minimum===original.document.schemaVersion)return structuredClone(original)
+      return {kind:'rich',document:documentOf(view.state.doc,minimum)}
     },
     focus:()=>view?.focus(),subscribe(fn){if(dead)throw Error('CLOSED');listeners.add(fn);return ()=>listeners.delete(fn)},
     setReadOnly(value){readOnly=!!value;view?.setProps({editable:()=>!readOnly});refresh()},

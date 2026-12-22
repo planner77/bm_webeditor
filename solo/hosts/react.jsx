@@ -48,7 +48,10 @@ function Session({host,documentKey,readOnly=false,onEvent,ref}){
       const doc=structuredClone(await host.load(key,w.controller.signal))
       if(!active(w))return false
       if(doc.key!==key||typeof doc.readOnly!=='boolean'||!Number.isSafeInteger(doc.rev)||doc.rev<0)throw Error()
-      if(doc.content.kind==='rich')validateDocument(doc.content.document)
+      if(doc.content.kind==='rich'){
+        validateDocument(doc.content.document)
+        if(doc.content.document.schemaVersion===2&&!host.documentVersions?.includes(2))return error('DOCUMENT_VERSION')
+      }
       else if(doc.content.kind!=='markdown'||typeof doc.content.source!=='string'||doc.content.source.length>500000)throw Error()
       w.doc=doc
       set(doc)
@@ -74,9 +77,12 @@ function Session({host,documentKey,readOnly=false,onEvent,ref}){
     const seq=w.seq
     w.pending=true;wait(true)
     try{
-      const {rev}=await host.save({key:w.key,baseRev:w.doc.rev,content:getSnapshot(),requestId:w.requestId},w.controller.signal)
+      const content=getSnapshot()
+      if(content.document?.schemaVersion===2&&!host.documentVersions?.includes(2))return error('DOCUMENT_VERSION')
+      const {rev}=await host.save({key:w.key,baseRev:w.doc.rev,content,requestId:w.requestId},w.controller.signal)
       if(!active(w))return false
       if(!Number.isSafeInteger(rev)||rev<=w.doc.rev)throw Error()
+      adapter.current?.saved(content.document?.schemaVersion)
       w.doc.rev=rev
       w.dirty=w.seq!==seq
       send('saved',{rev})
@@ -183,7 +189,7 @@ function Session({host,documentKey,readOnly=false,onEvent,ref}){
       </div>
       {outline&&<Outline root={root} field={field} adapter={adapter} revision={seq} composing={composing}/>}
       {current.content.kind==='rich'?<Surface key={state.current.generation} content={current.content} adapter={adapter}
-        readOnly={locked} onChange={change} onError={notify}/>:<textarea key={state.current.generation}
+        allowV2={!!host.documentVersions?.includes(2)} readOnly={locked} onChange={change} onError={notify}/>:<textarea key={state.current.generation}
         aria-label="본문" ref={field} maxLength={500000} readOnly={locked} defaultValue={current.content.source}
         onChange={e=>{current.content.source=e.target.value;change()}}/>}
     </>}

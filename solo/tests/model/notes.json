@@ -1,0 +1,18 @@
+{
+  "format":"bm.file","fileVersion":2,"title":"물과 단위","tags":[],"assets":[],
+  "content":{"kind":"rich","document":{"format":"bm.document","schemaVersion":2,"blocks":[
+    {"type":"paragraph","id":"p","content":[
+      {"type":"text","text":"m"},
+      {"type":"text","text":"2","marks":[{"type":"bold"},{"type":"superscript"}]},
+      {"type":"noteRef","noteId":"firstPrivate"},
+      {"type":"text","text":" H"},
+      {"type":"text","text":"2","marks":[{"type":"subscript"}]},
+      {"type":"text","text":"O"},
+      {"type":"noteRef","noteId":"nextPrivate"}
+    ]},
+    {"type":"notes","id":"section","definitions":[
+      {"id":"def1","noteId":"firstPrivate","content":[{"type":"text","text":"면적 단위"}]},
+      {"id":"def2","noteId":"nextPrivate","content":[{"type":"text","text":"물 분자"}]}
+    ]}
+  ]}}
+}

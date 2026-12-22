@@ -1,0 +1,133 @@
+"""I68 and I070. Use only the disposable authoring service and synthetic data."""
+import os
+from playwright.sync_api import expect
+from p0 import local
+
+
+def exercise(browser,api,folder):
+    page=browser.new_page(viewport={'width':1440,'height':850})
+    page.set_default_timeout(4500)
+    errors=[]
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    name,value=api.cookie.split('=',1)
+    page.context.add_cookies([dict(name=name,value=value,url=api.origin)])
+    page.goto(api.origin)
+    editor=page.locator('.ProseMirror')
+    def button(label):
+        return page.get_by_role('button',name=label,exact=True)
+    def click(label):
+        button(label).click()
+    def save():
+        click('저장')
+        expect(page.get_by_text('저장 완료',exact=True)).to_be_visible()
+    key=page.keyboard.press
+    write=page.keyboard.insert_text
+    page.get_by_label('제목',exact=True).fill('과학 노트')
+    editor.locator('p').click()
+    write('단위 m2')
+    save()
+    first=api.v2('get',id=1)
+    assert first['content']['document']['schemaVersion']==1
+    editor.locator('p').click()
+    key('End')
+    key('Shift+ArrowLeft')
+    click('굵게')
+    click('글자·셀 ＋')
+    click('위 첨자')
+
+    expect(editor.locator('strong sup')).to_have_text('2')
+    click('아래 첨자')
+    expect(editor.locator('strong sub')).to_have_text('2')
+    expect(editor.locator('sup')).to_have_count(0)
+    click('아래 첨자')
+    expect(editor.locator('sub')).to_have_count(0)
+    click('위 첨자')
+    if button('글자·셀 −').is_visible():click('글자·셀 −')
+    key('Shift+ArrowLeft')
+    click('글자·셀 ＋')
+    expect(button('위 첨자')).to_have_attribute('aria-pressed','mixed')
+    if button('글자·셀 −').is_visible():click('글자·셀 −')
+    key('End')
+    click('미주 삽입')
+    write('뒤에 오는 미주')
+    defs=editor.locator('.note-body p')
+    expect(defs).to_have_text('뒤에 오는 미주')
+    click('미주 1 본문으로')
+    expect(editor).to_be_focused()
+    editor.locator(':scope > p').first.click(position={'x':2,'y':10})
+    key('Control+Home')
+    page.wait_for_function("getSelection().anchorOffset===0")
+    click('미주 삽입')
+    write('첫 번째 미주')
+    expect(defs).to_have_text(['첫 번째 미주','뒤에 오는 미주'])
+    click('미주 삭제')
+    expect(defs).to_have_text('뒤에 오는 미주')
+    key('Control+z')
+    expect(defs).to_have_text(['첫 번째 미주','뒤에 오는 미주'])
+    click('미주 1 본문으로')
+    key('Backspace')
+    expect(defs).to_have_text('뒤에 오는 미주')
+    key('Control+z')
+    expect(defs).to_have_count(2)
+    click('미주 2 보기')
+    key('End')
+    write(' 수정')
+    click('미주 2 본문으로')
+    key('End')
+    key('Enter')
+    click('표 삽입')
+    editor.locator('td p').first.click()
+    write('물 H2')
+    key('Shift+ArrowLeft')
+    click('글자·셀 ＋')
+    click('아래 첨자')
+    if button('글자·셀 −').is_visible():click('글자·셀 −')
+    key('End')
+    click('미주 삽입')
+    write('표의 미주')
+    click('미주 3 본문으로')
+    key('Shift+F10')
+    page.get_by_role('menuitem',name='오른쪽 병합').click()
+    expect(editor.locator('td')).to_have_count(3)
+    expect(defs).to_have_count(3)
+    save()
+    doc=api.v2('get',id=1)['content']['document']
+    assert doc['schemaVersion']==2 and doc['blocks'][-1]['type']=='notes'
+    assert api.v2('version',id=1,version=1)['content']==first['content']
+    page.reload()
+    expect(defs).to_have_text(['첫 번째 미주','뒤에 오는 미주 수정','표의 미주'])
+    expect(editor.locator('td sub')).to_have_text('2')
+    for width in [390,768,1024,1440,1920]:
+        page.set_viewport_size(dict(width=width,height=850))
+        if width==390:click('문서함 접기')
+        editor.locator('td p').first.click()
+        key('Shift+F10')
+        menu=page.get_by_role('menu')
+        expect(menu).to_be_visible()
+        box=menu.bounding_box()
+        assert 0<=box['x']<=width-box['width'] and 0<=box['y']<=850-box['height']
+        key('Escape')
+        click('미주 3 보기')
+        expect(editor).to_be_focused()
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        if os.getenv('BM_SHOTS'):page.screenshot(path=os.path.join(os.environ['BM_SHOTS'],f'notes-{width}.png'))
+    click('미리보기')
+    expect(page.locator('article .note-body')).to_have_count(3)
+    click('미주 2 보기')
+    expect(button('미주 2 본문으로')).to_be_focused()
+    share=api.v2('share',id=1,rev=2)['key']
+    guest=browser.new_page()
+    guest.goto(api.origin+'/#read='+share)
+    expect(guest.locator('article strong sup')).to_have_text('2')
+    expect(guest.locator('article .note-body p')).to_have_text(['첫 번째 미주','뒤에 오는 미주 수정','표의 미주'])
+    assert not guest.locator('[contenteditable=true]').count()
+    api.v2('revoke',id=1)
+    api.v2('read',key=share,expected=404)
+    assert not errors,errors
+    print('PASS I68-V02/03/05/06 mixed, renumber, delete/undo, table edit, reopen, five widths and share')
+    guest.close()
+    page.close()
+
+
+if __name__=='__main__':
+    local(exercise)

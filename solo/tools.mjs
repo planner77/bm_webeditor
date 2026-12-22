@@ -1,5 +1,5 @@
 import {randomBytes} from 'node:crypto'
-import {decode,markdownBlocks,plain} from './dist/codec.mjs'
+import {decode,markdownBlocks,plain,numbers} from './dist/codec.mjs'
 import {fields,positive,requireThat,valid} from './protocol.mjs'
 import {description} from './context.mjs'
 import {createRelated} from './related.mjs'
@@ -10,7 +10,7 @@ const invalid=()=>requireThat(false,502,'모델의 조회 요청을 처리할 �
 const ensure=ok=>{if(!ok)invalid()}
 const bytes=value=>Buffer.byteLength(JSON.stringify(value))
 
-function richBlocks(blocks,images=false){
+function richBlocks(blocks,images=false,order=numbers(blocks)){
   const out=[]
   function visit(b){
     if(b.type==='list')b.items.forEach(i=>i.blocks.forEach(visit))
@@ -20,16 +20,16 @@ function richBlocks(blocks,images=false){
       if(text)out.push({type:'image',text})
     }
     else if(!['image','attachment','tableRef'].includes(b.type)){
-      const item={type:b.type,level:b.level,text:plain([b])}
+      const item={type:b.type,level:b.level,text:plain([b],order)}
       // Headings in a table share its reference. A block read never splits cells.
       if(b.type==='table')item.table={rows:b.rows.length,columns:b.columns.length,
         merges:b.rows.reduce((total,r)=>total+r.cells.filter(c=>c.rowspan>1||c.colspan>1).length,0)}
       if(b.type==='table')item.headings=b.rows.flatMap(row=>row.cells
-        .toSorted((a,b)=>a.col-b.col).flatMap(cell=>richBlocks(cell.blocks).filter(v=>v.type==='heading')))
+        .toSorted((a,b)=>a.col-b.col).flatMap(cell=>richBlocks(cell.blocks,false,order).filter(v=>v.type==='heading')))
       out.push(item)
       if(images&&b.type==='table'){
         for(const row of b.rows)for(const cell of row.cells.toSorted((a,b)=>a.col-b.col)){
-          for(const entry of richBlocks(cell.blocks,true))if(entry.type==='image')out.push(entry)
+          for(const entry of richBlocks(cell.blocks,true,order))if(entry.type==='image')out.push(entry)
         }
       }
     }

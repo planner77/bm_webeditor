@@ -146,7 +146,7 @@ test('V03-03 R1 independent projection and canonical bytes, invalid schema, refe
   assert.equal(run('list',{q:'example.org'}).length,0)
   const reject=(document,code=422)=>assert.throws(()=>run('create',{...create,requestId:'bad',content:rich(document)}),status(code))
   for(const ref of refs)reject({...doc,blocks:[...doc.blocks,ref]})
-  for(const change of [d=>d.schemaVersion++,d=>d.body='forged',d=>d.blocks[2].rows[0].cells[0].colspan=1,
+  for(const change of [d=>d.schemaVersion=3,d=>d.body='forged',d=>d.blocks[2].rows[0].cells[0].colspan=1,
     d=>d.blocks[0].id='b2',d=>d.blocks[0].content[0].marks=[{type:'link',href:'javascript:bad'}],
     d=>d.blocks[0].content=Array(99999).fill({type:'hardBreak'}),
     d=>{for(let i=0;i<32;i++)d.blocks=[{type:'quote',id:'q'+i,blocks:d.blocks}]}]){
@@ -178,7 +178,7 @@ test('V03-04 raw HTTP length inclusive, UTF-16 limits and strict JSON grammar',a
     {requestId:null},{content:null},{content:undefined},{content:rich(null)},{body:'fake'},{projection:'fake'},
     {content:{kind:'markdown',source:'',payload:'fake'}},{baseRev:1},{baseRev:null}])
     await post({...create,op:'create',...changes},400)
-  await post({...create,op:'create',content:rich({...adr,schemaVersion:2})},422)
+  await post({...create,op:'create',content:rich({...adr,schemaVersion:3})},422)
   await post({...create,op:'create',content:{kind:'html'}},422)
   assert.deepEqual(dump(path),before)
 })
@@ -381,9 +381,9 @@ test('V03-10 tamper detection on access, ready, restore and backup, future raw p
   }
   const {run,path}=setup(t)
   run('create',{...create,content:rich(adr)})
-  const raw=JSON.stringify({...adr,schemaVersion:2})
-  sql(path,d=>d.prepare('UPDATE version_content SET schema_version=2,payload=?,payload_sha256=?').run(raw,sha(raw)))
-  assert.deepEqual(run('get',{...v2,id:1}).content,{kind:'rich',schemaVersion:2,readOnly:true,payload:raw})
+  const raw=JSON.stringify({...adr,schemaVersion:3})
+  sql(path,d=>d.prepare('UPDATE version_content SET schema_version=3,payload=?,payload_sha256=?').run(raw,sha(raw)))
+  assert.deepEqual(run('get',{...v2,id:1}).content,{kind:'rich',schemaVersion:3,readOnly:true,payload:raw})
   assert.throws(()=>run('restore',{...restore,baseRev:1}),status(422))
   assert.throws(()=>run('save',save),status(422))
 })

@@ -28,3 +28,15 @@ for i, (name, field, value, code) in enumerate(invalid, 1):
     if validator.is_valid(data):
         raise ValueError(f"Unexpected acceptance: invalid {i} {name} {field} ({code})")
 print(f"Draft 2020-12: schema valid, 3 accepted, {len(invalid)} rejected")
+
+v2 = load("../../document/schema/bm-v2.schema")
+Draft202012Validator.check_schema(v2)
+second = Draft202012Validator(v2)
+for name in ("notes", "r1", "m2"):
+    item = load(name)
+    assert second.is_valid(item) == (name == "notes")
+    assert validator.is_valid(item) == (name != "notes")
+bad = load("notes")
+bad["content"]["document"]["blocks"][-1]["definitions"][0]["content"] = [{"type":"noteRef","noteId":"n"}]
+assert not second.is_valid(bad)
+print("Draft 2020-12: v1/v2 file isolation and nested note rejection")

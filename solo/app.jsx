@@ -324,7 +324,7 @@ function Desk(){
   }
   function file(){
     const {content,assets}=change()
-    return {format:'bm.file',fileVersion:1,title:doc.title,tags:tags(doc.tags),content,assets:assets??[]}
+    return {format:'bm.file',fileVersion:content.document?.schemaVersion??1,title:doc.title,tags:tags(doc.tags),content,assets:assets??[]}
   }
   function ticket(){
     const {draftKey,session,seq}=work.current
@@ -432,6 +432,7 @@ function Desk(){
         const input={...change(),id:doc.id,baseRev:doc.rev??0,requestId:w.requestId,ticket:t}
         const {saved:d,list}=doc.id?await api('sync',input):{saved:await api('create',input)}
         if(w!==work.current)return
+        adapter.current?.saved(input.content?.document?.schemaVersion)
         w.draftKey='doc_'+d.id
         w.start=0
         if(w.seq===t.seq){
@@ -704,6 +705,7 @@ function Desk(){
       </>}
       {panel==='Markdown 사본'&&<>
         <p>읽기 전용 사본입니다. 변경되거나 빠질 수 있는 항목을 확인하세요.</p>
+        {copy.losses.some(loss=>loss.code==='RICH_V2')&&<p>위·아래 첨자와 미주는 Markdown으로 보존할 수 없습니다. 원본 .bmdoc.json을 내려받으세요.</p>}
         {copy.losses.map((loss,i)=><p key={i}>{loss.code} · {loss.path}</p>)}
         {copy.available?<button onClick={()=>{download(doc.title,copy.exportCopy({confirm:true}));show('')}}>손실 확인 후 .md 다운로드</button>:<p>변환할 수 없습니다. 전용 파일을 사용하세요.</p>}
       </>}

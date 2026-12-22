@@ -69,6 +69,10 @@ export function reviewMarkdownCopy(file) {
   if (file.content.kind !== 'rich') throw new TypeError('Expected rich content')
   const snapshot = JSON.parse(canonicalJSON(file))
   const document = snapshot.content.document
+  if(document.schemaVersion===2)return Object.freeze({
+    codec,available:false,losses:[{code:'RICH_V2',path:'$.content.document'}],
+    cancel(){},exportCopy(){throw Error('Copy unavailable or unconfirmed')}
+  })
   const {tree, losses} = toMdast(document)
   losses.push({code:'TITLE', path:'$.title'}, {code:'IDS', path:'$.content.document'})
   if (snapshot.tags.length) losses.push({code:'TAGS', path:'$.tags'})

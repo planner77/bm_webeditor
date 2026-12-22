@@ -1,5 +1,5 @@
 import {validateDocument,limits} from '../document/model/index.mjs'
-import {plain} from '../document/views/index.mjs'
+import {plain,numbers} from '../document/views/index.mjs'
 
 export function uid(){
   const data=crypto.getRandomValues(new Uint8Array(16))
@@ -8,7 +8,11 @@ export function uid(){
 export const paragraph=text=>({type:'paragraph',id:uid(),content:text?[{type:'text',text}]:[]})
 const cell=(col,text)=>({id:uid(),col,rowspan:1,colspan:1,blocks:[paragraph(text)]})
 function checked(table){
-  validateDocument({format:'bm.document',schemaVersion:1,blocks:[table]})
+  const blocks=[table],order=numbers(blocks)
+  // Local shape check only. The complete transaction validates the real
+  // definitions and aggregate limits before the view or history changes.
+  if(order.size)blocks.push({type:'notes',id:uid(),definitions:[...order.keys()].map(noteId=>({id:uid(),noteId,content:[]}))})
+  validateDocument({format:'bm.document',schemaVersion:2,blocks})
   return table
 }
 export function grid(matrix){
@@ -117,11 +121,11 @@ export function clipboardTable(html,text){
   return checked({type:'table',id:uid(),columns:Array.from(columns,x=>x??null),rows})
 }
 
-export function tsv(table,range){
+export function tsv(table,range,order=numbers([table])){
   return table.rows.slice(range?.top,range?.bottom).map(r=>{
     const values=table.columns.map(()=>'')
     for(const c of r.cells){
-      const value=plain(c.blocks).replace(/[\r\n\t]/g,' ')
+      const value=plain(c.blocks,order).replace(/[\r\n\t]/g,' ')
       values[c.col]=/^\s*[=+@-]/.test(value)?"'"+value:value
     }
     return values.slice(range?.left,range?.right).join('\t')
