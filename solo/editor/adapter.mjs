@@ -589,6 +589,12 @@ export function createAdapter(element,onError=()=>{},tableContext=()=>{},images,
         copy:nativeCopy,cut:nativeCopy,contextmenu:(v,e)=>menu(v,e,false),
         mousedown(v,e){
           if(readOnly||v.composing)return false
+          // Keep Chromium's delayed native selection change from replacing
+          // the menu target. The contextmenu handler resolves the caret.
+          if(e.button===2&&!e.target.closest('button')){
+            e.preventDefault()
+            return true
+          }
           const s=v.state,first=ancestor(s,'cell')
           if(e.shiftKey&&first&&e.target.closest('td,th')){
             const point=v.posAtCoords({left:e.clientX,top:e.clientY})
@@ -739,7 +745,8 @@ export function createAdapter(element,onError=()=>{},tableContext=()=>{},images,
       view.dispatch(tr.setMeta('checkStructure',true))
       return true
     },
-    load,command,context,basis:()=>view?.state,isCurrent:state=>view?.state===state,capabilities:Object.freeze([...actions]),
+    load,command,context,basis:()=>view?.state,isCurrent:state=>view?.state.doc===state.doc&&
+      view.state.selection.eq(state.selection)&&cells.getState(view.state)===cells.getState(state),capabilities:Object.freeze([...actions]),
     selection(){
       const {doc,selection:{empty,from,to}}=view.state
       if(empty)return null

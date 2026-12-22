@@ -50,15 +50,20 @@ function CommandMenu({menu,openMenu,status,adapter,execute}){
       if(e.type==='scroll'&&node.contains(e.target))return
       openMenu(null)
     }
+    function outside(e){if(!e.composedPath().includes(node))dismiss(e)}
+    document.addEventListener('pointerdown',outside,true)
+    document.addEventListener('focusin',outside,true)
     root.addEventListener('scroll',dismiss,true)
     window.addEventListener('resize',dismiss)
     return ()=>{
+      document.removeEventListener('pointerdown',outside,true)
+      document.removeEventListener('focusin',outside,true)
       root.removeEventListener('scroll',dismiss,true)
       window.removeEventListener('resize',dismiss)
     }
   },[menu])
   const actions=menu.table?tableActions:[...editing,...(status.inTable?tableActions:[['table','표 삽입']])]
-  return <div ref={el} popover="auto" className="flyout commands" role="menu" aria-label="편집 명령"
+  return <div ref={el} popover="manual" className="flyout commands" role="menu" aria-label="편집 명령"
     onToggle={e=>{if(!e.currentTarget.matches(':popover-open'))openMenu(null)}}
     onKeyDown={e=>{
       const items=[...el.current.querySelectorAll('button:enabled')]
